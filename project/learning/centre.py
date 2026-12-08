@@ -8,7 +8,8 @@ from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
-from users.access import approved_participant, administrator_required
+from users.access import approved_participant, administrator_required, is_administrator, is_participant
+from django.contrib.auth.decorators import login_required
 from users.services import audit
 from .catalog import available_items, find_lesson
 from .forms import LessonReviewForm, PersonalLessonForm
@@ -46,6 +47,7 @@ def decorate_library(context, user):
             review = reviews.get(item["key"])
             item["review_status"] = review.status if review else "pending"
             item["personal"] = personal.get(item["key"])
+    context["can_review"] = is_administrator(user)
     return context
 
 
@@ -79,16 +81,28 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
         "unavailable": unavailable, "preview": preview, "related": related,
         "previous": previous, "following": following, "form": form, "personal": personal,
         "allow_video": bool(review and review.status == "published" and review.allow_video and not preview),
-        "source_verified": not unavailable,
+        "source_verified": not unavailable, "can_review": is_administrator(request.user),
     }, status=503 if unavailable and not preview else 200)
     response["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     return response
 
 
-@approved_participant
+@login_required
 @never_cache
 @require_GET
 def lesson(request, key):
+    if is_administrator(request.user):
+        revision, item = get_item(request, key, administrator=True)
+        review = review_for(key, revision)
+        # Administrators can inspect any indexed lesson without changing publication.
+        # Only use the participant reader if the account is eligible for it.
+        if not review or review.status != "published" or not is_participant(request.user):
+            return redirect("learning:review_lesson", key=key)
+        _, scoped = find_lesson(key, request.user.user_registration_table.study_path)
+        if scoped is None:
+            return redirect("learning:review_lesson", key=key)
+    elif not is_participant(request.user):
+        raise PermissionDenied
     revision, item = get_item(request, key)
     review = review_for(key, revision)
     if review and review.status == "blocked":
@@ -198,5 +212,7 @@ def review_lesson(request, key):
                                   "reviewed_by": request.user})
                     audit("lesson_reviewed", actor=request.user, detail=f"{key[:16]}:{review.status}")
                 messages.success(request, "Lesson review saved for this exact source version.")
+                if request.POST.get("next_action") == "open_lesson" and review.status == "published":
+                    return redirect("learning:lesson", key=key)
                 return redirect("learning:reviews")
     return reader_response(request, revision, item, preview=True, review=existing, form=form)
