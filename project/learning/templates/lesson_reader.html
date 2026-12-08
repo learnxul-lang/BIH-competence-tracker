@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="{% static 'learning/reader.css' %}">
 <section class="page-header"><div><p class="muted">{{ lesson.group }}</p><h1>{{ lesson.title }}</h1><p class="muted">Official BIH material · Version {{ revision|slice:":12" }}</p></div>
 <a href="{% if preview %}{% url 'learning:reviews' %}{% else %}{% url 'learning:content_list' %}{% endif %}">Back to {% if preview %}reviews{% else %}library{% endif %}</a></section>
-{% if preview %}<section class="card"><h2>Administrator review preview</h2><p>Only administrators can see unpublished material here. Confirm rights and educational quality before publication. Videos remain external links in this preview.</p><form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Save review</button></form></section>{% endif %}
+{% if not preview and can_review %}<section class="card"><a href="{% url 'learning:review_lesson' lesson.key %}">Manage lesson publication</a></section>{% endif %}{% if preview %}<section class="card"><h2>Administrator review preview</h2><p>Only administrators can see unpublished material here. Confirm rights and educational quality before publication. Videos remain external links in this preview.</p><form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Save review</button> <button class="btn btn-light" type="submit" name="next_action" value="open_lesson">Save and open published lesson</button></form></section>{% endif %}
 <div class="lesson-layout">
 <aside class="card lesson-sidebar" aria-label="Learning pathway">
 <h2>Pathway</h2>
@@ -24,7 +24,7 @@
 <section class="card"><h2>My learning record</h2><p>Private bookmarks, notes and self-reported activity progress. These do not award competence or unlock levels.</p><form method="post" action="{% url 'learning:save_lesson' lesson.key %}">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Save learning record</button></form></section>
 <nav class="card lesson-nav" aria-label="Lesson navigation">{% if previous %}<a href="{% url 'learning:lesson' previous.key %}">← {{ previous.title }}</a>{% endif %}{% if following %}<a href="{% url 'learning:lesson' following.key %}">{{ following.title }} →</a>{% endif %}</nav>
 {% endif %}
-<section class="card"><p class="muted">Source: BIH LEARNING-RESOURCES at {{ revision }}. This page is a reviewed rendering of that version.</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">View original GitHub document</a></section>
+<section class="card"><p class="muted">Source: BIH LEARNING-RESOURCES at {{ revision }}. {% if preview %}This is a private review preview, not a published lesson.{% else %}This page is a reviewed rendering of that version.{% endif %}</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">View original GitHub document</a></section>
 </div></div>
 <script src="{% static 'learning/video.js' %}" defer></script>
 {% endblock %}

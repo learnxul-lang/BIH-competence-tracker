@@ -225,3 +225,52 @@ class LearningCentreTests(TestCase):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.user)
         self.assertEqual(client.post(self.save, {"revision": self.revision, "progress": "in_progress"}).status_code, 403)
+
+
+class DirectAdministratorReviewTests(TestCase):
+    def setUp(self):
+        self.revision, items = load_catalog()
+        self.item = next(row for row in items if "Data Analytics Foundations" in row["title"])
+        self.key = self.item["key"]
+        self.url = reverse("learning:lesson", args=[self.key])
+        self.review_url = reverse("learning:review_lesson", args=[self.key])
+        self.admin = User.objects.create_superuser(username="review-founder")
+        User_Registration_Table.objects.create(user=self.admin, active_status="approved", study_path="DS")
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_admin_opens_pending_lesson_as_review_preview(self, source):
+        self.client.force_login(self.admin)
+        self.assertRedirects(self.client.get(self.url), self.review_url)
+        self.assertContains(self.client.get(self.review_url), "Administrator review preview")
+        self.assertFalse(LessonReview.objects.exists())
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_admin_can_review_across_departments_without_participant_profile(self, source):
+        admin = User.objects.create_superuser(username="review-only")
+        self.client.force_login(admin)
+        self.assertRedirects(self.client.get(self.url), self.review_url)
+
+    def test_participant_does_not_gain_admin_preview(self):
+        learner = User.objects.create_user(username="review-learner")
+        User_Registration_Table.objects.create(user=learner, active_status="approved", study_path="DS")
+        self.client.force_login(learner)
+        self.assertContains(self.client.get(self.url), "Open original GitHub resource")
+        self.assertEqual(self.client.get(self.review_url).status_code, 403)
+        self.assertNotContains(self.client.get(reverse("learning:content_list")), "Review all departments")
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_review_save_and_open_published_lesson(self, source):
+        self.client.force_login(self.admin)
+        payload = {"revision": self.revision, "status": "published",
+                   "rights_basis": "Synthetic license for test", "confirm_rights": "on",
+                   "quality_checked": "on", "next_action": "open_lesson"}
+        self.assertRedirects(self.client.post(self.review_url, payload), self.url)
+        self.assertContains(self.client.get(self.url), "My learning record")
+        self.assertTrue(LessonReview.objects.filter(lesson_key=self.key, status="published").exists())
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_admin_preview_does_not_bypass_publication_review(self, source):
+        self.client.force_login(self.admin)
+        response = self.client.post(self.review_url, {"revision": self.revision, "status": "published", "next_action": "open_lesson"})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(LessonReview.objects.exists())
