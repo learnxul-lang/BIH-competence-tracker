@@ -1,0 +1,201 @@
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.http import Http404, JsonResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.safestring import mark_safe
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from users.access import approved_participant, administrator_required
+from users.services import audit
+from .catalog import available_items, find_lesson
+from .forms import LessonReviewForm, PersonalLessonForm
+from .models import LessonReview, PersonalLesson
+from .reader import render_lesson, VIDEO_ID
+from .source import lesson_markdown, video_metadata, SourceUnavailable
+
+
+def review_for(key, revision):
+    return LessonReview.objects.filter(lesson_key=key, revision=revision).first()
+
+
+def scoped_items(request, *, administrator=False):
+    study_path = None if administrator else request.user.user_registration_table.study_path
+    return available_items(study_path, administrator=administrator)
+
+
+def get_item(request, key, *, administrator=False):
+    study_path = None if administrator else request.user.user_registration_table.study_path
+    revision, item = find_lesson(key, study_path, administrator=administrator)
+    if item is None:
+        raise Http404
+    return revision, item
+
+
+def review_map(revision):
+    return {r.lesson_key: r for r in LessonReview.objects.filter(revision=revision)}
+
+
+def decorate_library(context, user):
+    reviews = review_map(context["revision"])
+    personal = {r.lesson_key: r for r in PersonalLesson.objects.filter(user=user, revision=context["revision"])}
+    for group in context["groups"]:
+        for item in group["items"]:
+            review = reviews.get(item["key"])
+            item["review_status"] = review.status if review else "pending"
+            item["personal"] = personal.get(item["key"])
+    return context
+
+
+def reader_response(request, revision, item, *, preview=False, review=None, form=None):
+    _, items = scoped_items(request, administrator=preview)
+    reviews = review_map(revision)
+    if not preview:
+        items = [r for r in items if reviews.get(r["key"]) and reviews[r["key"]].status == "published"]
+    eligible = {r["path"]: r["key"] for r in items} if not preview else {}
+    related = [r for r in items if r["group"] == item["group"]]
+    position = next((i for i, r in enumerate(related) if r["key"] == item["key"]), None)
+    previous = related[position-1] if position is not None and position > 0 else None
+    following = related[position+1] if position is not None and position + 1 < len(related) else None
+    try:
+        markdown = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+        rendered = render_lesson(markdown, item, revision, eligible)
+        # Only parser-produced structural HTML with escaped code and validated URLs.
+        body = mark_safe(rendered["html"])
+        unavailable = False
+    except SourceUnavailable:
+        rendered = {"videos": [], "headings": []}
+        body, unavailable = "", True
+    personal = None
+    if not preview:
+        personal = PersonalLesson.objects.filter(user=request.user, lesson_key=item["key"], revision=revision).first()
+    if form is None and not preview:
+        form = PersonalLessonForm(instance=personal)
+    response = render(request, "lesson_reader.html", {
+        "lesson": item, "revision": revision, "review": review, "body": body,
+        "videos": rendered["videos"], "headings": rendered["headings"],
+        "unavailable": unavailable, "preview": preview, "related": related,
+        "previous": previous, "following": following, "form": form, "personal": personal,
+        "allow_video": bool(review and review.status == "published" and review.allow_video and not preview),
+        "source_verified": not unavailable,
+    }, status=503 if unavailable and not preview else 200)
+    response["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    return response
+
+
+@approved_participant
+@never_cache
+@require_GET
+def lesson(request, key):
+    revision, item = get_item(request, key)
+    review = review_for(key, revision)
+    if review and review.status == "blocked":
+        raise Http404
+    if not review or review.status != "published":
+        return render(request, "lesson_link_only.html", {"lesson": item, "revision": revision})
+    return reader_response(request, revision, item, review=review)
+
+
+@approved_participant
+@never_cache
+@require_POST
+def save_lesson(request, key):
+    revision, item = get_item(request, key)
+    if request.POST.get("revision") != revision:
+        return JsonResponse({"error": "Lesson version changed. Reload before saving."}, status=409)
+    with transaction.atomic():
+        review = LessonReview.objects.select_for_update().filter(lesson_key=key, revision=revision, status="published").first()
+        if not review:
+            raise PermissionDenied
+        record, _ = PersonalLesson.objects.select_for_update().get_or_create(user=request.user, lesson_key=key, revision=revision)
+        form = PersonalLessonForm(request.POST, instance=record)
+        if form.is_valid():
+            value = form.save(commit=False)
+            value.completed_at = (record.completed_at or timezone.now()) if value.progress == "completed" else None
+            value.save()
+        else:
+            # No empty record or partial write is retained on validation failure.
+            transaction.set_rollback(True)
+            return reader_response(request, revision, item, review=review, form=form)
+    messages.success(request, "Your private learning record was saved.")
+    return redirect("learning:lesson", key=key)
+
+
+@approved_participant
+@never_cache
+@require_GET
+def saved_lessons(request):
+    revision, items = scoped_items(request)
+    by_key = {item["key"]: item for item in items}
+    reviews = review_map(revision)
+    records = PersonalLesson.objects.filter(user=request.user).order_by("-updated_at")
+    rows = [{"record": record, "lesson": by_key.get(record.lesson_key),
+             "current": record.revision == revision and record.lesson_key in by_key and
+                        record.lesson_key in reviews and reviews[record.lesson_key].status == "published"}
+            for record in records[:200]]
+    return render(request, "saved_lessons.html", {"rows": rows, "revision": revision})
+
+
+@approved_participant
+@never_cache
+@require_GET
+def video_info(request, key, video_id):
+    if not VIDEO_ID.fullmatch(video_id):
+        raise Http404
+    revision, item = get_item(request, key)
+    review = review_for(key, revision)
+    if not review or review.status != "published" or not review.allow_video:
+        raise PermissionDenied
+    try:
+        source = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+        videos = render_lesson(source, item, revision, {})["videos"]
+    except SourceUnavailable:
+        return JsonResponse({"available": False}, status=503)
+    if video_id not in {video["id"] for video in videos}:
+        raise Http404
+    data = video_metadata(video_id)
+    # Metadata is a best-effort check, not a guarantee of playback.
+    return JsonResponse({"available": bool(data), **(data or {})})
+
+
+@administrator_required
+@never_cache
+@require_GET
+def reviews(request):
+    revision, items = scoped_items(request, administrator=True)
+    existing = review_map(revision)
+    rows = [{"lesson": item, "review": existing.get(item["key"])} for item in items]
+    return render(request, "lesson_reviews.html", {"rows": rows, "revision": revision})
+
+
+@administrator_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+def review_lesson(request, key):
+    revision, item = get_item(request, key, administrator=True)
+    existing = review_for(key, revision)
+    form = LessonReviewForm(request.POST if request.method == "POST" else None,
+                            instance=existing or LessonReview(lesson_key=key, revision=revision))
+    if request.method == "POST":
+        if request.POST.get("revision") != revision:
+            return JsonResponse({"error": "Lesson version changed. Reload before reviewing."}, status=409)
+        if form.is_valid():
+            data = form.cleaned_data
+            if data["status"] == "published":
+                try:
+                    raw = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+                    render_lesson(raw, item, revision, {})
+                except SourceUnavailable:
+                    form.add_error("status", "Cannot publish while the pinned source is unavailable.")
+            if not form.errors:
+                with transaction.atomic():
+                    review, _ = LessonReview.objects.update_or_create(lesson_key=key, revision=revision,
+                        defaults={"status": data["status"], "rights_basis": data["rights_basis"],
+                                  "quality_checked": data["quality_checked"], "allow_video": data["allow_video"],
+                                  "reviewed_by": request.user})
+                    audit("lesson_reviewed", actor=request.user, detail=f"{key[:16]}:{review.status}")
+                messages.success(request, "Lesson review saved for this exact source version.")
+                return redirect("learning:reviews")
+    return reader_response(request, revision, item, preview=True, review=existing, form=form)

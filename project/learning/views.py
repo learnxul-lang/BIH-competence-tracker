@@ -1,6 +1,7 @@
 from django.http import HttpResponse
 from django.shortcuts import render
 from .catalog import resource_catalog
+from .centre import decorate_library
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from users.access import approved_participant, staff_required
 
@@ -14,7 +15,7 @@ def content_view(request):
     if scope not in {"department", "shared"}:
         scope = "department"
     profile = request.user.user_registration_table
-    return render(request, "resource_library.html", resource_catalog(profile.study_path, request.GET.get("q", ""), scope))
+    return render(request, "resource_library.html", decorate_library(resource_catalog(profile.study_path, request.GET.get("q", ""), scope), request.user))
 
 @approved_participant
 @require_GET

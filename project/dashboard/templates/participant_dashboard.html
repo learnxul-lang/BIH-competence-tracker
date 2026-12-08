@@ -119,10 +119,10 @@
   {% for resource in resources %}
   <div class="content-row">
     <div>
-      <strong><a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a></strong>
+      <strong><a href="{% url 'learning:lesson' resource.key %}">{{ resource.title }}</a></strong>
       <p class="muted">{{ resource.group }}</p>
     </div>
-    <span class="badge badge-info">GitHub</span>
+    <span class="badge badge-info">Lesson</span>
   </div>
   {% empty %}
   <p>No published resources are indexed for your study path yet. <a href="{% url 'learning:content_list' %}?scope=shared">Browse shared foundations</a>.</p>

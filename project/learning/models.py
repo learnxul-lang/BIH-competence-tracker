@@ -1,3 +1,42 @@
+from django.conf import settings
 from django.db import models
 
-# Create your models here.
+
+class LessonReview(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending review"
+        PUBLISHED = "published", "Published in learning centre"
+        LINK_ONLY = "link_only", "Original source link only"
+        BLOCKED = "blocked", "Withheld"
+
+    lesson_key = models.CharField(max_length=64)
+    revision = models.CharField(max_length=40)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    rights_basis = models.TextField(blank=True, max_length=2000)
+    quality_checked = models.BooleanField(default=False)
+    allow_video = models.BooleanField(default=False)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                    on_delete=models.SET_NULL, related_name="lesson_reviews")
+    reviewed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["lesson_key", "revision"], name="unique_lesson_review_version")]
+
+
+class PersonalLesson(models.Model):
+    class Progress(models.TextChoices):
+        NOT_STARTED = "not_started", "Not started"
+        IN_PROGRESS = "in_progress", "In progress"
+        COMPLETED = "completed", "Self-reported complete"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="personal_lessons")
+    lesson_key = models.CharField(max_length=64)
+    revision = models.CharField(max_length=40)
+    bookmarked = models.BooleanField(default=False)
+    notes = models.TextField(blank=True, max_length=4000)
+    progress = models.CharField(max_length=16, choices=Progress.choices, default=Progress.NOT_STARTED)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "lesson_key", "revision"], name="unique_personal_lesson_version")]
