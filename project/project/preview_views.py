@@ -31,5 +31,5 @@ def dashboard(request):
 
 def approval(request):
     return render(request, "pending_approval.html", {"preview": True, "profile": {
-        "full_name": "Demo Participant", "user": {"email": "demo@example.invalid"},
+        "full_name": "Demo Participant", "user": {"email": "demo@example.invalid", "username": "demo@example.invalid"},
         "get_active_status_display": "Pending Approval"}})
