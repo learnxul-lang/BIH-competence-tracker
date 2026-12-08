@@ -48,6 +48,7 @@
     </header>
 
     <main class="container">
+<section class="card" aria-label="Preview notice"><strong>Phase 2 — read-only inspection</strong><p>Fictional accounts only. Sign-in, registration, password reset and account changes are disabled in this preview.</p><p><a href="{% url 'users:workspace' %}">All role workspaces</a> · <a href="{% url 'dashboard:participant' %}">Participant</a> · <a href="{% url 'dashboard:admin_dashboard' %}">Administrator</a> · <a href="{% url 'dashboard:assessor' %}">Assessor</a> · <a href="{% url 'dashboard:accounts' %}">Accounts</a> · <a href="{% url 'dashboard:audit' %}">Audit</a></p><p><a href="{% url 'users:login' %}">Login</a> · <a href="{% url 'users:register' %}">Registration</a> · <a href="{% url 'users:password_reset' %}">Password recovery</a> · <a href="/preview/approval/">Pending approval</a></p></section>
       {% if messages %}
       <div class="messages">
         {% for message in messages %}

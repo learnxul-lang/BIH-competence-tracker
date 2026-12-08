@@ -3,8 +3,8 @@
 <h1>Participant review</h1><section class="card"><h2>{{ profile.full_name }}</h2>
 <p>Email: {{ profile.user.email|default:profile.user.username }}</p><p>Path: {{ profile.study_path }}</p><p>Level: {{ profile.level }}</p><p>Status: {{ profile.get_active_status_display }}</p>
 {% if transitions and profile.user_id != user.pk %}
-<form method="post" action="{% url 'dashboard:approve_participant' profile.pk %}">{% csrf_token %}
+<form method="post" action="{% url 'dashboard:approve_participant' profile.pk %}"><fieldset disabled style="border:0;padding:0;margin:0;min-width:0">{% csrf_token %}
 <label for="status">New status</label><select id="status" name="status">{% for status in transitions %}<option value="{{ status }}">{{ status|capfirst }}</option>{% endfor %}</select>
-<button class="btn btn-primary" type="submit">Update approval status</button></form>
+<button class="btn btn-primary" type="submit">Update approval status</button></fieldset></form>
 {% else %}<p>No available status changes for this account.</p>{% endif %}
 </section><a href="{% url 'dashboard:admin_dashboard' %}">Back to participants</a>{% endblock %}

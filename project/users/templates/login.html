@@ -6,7 +6,7 @@
 
     <p class="muted">Sign in to continue to the BIH Competence Tracker.</p>
 
-    <form method="post">
+    <form method="post"><fieldset disabled style="border:0;padding:0;margin:0;min-width:0">
       {% csrf_token %} {% if form.non_field_errors %}
       <div class="form-errors">{{ form.non_field_errors }}</div>
       {% endif %}
@@ -24,7 +24,7 @@
       </div>
 
       <button type="submit" class="btn btn-primary btn-full">Login</button>
-    </form>
+    </fieldset></form>
 
     <p class="auth-footer">
       <a href="{% url 'users:password_reset' %}">Forgot your password?</a><br>Don't have an account?

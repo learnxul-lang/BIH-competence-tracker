@@ -9,7 +9,7 @@
       administrator approval before access is granted.
     </p>
 
-    <form method="post" action="{% url 'users:register' %}">
+    <form method="post" action="{% url 'users:register' %}"><fieldset disabled style="border:0;padding:0;margin:0;min-width:0">
       {% csrf_token %} {% if form.non_field_errors %}
       <div class="form-errors">{{ form.non_field_errors }}</div>
       {% endif %}
@@ -85,7 +85,7 @@
       <button type="submit" class="btn btn-primary btn-full">
         Create Account
       </button>
-    </form>
+    </fieldset></form>
 
     <p class="auth-footer">
       Already registered?
