@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="{% static 'learning/reader.css' %}">
 <section class="page-header"><div><p class="muted">{{ lesson.group }}</p><h1>{{ lesson.title }}</h1><p class="muted">Official BIH material · Version {{ revision|slice:":12" }}</p></div>
 <a href="{% if preview %}{% url 'learning:reviews' %}{% else %}{% url 'learning:content_list' %}{% endif %}">Back to {% if preview %}reviews{% else %}library{% endif %}</a></section>
-{% if not preview and can_review %}<section class="card"><a href="{% url 'learning:review_lesson' lesson.key %}">Manage lesson publication</a></section>{% endif %}{% if preview %}<section class="card"><h2>Administrator review preview</h2><p>Only administrators can see unpublished material here. Confirm rights and educational quality before publication. Videos remain external links in this preview.</p><form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Save review</button> <button class="btn btn-light" type="submit" name="next_action" value="open_lesson">Save and open published lesson</button></form></section>{% endif %}
+{% if not preview and can_review %}<section class="card"><a href="{% url 'learning:review_lesson' lesson.key %}">Manage lesson publication</a></section>{% endif %}{% if preview %}<section class="card"><h2>Administrator review preview</h2><p>Only administrators can see unpublished material here. Confirm rights and educational quality before publication. You can inspect the original YouTube videos here without publishing them. Participants receive embedded playback only after you enable it in the saved review.</p><form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Save review</button> <button class="btn btn-light" type="submit" name="next_action" value="open_lesson">Save and open published lesson</button></form></section>{% endif %}
 <div class="lesson-layout">
 <aside class="card lesson-sidebar" aria-label="Learning pathway">
 <h2>Pathway</h2>
@@ -13,12 +13,10 @@
 </aside>
 <div class="lesson-main">
 {% if unavailable %}<section class="card"><h2>Source temporarily unavailable</h2><p>The pinned document could not be retrieved or verified. No unverified copy was displayed.</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">Open original GitHub document</a></section>{% else %}
+{% if allow_video %}<p class="muted lesson-video-disclosure">Video thumbnails are loaded from YouTube’s image service. The official player loads only when selected. Third-party videos belong to their original creators; BIH learning records do not track watch time.</p>{% endif %}
 <article class="card lesson-body">{{ body }}</article>
 {% if videos %}<section class="card"><h2>Video resources</h2><p>Third-party videos belong to their original creators. They are optional learning resources, not BIH-owned media. Completion is based on your BIH activities, not views or watch time.</p>
-{% for video in videos %}<article class="lesson-video" data-video-id="{{ video.id }}">
-{% if allow_video %}<div class="lesson-player" aria-label="YouTube video player"><button type="button" class="btn btn-primary load-video" data-metadata-url="{% url 'learning:video_info' lesson.key video.id %}">Load YouTube video</button><p>Loads the official privacy-enhanced player from YouTube only when requested. YouTube may process your data after loading.</p></div><p class="video-status" role="status" aria-live="polite">Creator attribution will appear when the player is loaded.</p>{% endif %}
-<a href="{{ video.url }}" target="_blank" rel="noopener noreferrer">Watch on original YouTube page</a>
-</article>{% endfor %}</section>{% endif %}
+{% for video in videos %}{% include "lesson_video.html" %}{% endfor %}</section>{% endif %}
 {% endif %}
 {% if not preview %}
 <section class="card"><h2>My learning record</h2><p>Private bookmarks, notes and self-reported activity progress. These do not award competence or unlock levels.</p><form method="post" action="{% url 'learning:save_lesson' lesson.key %}">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Save learning record</button></form></section>

@@ -3,6 +3,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.safestring import mark_safe
@@ -61,14 +62,24 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
     position = next((i for i, r in enumerate(related) if r["key"] == item["key"]), None)
     previous = related[position-1] if position is not None and position > 0 else None
     following = related[position+1] if position is not None and position + 1 < len(related) else None
+    # Private administrator previews may inspect videos without publishing the lesson.
+    # Participants still require explicit review approval for embedded playback.
+    allow_video = bool((preview and is_administrator(request.user) and
+                        (not review or review.status != "blocked")) or
+                       (not preview and review and review.status == "published" and review.allow_video))
+    metadata_route = "learning:review_video_info" if preview else "learning:video_info"
+    def card_context(video):
+        return {**video, "metadata_url": reverse(metadata_route, args=[item["key"], video["id"]])}
+    def video_card(video):
+        return render_to_string("lesson_video.html", {"video": card_context(video), "allow_video": allow_video})
     try:
         markdown = lesson_markdown(revision, item["path"], item["sha"], item["size"])
-        rendered = render_lesson(markdown, item, revision, eligible)
+        rendered = render_lesson(markdown, item, revision, eligible, video_card=video_card if allow_video else None)
         # Only parser-produced structural HTML with escaped code and validated URLs.
         body = mark_safe(rendered["html"])
         unavailable = False
     except SourceUnavailable:
-        rendered = {"videos": [], "headings": []}
+        rendered = {"videos": [], "remaining_videos": [], "headings": []}
         body, unavailable = "", True
     personal = None
     if not preview:
@@ -77,13 +88,13 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
         form = PersonalLessonForm(instance=personal)
     response = render(request, "lesson_reader.html", {
         "lesson": item, "revision": revision, "review": review, "body": body,
-        "videos": rendered["videos"], "headings": rendered["headings"],
+        "videos": [card_context(video) for video in rendered["remaining_videos"]], "headings": rendered["headings"],
         "unavailable": unavailable, "preview": preview, "related": related,
         "previous": previous, "following": following, "form": form, "personal": personal,
-        "allow_video": bool(review and review.status == "published" and review.allow_video and not preview),
+        "allow_video": allow_video,
         "source_verified": not unavailable, "can_review": is_administrator(request.user),
     }, status=503 if unavailable and not preview else 200)
-    response["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    response["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     return response
 
 
@@ -163,6 +174,23 @@ def video_info(request, key, video_id):
     review = review_for(key, revision)
     if not review or review.status != "published" or not review.allow_video:
         raise PermissionDenied
+    return _video_info(revision, item, video_id)
+
+
+@administrator_required
+@never_cache
+@require_GET
+def review_video_info(request, key, video_id):
+    if not VIDEO_ID.fullmatch(video_id):
+        raise Http404
+    revision, item = get_item(request, key, administrator=True)
+    review = review_for(key, revision)
+    if review and review.status == "blocked":
+        raise PermissionDenied
+    return _video_info(revision, item, video_id)
+
+
+def _video_info(revision, item, video_id):
     try:
         source = lesson_markdown(revision, item["path"], item["sha"], item["size"])
         videos = render_lesson(source, item, revision, {})["videos"]

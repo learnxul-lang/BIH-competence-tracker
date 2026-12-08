@@ -274,3 +274,52 @@ class DirectAdministratorReviewTests(TestCase):
         response = self.client.post(self.review_url, {"revision": self.revision, "status": "published", "next_action": "open_lesson"})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(LessonReview.objects.exists())
+
+
+class InlineVideoThumbnailTests(LearningCentreTests):
+    def test_cards_follow_source_paragraphs_and_are_deduplicated(self):
+        text = ("# Lesson\n\n[![Video title](https://evil.example/tracker.jpg)]"
+                "(https://youtu.be/qz0aGYrrlhU)\n\nPractice here.\n\n"
+                "[Duplicate](https://www.youtube.com/watch?v=qz0aGYrrlhU)\n\n"
+                "- [Another](https://youtu.be/W6NZfCO5SIk)")
+        result = render_lesson(text, self.item, self.revision, {},
+            video_card=lambda video: '<section class="test-card">' + video["id"] + '</section>')
+        self.assertEqual(result["html"].count('class="test-card"'), 1)
+        self.assertLess(result["html"].index("test-card"), result["html"].index("Practice here."))
+        self.assertEqual(result["videos"][0]["thumbnail"], "https://i.ytimg.com/vi/qz0aGYrrlhU/hqdefault.jpg")
+        self.assertEqual(result["videos"][0]["title"], "Video title")
+        self.assertEqual([v["id"] for v in result["remaining_videos"]], ["W6NZfCO5SIk"])
+        self.assertNotIn("<img", result["html"])
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_thumbnail_visible_but_player_not_loaded_and_disabled_review_respected(self, source):
+        review = self.publish()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'src="https://i.ytimg.com/vi/qz0aGYrrlhU/hqdefault.jpg"')
+        self.assertContains(response, 'referrerpolicy="no-referrer"')
+        self.assertNotContains(response, "<iframe")
+        self.assertIn("img-src 'self' https://i.ytimg.com", response["Content-Security-Policy"])
+        review.allow_video = False
+        review.save()
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'src="https://i.ytimg.com')
+        self.assertNotContains(response, "Load YouTube video")
+
+    @patch("learning.centre.video_metadata", return_value={"creator": "Original creator", "title": "Tutorial"})
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_private_admin_preview_thumbnails_and_metadata_without_publication(self, source, metadata):
+        metadata_url = reverse("learning:review_video_info", args=[self.key, "qz0aGYrrlhU"])
+        self.assertEqual(self.client.get(metadata_url).status_code, 403)
+        self.client.force_login(self.admin)
+        response = self.client.get(self.review_url)
+        self.assertContains(response, 'src="https://i.ytimg.com/vi/qz0aGYrrlhU/hqdefault.jpg"')
+        self.assertContains(response, metadata_url)
+        self.assertNotContains(response, "<iframe")
+        self.assertEqual(self.client.get(metadata_url).json()["creator"], "Original creator")
+        self.assertFalse(LessonReview.objects.exists())
+        self.assertEqual(self.client.get(reverse("learning:review_video_info", args=[self.key, "AAAAAAAAAAA"])).status_code, 404)
+        review = self.publish()
+        review.status = "blocked"
+        review.save()
+        self.assertEqual(self.client.get(metadata_url).status_code, 403)
+        self.assertNotContains(self.client.get(self.review_url), 'src="https://i.ytimg.com')

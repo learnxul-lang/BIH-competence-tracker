@@ -1,0 +1,14 @@
+<section class="lesson-video" data-video-id="{{ video.id }}" aria-label="{{ video.title }}">
+  <h3 class="lesson-video-title">{{ video.title }}</h3>
+  {% if allow_video %}
+  <div class="lesson-player" aria-label="YouTube video player">
+    <button type="button" class="load-video video-thumbnail" data-metadata-url="{{ video.metadata_url }}" aria-label="Load YouTube video: {{ video.title }}">
+      <img src="{{ video.thumbnail }}" alt="" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+      <span class="video-play-icon" aria-hidden="true">▶</span>
+      <span class="video-load-label">Load YouTube video</span>
+    </button>
+  </div>
+  <p class="video-status" role="status" aria-live="polite">Original YouTube video · Creator details appear when loaded.</p>
+  {% endif %}
+  <a href="{{ video.url }}" target="_blank" rel="noopener noreferrer">Watch on original YouTube page</a>
+</section>
