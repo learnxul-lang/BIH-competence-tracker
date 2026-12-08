@@ -1,5 +1,4 @@
-{% extends "base.html" %} {% block title %} Login | BIH Competence Tracker {%
-endblock %} {% block content %}
+{% extends "base.html" %} {% block title %} Login | BIH Competence Tracker {% endblock %} {% block content %}
 
 <section class="auth-section">
   <div class="auth-card">
@@ -8,6 +7,7 @@ endblock %} {% block content %}
     <p class="muted">Sign in to continue to the BIH Competence Tracker.</p>
 
     <form method="post">
+      {% if preview %}<fieldset disabled style="border:0;padding:0;margin:0;min-width:0">{% endif %}
       {% csrf_token %} {% if form.non_field_errors %}
       <div class="form-errors">{{ form.non_field_errors }}</div>
       {% endif %}
@@ -25,6 +25,7 @@ endblock %} {% block content %}
       </div>
 
       <button type="submit" class="btn btn-primary btn-full">Login</button>
+    {% if preview %}</fieldset>{% endif %}
     </form>
 
     <p class="auth-footer">
@@ -35,4 +36,4 @@ endblock %} {% block content %}
   </div>
 </section>
 
-{% endblock %}{% endblock %}
+{% endblock %}

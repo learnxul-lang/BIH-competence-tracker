@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}BIH Competence Tracker | Engineering Preview{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>BIH Competence Tracker</h1>
+  <p class="muted">Engineering foundation · Phase 1</p>
+  <p>Review the existing participant experience and the new account approval foundation.</p>
+  <p><a class="btn btn-primary" href="/preview/dashboard/">View participant dashboard</a>
+  <a class="btn btn-light" href="{% url 'users:register' %}">View registration</a></p>
+  <p>Learning pathways, assessment records and project allocation are planned for later phases. This preview stores no information.</p>
+</section>
+{% endblock %}

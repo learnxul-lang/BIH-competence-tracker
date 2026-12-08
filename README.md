@@ -45,3 +45,6 @@ GitHub Actions runs checks and tests against SQLite and PostgreSQL on pull reque
 The previously tracked SQLite database and hardcoded development secret are removed from the current tree, not Git history. Treat that secret as compromised; rotate it anywhere it was used. Determine privately whether historical database commits contain personal data; if so, restrict exposure and coordinate history remediation and incident response. Back up any local database outside Git before switching branches; existing deployments must migrate their own database and are not automatically transferred to PostgreSQL. The status migration normalizes known historical labels and does not restore old labels on rollback. Do not commit secrets, participant data or database dumps.
 
 See docs/engineering.md for development conventions and limitations.
+
+## Read-only hosting preview
+The separate `project.preview_settings` and `project.preview_urls` modules render the existing UI with fictional data and a dummy database backend. All writes and real account/admin routes are disabled. This is not a production deployment. To run locally: `python project/manage.py runserver --settings=project.preview_settings`. Run the preview checks with `python project/manage.py test project.preview_tests`.

@@ -40,9 +40,9 @@
     <div class="card-header">
       <h2>This Week's Tasks</h2>
 
-      <a href="{% url 'learning:create_task' %}" class="btn btn-primary">
+      {% if not preview %}<a href="{% url 'learning:create_task' %}" class="btn btn-primary">
         Add Task
-      </a>
+      </a>{% endif %}
     </div>
 
     {% if weekly_tasks %}
@@ -113,7 +113,7 @@
   <div class="card-header">
     <h2>Learning Content</h2>
 
-    <a href="{% url 'learning:content_list' %}"> View all </a>
+    {% if not preview %}<a href="{% url 'learning:content_list' %}"> View all </a>{% endif %}
   </div>
 
   {% for topic in topics %}

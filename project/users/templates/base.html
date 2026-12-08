@@ -50,6 +50,13 @@
     </header>
 
     <main class="container">
+      {% if preview %}
+      <section class="card" aria-label="Preview notice">
+        <strong>Read-only engineering preview</strong>
+        <p>No real accounts or data. Registration, sign-in and administration are disabled.</p>
+        <a href="/preview/dashboard/">Sample participant dashboard</a> · <a href="/preview/approval/">Sample approval screen</a>
+      </section>
+      {% endif %}
       {% if messages %}
       <div class="messages">
         {% for message in messages %}
