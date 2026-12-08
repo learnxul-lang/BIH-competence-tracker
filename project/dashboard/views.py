@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
+from learning.catalog import dashboard_resources
 from users.access import approved_participant, administrator_required, assessor_required, superuser_required
 from users.models import AuthAuditEvent, RoleGrant, User_Registration_Table
 from users.services import TRANSITIONS, change_approval, change_role, change_account_active
@@ -15,7 +16,7 @@ User = get_user_model()
 @require_GET
 def participant_view(request):
     profile = User_Registration_Table.objects.get(user=request.user)
-    return render(request, "participant_dashboard.html", {"profile": profile})
+    return render(request, "participant_dashboard.html", {"profile": profile, "resources": dashboard_resources(profile.study_path)})
 
 
 @administrator_required

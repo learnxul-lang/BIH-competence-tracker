@@ -116,22 +116,16 @@
     <a href="{% url 'learning:content_list' %}"> View all </a>
   </div>
 
-  {% for topic in topics %}
-
+  {% for resource in resources %}
   <div class="content-row">
     <div>
-      <strong> {{ topic.title }} </strong>
-
-      <p class="muted">{{ topic.description|truncatewords:15 }}</p>
+      <strong><a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a></strong>
+      <p class="muted">{{ resource.group }}</p>
     </div>
-
-    <span class="badge badge-info"> {{ topic.lab_count }} Labs </span>
+    <span class="badge badge-info">GitHub</span>
   </div>
-
   {% empty %}
-
-  <p>No learning content is available for this level yet.</p>
-
+  <p>No published resources are indexed for your study path yet. <a href="{% url 'learning:content_list' %}?scope=shared">Browse shared foundations</a>.</p>
   {% endfor %}
 </section>
 

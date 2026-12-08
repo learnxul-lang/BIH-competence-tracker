@@ -1,0 +1,9 @@
+# BIH learning resource library
+
+Canonical source: https://github.com/Beacon-Innovation-Hub/LEARNING-RESOURCES
+
+The tracker stores only a versioned catalog of Markdown paths and file sizes, not copies of the lessons. Learners open the original GitHub-rendered documents at the indexed commit. This preserves source attribution, rich Markdown and link behavior, avoids rendering arbitrary external HTML, and requires no GitHub token or live GitHub API call during site requests. The library is available only to approved participants; the underlying source repository is public and the tracker cannot restrict direct public GitHub access.
+
+Department mappings use existing registration study-path codes. Full-stack combines frontend and backend; data engineering includes its own folder, shared Python for Data and SQL; common computer science, career and collaboration resources appear in the shared tab. One-byte or empty Markdown files are classified as placeholder drafts, not active lessons. No inferred competence level, progress tracking, completion credit or unlocking is assigned from repository filenames. Some resources may be incomplete despite nonempty content; curatorial review remains necessary. Research has no dedicated directory in the indexed source. Non-Markdown files are excluded.
+
+Refresh procedure: from the tracker repo, run python project/manage.py refresh_resource_catalog, review the JSON diff and update mappings if new directories appear, then commit through a pull request. The explicit refresh resolves the current main SHA, rejects truncated responses, and writes the index atomically. Links remain pinned until refreshed; this intentionally prevents unreviewed curriculum changes from appearing automatically. The source repository is never modified. No database migration required.
