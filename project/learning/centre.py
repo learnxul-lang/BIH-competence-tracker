@@ -118,7 +118,8 @@ def save_lesson(request, key):
         else:
             # No empty record or partial write is retained on validation failure.
             transaction.set_rollback(True)
-            return reader_response(request, revision, item, review=review, form=form)
+    if form.errors:
+        return reader_response(request, revision, item, review=review, form=form)
     messages.success(request, "Your private learning record was saved.")
     return redirect("learning:lesson", key=key)
 

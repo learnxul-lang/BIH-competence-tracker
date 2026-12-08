@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}My learning records | BIH{% endblock %}{% block content %}
+<section class="page-header"><div><h1>My saved lessons</h1><p>Private bookmarks, learning notes and activity records (latest 200).</p></div><a href="{% url 'learning:content_list' %}">Learning library</a></section>
+{% for row in rows %}<section class="card"><h2>{% if row.lesson %}{{ row.lesson.title }}{% else %}Archived learning record{% endif %}</h2><p>{{ row.record.get_progress_display }}{% if row.record.bookmarked %} · Bookmarked{% endif %} · Version {{ row.record.revision|slice:":12" }}</p>
+{% if row.record.notes %}<p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ row.record.notes }}</p>{% endif %}
+{% if row.current %}<a href="{% url 'learning:lesson' row.lesson.key %}">Continue lesson</a>{% else %}<p class="muted">Older or no longer published version. Your record is retained, without automatically transferring completion to a new version.</p>{% endif %}</section>
+{% empty %}<section class="card"><p>No saved learning records yet.</p></section>{% endfor %}{% endblock %}

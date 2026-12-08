@@ -75,3 +75,153 @@ class ResourceLibraryTests(TestCase):
         response = self.client.get(self.url, {"scope": "all"})
         self.assertContains(response, "No matching resources")
         self.assertNotContains(response, "JavaScript Foundations")
+
+
+from unittest.mock import patch
+from django.test import SimpleTestCase, Client
+from .reader import render_lesson, youtube_id
+from .source import lesson_markdown, SourceUnavailable
+from .models import LessonReview, PersonalLesson
+from users.models import RoleGrant
+import hashlib
+
+
+SAMPLE = """# HTML Foundations
+
+## Learning Objectives
+- Learn structure
+
+## Practice
+Write a page.
+
+[Video](https://youtu.be/qz0aGYrrlhU)
+[Duplicate](https://www.youtube.com/watch?v=qz0aGYrrlhU)
+
+```python
+print("<script>")
+```
+"""
+
+
+class NativeReaderSecurityTests(SimpleTestCase):
+    def setUp(self):
+        self.revision, items = load_catalog()
+        self.item = next(row for row in items if "HTML Foundations" in row["title"])
+
+    def test_raw_html_and_unsafe_links_never_execute(self):
+        result = render_lesson(SAMPLE + '\n<script>alert(1)</script>\n[bad](javascript:alert(1))\n![tracker](https://evil.example/pixel)', self.item, self.revision, {})
+        self.assertNotIn("<script>", result["html"])
+        self.assertNotIn('href="javascript:', result["html"])
+        self.assertNotIn("<img", result["html"])
+        self.assertEqual(len(result["videos"]), 1)
+        self.assertEqual(result["videos"][0]["id"], "qz0aGYrrlhU")
+        self.assertTrue(any(h["kind"] == "practice" for h in result["headings"]))
+        self.assertIn("<pre>", result["html"])
+
+    def test_video_host_and_id_are_strict(self):
+        for url in ("https://youtube.com.evil.example/watch?v=qz0aGYrrlhU", "https://youtube.com@evil.example/watch?v=qz0aGYrrlhU", "https://youtu.be/../../x", "https://youtu.be/short", "http://youtu.be/qz0aGYrrlhU"):
+            self.assertIsNone(youtube_id(url))
+        self.assertEqual(youtube_id("https://youtu.be/qz0aGYrrlhU"), "qz0aGYrrlhU")
+
+    def test_blob_hash_mismatch_fails_closed(self):
+        data = b"# sample"
+        sha = hashlib.sha1(f"blob {len(data)}\\0".encode().replace(b"\\0", b"\x00") + data, usedforsecurity=False).hexdigest()
+        lesson_markdown.cache_clear()
+        with patch("learning.source._read", return_value=data):
+            self.assertEqual(lesson_markdown(self.revision, self.item["path"], sha, len(data)), "# sample")
+            with self.assertRaises(SourceUnavailable):
+                lesson_markdown(self.revision, self.item["path"], "0"*40, len(data))
+        lesson_markdown.cache_clear()
+
+
+class LearningCentreTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="learner-native")
+        User_Registration_Table.objects.create(user=self.user, active_status="approved", study_path="FRT_DEV")
+        self.admin = User.objects.create_superuser(username="content-admin")
+        self.revision, items = load_catalog()
+        self.item = next(row for row in items if "HTML Foundations" in row["title"])
+        self.key = self.item["key"]
+        self.url = reverse("learning:lesson", args=[self.key])
+        self.save = reverse("learning:save_lesson", args=[self.key])
+        self.review_url = reverse("learning:review_lesson", args=[self.key])
+        self.client.force_login(self.user)
+
+    def publish(self, video=True):
+        return LessonReview.objects.create(lesson_key=self.key, revision=self.revision, status="published",
+            rights_basis="Synthetic test license", quality_checked=True, allow_video=video, reviewed_by=self.admin)
+
+    def test_pending_lesson_is_source_only_and_blocked_is_404(self):
+        self.assertContains(self.client.get(self.url), "Open original GitHub resource")
+        self.assertEqual(self.client.get(self.review_url).status_code, 403)
+        review = self.publish()
+        review.status = "blocked"
+        review.save()
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_published_reader_renders_and_does_not_preload_player(self, source):
+        self.publish()
+        response = self.client.get(self.url)
+        self.assertContains(response, "Learning Objectives")
+        self.assertContains(response, "Load YouTube video")
+        self.assertNotContains(response, "<iframe")
+        self.assertIn("frame-src https://www.youtube-nocookie.com", response["Content-Security-Policy"])
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_rights_and_quality_required_and_audited_review(self, source):
+        self.client.force_login(self.admin)
+        data = {"revision": self.revision, "status": "published"}
+        self.assertEqual(self.client.post(self.review_url, data).status_code, 200)
+        self.assertFalse(LessonReview.objects.exists())
+        data.update(rights_basis="Permission documented", confirm_rights="on", quality_checked="on", allow_video="on", confirm_video="on")
+        self.assertRedirects(self.client.post(self.review_url, data), reverse("learning:reviews"))
+        self.assertEqual(LessonReview.objects.get().reviewed_by, self.admin)
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_progress_requires_bih_activity_confirmation_and_notes_are_private(self, source):
+        self.publish()
+        data = {"revision": self.revision, "progress": "completed", "notes": "<script>private</script>", "bookmarked": "on"}
+        self.assertEqual(self.client.post(self.save, data).status_code, 200)
+        self.assertFalse(PersonalLesson.objects.exists())
+        data["activity_confirmed"] = "on"
+        self.assertRedirects(self.client.post(self.save, data), self.url)
+        record = PersonalLesson.objects.get()
+        self.assertEqual(record.user, self.user)
+        self.assertTrue(record.bookmarked)
+        self.assertIsNotNone(record.completed_at)
+        self.assertContains(self.client.get(reverse("learning:saved_lessons")), "&lt;script&gt;private&lt;/script&gt;")
+        other = User.objects.create_user(username="other-native")
+        User_Registration_Table.objects.create(user=other, active_status="approved", study_path="FRT_DEV")
+        self.client.force_login(other)
+        self.assertNotContains(self.client.get(reverse("learning:saved_lessons")), "private")
+
+    def test_old_version_and_cross_department_write_rejected(self):
+        self.publish()
+        self.assertEqual(self.client.post(self.save, {"revision": "0"*40}).status_code, 409)
+        profile = self.user.user_registration_table
+        profile.study_path = "CLOUD"
+        profile.save(update_fields=["study_path"])
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+        self.assertEqual(self.client.post(self.save, {"revision": self.revision}).status_code, 404)
+
+    @patch("learning.centre.video_metadata", return_value={"creator": "Original creator", "title": "Tutorial"})
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_video_endpoint_requires_review_and_membership_in_lesson(self, source, metadata):
+        video_url = reverse("learning:video_info", args=[self.key, "qz0aGYrrlhU"])
+        self.assertEqual(self.client.get(video_url).status_code, 403)
+        self.publish()
+        self.assertEqual(self.client.get(video_url).json()["creator"], "Original creator")
+        unknown = reverse("learning:video_info", args=[self.key, "AAAAAAAAAAA"])
+        self.assertEqual(self.client.get(unknown).status_code, 404)
+
+    @patch("learning.centre.lesson_markdown", side_effect=SourceUnavailable)
+    def test_source_failure_has_fallback(self, source):
+        self.publish()
+        self.assertContains(self.client.get(self.url), "Source temporarily unavailable", status_code=503)
+
+    def test_save_requires_csrf(self):
+        self.publish()
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.post(self.save, {"revision": self.revision, "progress": "in_progress"}).status_code, 403)
