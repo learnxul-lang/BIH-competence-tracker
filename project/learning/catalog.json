@@ -4,399 +4,498 @@
   "entries": [
     {
       "path": "0-Fields in Computer Sciences/README.md",
-      "size": 18892
+      "size": 18892,
+      "sha": "bfa0a30cc95cdebc0d4d2cd6dfbc1e32df74952d"
     },
     {
       "path": "CAREER DEVELOPMENT/github-portfolio.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CAREER DEVELOPMENT/linkedin.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CLOUD & DEVOPS/README.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/1. Computer Science Basics.md",
-      "size": 11745
+      "size": 11745,
+      "sha": "ca9166129b16b481d919453c416940e21ddcbf5c"
     },
     {
       "path": "CYBERSECURITY/2. Cyber Security Foundation.md",
-      "size": 12480
+      "size": 12480,
+      "sha": "4d2f80d5f37b799df346b337f700b75bcf7df7c5"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/AI Security/1. AI Security.md",
-      "size": 18787
+      "size": 18787,
+      "sha": "71c401daa0808e9363c75bdc2f8bf2444d38037f"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/AI Security/2. AI Security Level 1.md",
-      "size": 14010
+      "size": 14010,
+      "sha": "1d040fba8bd105aa537f16d037d6d85c17163a19"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/1. Junior Penetration Tester.md",
-      "size": 3901
+      "size": 3901,
+      "sha": "a652dcbeafbb116c88c9a3c2f1a6be39575aff48"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/2. Junior Penetration Tester (PTI).md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/3. Web Application Pentesting.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/4. Web App Pentester Level 1.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/5. Web Application Red Teaming.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/6. Red Teaming.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/Readme.md",
-      "size": 5957
+      "size": 5957,
+      "sha": "57af3f73f56f645fa1620c5f0040538e97a738e5"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/1. SOC Level 1.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/2. Security Analyst Level 1.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/3. SOC Level 2.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/4. Security Analyst Level 2.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/5. Advanced Endpoint Investigations.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/6. Defending Azure.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Engineer/1. Security Engineer.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Engineer/2. DevSecOps.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Engineer/3. Defending ANS.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "CYBERSECURITY/README.md",
-      "size": 15788
+      "size": 15788,
+      "sha": "fc670afce877e63e8b11b50468392c5a08017286"
     },
     {
       "path": "DATA SCIENCE/Data Analyst/Level 1 - Data Analytics Foundations.md",
-      "size": 8070
+      "size": 8070,
+      "sha": "206a2600b976d2eabe7ecbe901c40f343de3534b"
     },
     {
       "path": "DATA SCIENCE/Data Analyst/Level 2 — SQL & Statistical Analysis.md",
-      "size": 7112
+      "size": 7112,
+      "sha": "c347a5b91285aebdb29ebb46a580395b1be175cf"
     },
     {
       "path": "DATA SCIENCE/Data Analyst/Level 3 — Business Intelligence.md",
-      "size": 3983
+      "size": 3983,
+      "sha": "45336f3904eb123a02bfad14e2e37b102514f08a"
     },
     {
       "path": "DATA SCIENCE/Data Analyst/Level 4 — Business Analytics & Communication.md",
-      "size": 4546
+      "size": 4546,
+      "sha": "eb6c483a879ba3f04af1cedaa7a10f0a030f99c7"
     },
     {
       "path": "DATA SCIENCE/Data Analyst/Level 5 — Junior Data Analyst Readiness.md",
-      "size": 6901
+      "size": 6901,
+      "sha": "6e637a3a0d177b0b50fef86b91161fa6e66376e0"
     },
     {
       "path": "DATA SCIENCE/Data Analyst/README.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "DATA SCIENCE/Data Engineer/README.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "DATA SCIENCE/Data Scientist/Challenges/CHALLENGE1.md",
-      "size": 3420
+      "size": 3420,
+      "sha": "6360ccadc1de5485222735cae01e34d0615a8f8d"
     },
     {
       "path": "DATA SCIENCE/Data Scientist/Challenges/CHALLENGE2.md",
-      "size": 1646
+      "size": 1646,
+      "sha": "667fa74dd2a05114870f6dff61d95622e3a232fa"
     },
     {
       "path": "DATA SCIENCE/Data Scientist/Challenges/CHALLENGE3.md",
-      "size": 2035
+      "size": 2035,
+      "sha": "d89aab95e9c1d40a6671cfbf0da75329739a60dd"
     },
     {
       "path": "DATA SCIENCE/Data Scientist/Challenges/CHALLENGE4.md",
-      "size": 12479
+      "size": 12479,
+      "sha": "d960291fd78b9f10da469027a26a18961cf90e34"
     },
     {
       "path": "DATA SCIENCE/Data Scientist/Challenges/CHALLENGE5.md",
-      "size": 19743
+      "size": 19743,
+      "sha": "3e4825ac27a3bb604072adc52725ba15568b8741"
     },
     {
       "path": "DATA SCIENCE/Data Scientist/Level 1 - Foundations.md",
-      "size": 6154
+      "size": 6154,
+      "sha": "bbc84d8838357dee1a19ea5ac527eaafc25bbae5"
     },
     {
       "path": "DATA SCIENCE/Data Scientist/Level 2 - Statistics and EDA.md",
-      "size": 5768
+      "size": 5768,
+      "sha": "69446ccdd764d05f4e29c051d66659aa10b0c109"
     },
     {
       "path": "DATA SCIENCE/Data Scientist/Level 3 - Machine Learning.md",
-      "size": 6877
+      "size": 6877,
+      "sha": "e90c3488164cc2bba88795e3d056aec0aa859a01"
     },
     {
       "path": "DATA SCIENCE/Data Scientist/Level 4 - Advanced Machine Learning.md",
-      "size": 15351
+      "size": 15351,
+      "sha": "3f5c1b606783efdd0f50061bb39f9beb2731b915"
     },
     {
       "path": "DATA SCIENCE/Data Scientist/Level 5 - Deep Learning & AI.md",
-      "size": 5557
+      "size": 5557,
+      "sha": "c6e72e84a8cb5a5f63093291ebf85c58ed5a4c8c"
     },
     {
       "path": "DATA SCIENCE/Data Scientist/README.md",
-      "size": 1938
+      "size": 1938,
+      "sha": "90f06a51257a926b6616fb5822ab06f5014e02ab"
     },
     {
       "path": "DATA SCIENCE/Python For Data.md",
-      "size": 18016
+      "size": 18016,
+      "sha": "1c3ee6fcc53804be3a42756f424ca46ab81823c8"
     },
     {
       "path": "DATA SCIENCE/README.md",
-      "size": 18310
+      "size": 18310,
+      "sha": "42a567173103578d3d5cba6e60ed44cd4d42fa73"
     },
     {
       "path": "DATA SCIENCE/SQL/MYSQL.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "DATA SCIENCE/SQL/OracleDB.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "DATA SCIENCE/SQL/PostGreeSQL.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "GitHub & Collaboration/README.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "NETWORKS/README.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "README.md",
-      "size": 173
+      "size": 173,
+      "sha": "a2bef25e98b4cadaebe1341139a02ebaec5879ec"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/01-csharp-fundamentals/README.md",
-      "size": 5433
+      "size": 5433,
+      "sha": "ea6e7ba317fc42346e8f1d166db48f05edef3c07"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/02-aspnet-core-mvc/README.md",
-      "size": 707
+      "size": 707,
+      "sha": "732569c7aa975993ec20971efc75359b83252f7f"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/03-entity-framework-6/README.md",
-      "size": 1172
+      "size": 1172,
+      "sha": "e57126ccbbdeee2e2e729205887d394ecf67e243"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/04-aspnet-core-web-api/README.md",
-      "size": 1336
+      "size": 1336,
+      "sha": "9cf9cd9cb5d035b987cf3f1f7681790d2dc472a2"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/05-jwt-authentication-and-authorization/README.md",
-      "size": 1040
+      "size": 1040,
+      "sha": "70b88a1e0a3ecfb1a67d73be103aee7607d2632d"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/06-clean-architecture/README.md",
-      "size": 1267
+      "size": 1267,
+      "sha": "73cc1c1a5efb56c26a10f801684964e0d50675e7"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/07-unit-testing/README.md",
-      "size": 1063
+      "size": 1063,
+      "sha": "7a743f3b90e770e1284d0e69d8005fa4b6f25149"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/08-docker-and-containerization/README.md",
-      "size": 1150
+      "size": 1150,
+      "sha": "faba675750540a8860dce6fdf29e1f4e56c5953d"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/09-ci-cd-and-azure-devops/README.md",
-      "size": 1239
+      "size": 1239,
+      "sha": "9ae8aa07c0dfdbdacd62e8d6d050cad22d9b8dce"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/C++/README.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/PRE-BACKEND.md",
-      "size": 8693
+      "size": 8693,
+      "sha": "4891165fc3af0e3c39acfed0815a3fe8d35af977"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/Level 1 — Web & Python Backend Foundations.md",
-      "size": 13661
+      "size": 13661,
+      "sha": "6275747968327917c35a3e840ab1fd5722fea368"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/Level 2 — Django Web Development.md",
-      "size": 6057
+      "size": 6057,
+      "sha": "4d59802dfea0e70ab76ce4695d65437471b70db6"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/Level 3 — PostgreSQL & REST API Development.md",
-      "size": 6226
+      "size": 6226,
+      "sha": "fe18013150705a632fa4a1a1a8ad8d86544a42b2"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/Level 4 — Authentication, Security & Testing.md",
-      "size": 7064
+      "size": 7064,
+      "sha": "c9fabff1ec28850a1f84f04c21f3bd07ccd4cdfc"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/Level 5 — Production Backend Engineering.md",
-      "size": 9220
+      "size": 9220,
+      "sha": "a1e52bbbfc309f90aadbe29159d3a6bbf049062d"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/README.md",
-      "size": 13112
+      "size": 13112,
+      "sha": "d00f6cf52fb82a904d9f5a0a5364b49cdb7c6aef"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/python for backend development.md",
-      "size": 22059
+      "size": 22059,
+      "sha": "c3f6fefdc6c4cd7c4cec4ed32cbc52359cca075d"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/FrameWorks/Angular.md",
-      "size": 20368
+      "size": 20368,
+      "sha": "7467232bd781102f257115e600c815654149b98e"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/FrameWorks/README.md",
-      "size": 10545
+      "size": 10545,
+      "sha": "d525cb2a5d052b0f53bee4ef9e939d58e083c36b"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/FrameWorks/React.md",
-      "size": 21562
+      "size": 21562,
+      "sha": "acc39c2226f4446c1722d7f4bc3035a3c00b099e"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/FrameWorks/Svelte.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/FrameWorks/Vue.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 1 - JavaScript Foundations.md",
-      "size": 3144
+      "size": 3144,
+      "sha": "90bc19a1273e565693fe12314ec53132a402ef33"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 2 — Programming Logic & Data.md",
-      "size": 3398
+      "size": 3398,
+      "sha": "f59f58c85efb3800e540e16d8691fba8890a4ac5"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 3 — DOM & Browser JavaScript.md",
-      "size": 2765
+      "size": 2765,
+      "sha": "e4149f85068ece31cdd796d78822d775e7454b68"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 4 — Modern JavaScript (ES6+).md",
-      "size": 2421
+      "size": 2421,
+      "sha": "743251020696f55385642d1c1cb62e7f618ef169"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 5 — Asynchronous JavaScript & APIs.md",
-      "size": 3096
+      "size": 3096,
+      "sha": "87450deb1150fa6a43589072372e5802392344c0"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 6 — Advanced JavaScript.md",
-      "size": 2710
+      "size": 2710,
+      "sha": "1b454ed5047a3f3a8f6ba9cce660bcb6dfd2aab8"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 7 — Professional JavaScript.md",
-      "size": 2780
+      "size": 2780,
+      "sha": "5afbf695320db69bdc0c0dc1df7a8fccc1211de4"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 8 — Real-World JavaScript Projects.md",
-      "size": 2673
+      "size": 2673,
+      "sha": "510261cc338e544ccc60651ad3566049e66a9d05"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/README.md",
-      "size": 1379
+      "size": 1379,
+      "sha": "95a59c05950cb8ca6632cb071c9a5447780c1df9"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/README.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/css/Level 1 - CSS Foundations.md",
-      "size": 2489
+      "size": 2489,
+      "sha": "77b56ef43c3f64673d8254d50364c9c91bb620b5"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/css/Level 2 - Layouts & Responsive Design.md",
-      "size": 2460
+      "size": 2460,
+      "sha": "3c581164ff99a8cfb2e4f13b980181f8be816748"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/css/Level 3 - Interface Engineering.md",
-      "size": 2060
+      "size": 2060,
+      "sha": "47ef19c423b88e8f5546c60f2341cedbdaa98c6a"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/css/Level 4 - Advanced & Professional CSS.md",
-      "size": 2449
+      "size": 2449,
+      "sha": "5f0eff9172cdca859d06d651db1d3e1e371f2054"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/css/Level 5 - Junior Frontend CSS Readiness.md",
-      "size": 3287
+      "size": 3287,
+      "sha": "a303bb12022ff5b8cd53e329e46827cc4aa8fdd9"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Final HTML Practice Project.md",
-      "size": 3936
+      "size": 3936,
+      "sha": "4b1332f7a608b3aa12dadd042444e4f6e1c1543f"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 1 — HTML Foundations.md",
-      "size": 1930
+      "size": 1930,
+      "sha": "bfadf96c51503f10ec8a83803f04956e92bba565"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 2 — Semantic HTML.md",
-      "size": 2376
+      "size": 2376,
+      "sha": "808ffaab5306e7ffb0d800409cea14fb9b35f22b"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 3 — Forms & Data Collection.md",
-      "size": 2346
+      "size": 2346,
+      "sha": "95871d33ce2f2f7efe447cf644a64d858128fcbe"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 4 — HTML Accessibility.md",
-      "size": 2564
+      "size": 2564,
+      "sha": "630718af8c430905b6c15dfa58d581d3b08fe68b"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 5 — HTML for SEO.md",
-      "size": 2464
+      "size": 2464,
+      "sha": "e2d65fad4ad4286e4ddd4810fa21c6afd68ed0ca"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 6 — Professional HTML.md",
-      "size": 2874
+      "size": 2874,
+      "sha": "54c34b518e1c82bb31c03f6ca7ad41d3ca6bf31b"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/README.md",
-      "size": 1728
+      "size": 1728,
+      "sha": "8eabae9d18d5733dc0be937070b0ede561e99320"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/README.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     },
     {
       "path": "SOFTWARE DEVELOPMENT/SOFTWARE ENGINEERING/README.md",
-      "size": 1
+      "size": 1,
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
     }
   ]
 }

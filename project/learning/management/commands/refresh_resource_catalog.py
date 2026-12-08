@@ -30,11 +30,11 @@ class Command(BaseCommand):
             tree = get_json(f"/git/trees/{revision}?recursive=1")
             if tree.get("truncated"):
                 raise ValueError("Incomplete source tree")
-            entries = [{"path": row["path"], "size": row["size"]} for row in tree["tree"]
+            entries = [{"path": row["path"], "size": row["size"], "sha": row["sha"]} for row in tree["tree"]
                        if row["type"] == "blob" and valid_path(row["path"])]
             if not entries or len({row["path"] for row in entries}) != len(entries):
                 raise ValueError("Empty or duplicate catalog")
-            if any(not isinstance(row["size"], int) or row["size"] < 0 for row in entries):
+            if any(not isinstance(row["size"], int) or row["size"] < 0 or not re.fullmatch(r"[0-9a-f]{40}", row["sha"]) for row in entries):
                 raise ValueError("Invalid file metadata")
             target = Path(__file__).resolve().parents[2] / "catalog.json"
             temporary = target.with_suffix(".tmp")
