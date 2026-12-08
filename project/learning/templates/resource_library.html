@@ -11,7 +11,7 @@
   <div class="stat-card"><span class="stat-label">Shared resources</span><strong>{{ shared_available }}</strong></div>
 </section>
 <section class="card">
-  <nav aria-label="Learning resource categories">
+  <nav aria-label="Learning resource categories"><a class="btn btn-light" href="{% url 'learning:saved_lessons' %}">My saved lessons</a>
     <a class="btn {% if scope == 'department' %}btn-primary{% else %}btn-light{% endif %}" href="?scope=department" {% if scope == 'department' %}aria-current="page"{% endif %}>My study path</a>
     <a class="btn {% if scope == 'shared' %}btn-primary{% else %}btn-light{% endif %}" href="?scope=shared" {% if scope == 'shared' %}aria-current="page"{% endif %}>Shared foundations</a>
   </nav>
@@ -21,7 +21,7 @@
     <button class="btn btn-primary">Search</button> <a href="?scope={{ scope }}">Clear</a>
   </form>
   <p aria-live="polite">{{ available_count }} available · {{ draft_count }} placeholder drafts</p>
-  <p class="muted">Resources open in GitHub. The indexed version is {{ revision|slice:":12" }}; source updates require a catalog refresh. Resource availability does not imply competence or level completion.</p>
+  <p class="muted">Reviewed lessons open in the learning centre; unreviewed materials remain source links. The indexed version is {{ revision|slice:":12" }}; source updates require a catalog refresh. Resource availability does not imply competence or level completion.</p>
 </section>
 {% for group in groups %}
 <section class="card">
@@ -30,7 +30,10 @@
   <article class="content-row">
     <div><h3>{{ resource.title }}</h3><p class="muted">{{ resource.path }}</p></div>
     {% if resource.available %}
-    <a class="btn btn-primary" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">Open resource <span class="muted">(GitHub)</span></a>
+    {% if resource.review_status == 'blocked' %}<span class="badge badge-warning">Withheld</span>
+    {% else %}<a class="btn btn-primary" href="{% url 'learning:lesson' resource.key %}">{% if resource.review_status == 'published' %}Start lesson{% else %}View resource{% endif %}</a>
+    {% if resource.review_status != 'published' %}<a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">Original GitHub resource</a>{% endif %}
+    {% if resource.personal %}<span class="muted">{{ resource.personal.get_progress_display }}{% if resource.personal.bookmarked %} · Bookmarked{% endif %}</span>{% endif %}{% endif %}
     {% else %}<span class="badge badge-warning">In development</span>{% endif %}
   </article>
   {% endfor %}

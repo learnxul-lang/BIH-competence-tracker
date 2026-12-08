@@ -1,9 +1,6 @@
-"""Read-only catalog of the canonical BIH learning repository.
-
-No remote HTML or Markdown is executed or rendered by Django. All links are
-constructed from a fixed repository and an explicitly indexed commit.
-"""
+"""Version-pinned catalog of the canonical BIH learning repository."""
 import json
+import hashlib
 import re
 from collections import defaultdict
 from functools import lru_cache
@@ -54,8 +51,8 @@ def load_catalog():
     items = []
     seen = set()
     for entry in raw["entries"]:
-        path, size = entry["path"], entry["size"]
-        if not valid_path(path) or path in seen or not isinstance(size, int) or size < 0:
+        path, size, sha = entry["path"], entry["size"], entry["sha"]
+        if not valid_path(path) or path in seen or not isinstance(size, int) or size < 0 or not re.fullmatch(r"[0-9a-f]{40}", sha):
             raise ValueError("Invalid resource catalog entry")
         seen.add(path)
         p = PurePosixPath(path)
@@ -64,7 +61,8 @@ def load_catalog():
         title = p.stem if p.stem.casefold() != "readme" else p.parent.name + " — Overview"
         group = " / ".join(p.parts[:-1])
         items.append({
-            "path": path, "title": title, "group": group,
+            "path": path, "title": title, "group": group, "sha": sha, "size": size,
+            "key": hashlib.sha256(path.encode("utf-8")).hexdigest(),
             "available": size > 1,
             "url": f"{ROOT}/blob/{raw['revision']}/{quote(path, safe='/')}",
             "shared": path.startswith(SHARED),
@@ -99,3 +97,14 @@ def resource_catalog(study_path, query="", scope="department"):
 def dashboard_resources(study_path):
     return [item for group in resource_catalog(study_path)["groups"]
             for item in group["items"] if item["available"]][:5]
+
+
+def available_items(study_path=None, *, administrator=False):
+    revision, items = load_catalog()
+    return revision, [item for item in items if item["available"] and
+                      (administrator or item["shared"] or item["path"].startswith(PATHS.get(study_path, ())))]
+
+
+def find_lesson(key, study_path=None, *, administrator=False):
+    revision, items = available_items(study_path, administrator=administrator)
+    return revision, next((item for item in items if item["key"] == key), None)

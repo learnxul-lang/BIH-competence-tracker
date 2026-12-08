@@ -17,7 +17,7 @@ class Command(BaseCommand):
         if not settings.PRODUCTION or not settings.USE_DIRECT or connection.vendor != "postgresql":
             raise CommandError("Requires production configuration and a direct PostgreSQL connection.")
         tables = set(connection.introspection.table_names())
-        allowed_prefixes = ("auth_", "django_", "users_")
+        allowed_prefixes = ("auth_", "django_", "users_", "learning_")
         if any(not name.startswith(allowed_prefixes) for name in tables):
             raise CommandError("Unexpected tables found; refusing to migrate a non-dedicated database.")
         if tables and "django_migrations" not in tables:
@@ -26,7 +26,7 @@ class Command(BaseCommand):
             with connection.cursor() as cursor:
                 cursor.execute("SELECT DISTINCT app FROM django_migrations")
                 apps = {row[0] for row in cursor.fetchall()}
-            if not apps.issubset({"admin", "auth", "contenttypes", "sessions", "users"}):
+            if not apps.issubset({"admin", "auth", "contenttypes", "sessions", "users", "learning"}):
                 raise CommandError("Unrecognized migration history; refusing migration.")
         call_command("migrate", interactive=False, verbosity=1)
         call_command("migrate", check_unapplied=True, verbosity=0)
