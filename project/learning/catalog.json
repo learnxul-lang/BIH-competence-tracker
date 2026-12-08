@@ -1,0 +1,402 @@
+{
+  "repository": "Beacon-Innovation-Hub/LEARNING-RESOURCES",
+  "revision": "cd5a5fadd052134013d895856ee95777527c4a48",
+  "entries": [
+    {
+      "path": "0-Fields in Computer Sciences/README.md",
+      "size": 18892
+    },
+    {
+      "path": "CAREER DEVELOPMENT/github-portfolio.md",
+      "size": 1
+    },
+    {
+      "path": "CAREER DEVELOPMENT/linkedin.md",
+      "size": 1
+    },
+    {
+      "path": "CLOUD & DEVOPS/README.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/1. Computer Science Basics.md",
+      "size": 11745
+    },
+    {
+      "path": "CYBERSECURITY/2. Cyber Security Foundation.md",
+      "size": 12480
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/AI Security/1. AI Security.md",
+      "size": 18787
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/AI Security/2. AI Security Level 1.md",
+      "size": 14010
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/1. Junior Penetration Tester.md",
+      "size": 3901
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/2. Junior Penetration Tester (PTI).md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/3. Web Application Pentesting.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/4. Web App Pentester Level 1.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/5. Web Application Red Teaming.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/6. Red Teaming.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Penetration Tester/Readme.md",
+      "size": 5957
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/1. SOC Level 1.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/2. Security Analyst Level 1.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/3. SOC Level 2.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/4. Security Analyst Level 2.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/5. Advanced Endpoint Investigations.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Analyst/6. Defending Azure.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Engineer/1. Security Engineer.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Engineer/2. DevSecOps.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/3. Cyber Security Career Skills/Security Engineer/3. Defending ANS.md",
+      "size": 1
+    },
+    {
+      "path": "CYBERSECURITY/README.md",
+      "size": 15788
+    },
+    {
+      "path": "DATA SCIENCE/Data Analyst/Level 1 - Data Analytics Foundations.md",
+      "size": 8070
+    },
+    {
+      "path": "DATA SCIENCE/Data Analyst/Level 2 — SQL & Statistical Analysis.md",
+      "size": 7112
+    },
+    {
+      "path": "DATA SCIENCE/Data Analyst/Level 3 — Business Intelligence.md",
+      "size": 3983
+    },
+    {
+      "path": "DATA SCIENCE/Data Analyst/Level 4 — Business Analytics & Communication.md",
+      "size": 4546
+    },
+    {
+      "path": "DATA SCIENCE/Data Analyst/Level 5 — Junior Data Analyst Readiness.md",
+      "size": 6901
+    },
+    {
+      "path": "DATA SCIENCE/Data Analyst/README.md",
+      "size": 1
+    },
+    {
+      "path": "DATA SCIENCE/Data Engineer/README.md",
+      "size": 1
+    },
+    {
+      "path": "DATA SCIENCE/Data Scientist/Challenges/CHALLENGE1.md",
+      "size": 3420
+    },
+    {
+      "path": "DATA SCIENCE/Data Scientist/Challenges/CHALLENGE2.md",
+      "size": 1646
+    },
+    {
+      "path": "DATA SCIENCE/Data Scientist/Challenges/CHALLENGE3.md",
+      "size": 2035
+    },
+    {
+      "path": "DATA SCIENCE/Data Scientist/Challenges/CHALLENGE4.md",
+      "size": 12479
+    },
+    {
+      "path": "DATA SCIENCE/Data Scientist/Challenges/CHALLENGE5.md",
+      "size": 19743
+    },
+    {
+      "path": "DATA SCIENCE/Data Scientist/Level 1 - Foundations.md",
+      "size": 6154
+    },
+    {
+      "path": "DATA SCIENCE/Data Scientist/Level 2 - Statistics and EDA.md",
+      "size": 5768
+    },
+    {
+      "path": "DATA SCIENCE/Data Scientist/Level 3 - Machine Learning.md",
+      "size": 6877
+    },
+    {
+      "path": "DATA SCIENCE/Data Scientist/Level 4 - Advanced Machine Learning.md",
+      "size": 15351
+    },
+    {
+      "path": "DATA SCIENCE/Data Scientist/Level 5 - Deep Learning & AI.md",
+      "size": 5557
+    },
+    {
+      "path": "DATA SCIENCE/Data Scientist/README.md",
+      "size": 1938
+    },
+    {
+      "path": "DATA SCIENCE/Python For Data.md",
+      "size": 18016
+    },
+    {
+      "path": "DATA SCIENCE/README.md",
+      "size": 18310
+    },
+    {
+      "path": "DATA SCIENCE/SQL/MYSQL.md",
+      "size": 1
+    },
+    {
+      "path": "DATA SCIENCE/SQL/OracleDB.md",
+      "size": 1
+    },
+    {
+      "path": "DATA SCIENCE/SQL/PostGreeSQL.md",
+      "size": 1
+    },
+    {
+      "path": "GitHub & Collaboration/README.md",
+      "size": 1
+    },
+    {
+      "path": "NETWORKS/README.md",
+      "size": 1
+    },
+    {
+      "path": "README.md",
+      "size": 173
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/01-csharp-fundamentals/README.md",
+      "size": 5433
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/02-aspnet-core-mvc/README.md",
+      "size": 707
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/03-entity-framework-6/README.md",
+      "size": 1172
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/04-aspnet-core-web-api/README.md",
+      "size": 1336
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/05-jwt-authentication-and-authorization/README.md",
+      "size": 1040
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/06-clean-architecture/README.md",
+      "size": 1267
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/07-unit-testing/README.md",
+      "size": 1063
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/08-docker-and-containerization/README.md",
+      "size": 1150
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/C#/09-ci-cd-and-azure-devops/README.md",
+      "size": 1239
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/C++/README.md",
+      "size": 1
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/PRE-BACKEND.md",
+      "size": 8693
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/Level 1 — Web & Python Backend Foundations.md",
+      "size": 13661
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/Level 2 — Django Web Development.md",
+      "size": 6057
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/Level 3 — PostgreSQL & REST API Development.md",
+      "size": 6226
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/Level 4 — Authentication, Security & Testing.md",
+      "size": 7064
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/Level 5 — Production Backend Engineering.md",
+      "size": 9220
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/README.md",
+      "size": 13112
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/BACKEND/Python/python for backend development.md",
+      "size": 22059
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/FrameWorks/Angular.md",
+      "size": 20368
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/FrameWorks/README.md",
+      "size": 10545
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/FrameWorks/React.md",
+      "size": 21562
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/FrameWorks/Svelte.md",
+      "size": 1
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/FrameWorks/Vue.md",
+      "size": 1
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 1 - JavaScript Foundations.md",
+      "size": 3144
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 2 — Programming Logic & Data.md",
+      "size": 3398
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 3 — DOM & Browser JavaScript.md",
+      "size": 2765
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 4 — Modern JavaScript (ES6+).md",
+      "size": 2421
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 5 — Asynchronous JavaScript & APIs.md",
+      "size": 3096
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 6 — Advanced JavaScript.md",
+      "size": 2710
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 7 — Professional JavaScript.md",
+      "size": 2780
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/Level 8 — Real-World JavaScript Projects.md",
+      "size": 2673
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/JavaScript/README.md",
+      "size": 1379
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/README.md",
+      "size": 1
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/css/Level 1 - CSS Foundations.md",
+      "size": 2489
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/css/Level 2 - Layouts & Responsive Design.md",
+      "size": 2460
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/css/Level 3 - Interface Engineering.md",
+      "size": 2060
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/css/Level 4 - Advanced & Professional CSS.md",
+      "size": 2449
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/css/Level 5 - Junior Frontend CSS Readiness.md",
+      "size": 3287
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Final HTML Practice Project.md",
+      "size": 3936
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 1 — HTML Foundations.md",
+      "size": 1930
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 2 — Semantic HTML.md",
+      "size": 2376
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 3 — Forms & Data Collection.md",
+      "size": 2346
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 4 — HTML Accessibility.md",
+      "size": 2564
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 5 — HTML for SEO.md",
+      "size": 2464
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/Level 6 — Professional HTML.md",
+      "size": 2874
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/FRONTEND/html/README.md",
+      "size": 1728
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/README.md",
+      "size": 1
+    },
+    {
+      "path": "SOFTWARE DEVELOPMENT/SOFTWARE ENGINEERING/README.md",
+      "size": 1
+    }
+  ]
+}

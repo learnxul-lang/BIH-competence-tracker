@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Learning library | BIH{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div><h1>Learning resource library</h1><p class="muted">{{ department_name }} · Official BIH learning materials</p></div>
+  <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">View indexed source on GitHub</a>
+</section>
+<section class="stats-grid">
+  <div class="stat-card"><span class="stat-label">Your department resources</span><strong>{{ department_available }}</strong></div>
+  <div class="stat-card"><span class="stat-label">Department drafts</span><strong>{{ department_drafts }}</strong></div>
+  <div class="stat-card"><span class="stat-label">Shared resources</span><strong>{{ shared_available }}</strong></div>
+</section>
+<section class="card">
+  <nav aria-label="Learning resource categories">
+    <a class="btn {% if scope == 'department' %}btn-primary{% else %}btn-light{% endif %}" href="?scope=department" {% if scope == 'department' %}aria-current="page"{% endif %}>My study path</a>
+    <a class="btn {% if scope == 'shared' %}btn-primary{% else %}btn-light{% endif %}" href="?scope=shared" {% if scope == 'shared' %}aria-current="page"{% endif %}>Shared foundations</a>
+  </nav>
+  <form method="get" action="{% url 'learning:content_list' %}">
+    <input type="hidden" name="scope" value="{{ scope }}">
+    <div class="form-group"><label for="resource-search">Search topics or pathways</label><input id="resource-search" name="q" maxlength="120" value="{{ query }}" placeholder="e.g. Python, Level 1, JavaScript"></div>
+    <button class="btn btn-primary">Search</button> <a href="?scope={{ scope }}">Clear</a>
+  </form>
+  <p aria-live="polite">{{ available_count }} available · {{ draft_count }} placeholder drafts</p>
+  <p class="muted">Resources open in GitHub. The indexed version is {{ revision|slice:":12" }}; source updates require a catalog refresh. Resource availability does not imply competence or level completion.</p>
+</section>
+{% for group in groups %}
+<section class="card">
+  <h2>{{ group.name }}</h2>
+  {% for resource in group.items %}
+  <article class="content-row">
+    <div><h3>{{ resource.title }}</h3><p class="muted">{{ resource.path }}</p></div>
+    {% if resource.available %}
+    <a class="btn btn-primary" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">Open resource <span class="muted">(GitHub)</span></a>
+    {% else %}<span class="badge badge-warning">In development</span>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% empty %}
+<section class="card"><h2>No matching resources</h2><p>{% if query %}Try another search term.{% else %}Materials for this path have not been indexed yet. Explore the shared foundations while content is prepared.{% endif %}</p><a href="?scope=shared">Shared foundations</a></section>
+{% endfor %}
+{% endblock %}

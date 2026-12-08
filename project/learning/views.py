@@ -1,4 +1,6 @@
 from django.http import HttpResponse
+from django.shortcuts import render
+from .catalog import resource_catalog
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from users.access import approved_participant, staff_required
 
@@ -8,7 +10,11 @@ def unavailable():
 @approved_participant
 @require_GET
 def content_view(request):
-    return unavailable()
+    scope = request.GET.get("scope", "department")
+    if scope not in {"department", "shared"}:
+        scope = "department"
+    profile = request.user.user_registration_table
+    return render(request, "resource_library.html", resource_catalog(profile.study_path, request.GET.get("q", ""), scope))
 
 @approved_participant
 @require_GET
