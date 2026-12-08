@@ -1,100 +1,55 @@
-from django.shortcuts import render, redirect
-from django.http import HttpResponse
-from django.template import loader
-from . forms import User_Registration_Form, Login_Form
-from .models import User_Registration_Table
-from django.contrib.auth.models import User
-from django.contrib.auth import login
-from django.contrib.auth import authenticate
+import logging
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User
+from django.db import IntegrityError, transaction
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST, require_http_methods
+from .forms import User_Registration_Form, Login_Form
+from .models import User_Registration_Table
 
+logger = logging.getLogger(__name__)
 
-# Create your views here.
 def home(request):
-    return render(request, 'base.html')
+    return render(request, "base.html")
 
+def status_page(request, profile):
+    return render(request, "pending_approval.html", {"profile": profile}, status=403)
+
+@require_http_methods(["GET", "POST"])
 def register_view(request):
-    if request.method == 'POST':
-        form = User_Registration_Form(request.POST)
+    form = User_Registration_Form(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(username=data["email"], email=data["email"], password=data["password1"])
+                profile = User_Registration_Table.objects.create(
+                    user=user, full_name=data["full_name"], cellphone=data["cellphone"],
+                    study_path=data["study_path"], level=data["level"], github_url=data["github_url"])
+        except IntegrityError:
+            form.add_error("email", "Registration could not be completed with these details.")
+        else:
+            logger.info("Participant registration created (user_id=%s)", user.pk)
+            return render(request, "pending_approval.html", {"profile": profile}, status=201)
+    return render(request, "register.html", {"form": form})
 
-        if form.is_valid():
-
-            full_name = form.cleaned_data['full_name']
-            email = form.cleaned_data['email']
-            cellphone = form.cleaned_data['cellphone']
-            study_path = form.cleaned_data['study_path']
-            level = form.cleaned_data['level']
-            github = form.cleaned_data['github_url']
-            password = form.cleaned_data['password1']
-
-            if User.objects.filter(username=email).exists():
-                messages.error(request,'Email already exist!')
-                return render(request, 'register.html', {'form': form})
-            else :
-                user = User.objects.create_user(
-                    username = email,
-                    password = password,
-                )
-                
-                register_user = User_Registration_Table.objects.create(
-                    user = user,
-                    full_name = full_name,
-                    cellphone = cellphone,
-                    study_path = study_path,
-                    level = level,
-                    github_url = github,
-                )
-
-                context = {
-                    'full_name': register_user.full_name,
-                    'email': user.username,
-                    'active_status': register_user.active_status
-                    }
-                return render(request,'pending_approval.html', {'user': context})
-    else :
-        form = User_Registration_Form()
-    return render(request,'register.html', {'form': form})                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     
-
-         
+@require_http_methods(["GET", "POST"])
 def login_view(request):
-    if request.method == 'POST':
+    form = Login_Form(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        user = authenticate(request, username=form.cleaned_data["email"], password=form.cleaned_data["password"])
+        if user is not None:
+            profile = User_Registration_Table.objects.filter(user=user).first()
+            if user.is_staff or (profile and profile.active_status == "approved"):
+                login(request, user)
+                return redirect("dashboard:participant" if profile and profile.active_status == "approved" else "admin:index")
+            if profile:
+                return status_page(request, profile)
+        messages.error(request, "Invalid credentials or account unavailable.")
+    return render(request, "login.html", {"form": form})
 
-        form = Login_Form(request.POST)
-
-        if form.is_valid():
-            email = form.cleaned_data['email']
-            password = form.cleaned_data['password']
- 
-            user = authenticate(request, username=email,password=password)
-
-            if user is not None:
-
-                user_info = User.objects.get(username=email)
-                user_get = User_Registration_Table.objects.get(user=user_info.pk)
-
-                full_name = user_get.full_name
-                active_status = user_get.active_status
-
-                if active_status == 'Approved' :
-                    login(request, user)
-                    return render(request, 'participant_dashboard.html', {'request':request})
-        
-                else: 
-                    context = {
-                        'full_name':full_name,
-                        'email': email,
-                        'active_status':active_status,
-                        }
-                    return render(request, 'pending_approval.html',{'user':context })
-            else :
-                messages.error(request,"Account doesn't exist!")
-                return render(request, 'login.html', {'form': form})
-
-    else :
-        form = Login_Form()
-    return render(request, 'login.html', {'form': form})
-
-
-
-def logout_view(requst):
-    pass
+@require_POST
+def logout_view(request):
+    logout(request)
+    return redirect("users:home")

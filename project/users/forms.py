@@ -1,5 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.models import User
 
 class User_Registration_Form(forms.Form):
     STUDY_CHOICES = [
@@ -19,7 +21,7 @@ class User_Registration_Form(forms.Form):
         widget=forms.TextInput(attrs={'placeholder': 'Enter your username'})
         )
 
-    email = forms.EmailField(
+    email = forms.EmailField(max_length=150,
         widget=forms.EmailInput(attrs={'placeholder': 'Enter your email'})
         )
 
@@ -52,11 +54,16 @@ class User_Registration_Form(forms.Form):
     def clean(self):
         cleaned_data = super().clean()
 
-        cleaned_password1 = cleaned_data['password1']
-        cleaned_password2 = cleaned_data['password2']
+        cleaned_password1 = cleaned_data.get('password1')
+        cleaned_password2 = cleaned_data.get('password2')
 
-        if cleaned_password1 != cleaned_password2 :
+        if cleaned_password1 and cleaned_password2 and cleaned_password1 != cleaned_password2:
             raise ValidationError('Passwords do not match!')
+        if cleaned_password1:
+            try:
+                validate_password(cleaned_password1, User(username=cleaned_data.get("email", ""), email=cleaned_data.get("email", "")))
+            except ValidationError as error:
+                self.add_error("password1", error)
         return cleaned_data
 
 class Login_Form(forms.Form):

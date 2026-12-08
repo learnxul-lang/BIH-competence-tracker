@@ -3,7 +3,7 @@
 
 <section class="page-header">
   <div>
-    <h1>Welcome, {{ request.user.full_name }}</h1>
+    <h1>Welcome, {{ profile.full_name }}</h1>
 
     <p class="muted">Track your BIH learning progress and weekly activities.</p>
   </div>
@@ -13,25 +13,25 @@
   <div class="stat-card">
     <span class="stat-label"> Study Path </span>
 
-    <strong> {{ enrollment.learning_path.name }} </strong>
+    <strong> {{ profile.study_path }} </strong>
   </div>
 
   <div class="stat-card">
     <span class="stat-label"> Current Level </span>
 
-    <strong> {{ enrollment.current_level.name }} </strong>
+    <strong> {{ profile.level }} </strong>
   </div>
 
   <div class="stat-card">
     <span class="stat-label"> Overall Progress </span>
 
-    <strong> {{ overall_progress }}% </strong>
+    <strong> Not assessed </strong>
   </div>
 
   <div class="stat-card">
     <span class="stat-label"> Competence Score </span>
 
-    <strong> {{ competence_score }}% </strong>
+    <strong> Not assessed </strong>
   </div>
 </section>
 
@@ -84,17 +84,17 @@
 
     <p>
       Current Level:
-      <strong> {{ enrollment.current_level.name }} </strong>
+      <strong> {{ profile.level }} </strong>
     </p>
 
     <p>
       Required Competence:
-      <strong> {{ required_score }}% </strong>
+      <strong> 65% </strong>
     </p>
 
     <p>
       Current Competence:
-      <strong> {{ competence_score }}% </strong>
+      <strong> Not assessed </strong>
     </p>
 
     {% if next_level_unlocked %}
