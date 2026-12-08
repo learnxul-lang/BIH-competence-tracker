@@ -10,23 +10,51 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
+import secrets
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
+# Explicit environments; production must never silently use development defaults.
+ENVIRONMENT = os.environ.get("BIH_ENV", "development")
+if ENVIRONMENT not in {"development", "test", "production"}:
+    raise ImproperlyConfigured("Invalid BIH_ENV")
+PRODUCTION = ENVIRONMENT == "production"
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-q0jxw)(m*fpx+ob)#*yv*e7s_)@na^pnya7%1bso$3+dohb$pv'
+def env_bool(name, default=False):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    if value.lower() not in {"true", "false", "1", "0"}:
+        raise ImproperlyConfigured(f"Invalid boolean: {name}")
+    return value.lower() in {"true", "1"}
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+def env_list(name, default=""):
+    return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
 
-ALLOWED_HOSTS = []
-
+SECRET_KEY = os.environ.get("BIH_SECRET_KEY") or ("" if PRODUCTION else secrets.token_urlsafe(64))
+if PRODUCTION and (len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure-")):
+    raise ImproperlyConfigured("Production requires a strong BIH_SECRET_KEY")
+DEBUG = env_bool("BIH_DEBUG", ENVIRONMENT == "development")
+ALLOWED_HOSTS = env_list("BIH_ALLOWED_HOSTS", "" if PRODUCTION else "localhost,127.0.0.1,[::1]")
+if PRODUCTION and (DEBUG or not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS):
+    raise ImproperlyConfigured("Production requires DEBUG=false and explicit hosts")
+CSRF_TRUSTED_ORIGINS = env_list("BIH_CSRF_TRUSTED_ORIGINS")
+LOGIN_URL = "users:login"
+SECURE_SSL_REDIRECT = PRODUCTION
+SESSION_COOKIE_SECURE = PRODUCTION
+CSRF_COOKIE_SECURE = PRODUCTION
+SESSION_COOKIE_HTTPONLY = True
+SECURE_HSTS_SECONDS = 31536000 if PRODUCTION else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = PRODUCTION
+SECURE_HSTS_PRELOAD = PRODUCTION
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
 
 # Application definition
 
@@ -76,12 +104,29 @@ WSGI_APPLICATION = 'project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+DB_ENGINE = os.environ.get("BIH_DB_ENGINE", "postgresql" if PRODUCTION else "sqlite")
+if DB_ENGINE == "postgresql":
+    required = ("BIH_DB_NAME", "BIH_DB_USER", "BIH_DB_PASSWORD", "BIH_DB_HOST")
+    if any(not os.environ.get(key) for key in required):
+        raise ImproperlyConfigured("PostgreSQL requires database name, user, password and host")
+    sslmode = os.environ.get("BIH_DB_SSLMODE", "require" if PRODUCTION else "prefer")
+    if PRODUCTION and sslmode not in {"verify-full", "verify-ca", "require"}:
+        raise ImproperlyConfigured("Production PostgreSQL requires TLS")
+    DATABASES = {"default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ["BIH_DB_NAME"],
+        "USER": os.environ["BIH_DB_USER"],
+        "PASSWORD": os.environ["BIH_DB_PASSWORD"],
+        "HOST": os.environ["BIH_DB_HOST"],
+        "PORT": os.environ.get("BIH_DB_PORT", "5432"),
+        "CONN_MAX_AGE": 60 if PRODUCTION else 0,
+        "CONN_HEALTH_CHECKS": True,
+        "OPTIONS": {"sslmode": sslmode},
+    }}
+elif DB_ENGINE == "sqlite" and not PRODUCTION:
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+else:
+    raise ImproperlyConfigured("Use SQLite locally or PostgreSQL; production requires PostgreSQL")
 
 
 # Password validation
@@ -108,7 +153,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Africa/Johannesburg'
 
 USE_I18N = True
 
@@ -118,4 +163,14 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / "staticfiles"
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"standard": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "standard"}},
+    "root": {"handlers": ["console"], "level": os.environ.get("BIH_LOG_LEVEL", "INFO")},
+    "loggers": {"django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False}},
+}
+

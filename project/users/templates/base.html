@@ -19,13 +19,13 @@
         </a>
 
         <nav>
-          {% if user.is_authenticated %} {% if user.role == "PARTICIPANT" %}
+          {% if user.is_authenticated %} {% if user.user_registration_table.active_status == "approved" %}
           <a href="{% url 'dashboard:participant' %}"> Dashboard </a>
 
           <a href="{% url 'learning:content_list' %}"> Learning Content </a>
 
           <a href="{% url 'learning:task_list' %}"> My Tasks </a>
-          {% endif %} {% if user.role == "ADMIN" %}
+          {% endif %} {% if user.is_staff %}
           <a href="{% url 'dashboard:admin_dashboard' %}"> Admin Dashboard </a>
           {% endif %}
 

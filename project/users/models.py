@@ -18,7 +18,7 @@ class User_Registration_Table(models.Model):
     github_url = models.URLField()
     full_name = models.CharField(null=True)
     active_status = models.CharField(
-        default='Pending Approval', choices=STATUS
+        default='pending', choices=STATUS, max_length=16
     )
 
     
