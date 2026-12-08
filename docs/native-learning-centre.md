@@ -16,3 +16,6 @@ POST and CSRF protected, owner and department scoped, approval rechecked, versio
 
 ## Tests and operational caveats
 Regression tests cover XSS/raw HTML, tracking images, URL allowlists, integrity failure, review gating, isolation, CSRF, video ID membership and fallbacks. CI uses SQLite and PostgreSQL. Real browser and video playback tests, individual rights audits, educational review and production migration/deployment are required before launch. Keep Vercel protection and review gating. Existing task/assessment modules are outside this phase.
+
+## Inline video thumbnail update
+Recognized YouTube links are rendered as deduplicated thumbnail cards in their original top-level lesson paragraphs, with nested references in a fallback video section. The thumbnail URL is constructed only from a validated video ID on i.ytimg.com, never taken from arbitrary source image markup. Thumbnails load lazily with no referrer; the browser still contacts YouTube's image service (disclosed in the reader). The official privacy-enhanced player loads only after a click and successful metadata check. Administrators can inspect embeds in a private unpublished review preview, except explicitly withheld lessons; participants still require a published version with approved video embedding. No migration is needed.

@@ -6,6 +6,7 @@ from urllib.parse import urlsplit, unquote, quote, parse_qs
 
 from django.urls import reverse
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
@@ -76,13 +77,14 @@ def code_highlight(code, lang, attrs):
         return escape(code)
 
 
-def render_lesson(markdown, item, revision, eligible):
+def render_lesson(markdown, item, revision, eligible, video_card=None):
     # Raw HTML is never interpreted; the parser also rejects unsafe link schemes.
     md = MarkdownIt("commonmark", {"html": False, "linkify": False, "maxNesting": 24,
                                     "highlight": code_highlight}).enable("table")
     env = {}
     tokens = md.parse(markdown, env)
     videos, headings, heading_ids = {}, [], set()
+    inline_cards = {}
     for i, token in enumerate(tokens):
         if token.type == "heading_open" and i + 1 < len(tokens):
             content = tokens[i + 1].content.strip()
@@ -97,12 +99,26 @@ def render_lesson(markdown, item, revision, eligible):
                 headings.append({"title": content[:200], "id": slug,
                                  "kind": "practice" if re.search(r"practice|challenge|exercise|lab|project", content, re.I) else
                                          "objective" if re.search(r"objective|learn|focus|completion", content, re.I) else "section"})
-        for child in token.children or []:
+        children = token.children or []
+        for child_index, child in enumerate(children):
             if child.type == "link_open":
                 original = child.attrGet("href") or ""
                 video = youtube_id(original)
-                if video and len(videos) < 40:
-                    videos.setdefault(video, {"id": video, "url": f"https://www.youtube.com/watch?v={video}"})
+                if video and video not in videos and len(videos) < 40:
+                    labels = []
+                    for label_token in children[child_index + 1:]:
+                        if label_token.type == "link_close":
+                            break
+                        if label_token.type in {"text", "image", "code_inline"}:
+                            labels.append(label_token.content)
+                    title = " ".join(" ".join(labels).split())[:200] or "YouTube video"
+                    videos[video] = {"id": video, "url": f"https://www.youtube.com/watch?v={video}",
+                                     "title": title, "thumbnail": f"https://i.ytimg.com/vi/{video}/hqdefault.jpg"}
+                    # Insert generated cards only after a complete top-level paragraph.
+                    # Nested lists/tables/quotes retain their source links and use the fallback section.
+                    if (video_card is not None and i + 1 < len(tokens) and
+                            tokens[i + 1].type == "paragraph_close" and tokens[i + 1].level == 0):
+                        inline_cards.setdefault(i + 1, []).append(video)
                 href = safe_href(original, item, revision, eligible)
                 child.attrs = {"href": href or "#", "rel": "noopener noreferrer"}
             elif child.type == "image":
@@ -113,5 +129,19 @@ def render_lesson(markdown, item, revision, eligible):
         return '<span class="lesson-image-label">' + escape(tokens[index].content or "Source image") + "</span>"
     md.renderer.rules["image"] = image_rule
     # Links and image attributes were replaced; only parser-generated structural HTML and escaped code remain.
+    placed = set()
+    if video_card is not None:
+        expanded = []
+        for index, token in enumerate(tokens):
+            expanded.append(token)
+            for video_id in inline_cards.get(index, []):
+                card_token = Token("html_block", "", 0)
+                # Only trusted caller-generated Django template markup, not source HTML.
+                card_token.content = video_card(videos[video_id])
+                expanded.append(card_token)
+                placed.add(video_id)
+        tokens = expanded
     rendered = md.renderer.render(tokens, md.options, env)
-    return {"html": rendered, "videos": list(videos.values()), "headings": headings}
+    return {"html": rendered, "videos": list(videos.values()),
+            "remaining_videos": [video for key, video in videos.items() if key not in placed],
+            "headings": headings}
