@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Workspace | BIH{% endblock %}
+{% block content %}
+<h1>Your workspace</h1><p class="muted">Choose an available role. Access is checked on every request.</p>
+{% if participant %}<section class="card"><h2>Participant</h2><a class="btn btn-primary" href="{% url 'dashboard:participant' %}">Participant dashboard</a></section>{% endif %}
+{% if administrator %}<section class="card"><h2>Administrator</h2><a class="btn btn-primary" href="{% url 'dashboard:admin_dashboard' %}">Manage participants</a> <a href="{% url 'dashboard:audit' %}">Audit trail</a>{% if user.is_superuser %} · <a href="{% url 'dashboard:accounts' %}">Manage accounts and roles</a>{% endif %}</section>{% endif %}
+{% if assessor %}<section class="card"><h2>Assessor</h2><a class="btn btn-primary" href="{% url 'dashboard:assessor' %}">Assessor workspace</a></section>{% endif %}
+{% if not participant and not administrator and not assessor %}<section class="card">No active BIH role. Contact an administrator.</section>{% endif %}
+{% endblock %}

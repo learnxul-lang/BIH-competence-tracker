@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}<h1>Account and role management</h1><p>Only superusers can grant or revoke privileged BIH roles. Participant access is approved separately.</p>
+{% for account in accounts %}<section class="card"><h2>{{ account.username }}</h2><p>{% if account.is_active %}Active{% else %}Disabled{% endif %} · {% for grant in account.bih_roles.all %}{{ grant.get_role_display }}{% if not forloop.last %}, {% endif %}{% empty %}No additional roles{% endfor %}</p>
+{% if not account.is_superuser %}
+<form method="post" action="{% url 'dashboard:role' account.pk %}">{% csrf_token %}<label for="role-{{ account.pk }}">Role</label><select id="role-{{ account.pk }}" name="role">{% for value,label in role_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+<button class="btn btn-primary" name="action" value="grant">Grant</button> <button class="btn btn-light" name="action" value="revoke">Revoke</button></form>
+<form method="post" action="{% url 'dashboard:account_active' account.pk %}">{% csrf_token %}{% if account.is_active %}<button class="btn btn-secondary" name="action" value="disable">Disable account</button>{% else %}<button class="btn btn-primary" name="action" value="enable">Enable account</button>{% endif %}</form>
+{% else %}<p>Infrastructure superuser — managed outside this interface.</p>{% endif %}</section>{% empty %}<p>No accounts.</p>{% endfor %}<p class="muted">Showing up to 100 accounts.</p>{% endblock %}

@@ -55,3 +55,137 @@ class AccessTests(TestCase):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.user)
         self.assertEqual(client.post(reverse("users:logout")).status_code, 403)
+
+from django.core import mail
+from django.test import override_settings
+from .models import AuthAuditEvent, RoleGrant
+
+
+class IdentityLifecycleTests(TestCase):
+    password = "Ridge!7-Cobalt-Tree-92"
+
+    def setUp(self):
+        self.root = User.objects.create_superuser(username="root", email="root@example.org", password=self.password)
+        self.admin = User.objects.create_user(username="manager@example.org", email="manager@example.org", password=self.password)
+        RoleGrant.objects.create(user=self.admin, role="administrator")
+        self.member = User.objects.create_user(username="member@example.org", email="member@example.org", password=self.password)
+        self.profile = User_Registration_Table.objects.create(user=self.member, full_name="Demo Member", github_url="https://github.com/demo")
+
+    def test_registration_normalizes_and_cannot_grant_role(self):
+        response = self.client.post(reverse("users:register"), {
+            "full_name": "New Member", "email": "NEW@EXAMPLE.ORG", "cellphone": "+27821234567",
+            "study_path": "CLOUD", "level": "BGR", "github_url": "https://github.com/example",
+            "password1": self.password, "password2": self.password, "role": "administrator", "is_staff": "true",
+            "active_status": "approved",
+        })
+        self.assertEqual(response.status_code, 201)
+        user = User.objects.get(username="new@example.org")
+        self.assertFalse(user.is_staff)
+        self.assertEqual(user.user_registration_table.active_status, "pending")
+        self.assertFalse(user.bih_roles.exists())
+        self.assertTrue(AuthAuditEvent.objects.filter(action="registered", subject=user).exists())
+
+    def test_approval_transition_and_audit(self):
+        self.client.force_login(self.admin)
+        url = reverse("dashboard:approve_participant", args=[self.profile.pk])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.client.post(url, {"status": "suspended"})
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.active_status, "pending")
+        self.client.post(url, {"status": "approved"})
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.active_status, "approved")
+        self.assertTrue(AuthAuditEvent.objects.filter(action="approval_changed", actor=self.admin, subject=self.member, detail="pending->approved").exists())
+
+    def test_admin_cannot_self_approve(self):
+        profile = User_Registration_Table.objects.create(user=self.admin)
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.post(reverse("dashboard:approve_participant", args=[profile.pk]), {"status": "approved"}).status_code, 403)
+
+    def test_admin_cannot_grant_roles_or_disable_accounts(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.post(reverse("dashboard:role", args=[self.member.pk]), {"role": "administrator", "action": "grant"}).status_code, 403)
+        self.assertEqual(self.client.post(reverse("dashboard:account_active", args=[self.member.pk]), {"action": "disable"}).status_code, 403)
+
+    def test_superuser_grants_multiple_roles_and_revokes_live_access(self):
+        self.profile.active_status = "approved"
+        self.profile.save()
+        self.client.force_login(self.root)
+        url = reverse("dashboard:role", args=[self.member.pk])
+        for role in ("administrator", "assessor"):
+            self.assertEqual(self.client.post(url, {"role": role, "action": "grant"}).status_code, 302)
+        self.assertEqual(self.member.bih_roles.count(), 2)
+        self.client.force_login(self.member)
+        for route in ("dashboard:participant", "dashboard:admin_dashboard", "dashboard:assessor", "users:workspace"):
+            self.assertEqual(self.client.get(reverse(route)).status_code, 200)
+        self.assertEqual(self.client.get(reverse("dashboard:accounts")).status_code, 403)
+        RoleGrant.objects.filter(user=self.member, role="assessor").delete()
+        self.assertEqual(self.client.get(reverse("dashboard:assessor")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("dashboard:participant")).status_code, 200)
+
+    def test_assessor_cannot_read_admin_or_audit(self):
+        RoleGrant.objects.create(user=self.member, role="assessor")
+        self.client.force_login(self.member)
+        self.assertEqual(self.client.get(reverse("dashboard:assessor")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("dashboard:admin_dashboard")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("dashboard:audit")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("dashboard:participant")).status_code, 403)
+
+    def test_global_disable_blocks_existing_session(self):
+        RoleGrant.objects.create(user=self.member, role="assessor")
+        from django.test import Client
+        other = Client()
+        other.force_login(self.member)
+        self.client.force_login(self.root)
+        self.client.post(reverse("dashboard:account_active", args=[self.member.pk]), {"action": "disable"})
+        self.assertEqual(other.get(reverse("dashboard:assessor")).status_code, 302)
+        self.assertTrue(AuthAuditEvent.objects.filter(action="account_disabled", actor=self.root, subject=self.member).exists())
+
+    def test_superuser_cannot_disable_self(self):
+        self.client.force_login(self.root)
+        self.assertEqual(self.client.post(reverse("dashboard:account_active", args=[self.root.pk]), {"action": "disable"}).status_code, 403)
+
+    def test_pending_login_does_not_open_session(self):
+        response = self.client.post(reverse("users:login"), {"email": "MEMBER@EXAMPLE.ORG", "password": self.password})
+        self.assertEqual(response.status_code, 403)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    @override_settings(BIH_AUTH_ACCOUNT_LIMIT=2)
+    def test_login_throttle_and_generic_failure(self):
+        url = reverse("users:login")
+        for _ in range(2):
+            response = self.client.post(url, {"email": "missing@example.org", "password": "wrong"})
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, "Invalid credentials or account unavailable.")
+        response = self.client.post(url, {"email": "MISSING@EXAMPLE.ORG", "password": "wrong"})
+        self.assertEqual(response.status_code, 429)
+
+    @override_settings(BIH_RESET_EMAIL_ENABLED=True, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_password_reset_link_changes_password_and_audits(self):
+        response = self.client.post(reverse("users:password_reset"), {"email": self.member.email})
+        self.assertRedirects(response, reverse("users:password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+        from urllib.parse import urlsplit
+        link = next(line for line in mail.outbox[0].body.splitlines() if line.startswith("http"))
+        path = urlsplit(link).path
+        response = self.client.get(path)
+        self.assertEqual(response.status_code, 302)
+        new = "New-River!871-Diamond"
+        response = self.client.post(response.url, {"new_password1": new, "new_password2": new})
+        self.assertRedirects(response, reverse("users:password_reset_complete"))
+        self.member.refresh_from_db()
+        self.assertTrue(self.member.check_password(new))
+        self.assertTrue(AuthAuditEvent.objects.filter(action="password_reset_completed", subject=self.member).exists())
+        self.assertEqual(self.client.get(path).status_code, 200)
+
+    @override_settings(BIH_RESET_EMAIL_ENABLED=True, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_unknown_and_duplicate_recovery_addresses_do_not_send(self):
+        User.objects.create_user(username="duplicate", email=self.member.email, password=self.password)
+        for address in ("unknown@example.org", self.member.email):
+            response = self.client.post(reverse("users:password_reset"), {"email": address})
+            self.assertRedirects(response, reverse("users:password_reset_done"))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_public_pages_render(self):
+        for route in ("users:home", "users:login", "users:register", "users:password_reset"):
+            self.assertEqual(self.client.get(reverse(route)).status_code, 200)

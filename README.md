@@ -19,7 +19,7 @@ python project/manage.py createsuperuser
 python project/manage.py runserver
 ```
 
-On Windows PowerShell activate with ` .\.venv\Scripts\Activate.ps1 `. Visit http://127.0.0.1:8000/ and /admin/ for administration. Approve participants through the registration model in Django admin; staff permissions must be granted explicitly. Never share administrator credentials.
+On Windows PowerShell activate with ` .\.venv\Scripts\Activate.ps1 `. Visit http://127.0.0.1:8000/ and /admin/ for administration. Sign in through /login/ with the created superuser username, then use the BIH workspace to approve participants and grant administrator/assessor roles. Django staff status alone confers no BIH authority. Never share administrator credentials.
 
 ## Configuration
 See .env.example for environment variable names; export values into the shell (the file is not loaded automatically). Development uses SQLite and a process-local generated secret unless BIH_SECRET_KEY is set (sessions may reset on restart). Production requires a strong persistent secret, explicit hosts, DEBUG=false, HTTPS and PostgreSQL. Configure a trusted HTTPS reverse proxy or terminate TLS at the application; only configure Django's proxy SSL header if the proxy strips untrusted forwarded headers. Serve collected static assets at /static/ and do not serve uploads or databases publicly.
@@ -45,3 +45,6 @@ GitHub Actions runs checks and tests against SQLite and PostgreSQL on pull reque
 The previously tracked SQLite database and hardcoded development secret are removed from the current tree, not Git history. Treat that secret as compromised; rotate it anywhere it was used. Determine privately whether historical database commits contain personal data; if so, restrict exposure and coordinate history remediation and incident response. Back up any local database outside Git before switching branches; existing deployments must migrate their own database and are not automatically transferred to PostgreSQL. The status migration normalizes known historical labels and does not restore old labels on rollback. Do not commit secrets, participant data or database dumps.
 
 See docs/engineering.md for development conventions and limitations.
+
+## Phase 2 — identity and access
+See docs/authentication.md for role boundaries, account approval, recovery, rate limits and operational setup.
