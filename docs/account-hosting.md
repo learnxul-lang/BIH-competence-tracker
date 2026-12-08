@@ -15,3 +15,5 @@ The application uses Django authentication and database-backed sessions. Do not 
 - Database connections are short-lived on Vercel; server-side cursors are disabled to support transaction poolers. Migrations use a direct connection when provided.
 - Existing database migrations and authentication tests remain the source of truth. No production database or credentials are created by this repository change.
 - Do not expose Django signing keys, database passwords, user records, or reset links in logs, PRs, or chat.
+
+The connected Neon integration uses ENVS_DATABASE_URL and ENVS_DATABASE_URL_UNPOOLED; the application accepts either these names or their unprefixed equivalents. For the initial controlled deployment only, the operator may use the bootstrap_hosted_accounts management command in a one-time build override. The command checks the target schema, applies migrations, and runs a rollback-only synthetic registration/approval/login test. Reset the build override immediately afterward. It never creates a permanent administrator; provision that account separately in a trusted environment.

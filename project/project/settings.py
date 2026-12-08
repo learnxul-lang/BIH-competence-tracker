@@ -108,7 +108,12 @@ WSGI_APPLICATION = 'project.wsgi.application'
 SERVERLESS = os.environ.get("VERCEL") == "1"
 DB_ENGINE = os.environ.get("BIH_DB_ENGINE", "postgresql" if PRODUCTION else "sqlite")
 USE_DIRECT = env_bool("BIH_DB_USE_DIRECT", False)
-DB_URL = os.environ.get("DATABASE_URL_UNPOOLED") if USE_DIRECT else os.environ.get("DATABASE_URL")
+# Vercel integrations may inject provider variables with a project-specific prefix.
+DB_URL = (
+    os.environ.get("DATABASE_URL_UNPOOLED") or os.environ.get("ENVS_DATABASE_URL_UNPOOLED")
+    if USE_DIRECT else
+    os.environ.get("DATABASE_URL") or os.environ.get("ENVS_DATABASE_URL")
+)
 if USE_DIRECT and not DB_URL:
     raise ImproperlyConfigured("A direct PostgreSQL URL is required for this operation")
 if DB_ENGINE == "postgresql" and DB_URL:
