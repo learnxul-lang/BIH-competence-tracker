@@ -59,7 +59,7 @@ X_FRAME_OPTIONS = "DENY"
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
+    'users.admin_config.BIHAdminConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -174,3 +174,21 @@ LOGGING = {
     "loggers": {"django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False}},
 }
 
+
+# Authentication controls
+SESSION_COOKIE_AGE = 8 * 60 * 60
+SESSION_COOKIE_SAMESITE = "Lax"
+PASSWORD_RESET_TIMEOUT = 1800
+BIH_AUTH_ACCOUNT_LIMIT = 8
+BIH_AUTH_GLOBAL_LIMIT = 300
+BIH_RESET_EMAIL_ENABLED = env_bool("BIH_RESET_EMAIL_ENABLED", False)
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend" if BIH_RESET_EMAIL_ENABLED else "django.core.mail.backends.locmem.EmailBackend"
+EMAIL_HOST = os.environ.get("BIH_EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.environ.get("BIH_EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("BIH_EMAIL_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("BIH_EMAIL_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("BIH_EMAIL_TLS", True)
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("BIH_FROM_EMAIL", "no-reply@example.invalid")
+if PRODUCTION and BIH_RESET_EMAIL_ENABLED and (not EMAIL_USE_TLS or not os.environ.get("BIH_EMAIL_HOST") or not os.environ.get("BIH_FROM_EMAIL")):
+    raise ImproperlyConfigured("Production recovery requires configured TLS SMTP and sender")

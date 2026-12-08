@@ -1,0 +1,7 @@
+from django.contrib.admin import AdminSite
+
+
+class SuperuserAdminSite(AdminSite):
+    """Django's generic administration is reserved for infrastructure superusers."""
+    def has_permission(self, request):
+        return request.user.is_active and request.user.is_superuser

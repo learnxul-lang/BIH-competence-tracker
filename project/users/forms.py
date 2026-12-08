@@ -1,76 +1,53 @@
+from urllib.parse import urlsplit
 from django import forms
-from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
-from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+
+User = get_user_model()
+
 
 class User_Registration_Form(forms.Form):
     STUDY_CHOICES = [
-        ('DS', 'Data Science'), 
-        ('NET', 'Networking'), 
-        ('FRT_DEV', 'Front-End Devoloper'), 
-        ('BCK_DEV', 'Back_End Developer'),
-        ('FS_DEV', 'Full Stack Developer'),
-        ]
-
-    LEVELS = [
-        ('BGR', 'Beginner'),
-        ('JNR', 'Junior'),
+        ("DS", "Data Science"), ("NET", "Networking"), ("FRT_DEV", "Front-End Development"),
+        ("BCK_DEV", "Back-End Development"), ("FS_DEV", "Full-Stack Development"),
+        ("DE", "Data Engineering"), ("CYBER", "Cybersecurity"),
+        ("CLOUD", "Cloud & DevOps"), ("RESEARCH", "Research"),
     ]
+    LEVELS = [("BGR", "Beginner"), ("JNR", "Junior")]
+    full_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={"autocomplete": "name"}))
+    email = forms.EmailField(max_length=150, widget=forms.EmailInput(attrs={"autocomplete": "email"}))
+    cellphone = forms.CharField(max_length=30, widget=forms.TextInput(attrs={"autocomplete": "tel", "type": "tel"}))
+    study_path = forms.ChoiceField(choices=STUDY_CHOICES)
+    level = forms.ChoiceField(choices=LEVELS)
+    github_url = forms.URLField(max_length=200, label="GitHub profile URL")
+    password1 = forms.CharField(max_length=128, strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
+    password2 = forms.CharField(max_length=128, strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
 
-    full_name = forms.CharField(
-        widget=forms.TextInput(attrs={'placeholder': 'Enter your username'})
-        )
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()
 
-    email = forms.EmailField(max_length=150,
-        widget=forms.EmailInput(attrs={'placeholder': 'Enter your email'})
-        )
-
-    cellphone = forms.CharField(
-        widget=forms.TextInput(attrs={'placeholder': 'Enter your cellphone number'})
-        )
-
-    study_path = forms.ChoiceField(
-        choices=STUDY_CHOICES,
-        widget=forms.Select(attrs={'placeholder': 'Select your study path'})
-    )
-
-    level = forms.ChoiceField(
-        choices=LEVELS,
-        widget=forms.Select(attrs={'placeholder': 'Select your level'})
-        )
-
-    github_url = forms.URLField(
-        widget=forms.URLInput(attrs={'placeholder': 'Paste your Github link'})
-        )
-
-    password1 = forms.CharField(
-        widget=forms.PasswordInput(attrs={'placeholder': 'Enter your password'})
-    )
-
-    password2 = forms.CharField(
-        widget=forms.PasswordInput(attrs={'placeholder': 'Confirm your password'})
-    )
+    def clean_github_url(self):
+        value = self.cleaned_data["github_url"]
+        url = urlsplit(value)
+        if url.scheme != "https" or url.netloc.lower() != "github.com" or len(url.path.strip("/").split("/")) != 1 or not url.path.strip("/") or url.query or url.fragment:
+            raise ValidationError("Enter an HTTPS GitHub profile URL, such as https://github.com/username.")
+        return value
 
     def clean(self):
-        cleaned_data = super().clean()
-
-        cleaned_password1 = cleaned_data.get('password1')
-        cleaned_password2 = cleaned_data.get('password2')
-
-        if cleaned_password1 and cleaned_password2 and cleaned_password1 != cleaned_password2:
-            raise ValidationError('Passwords do not match!')
-        if cleaned_password1:
+        data = super().clean()
+        password = data.get("password1")
+        if password and data.get("password2") and password != data["password2"]:
+            self.add_error("password2", "Passwords do not match.")
+        if password:
             try:
-                validate_password(cleaned_password1, User(username=cleaned_data.get("email", ""), email=cleaned_data.get("email", "")))
+                validate_password(password, User(username=data.get("email", ""), email=data.get("email", "")))
             except ValidationError as error:
                 self.add_error("password1", error)
-        return cleaned_data
+        return data
+
 
 class Login_Form(forms.Form):
-
-    email = forms.CharField(
-        widget=forms.TextInput(attrs={'placeholder': 'Enter your email'})
-    )
-    password = forms.CharField(
-        widget=forms.PasswordInput(attrs= {'placeholder': 'Enter your password'})
-    )
+    # Username support preserves access for locally created superusers.
+    email = forms.CharField(max_length=150, label="Email or username", widget=forms.TextInput(attrs={"autocomplete": "username"}))
+    password = forms.CharField(max_length=128, strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))
