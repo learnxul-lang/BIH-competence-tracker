@@ -14,6 +14,7 @@ import os
 import secrets
 from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
+from .database_config import postgres_url_config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -104,8 +105,15 @@ WSGI_APPLICATION = 'project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+SERVERLESS = os.environ.get("VERCEL") == "1"
 DB_ENGINE = os.environ.get("BIH_DB_ENGINE", "postgresql" if PRODUCTION else "sqlite")
-if DB_ENGINE == "postgresql":
+USE_DIRECT = env_bool("BIH_DB_USE_DIRECT", False)
+DB_URL = os.environ.get("DATABASE_URL_UNPOOLED") if USE_DIRECT else os.environ.get("DATABASE_URL")
+if USE_DIRECT and not DB_URL:
+    raise ImproperlyConfigured("A direct PostgreSQL URL is required for this operation")
+if DB_ENGINE == "postgresql" and DB_URL:
+    DATABASES = {"default": postgres_url_config(DB_URL, production=PRODUCTION, serverless=SERVERLESS and not USE_DIRECT)}
+elif DB_ENGINE == "postgresql":
     required = ("BIH_DB_NAME", "BIH_DB_USER", "BIH_DB_PASSWORD", "BIH_DB_HOST")
     if any(not os.environ.get(key) for key in required):
         raise ImproperlyConfigured("PostgreSQL requires database name, user, password and host")
@@ -119,7 +127,8 @@ if DB_ENGINE == "postgresql":
         "PASSWORD": os.environ["BIH_DB_PASSWORD"],
         "HOST": os.environ["BIH_DB_HOST"],
         "PORT": os.environ.get("BIH_DB_PORT", "5432"),
-        "CONN_MAX_AGE": 60 if PRODUCTION else 0,
+        "CONN_MAX_AGE": 60 if PRODUCTION and not SERVERLESS else 0,
+        "DISABLE_SERVER_SIDE_CURSORS": SERVERLESS,
         "CONN_HEALTH_CHECKS": True,
         "OPTIONS": {"sslmode": sslmode},
     }}
@@ -196,3 +205,12 @@ if PRODUCTION and BIH_RESET_EMAIL_ENABLED and (not EMAIL_USE_TLS or not os.envir
 BIH_RESET_DOMAIN = os.environ.get("BIH_RESET_DOMAIN", "")
 if PRODUCTION and BIH_RESET_EMAIL_ENABLED and (not BIH_RESET_DOMAIN or BIH_RESET_DOMAIN not in ALLOWED_HOSTS or any(c in BIH_RESET_DOMAIN for c in "/ :@?#")):
     raise ImproperlyConfigured("Recovery requires an explicit canonical hostname in BIH_ALLOWED_HOSTS")
+
+# Vercel terminates HTTPS at its trusted edge; never enable this on an untrusted proxy.
+if SERVERLESS:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    if PRODUCTION:
+        for host in (os.environ.get("VERCEL_URL"), os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")):
+            if host and host.endswith(".vercel.app") and all(c.isalnum() or c in ".-" for c in host):
+                if host not in ALLOWED_HOSTS:
+                    ALLOWED_HOSTS.append(host)

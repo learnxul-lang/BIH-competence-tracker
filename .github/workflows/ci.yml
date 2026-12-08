@@ -48,7 +48,7 @@ jobs:
       - run: python project/manage.py check --fail-level WARNING
       - run: python project/manage.py makemigrations --check --dry-run
       - run: python project/manage.py migrate --noinput
-      - run: python project/manage.py test users dashboard learning grading
+      - run: python project/manage.py test users dashboard learning grading users.hosting_tests
         working-directory: .
       - name: Production configuration check (no database connection)
         env:
