@@ -7,9 +7,10 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from .access import is_administrator, is_assessor, is_participant
-from .forms import User_Registration_Form, Login_Form
+from .forms import User_Registration_Form, Login_Form, RecoveryForm
 from .models import User_Registration_Table
 from .services import audit, throttle
 
@@ -26,6 +27,7 @@ def status_page(request, profile):
     return render(request, "pending_approval.html", {"profile": profile}, status=403)
 
 
+@sensitive_post_parameters("password1", "password2")
 @require_http_methods(["GET", "POST"])
 def register_view(request):
     if request.user.is_authenticated:
@@ -52,6 +54,7 @@ def register_view(request):
     return render(request, "register.html", {"form": form})
 
 
+@sensitive_post_parameters("password")
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     if request.user.is_authenticated:
@@ -99,6 +102,7 @@ def logout_view(request):
 
 
 class RecoveryRequestView(auth_views.PasswordResetView):
+    form_class = RecoveryForm
     template_name = "recovery_request.html"
     email_template_name = "recovery_email.txt"
     subject_template_name = "recovery_subject.txt"

@@ -1,4 +1,7 @@
 from urllib.parse import urlsplit
+import re
+from django.conf import settings
+from django.contrib.auth.forms import PasswordResetForm
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
@@ -27,6 +30,12 @@ class User_Registration_Form(forms.Form):
     def clean_email(self):
         return self.cleaned_data["email"].strip().lower()
 
+    def clean_cellphone(self):
+        value = self.cleaned_data["cellphone"]
+        if not re.fullmatch(r"\+?[0-9][0-9 ()-]{6,28}", value) or not 7 <= sum(c.isdigit() for c in value) <= 15:
+            raise ValidationError("Enter a valid phone number.")
+        return value
+
     def clean_github_url(self):
         value = self.cleaned_data["github_url"]
         url = urlsplit(value)
@@ -51,3 +60,16 @@ class Login_Form(forms.Form):
     # Username support preserves access for locally created superusers.
     email = forms.CharField(max_length=150, label="Email or username", widget=forms.TextInput(attrs={"autocomplete": "username"}))
     password = forms.CharField(max_length=128, strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))
+
+class RecoveryForm(PasswordResetForm):
+    def get_users(self, email):
+        # Avoid delivering reset links for multiple legacy accounts sharing an address.
+        if User.objects.filter(email__iexact=email).count() != 1:
+            return iter(())
+        return super().get_users(email)
+
+    def save(self, *args, **kwargs):
+        if settings.BIH_RESET_DOMAIN:
+            kwargs["domain_override"] = settings.BIH_RESET_DOMAIN
+            kwargs["use_https"] = True
+        return super().save(*args, **kwargs)

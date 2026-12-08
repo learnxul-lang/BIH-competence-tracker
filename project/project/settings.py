@@ -192,3 +192,7 @@ EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.environ.get("BIH_FROM_EMAIL", "no-reply@example.invalid")
 if PRODUCTION and BIH_RESET_EMAIL_ENABLED and (not EMAIL_USE_TLS or not os.environ.get("BIH_EMAIL_HOST") or not os.environ.get("BIH_FROM_EMAIL")):
     raise ImproperlyConfigured("Production recovery requires configured TLS SMTP and sender")
+
+BIH_RESET_DOMAIN = os.environ.get("BIH_RESET_DOMAIN", "")
+if PRODUCTION and BIH_RESET_EMAIL_ENABLED and (not BIH_RESET_DOMAIN or BIH_RESET_DOMAIN not in ALLOWED_HOSTS or any(c in BIH_RESET_DOMAIN for c in "/ :@?#")):
+    raise ImproperlyConfigured("Recovery requires an explicit canonical hostname in BIH_ALLOWED_HOSTS")
