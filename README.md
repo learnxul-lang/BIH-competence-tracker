@@ -48,3 +48,6 @@ See docs/engineering.md for development conventions and limitations.
 
 ## Phase 2 — identity and access
 See docs/authentication.md for role boundaries, account approval, recovery, rate limits and operational setup.
+
+## Hosted account creation
+See [dedicated account hosting](docs/account-hosting.md) for persistent PostgreSQL, migration, administrator bootstrap and verification. The separate read-only inspection project is not an account host.
