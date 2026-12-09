@@ -17,7 +17,19 @@ def content_view(request):
     if scope not in {"department", "shared"}:
         scope = "department"
     profile = request.user.user_registration_table
-    return render(request, "resource_library.html", decorate_library(resource_catalog(profile.study_path, request.GET.get("q", ""), scope), request.user))
+    context = decorate_library(resource_catalog(profile.study_path, request.GET.get("q", ""), scope), request.user)
+    # Empty source files are not learning materials. Keep them indexed, but
+    # exclude them from the reading interface; withheld items are staff-only.
+    groups = []
+    for group in context["groups"]:
+        items = [item for item in group["items"] if item["available"] and
+                 (context["can_review"] or item["review_status"] != "blocked")]
+        if items:
+            parts = group["name"].split(" / ")
+            label = " / ".join(parts[1:]) if len(parts) > 1 and parts[0] in {"DATA SCIENCE", "SOFTWARE DEVELOPMENT", "CYBERSECURITY"} else group["name"]
+            groups.append({"name": group["name"], "label": label, "items": items})
+    context["groups"] = groups
+    return render(request, "resource_library.html", context)
 
 @approved_participant
 @require_GET
