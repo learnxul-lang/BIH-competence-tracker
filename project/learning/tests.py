@@ -323,3 +323,34 @@ class InlineVideoThumbnailTests(LearningCentreTests):
         review.save()
         self.assertEqual(self.client.get(metadata_url).status_code, 403)
         self.assertNotContains(self.client.get(self.review_url), 'src="https://i.ytimg.com')
+
+
+class AcademicReaderLayoutTests(LearningCentreTests):
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_document_first_layout_keeps_reader_controls_and_records(self, source):
+        self.publish()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="lesson-body academic-note"')
+        self.assertContains(response, 'id="study-note"')
+        self.assertContains(response, 'aria-label="Contents"')
+        self.assertContains(response, 'data-reader-progress')
+        self.assertContains(response, 'id="learning-record"')
+        self.assertContains(response, "Learning Objectives")
+        self.assertContains(response, "Load YouTube video")
+        self.assertNotContains(response, 'class="card lesson-sidebar"')
+        self.assertNotContains(response, "<iframe")
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_review_controls_remain_accessible_without_publication(self, source):
+        self.client.force_login(self.admin)
+        response = self.client.get(self.review_url)
+        self.assertContains(response, 'id="publication-review"')
+        self.assertContains(response, "Save and open published lesson")
+        self.assertContains(response, 'class="lesson-body academic-note"')
+        self.assertFalse(LessonReview.objects.exists())
+
+    def test_comment_only_paragraph_removed_but_code_preserved(self):
+        result = render_lesson("<!-- internal source comment -->\n\n# Title\n\n```html\n<!-- example -->\n```", self.item, self.revision, {})
+        self.assertNotIn("internal source comment", result["html"])
+        self.assertIn("example", result["html"])
+        self.assertIn("<pre>", result["html"])

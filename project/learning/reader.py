@@ -81,9 +81,21 @@ def render_lesson(markdown, item, revision, eligible, video_card=None):
     # Raw HTML is never interpreted; the parser also rejects unsafe link schemes.
     md = MarkdownIt("commonmark", {"html": False, "linkify": False, "maxNesting": 24,
                                     "highlight": code_highlight}).enable("table")
+    # Hide source-only HTML comments (common in the learning resources) while
+    # retaining raw HTML escaping and preserving fenced/inline code verbatim.
     env = {}
     tokens = md.parse(markdown, env)
     videos, headings, heading_ids = {}, [], set()
+    # Markdown comments are escaped by design. Suppress only complete comment-only
+    # paragraph tokens, never code blocks or inline prose containing markup.
+    hidden = set()
+    for index in range(1, len(tokens) - 1):
+        token = tokens[index]
+        if (token.type == "inline" and tokens[index-1].type == "paragraph_open"
+                and tokens[index+1].type == "paragraph_close"
+                and re.fullmatch(r"\\s*<!--[\\s\\S]*?-->\\s*", token.content)):
+            hidden.update((index-1, index, index+1))
+    tokens = [token for index, token in enumerate(tokens) if index not in hidden]
     inline_cards = {}
     for i, token in enumerate(tokens):
         if token.type == "heading_open" and i + 1 < len(tokens):
