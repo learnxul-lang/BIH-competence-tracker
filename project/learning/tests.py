@@ -678,3 +678,71 @@ class CompactLibraryTests(ResourceLibraryTests):
         self.assertContains(response, "Resume")
         self.assertContains(response, 'aria-label="Bookmarked"')
         self.assertNotContains(response, reverse("learning:review_lesson", args=[item["key"]]))
+
+
+from .python_assessment import ExerciseForm, validate_sql_cases
+
+
+class EngineeringStudioTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="engineering-learner")
+        User_Registration_Table.objects.create(user=self.user, active_status="approved", study_path="FRT_DEV")
+        self.client.force_login(self.user)
+        self.url = reverse("learning:engineering_studio")
+
+    def test_tool_registry_and_native_blockers(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, "Engineering Studio")
+        self.assertContains(response, "JavaScript")
+        self.assertContains(response, "SQLite")
+        self.assertContains(response, "Manual only")
+        self.assertEqual(response.context["tools"][0]["id"],"html")
+        for language in ("javascript","typescript","html","css","sql","json","yaml","network"):
+            result = self.client.get(self.url, {"language":language})
+            self.assertContains(result, 'data-language="'+language+'"')
+            self.assertContains(result, "data-eng-run")
+        result = self.client.get(self.url, {"language":"bash"})
+        self.assertContains(result,"Native execution not provisioned")
+        self.assertNotContains(result,"data-eng-run")
+        self.assertEqual(self.client.get(self.url,{"language":"invalid"}).status_code,404)
+
+    def test_frame_csp_and_login_gate(self):
+        result = self.client.get(reverse("learning:engineering_frame"))
+        self.assertEqual(result.status_code,200)
+        policy = result["Content-Security-Policy"]
+        self.assertIn("sandbox allow-scripts",policy)
+        self.assertIn("connect-src 'none'",policy)
+        self.assertNotIn("allow-same-origin",policy)
+        self.assertEqual(result["X-Frame-Options"],"SAMEORIGIN")
+        script = result.content.split(b"<script>",1)[1].split(b"</script>",1)[0]
+        digest = base64.b64encode(hashlib.sha256(script).digest()).decode()
+        self.assertIn("sha256-"+digest,policy)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("learning:engineering_frame")).status_code,302)
+
+    def test_language_configuration_validation(self):
+        cases=[{"name":"Rows","expected":[["Ada",82]],"setup":""}]
+        self.assertEqual(validate_sql_cases(json.dumps(cases)),cases)
+        for invalid in ('{}','[{"name":"x","expected":[[{}]]}]','[{"name":"x","expected":[[NaN]]}]'):
+            with self.assertRaises(ValidationError):
+                validate_sql_cases(invalid)
+        form=ExerciseForm({"language":"sql","starter":"SELECT * FROM students","public_tests":json.dumps(cases),"rubric":"Review"})
+        self.assertTrue(form.is_valid(),form.errors)
+        form=ExerciseForm({"language":"docker","starter":"","public_tests":json.dumps(cases),"rubric":"Review"})
+        self.assertFalse(form.is_valid())
+
+    @patch("learning.centre.lesson_markdown",return_value=ACTIVITY_SAMPLE)
+    def test_language_aware_inline_and_private_tests(self,source):
+        revision, items=load_catalog()
+        item=next(row for row in items if "HTML Foundations" in row["title"])
+        task=render_lesson(ACTIVITY_SAMPLE,item,revision,{})["tasks"][0]["key"]
+        LessonReview.objects.create(lesson_key=item["key"],revision=revision,status="published",quality_checked=True)
+        exercise=PythonExercise.objects.create(lesson_key=item["key"],revision=revision,activity_key=task,language="javascript",
+             starter="function add(a,b){return a+b;}",public_tests=[{"name":"public JS","function":"add","args":[1,2],"expected":3}],
+             assessor_tests=[{"name":"secret JS","function":"add","args":[2,2],"expected":4}],rubric="Review")
+        response=self.client.get(reverse("learning:lesson",args=[item["key"]]))
+        self.assertContains(response,'data-language="javascript"')
+        self.assertContains(response,"public JS")
+        self.assertNotContains(response,"secret JS")
+        self.assertContains(response, "function add")
+        self.assertContains(response, 'name="exercise_id" value="'+str(exercise.pk)+'"')

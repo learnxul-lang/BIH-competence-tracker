@@ -81,7 +81,7 @@
       data.columns.forEach(x=>tr.append(element("th",String(x).slice(0,100))));head.append(tr);
       for(const row of data.rows){if(!Array.isArray(row)||row.length!==data.columns.length)continue;const line=element("tr");row.forEach(x=>line.append(element("td",String(x).slice(0,120))));body.append(line);}
       table.append(head,body);results.append(table);if(data.clipped)results.append(element("p","Result truncated."));
-      lastTable=data;if(exportButton)exportButton.disabled=false;
+      lastTable={columns:data.columns.map(x=>String(x).slice(0,100)),rows:data.rows.filter(r=>Array.isArray(r)&&r.length===data.columns.length).map(r=>r.map(x=>String(x).slice(0,120)))};if(exportButton)exportButton.disabled=false;
     }
     function parseSQL(text,job){
       const marker=job.mode==="test"?TEST_MARKER:SQL_MARKER,idx=text.lastIndexOf(marker);
