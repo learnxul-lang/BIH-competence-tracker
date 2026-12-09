@@ -1,9 +1,16 @@
 from django.urls import path
-from . import views, centre, activity_views
+from . import views, centre, activity_views, python_runtime, python_views
 
 app_name = 'learning'
 
 urlpatterns = [
+    path("learning/python/", python_views.studio, name="python_studio"),
+    path("learning/python/frame/", python_runtime.python_frame, name="python_frame"),
+    path("learning/python/configure/<slug:key>/<slug:activity_key>/", python_views.configure, name="python_configure"),
+    path("learning/grading/", python_views.grading_inbox, name="grading_inbox"),
+    path("learning/grading/<int:submission_id>/", python_views.grade_submission, name="grade_submission"),
+    path("learning/results/<int:submission_id>/", python_views.grade_results, name="grade_results"),
+
     path("learning/lesson/<slug:key>/checklist/", activity_views.save_checklist, name="save_checklist"),
     path("learning/lesson/<slug:key>/submission/<slug:activity_key>/", activity_views.save_submission, name="save_submission"),
     path("learning/submissions/", activity_views.my_submissions, name="my_submissions"),

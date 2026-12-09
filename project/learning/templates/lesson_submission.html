@@ -1,14 +1,17 @@
 <section class="activity-submission" id="submission-{{ activity.key }}" aria-label="Submission for {{ activity.title }}">
 <header><span class="activity-kicker">Practical submission</span><h3>{{ activity.title }}</h3><span class="activity-state">{% if record.status == 'submitted' %}Submitted · awaiting review{% elif record.status == 'draft' %}Draft saved{% elif enabled %}Not submitted{% else %}Preview{% endif %}</span></header>
+{% if can_configure %}<p><a class="reader-action" href="{% url 'learning:python_configure' lesson.key activity.key %}">Configure Python exercise and tests</a></p>{% endif %}
 {% if record.status == 'submitted' %}
-<p class="activity-feedback">Received {{ record.submitted_at|date:"j M Y, H:i" }}. Awaiting review; no competence mark has been awarded. Submitted work is locked.</p>
+{% if grade %}<p class="activity-feedback">Grade published: {{ grade.total }}/100. <a href="{% url 'learning:grade_results' record.pk %}">View marks and feedback</a>.</p>{% else %}
+<p class="activity-feedback">Received {{ record.submitted_at|date:"j M Y, H:i" }}. Awaiting review; no competence mark has been awarded. Submitted work is locked.</p>{% endif %}
 {% if record.answer %}<pre class="submission-answer">{{ record.answer }}</pre>{% endif %}
 {% if record.evidence_url %}<p><a href="{{ record.evidence_url }}" rel="noopener noreferrer" target="_blank">Open submitted GitHub evidence ↗</a></p>{% endif %}
 {% elif enabled %}
 <form method="post" action="{% url 'learning:save_submission' lesson.key activity.key %}" class="activity-form">
-{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="exercise_id" value="{{ exercise.pk|default:'' }}"><input type="hidden" name="practice_report" value="" data-practice-report>
 <label for="answer-{{ activity.key }}">Your answer / code / explanation</label>
-<textarea id="answer-{{ activity.key }}" name="answer" rows="6" maxlength="16000" placeholder="Write your solution, code or findings here.">{{ record.answer }}</textarea>
+<textarea id="answer-{{ activity.key }}" name="answer" rows="6" maxlength="16000" placeholder="Write your solution, code or findings here.">{% if record %}{{ record.answer }}{% elif exercise %}{{ exercise.starter }}{% endif %}</textarea>
+{% if studio_available %}{% include "python_studio_panel.html" with cases=public_cases %}{% endif %}
 <label for="evidence-{{ activity.key }}">GitHub repository, commit or pull request (optional)</label>
 <input type="url" id="evidence-{{ activity.key }}" name="evidence_url" maxlength="500" value="{{ record.evidence_url }}" placeholder="https://github.com/owner/repository">
 <p class="activity-help">Provide a written response or a GitHub evidence link. Do not include passwords, API keys or private personal data.</p>

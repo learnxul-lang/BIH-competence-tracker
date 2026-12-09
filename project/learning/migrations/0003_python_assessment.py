@@ -13,6 +13,8 @@ class Migration(migrations.Migration):
             ("rubric", models.TextField(max_length=4000)), ("created_at", models.DateTimeField(auto_now_add=True)),
             ("created_by", models.ForeignKey(null=True, on_delete=django.db.models.deletion.SET_NULL, to=settings.AUTH_USER_MODEL)),
         ], options={"indexes": [models.Index(fields=["lesson_key", "revision", "activity_key", "-id"], name="python_exercise_lookup")]}),
+        migrations.AddField(model_name="lessonsubmission", name="python_exercise", field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name="submissions", to="learning.pythonexercise")),
+        migrations.AddField(model_name="lessonsubmission", name="practice_report", field=models.TextField(blank=True, max_length=4000)),
         migrations.CreateModel(name="SubmissionGrade", fields=[
             ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
             ("practical", models.PositiveSmallIntegerField()), ("defence", models.PositiveSmallIntegerField()), ("documentation", models.PositiveSmallIntegerField()),

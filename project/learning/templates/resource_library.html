@@ -11,7 +11,7 @@
   <div class="stat-card"><span class="stat-label">Shared resources</span><strong>{{ shared_available }}</strong></div>
 </section>
 <section class="card">
-  <nav aria-label="Learning resource categories">{% if can_review %}<a class="btn btn-primary" href="{% url 'learning:reviews' %}">Review all departments</a>{% endif %}<a class="btn btn-light" href="{% url 'learning:saved_lessons' %}">My saved lessons</a><a class="btn btn-light" href="{% url 'learning:my_submissions' %}">My submissions</a>
+  <nav aria-label="Learning resource categories">{% if can_review %}<a class="btn btn-primary" href="{% url 'learning:reviews' %}">Review all departments</a>{% endif %}<a class="btn btn-light" href="{% url 'learning:saved_lessons' %}">My saved lessons</a><a class="btn btn-light" href="{% url 'learning:my_submissions' %}">My submissions</a><a class="btn btn-light" href="{% url 'learning:python_studio' %}">Python Studio</a>
     <a class="btn {% if scope == 'department' %}btn-primary{% else %}btn-light{% endif %}" href="?scope=department" {% if scope == 'department' %}aria-current="page"{% endif %}>My study path</a>
     <a class="btn {% if scope == 'shared' %}btn-primary{% else %}btn-light{% endif %}" href="?scope=shared" {% if scope == 'shared' %}aria-current="page"{% endif %}>Shared foundations</a>
   </nav>

@@ -12,7 +12,7 @@
   <div class="reader-actions">
     {% if preview %}<a class="reader-action" href="#publication-review">Review publication</a>{% elif can_review %}<a class="reader-action" href="{% url 'learning:review_lesson' lesson.key %}">Manage lesson publication</a>{% endif %}
     {% if not preview %}<a class="reader-action" href="#learning-record">My learning record</a><a class="reader-action" href="{% url 'learning:my_submissions' %}">My submissions</a>{% endif %}
-    <a class="reader-action" href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">Original document ↗</a>
+    <a class="reader-action" href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">Original document ↗</a>{% if activity_enabled %}<a class="reader-action" href="{% url 'learning:python_studio' %}">Python Studio</a>{% endif %}
   </div>
 </header>
 {% if not unavailable %}
@@ -60,4 +60,5 @@
 <script src="{% static 'learning/video.js' %}" defer></script>
 <script src="{% static 'learning/reader.js' %}" defer></script>
 <script src="{% static 'learning/activities.js' %}" defer></script>
+<script src="{% static 'learning/python_studio.js' %}" defer></script>
 {% endblock %}

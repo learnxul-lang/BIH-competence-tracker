@@ -67,6 +67,8 @@ class LessonSubmission(models.Model):
     lesson_title = models.CharField(max_length=200)
     answer = models.TextField(blank=True, max_length=16000)
     evidence_url = models.URLField(blank=True, max_length=500)
+    python_exercise = models.ForeignKey("PythonExercise", null=True, blank=True, on_delete=models.PROTECT, related_name="submissions")
+    practice_report = models.TextField(blank=True, max_length=4000)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.DRAFT)
     submitted_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
