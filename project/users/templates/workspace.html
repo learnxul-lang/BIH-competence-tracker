@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Workspace | BIH{% endblock %}
-{% block content %}
+{% block content %}{% if administrator or assessor and participant %}<p><a class="btn btn-primary" href="{% url 'learning:grading_inbox' %}">Grading workspace</a></p>{% endif %}
 <h1>Your workspace</h1><p class="muted">Choose an available role. Access is checked on every request.</p>
 {% if participant %}<section class="card"><h2>Participant</h2><a class="btn btn-primary" href="{% url 'dashboard:participant' %}">Participant dashboard</a></section>{% endif %}
 {% if administrator %}<section class="card"><h2>Administrator</h2><a class="btn btn-primary" href="{% url 'dashboard:admin_dashboard' %}">Manage participants</a> <a href="{% url 'dashboard:audit' %}">Audit trail</a>{% if user.is_superuser %} · <a href="{% url 'dashboard:accounts' %}">Manage accounts and roles</a>{% endif %}</section>{% endif %}
