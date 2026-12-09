@@ -1,0 +1,13 @@
+# BIH Python assessment studio (PY001–PY020)
+
+Read-only reference: RISA-INSTITUTE-WEBSITE/super-duper-spork at 62edfae41946b0618761c5a72a2b51bab0b09fd5, src/python-sandbox/runtime.ts (blob 9f63f1de4e63346447154c1808979bfe088b6926). The checked-in JS bridge is adapted from the RISA worker/terminal protocol, with the two pinned Pyodide versions, fallback startup, bounded streaming output and input, and opaque-origin iframe. No RISA service or account dependency. No RISA repository changes. Package loader is restricted to curated Pyodide packages; PyPI access removed from the frame CSP. Package/JSPI compatibility depends on browser/runtime. No GPU or native system calls promised.
+
+- PY001–006: runtime bridge, Django frame, text editor, terminal, curated library loader, standalone and inline studios in eligible/configured tasks. No code is auto-executed.
+- PY007–010: versioned starter code, public function-return tests with JSON cases, fresh browser session for test run, individual reports. Author configures actual cases in lesson review; no inferred test answers. Standalone sample average tests provided.
+- PY011–013: Stop/reset, bounded input/output, 180-second execution watchdog and five-minute input wait; save code in existing drafts, lock final submission and record advisory practice report.
+- PY014–018: separate assessor workspace, public + staff-only cases from submission-pinned config, rubric, independent marks (60/30/10), confirmation, immutable grade history, owner-only results. Admin all departments; approved assessor same current department only, no self-grading. Audit record for published marks. Tests are not hidden from the executed code, nor tamper-proof. Do not treat browser output as verified proof. No automatic level advancement.
+- PY019–020: role/CSRF/validation and migration tests, JS syntax checks. Actual browser/CDN interaction must be validated on a supported client.
+
+The iframe is sandboxed without allow-same-origin, CSP is scoped to runtime paths, no server execution or database/credential access. Client checks event source and opaque origin, correlates run identifiers, caps output and renders text only. Browser code can consume local resources, manipulate its own output or inspect test cases; no trust is granted to browser reports. Formal marks require an independent human assessment and explicit confirmation. A hardened hidden-test service would require separate isolated execution infrastructure. No arbitrary file uploads, external repository execution, or third-party live dependency apart from the pinned Pyodide CDN.
+
+Migration learning.0003_python_assessment adds two tables and nullable/defaulted fields on existing submissions. No destructive migration. 

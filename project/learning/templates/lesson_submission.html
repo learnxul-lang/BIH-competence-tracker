@@ -8,7 +8,7 @@
 {% if record.evidence_url %}<p><a href="{{ record.evidence_url }}" rel="noopener noreferrer" target="_blank">Open submitted GitHub evidence ↗</a></p>{% endif %}
 {% elif enabled %}
 <form method="post" action="{% url 'learning:save_submission' lesson.key activity.key %}" class="activity-form">
-{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="exercise_id" value="{{ exercise.pk|default:'' }}"><input type="hidden" name="practice_report" value="" data-practice-report>
+{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="exercise_id" value="{{ exercise.pk|default:'' }}"><input type="hidden" name="practice_report" value="{{ record.practice_report }}" data-practice-report>
 <label for="answer-{{ activity.key }}">Your answer / code / explanation</label>
 <textarea id="answer-{{ activity.key }}" name="answer" rows="6" maxlength="16000" placeholder="Write your solution, code or findings here.">{% if record %}{{ record.answer }}{% elif exercise %}{{ exercise.starter }}{% endif %}</textarea>
 {% if studio_available %}{% include "python_studio_panel.html" with cases=public_cases %}{% endif %}

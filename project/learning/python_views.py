@@ -29,7 +29,7 @@ def studio_response(request, template, context, status=200):
 @never_cache
 @require_GET
 def studio(request):
-    return studio_response(request, "python_studio.html", {"cases": [], "studio_id": "standalone-studio", "studio_cases_id": "standalone-cases", "python_target": "standalone-code"})
+    return studio_response(request, "python_studio.html", {"cases": [{"name":"Positive values","function":"average","args":[[10,20,30]],"expected":20},{"name":"Negative values","function":"average","args":[[-10,-20]],"expected":-15},{"name":"Single value","function":"average","args":[[7]],"expected":7}], "studio_id": "standalone-studio", "studio_cases_id": "standalone-cases", "python_target": "standalone-code"})
 
 
 @administrator_required
