@@ -13,6 +13,7 @@ from pygments.lexers import get_lexer_by_name
 from pygments.util import ClassNotFound
 
 from .catalog import ROOT
+from .activities import discover_activities
 
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 # Limit lexers to known curriculum languages; never load custom lexers or guess.
@@ -77,7 +78,7 @@ def code_highlight(code, lang, attrs):
         return escape(code)
 
 
-def render_lesson(markdown, item, revision, eligible, video_card=None):
+def render_lesson(markdown, item, revision, eligible, video_card=None, activity_card=None):
     # Raw HTML is never interpreted; the parser also rejects unsafe link schemes.
     md = MarkdownIt("commonmark", {"html": False, "linkify": False, "maxNesting": 24,
                                     "highlight": code_highlight}).enable("table")
@@ -96,6 +97,7 @@ def render_lesson(markdown, item, revision, eligible, video_card=None):
                 and re.fullmatch(r"\s*<!--(?:(?!-->)[\s\S])*-->\s*", token.content)):
             hidden.update((index-1, index, index+1))
     tokens = [token for index, token in enumerate(tokens) if index not in hidden]
+    activities = discover_activities(tokens, activity_card)
     inline_cards = {}
     for i, token in enumerate(tokens):
         if token.type == "heading_open" and i + 1 < len(tokens):
@@ -142,7 +144,7 @@ def render_lesson(markdown, item, revision, eligible, video_card=None):
     md.renderer.rules["image"] = image_rule
     # Links and image attributes were replaced; only parser-generated structural HTML and escaped code remain.
     placed = set()
-    if video_card is not None:
+    if video_card is not None or activity_card is not None:
         expanded = []
         for index, token in enumerate(tokens):
             expanded.append(token)
@@ -152,8 +154,18 @@ def render_lesson(markdown, item, revision, eligible, video_card=None):
                 card_token.content = video_card(videos[video_id])
                 expanded.append(card_token)
                 placed.add(video_id)
+            if activity_card is not None:
+                for activity in activities['insert_after'].get(index, []):
+                    activity_token = Token('html_block', '', 0)
+                    activity_token.content = activity_card(activity)
+                    expanded.append(activity_token)
+        if not tokens and activity_card is not None:
+            for activity in activities['insert_after'].get(-1, []):
+                activity_token = Token('html_block', '', 0)
+                activity_token.content = activity_card(activity)
+                expanded.append(activity_token)
         tokens = expanded
     rendered = md.renderer.render(tokens, md.options, env)
     return {"html": rendered, "videos": list(videos.values()),
             "remaining_videos": [video for key, video in videos.items() if key not in placed],
-            "headings": headings}
+            "headings": headings, "checks": activities["checks"], "tasks": activities["tasks"]}
