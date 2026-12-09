@@ -79,6 +79,7 @@ class LessonSubmission(models.Model):
 
 
 class PythonExercise(models.Model):
+    language = models.CharField(max_length=20, default="python")
     lesson_key = models.CharField(max_length=64)
     revision = models.CharField(max_length=40)
     activity_key = models.CharField(max_length=64)

@@ -105,7 +105,7 @@ class ParticipantDashboardTests(TestCase):
         response = self.client.get(self.url)
         self.assertContains(response, 'class="participant-hub compact-hub"')
         self.assertContains(response, 'class="hub-tools"')
-        self.assertContains(response, reverse("learning:python_studio"))
+        self.assertContains(response, reverse("learning:engineering_studio"))
         self.assertContains(response, reverse("learning:saved_lessons"))
         self.assertContains(response, reverse("learning:my_submissions"))
         self.assertContains(response, '<details class="hub-card hub-info">')

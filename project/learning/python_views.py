@@ -48,7 +48,7 @@ def configure(request, key, activity_key):
         raise Http404
     scope = {"lesson_key": key, "revision": revision, "activity_key": activity_key}
     latest = PythonExercise.objects.filter(**scope).order_by("-id").first()
-    initial = {"starter": latest.starter, "public_tests": json.dumps(latest.public_tests, indent=2), "assessor_tests": json.dumps(latest.assessor_tests, indent=2), "rubric": latest.rubric} if latest else {}
+    initial = {"language": latest.language, "starter": latest.starter, "public_tests": json.dumps(latest.public_tests, indent=2), "assessor_tests": json.dumps(latest.assessor_tests, indent=2), "rubric": latest.rubric} if latest else {"language": "python"}
     form = ExerciseForm(request.POST if request.method == "POST" else None, initial=initial)
     if request.method == "POST":
         if request.POST.get("revision") != revision:
@@ -104,7 +104,7 @@ def grade_submission(request, submission_id):
     return studio_response(request, "python_grade.html", {"record": record, "exercise": exercise, "latest": latest,
         "form": form, "cases": (exercise.public_tests + exercise.assessor_tests) if exercise else [],
         "studio_id": "assessor-studio", "studio_cases_id": "assessor-cases", "python_target": "assessor-code",
-        "history": record.grades.all()[:50]})
+        "history": record.grades.all()[:50], "language": exercise.language if exercise else "manual"})
 
 
 @runtime_access
