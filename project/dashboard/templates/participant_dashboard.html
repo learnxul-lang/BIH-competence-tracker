@@ -2,45 +2,51 @@
 {% block title %}My dashboard | BIH Competence Tracker{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'dashboard/participant.css' %}">
-<div class="participant-hub">
+<div class="participant-hub compact-hub">
 <header class="hub-hero">
- <div class="hub-hero-copy"><p class="hub-eyebrow">BEACON INNOVATION HUB · PARTICIPANT WORKSPACE</p>
- <h1>Welcome, {{ display_name }}</h1><p>Learn. Practise. Demonstrate competence.</p>
- <div class="hub-identity"><span>{{ department_name }}</span><span>{{ level_name }}</span><span>Approved participant</span></div></div>
- <div class="hub-hero-actions"><a class="hub-button hub-button-white" href="{% url 'learning:content_list' %}">Learning library <span aria-hidden="true">→</span></a>
- {% if can_grade %}<a class="hub-button hub-button-ghost" href="{% url 'learning:grading_inbox' %}">Grading workspace</a>{% endif %}{% if can_admin %}<a class="hub-button hub-button-ghost" href="{% url 'dashboard:admin_dashboard' %}">Administration</a>{% endif %}</div>
+ <div class="hub-hero-copy"><h1>Welcome, {{ display_name }}</h1><div class="hub-identity"><span>{{ department_name }}</span><span>{{ level_name }}</span></div></div>
+ <div class="hub-hero-actions"><a class="hub-button hub-button-white" href="{% url 'learning:content_list' %}">Learn</a>
+ {% if can_grade %}<a class="hub-button hub-button-ghost" href="{% url 'learning:grading_inbox' %}">Grade</a>{% endif %}{% if can_admin %}<a class="hub-button hub-button-ghost" href="{% url 'dashboard:admin_dashboard' %}">Admin</a>{% endif %}</div>
 </header>
+<nav class="hub-tools" aria-label="Quick access">
+ <a href="{% url 'learning:content_list' %}">{% include "dashboard_icon.html" with glyph="book" %}<span>Library</span></a>
+ <a href="{% url 'learning:python_studio' %}">{% include "dashboard_icon.html" with glyph="code" %}<span>Python Studio</span></a>
+ <a href="{% url 'learning:saved_lessons' %}">{% include "dashboard_icon.html" with glyph="bookmark" %}<span>Saved <small>{{ bookmarked_count }}</small></span></a>
+ <a href="{% url 'learning:my_submissions' %}">{% include "dashboard_icon.html" with glyph="upload" %}<span>Submissions</span></a>
+</nav>
 <section aria-label="My current learning metrics" class="hub-metrics">
- <article class="hub-metric"><span>Published lessons</span><strong>{{ published_count }}</strong><small>{{ indexed_count }} accessible indexed resources</small></article>
- <article class="hub-metric"><span>Checklist items ticked</span><strong>{{ check_count }}</strong><small>Self-reported activity</small></article>
- <article class="hub-metric"><span>Submitted work</span><strong>{{ submitted_count }}</strong><small>{{ awaiting_count }} awaiting assessment</small></article>
- <article class="hub-metric"><span>Average assessment mark</span><strong>{% if average_score is not None %}{{ average_score|floatformat:1 }}%{% else %}—{% endif %}</strong><small>{% if assessed_count %}{{ assessed_count }} assessed submissions{% else %}No published marks yet{% endif %}</small></article>
+ <article class="hub-metric">{% include "dashboard_icon.html" with glyph="book" %}<strong>{{ published_count }}</strong><span>Lessons</span></article>
+ <article class="hub-metric">{% include "dashboard_icon.html" with glyph="check" %}<strong>{{ check_count }}</strong><span>Items ticked</span></article>
+ <article class="hub-metric">{% include "dashboard_icon.html" with glyph="upload" %}<strong>{{ submitted_count }}</strong><span>Submitted</span></article>
+ <article class="hub-metric">{% include "dashboard_icon.html" with glyph="chart" %}<strong>{% if average_score is not None %}{{ average_score|floatformat:1 }}%{% else %}—{% endif %}</strong><span>Average mark</span>{% if average_score is None %}<small>No published marks yet</small>{% endif %}</article>
 </section>
 <div class="hub-layout">
  <div class="hub-main">
-  <section class="hub-card" aria-labelledby="continue-heading"><div class="hub-heading"><div><p class="hub-overline">YOUR NEXT STEP</p><h2 id="continue-heading">Continue learning</h2></div><a href="{% url 'learning:content_list' %}">Browse library →</a></div>
-  {% if resume %}<div class="hub-resume"><div><span class="hub-overline">{% if resume_existing %}RESUME ACTIVITY{% else %}RECOMMENDED NEXT LESSON{% endif %}</span><h3>{{ resume.title }}</h3><p>{{ resume.group }}</p></div><a class="hub-button hub-button-primary" href="{% url 'learning:lesson' resume.key %}">{% if resume_existing %}Resume{% else %}Start lesson{% endif %} →</a></div>
-  {% else %}<div class="hub-empty"><strong>{% if published_count %}All published lessons are marked complete{% else %}No published lessons yet{% endif %}</strong><p>{% if published_count %}Review your work or explore the library.{% else %}Browse original resources while administrators complete publication reviews.{% endif %}</p><a href="{% url 'learning:content_list' %}">Explore learning resources</a></div>{% endif %}
-  <div class="hub-progress"><div><strong>Lesson completion</strong><span>{{ completed_count }} of {{ published_count }}</span></div>{% if completion_percent is not None %}<progress value="{{ completed_count }}" max="{{ published_count }}" aria-label="Self-reported lesson completion">{{ completion_percent }}%</progress><p>{{ completion_percent }}% of current published lessons marked complete by you. Not a competence score.</p>{% else %}<p>Completion becomes available when lessons are published.</p>{% endif %}</div></section>
-  <section class="hub-card"><div class="hub-heading"><div><p class="hub-overline">PRACTICAL WORK</p><h2>My submissions</h2></div><a href="{% url 'learning:my_submissions' %}">View all →</a></div>
-  <div class="hub-submission-counts"><span><strong>{{ draft_count }}</strong> Drafts</span><span><strong>{{ awaiting_count }}</strong> Awaiting assessment</span><span><strong>{{ assessed_count }}</strong> Assessed</span></div>
-  {% if drafts %}<h3 class="hub-minor-heading">Resume drafts</h3>{% for row in drafts %}<div class="hub-record"><div><strong>{{ row.activity_title }}</strong><small>{{ row.lesson_title }}</small></div><a href="{{ row.resume_url }}">Continue →</a></div>{% endfor %}{% endif %}
-  <h3 class="hub-minor-heading">Recent submissions</h3>{% for row in recent_submissions %}<div class="hub-record"><div><strong>{{ row.activity_title }}</strong><small>{{ row.lesson_title }}{% if row.submitted_at %} · {{ row.submitted_at|date:"j M Y" }}{% endif %}</small></div><div class="hub-record-action">{% if row.latest_score is not None %}<span class="hub-status hub-assessed">{{ row.latest_score }}/100</span><a href="{% url 'learning:grade_results' row.pk %}">Results →</a>{% else %}<span class="hub-status">Awaiting review</span><a href="{% url 'learning:grade_results' row.pk %}">Details →</a>{% endif %}</div></div>{% empty %}<p class="hub-empty">No submitted work for current published lessons. Open a practical exercise to save a draft or submit a solution.</p>{% endfor %}</section>
-  <section class="hub-card"><div class="hub-heading"><div><p class="hub-overline">LEARNING PATHWAY</p><h2>Published learning resources</h2></div><a href="{% url 'learning:content_list' %}">View all →</a></div>
-  {% for row in resources %}<div class="hub-record"><div><strong><a href="{% url 'learning:lesson' row.item.key %}">{{ row.item.title }}</a></strong><small>{{ row.item.group }}</small></div><span class="hub-status">{% if row.personal %}{{ row.personal.get_progress_display }}{% else %}Not started{% endif %}</span></div>{% empty %}<p class="hub-empty">Your library has not received published lessons yet. <a href="{% url 'learning:content_list' %}?scope=shared">Browse shared foundations</a>.</p>{% endfor %}</section>
- </div>
- <aside class="hub-side" aria-label="Learning tools and assessment">
-  <section class="hub-card"><div class="hub-heading"><h2>Quick access</h2></div>
-   <div class="hub-quick"><a href="{% url 'learning:python_studio' %}"><span class="hub-tool-icon" aria-hidden="true">&lt;/&gt;</span><span><strong>Python Studio</strong><small>Write, run and test code</small></span><span aria-hidden="true">→</span></a>
-    <a href="{% url 'learning:saved_lessons' %}"><span class="hub-tool-icon" aria-hidden="true">▤</span><span><strong>Saved lessons</strong><small>{{ bookmarked_count }} current bookmarks</small></span><span aria-hidden="true">→</span></a>
-    <a href="{% url 'learning:my_submissions' %}"><span class="hub-tool-icon" aria-hidden="true">↥</span><span><strong>My submissions</strong><small>Drafts, evidence and results</small></span><span aria-hidden="true">→</span></a>
-    <a href="{% url 'learning:content_list' %}?scope=shared"><span class="hub-tool-icon" aria-hidden="true">▦</span><span><strong>Shared foundations</strong><small>Explore core BIH resources</small></span><span aria-hidden="true">→</span></a></div>
+  <section class="hub-card" aria-labelledby="continue-heading"><div class="hub-heading"><h2 id="continue-heading">Continue learning</h2><a href="{% url 'learning:content_list' %}">All lessons</a></div>
+  {% if resume %}<div class="hub-resume"><h3>{{ resume.title }}</h3><a class="hub-button hub-button-primary" href="{% url 'learning:lesson' resume.key %}">{% if resume_existing %}Resume{% else %}Start{% endif %}</a></div>
+  {% else %}<p class="hub-empty">{% if published_count %}All published lessons complete{% else %}No published lessons yet{% endif %}</p>{% endif %}
+  <div class="hub-progress"><div><span>Lessons complete</span><strong>{{ completed_count }}/{{ published_count }}{% if completion_percent is not None %} · {{ completion_percent }}%{% endif %}</strong></div>{% if completion_percent is not None %}<progress value="{{ completed_count }}" max="{{ published_count }}" aria-label="Self-reported lesson completion">{{ completion_percent }}%</progress>{% endif %}</div></section>
+  <section class="hub-card"><div class="hub-heading"><h2>Submissions</h2><a href="{% url 'learning:my_submissions' %}">View all</a></div>
+  <div class="hub-submission-counts"><span><strong>{{ draft_count }}</strong> Drafts</span><span><strong>{{ awaiting_count }}</strong> Pending</span><span><strong>{{ assessed_count }}</strong> Graded</span></div>
+  {% for row in drafts %}<div class="hub-record"><div><strong>{{ row.activity_title }}</strong></div><a href="{{ row.resume_url }}">Resume</a></div>{% endfor %}
+  {% for row in recent_submissions %}<div class="hub-record"><div><strong>{{ row.activity_title }}</strong></div><a class="hub-status {% if row.latest_score is not None %}hub-assessed{% endif %}" href="{% url 'learning:grade_results' row.pk %}">{% if row.latest_score is not None %}{{ row.latest_score }}/100{% else %}Pending{% endif %}</a></div>{% empty %}{% if not drafts %}<p class="hub-empty">No submissions</p>{% endif %}{% endfor %}</section>
+  <section class="hub-card"><div class="hub-heading"><h2>My lessons</h2><a href="{% url 'learning:content_list' %}">View all</a></div>
+  {% for row in resources %}<div class="hub-record"><div><a href="{% url 'learning:lesson' row.item.key %}">{{ row.item.title }}</a></div><span class="hub-status">{% if row.personal.progress == "completed" %}Complete{% elif row.personal.progress == "in_progress" %}In progress{% else %}New{% endif %}</span></div>{% empty %}<p class="hub-empty">No published lessons</p>{% endfor %}
   </section>
-  <section class="hub-card"><p class="hub-overline">ASSESSMENT & PROGRESSION</p><h2>Competence readiness</h2><div class="hub-threshold"><strong>65%</strong><span>Proposed assessment threshold</span></div><p class="hub-muted">Practical work /60 · Technical defence /30 · Documentation and modification /10.</p><p class="hub-muted">A published assessment mark is not a formal competence decision. Levels are not unlocked automatically.</p>
-  {% if recent_grades %}<h3 class="hub-minor-heading">Latest published marks</h3>{% for row in recent_grades %}<div class="hub-record"><div><a href="{% url 'learning:grade_results' row.pk %}">{{ row.activity_title }}</a><small>{{ row.latest_grade_at|date:"j M Y" }}</small></div><strong>{{ row.latest_score }}/100</strong></div>{% endfor %}{% else %}<div class="hub-empty">No official assessment marks yet.</div>{% endif %}</section>
-  <section class="hub-card"><h2>My pathway</h2><dl class="hub-path"><dt>Department</dt><dd>{{ department_name }}</dd><dt>Registered level</dt><dd>{{ level_name }}</dd><dt>Account status</dt><dd>Approved</dd></dl><p class="hub-muted">Weekly task assignment and formal level progression are not available yet.</p></section>
+ </div>
+ <aside class="hub-side" aria-label="Assessment overview">
+  <section class="hub-card"><div class="hub-heading"><h2>Assessment</h2></div>
+  <div class="hub-score-ring" aria-label="{% if average_score is not None %}Average assessment mark {{ average_score|floatformat:1 }} percent{% else %}Not assessed{% endif %}">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="hub-ring-track"/>{% if average_score is not None %}<circle cx="60" cy="60" r="50" class="hub-ring-value" pathLength="100" stroke-dasharray="{{ average_score|floatformat:'1u' }} 100" transform="rotate(-90 60 60)"/>{% endif %}</svg>
+    <div><strong>{% if average_score is not None %}{{ average_score|floatformat:1 }}%{% else %}—{% endif %}</strong><span>Average</span></div>
+  </div>
+  <div class="hub-target"><span>Threshold</span><strong>65%</strong></div>
+  <div class="hub-rubric" role="img" aria-label="Practical 60, defence 30, documentation and modification 10"><span></span><span></span><span></span></div>
+  <div class="hub-rubric-legend"><span>Practical 60</span><span>Defence 30</span><span>Documentation 10</span></div>
+  {% if recent_grades %}<h3 class="hub-minor-heading">Recent marks</h3>{% for row in recent_grades %}<div class="hub-record"><div><a href="{% url 'learning:grade_results' row.pk %}">{{ row.activity_title }}</a></div><strong>{{ row.latest_score }}/100</strong></div>{% endfor %}{% endif %}
+  </section>
+  <details class="hub-card hub-info"><summary>About your progress</summary><p>Current published lessons only. Lesson completion and checklist ticks are self-reported. The average uses the latest official grade per submission, not a competence score. Levels do not unlock automatically. Older records remain in Saved lessons and Submissions. Weekly assignments are not yet available.</p></details>
  </aside>
 </div>
-<p class="hub-footnote">Dashboard metrics reflect your own current published lessons and latest grade per submitted activity. Older records remain available in My submissions and Saved lessons.</p>
 </div>
 {% endblock %}

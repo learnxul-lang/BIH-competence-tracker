@@ -100,3 +100,16 @@ class ParticipantDashboardTests(TestCase):
         self.profile.active_status="suspended"
         self.profile.save(update_fields=["active_status"])
         self.assertEqual(self.client.get(self.url).status_code,403)
+
+    def test_compact_dashboard_keeps_explanations_collapsed_and_quick_links(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="participant-hub compact-hub"')
+        self.assertContains(response, 'class="hub-tools"')
+        self.assertContains(response, reverse("learning:python_studio"))
+        self.assertContains(response, reverse("learning:saved_lessons"))
+        self.assertContains(response, reverse("learning:my_submissions"))
+        self.assertContains(response, '<details class="hub-card hub-info">')
+        self.assertNotContains(response, '<details class="hub-card hub-info" open')
+        self.assertNotContains(response, "Learn. Practise. Demonstrate competence.")
+        self.assertContains(response, "not a competence score")
+        self.assertContains(response, 'aria-label="Not assessed"')
