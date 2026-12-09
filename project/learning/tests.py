@@ -49,7 +49,8 @@ class ResourceLibraryTests(TestCase):
         self.profile.study_path = "CLOUD"
         self.profile.save(update_fields=["study_path"])
         response = self.client.get(self.url)
-        self.assertContains(response, "In development")
+        self.assertContains(response, "No lessons available")
+        self.assertNotContains(response, "In development")
         self.assertNotContains(response, "/blob/" + load_catalog()[0] + "/CLOUD")
 
     def test_fullstack_has_both_tracks_and_data_engineer_is_scoped(self):
@@ -73,7 +74,7 @@ class ResourceLibraryTests(TestCase):
         self.profile.study_path = "UNKNOWN"
         self.profile.save(update_fields=["study_path"])
         response = self.client.get(self.url, {"scope": "all"})
-        self.assertContains(response, "No matching resources")
+        self.assertContains(response, "No lessons available")
         self.assertNotContains(response, "JavaScript Foundations")
 
 
@@ -639,3 +640,41 @@ class PythonAssessmentTests(TestCase):
         for invalid in ("{}", '[{"name":"x","function":"__import__","args":[],"expected":1}]', '[{"name":"x","function":"f","args":[],"expected":NaN}]'):
             with self.assertRaises(ValidationError):
                 validate_cases(invalid)
+
+
+class CompactLibraryTests(ResourceLibraryTests):
+    def test_compact_view_removes_noise_and_empty_files(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="library-grid"')
+        self.assertContains(response, '<summary>Library information</summary>')
+        for text in ("Your department resources", "Department drafts", "Official BIH learning materials",
+                     "placeholder drafts", "Original GitHub resource", "Review all departments"):
+            self.assertNotContains(response, text)
+        revision, items = load_catalog()
+        empty = [item for item in items if not item["available"] and item["path"].startswith("SOFTWARE DEVELOPMENT/FRONTEND/")]
+        for item in empty:
+            self.assertNotContains(response, item["url"])
+        self.assertTrue(all(item["available"] for group in response.context["groups"] for item in group["items"]))
+
+    def test_withheld_is_hidden_from_participant_but_reviewable_by_admin(self):
+        revision, items = load_catalog()
+        item = next(row for row in items if "HTML Foundations" in row["title"])
+        LessonReview.objects.create(lesson_key=item["key"], revision=revision, status="blocked")
+        self.assertNotContains(self.client.get(self.url), item["title"])
+        RoleGrant.objects.create(user=self.user, role="administrator")
+        response = self.client.get(self.url)
+        self.assertContains(response, item["title"])
+        self.assertContains(response, reverse("learning:review_lesson", args=[item["key"]]))
+        self.assertContains(response, "Withheld")
+        self.assertNotContains(response, item["url"])
+
+    def test_published_lesson_and_progress_remain_accessible(self):
+        revision, items = load_catalog()
+        item = next(row for row in items if "HTML Foundations" in row["title"])
+        LessonReview.objects.create(lesson_key=item["key"], revision=revision, status="published")
+        PersonalLesson.objects.create(user=self.user, lesson_key=item["key"], revision=revision, progress="in_progress", bookmarked=True)
+        response = self.client.get(self.url)
+        self.assertContains(response, reverse("learning:lesson", args=[item["key"]]))
+        self.assertContains(response, "Resume")
+        self.assertContains(response, 'aria-label="Bookmarked"')
+        self.assertNotContains(response, reverse("learning:review_lesson", args=[item["key"]]))

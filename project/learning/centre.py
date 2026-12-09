@@ -44,6 +44,7 @@ def decorate_library(context, user):
     reviews = review_map(context["revision"])
     personal = {r.lesson_key: r for r in PersonalLesson.objects.filter(user=user, revision=context["revision"])}
     for group in context["groups"]:
+        group["items"] = [dict(item) for item in group["items"]]
         for item in group["items"]:
             review = reviews.get(item["key"])
             item["review_status"] = review.status if review else "pending"
