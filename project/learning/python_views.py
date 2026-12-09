@@ -48,7 +48,8 @@ def configure(request, key, activity_key):
         raise Http404
     scope = {"lesson_key": key, "revision": revision, "activity_key": activity_key}
     latest = PythonExercise.objects.filter(**scope).order_by("-id").first()
-    initial = {"language": latest.language, "starter": latest.starter, "public_tests": json.dumps(latest.public_tests, indent=2), "assessor_tests": json.dumps(latest.assessor_tests, indent=2), "rubric": latest.rubric} if latest else {"language": "python"}
+    from .engineering import tool_language
+    initial = {"language": latest.language, "starter": latest.starter, "public_tests": json.dumps(latest.public_tests, indent=2), "assessor_tests": json.dumps(latest.assessor_tests, indent=2), "rubric": latest.rubric} if latest else {"language": tool_language(item["path"]) or "manual"}
     form = ExerciseForm(request.POST if request.method == "POST" else None, initial=initial)
     if request.method == "POST":
         if request.POST.get("revision") != revision:
