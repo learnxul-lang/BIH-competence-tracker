@@ -14,7 +14,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from users.access import approved_participant, administrator_required
 from .catalog import find_lesson, available_items
-from .models import LessonReview, LessonChecklist, LessonSubmission
+from .models import LessonReview, LessonChecklist, LessonSubmission, PythonExercise
 from .reader import render_lesson
 from .source import lesson_markdown, SourceUnavailable
 
@@ -117,6 +117,17 @@ def save_submission(request, key, activity_key):
             defaults={"activity_title": activity["title"], "lesson_title": item["title"][:200]})
         if record.status == "submitted":
             return JsonResponse({"error": "This work has already been submitted and is locked for review."}, status=409)
+        exercise = PythonExercise.objects.filter(lesson_key=key, revision=revision, activity_key=activity_key).order_by("-id").first()
+        supplied = request.POST.get("exercise_id", "")
+        if supplied != (str(exercise.pk) if exercise else ""):
+            transaction.set_rollback(True)
+            return JsonResponse({"error": "Exercise configuration changed. Reload before saving."}, status=409)
+        report = request.POST.get("practice_report", "")
+        if len(report) > 4000:
+            transaction.set_rollback(True)
+            return JsonResponse({"error": "Practice report too large."}, status=400)
+        record.python_exercise = exercise
+        record.practice_report = report
         record.answer, record.evidence_url = answer, evidence
         if action == "submit":
             record.status, record.submitted_at = "submitted", timezone.now()

@@ -67,6 +67,8 @@ class LessonSubmission(models.Model):
     lesson_title = models.CharField(max_length=200)
     answer = models.TextField(blank=True, max_length=16000)
     evidence_url = models.URLField(blank=True, max_length=500)
+    python_exercise = models.ForeignKey("PythonExercise", null=True, blank=True, on_delete=models.PROTECT, related_name="submissions")
+    practice_report = models.TextField(blank=True, max_length=4000)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.DRAFT)
     submitted_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -74,3 +76,38 @@ class LessonSubmission(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "lesson_key", "revision", "activity_key"], name="unique_lesson_submission")]
         indexes = [models.Index(fields=["status", "-submitted_at"], name="lesson_submitted_queue_idx")]
+
+
+class PythonExercise(models.Model):
+    lesson_key = models.CharField(max_length=64)
+    revision = models.CharField(max_length=40)
+    activity_key = models.CharField(max_length=64)
+    starter = models.TextField(blank=True, max_length=16000)
+    public_tests = models.JSONField(default=list)
+    assessor_tests = models.JSONField(default=list)
+    rubric = models.TextField(max_length=4000)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["lesson_key", "revision", "activity_key", "-id"], name="python_exercise_lookup")]
+
+
+class SubmissionGrade(models.Model):
+    submission = models.ForeignKey(LessonSubmission, on_delete=models.CASCADE, related_name="grades")
+    exercise = models.ForeignKey(PythonExercise, null=True, blank=True, on_delete=models.PROTECT)
+    grader = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    practical = models.PositiveSmallIntegerField()
+    defence = models.PositiveSmallIntegerField()
+    documentation = models.PositiveSmallIntegerField()
+    feedback = models.TextField(max_length=4000)
+    test_evidence = models.TextField(blank=True, max_length=4000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def total(self):
+        return self.practical + self.defence + self.documentation
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [models.CheckConstraint(condition=models.Q(practical__lte=60, defence__lte=30, documentation__lte=10), name="valid_submission_grade")]

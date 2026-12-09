@@ -1,0 +1,11 @@
+<details class="python-studio reader-panel" id="{{ studio_id }}" data-python-studio data-target="{{ python_target }}" data-cases="{{ studio_cases_id }}" data-frame="{% url 'learning:python_frame' %}">
+<summary><strong>Python Studio</strong> · browser-based practice and testing</summary>
+{{ cases|json_script:studio_cases_id }}
+<p class="activity-help">Runs on this device in an isolated WebAssembly frame. Never enter secrets. Results are advisory, not official grades. Initial interpreter and packages download from the approved runtime CDN.</p>
+<div class="reader-actions"><button class="reader-action" type="button" data-python-run>Run code</button><button class="reader-action" type="button" data-python-test>Run tests</button><button class="reader-action" type="button" data-python-stop>Stop / reset runtime</button></div>
+<div class="python-package-row"><label>Library manager <select data-python-package><option value="numpy">NumPy</option><option value="pandas">pandas</option><option value="scipy">SciPy</option><option value="sympy">SymPy</option><option value="matplotlib">Matplotlib</option><option value="scikit-learn">scikit-learn</option></select></label><button class="reader-action" type="button" data-python-install>Load library</button></div>
+<p class="activity-help" data-python-status role="status" aria-live="polite">Runtime starts only when requested.</p>
+<pre class="python-console" data-python-output aria-label="Python terminal" tabindex="0">Ready.</pre>
+<div class="python-input-row" data-python-input-row hidden><label>Terminal input <input data-python-input maxlength="1000" autocomplete="off"></label><button class="reader-action" type="button" data-python-send>Enter</button></div>
+<div data-python-results aria-live="polite"></div>{% if assessor_mode %}<button type="button" class="reader-action" data-python-copy-report>Copy report to assessment evidence</button>{% endif %}<div data-python-frame-slot></div>
+</details>

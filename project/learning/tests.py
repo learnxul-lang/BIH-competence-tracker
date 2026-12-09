@@ -166,7 +166,8 @@ class LearningCentreTests(TestCase):
         self.assertContains(response, "Learning Objectives")
         self.assertContains(response, "Load YouTube video")
         self.assertNotContains(response, "<iframe")
-        self.assertIn("frame-src https://www.youtube-nocookie.com", response["Content-Security-Policy"])
+        self.assertIn("frame-src 'self' https://www.youtube-nocookie.com", response["Content-Security-Policy"])
+        self.assertIn("frame-ancestors 'none'", response["Content-Security-Policy"])
 
     @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
     def test_rights_and_quality_required_and_audited_review(self, source):
@@ -506,3 +507,135 @@ class InteractiveActivityTests(TestCase):
         self.assertTrue(valid_evidence("https://github.com/learner/repo/commit/abc123"))
         self.assertFalse(valid_evidence("https://github.com@evil.example/a/b"))
         self.assertFalse(valid_evidence("javascript:alert(1)"))
+
+
+from .models import PythonExercise, SubmissionGrade
+from .python_assessment import validate_cases
+from django.core.exceptions import ValidationError
+from users.models import RoleGrant
+import hashlib
+import base64
+import json
+
+
+class PythonAssessmentTests(TestCase):
+    def setUp(self):
+        self.learner = User.objects.create_user(username="python-learner")
+        self.profile = User_Registration_Table.objects.create(user=self.learner, active_status="approved", study_path="FRT_DEV")
+        self.admin = User.objects.create_superuser(username="python-founder")
+        self.assessor = User.objects.create_user(username="python-assessor")
+        User_Registration_Table.objects.create(user=self.assessor, active_status="approved", study_path="FRT_DEV")
+        RoleGrant.objects.create(user=self.assessor, role="assessor")
+        self.other = User.objects.create_user(username="python-other")
+        User_Registration_Table.objects.create(user=self.other, active_status="approved", study_path="DS")
+        RoleGrant.objects.create(user=self.other, role="assessor")
+        self.revision, items = load_catalog()
+        self.item = next(row for row in items if "HTML Foundations" in row["title"])
+        self.key = self.item["key"]
+        self.task = render_lesson(ACTIVITY_SAMPLE, self.item, self.revision, {})["tasks"][0]["key"]
+        self.public = [{"name": "public arithmetic", "function": "add", "args": [2,3], "expected": 5}]
+        self.hidden = [{"name": "private assessor case", "function": "add", "args": [-10,3], "expected": -7}]
+        self.exercise = PythonExercise.objects.create(lesson_key=self.key, revision=self.revision, activity_key=self.task,
+            starter="def add(a, b):\n    return a+b", public_tests=self.public, assessor_tests=self.hidden, rubric="Independent evidence", created_by=self.admin)
+        LessonReview.objects.create(lesson_key=self.key, revision=self.revision, status="published", rights_basis="Test", quality_checked=True)
+        self.lesson_url = reverse("learning:lesson", args=[self.key])
+        self.config_url = reverse("learning:python_configure", args=[self.key, self.task])
+        self.submit_url = reverse("learning:save_submission", args=[self.key, self.task])
+        self.client.force_login(self.learner)
+
+    def record(self, status="submitted"):
+        return LessonSubmission.objects.create(user=self.learner, lesson_key=self.key, revision=self.revision, activity_key=self.task,
+            activity_title="Practice", lesson_title=self.item["title"], answer="def add(a,b): return a+b", status=status, python_exercise=self.exercise)
+
+    def test_frame_is_opaque_and_hash_pinned(self):
+        url = reverse("learning:python_frame")
+        result = self.client.get(url)
+        self.assertEqual(result.status_code, 200)
+        policy = result["Content-Security-Policy"]
+        self.assertIn("sandbox allow-scripts", policy)
+        self.assertNotIn("allow-same-origin", policy)
+        self.assertNotIn("pypi.org", policy)
+        self.assertIn("worker-src blob:", policy)
+        self.assertEqual(result["X-Frame-Options"], "SAMEORIGIN")
+        script = result.content.split(b"<script>",1)[1].split(b"</script>",1)[0]
+        digest = base64.b64encode(hashlib.sha256(script).digest()).decode()
+        self.assertIn("sha256-"+digest, policy)
+        self.assertIn(b"runPythonAsync", script)
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 302)
+
+    @patch("learning.centre.lesson_markdown", return_value=ACTIVITY_SAMPLE)
+    def test_inline_studio_does_not_disclose_assessor_cases(self, source):
+        result = self.client.get(self.lesson_url)
+        self.assertContains(result, "data-python-studio")
+        self.assertContains(result, "public arithmetic")
+        self.assertNotContains(result, "private assessor case")
+        self.assertContains(result, "def add(a, b)")
+        self.assertIn("frame-src 'self' https://www.youtube-nocookie.com", result["Content-Security-Policy"])
+        self.assertNotContains(result, "<iframe")
+
+    @patch("learning.python_views.lesson_markdown", return_value=ACTIVITY_SAMPLE)
+    def test_admin_only_versioned_configuration(self, source):
+        self.assertEqual(self.client.get(self.config_url).status_code, 403)
+        self.client.force_login(self.admin)
+        payload = {"revision":self.revision, "starter":"def add(a,b): return a+b", "public_tests":json.dumps(self.public), "assessor_tests":json.dumps(self.hidden), "rubric":"Updated rubric"}
+        self.assertEqual(self.client.post(self.config_url,payload).status_code, 302)
+        self.assertEqual(PythonExercise.objects.count(), 2)
+        self.exercise.refresh_from_db()
+        self.assertEqual(self.exercise.rubric, "Independent evidence")
+        self.assertEqual(self.client.post(self.config_url,{**payload,"public_tests":"invalid"}).status_code, 200)
+        self.assertEqual(PythonExercise.objects.count(), 2)
+
+    @patch("learning.activity_views.lesson_markdown", return_value=ACTIVITY_SAMPLE)
+    def test_submission_pins_configuration_and_advisory_report(self, source):
+        payload = {"revision":self.revision,"action":"submit","answer":"def add(a,b): return a+b","exercise_id":str(self.exercise.pk),"practice_report":"All passed (learner claim)"}
+        self.assertEqual(self.client.post(self.submit_url,{**payload,"exercise_id":"0"}).status_code,409)
+        self.assertFalse(LessonSubmission.objects.exists())
+        self.assertEqual(self.client.post(self.submit_url,payload).status_code,302)
+        record = LessonSubmission.objects.get()
+        self.assertEqual(record.python_exercise_id,self.exercise.pk)
+        self.assertEqual(record.practice_report,"All passed (learner claim)")
+        self.assertFalse(SubmissionGrade.objects.exists())
+
+    def test_grade_authorization_and_history(self):
+        record = self.record()
+        grade_url = reverse("learning:grade_submission",args=[record.pk])
+        results = reverse("learning:grade_results",args=[record.pk])
+        self.assertEqual(self.client.get(grade_url).status_code,403)
+        self.assertContains(self.client.get(results),"Awaiting assessment")
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(grade_url).status_code,404)
+        self.assertEqual(self.client.get(results).status_code,404)
+        self.client.force_login(self.assessor)
+        self.assertContains(self.client.get(grade_url),"private assessor case")
+        payload = {"practical":48,"defence":23,"documentation":8,"feedback":"Independent assessment","test_evidence":"Observed tests","confirm":"on","last_grade":""}
+        self.assertEqual(self.client.post(grade_url,{**payload,"practical":61}).status_code,200)
+        self.assertEqual(self.client.post(grade_url,{**payload,"confirm":""}).status_code,200)
+        self.assertFalse(SubmissionGrade.objects.exists())
+        self.assertEqual(self.client.post(grade_url,payload).status_code,302)
+        first = SubmissionGrade.objects.get()
+        self.assertEqual(first.total,79)
+        self.assertEqual(self.client.post(grade_url,payload).status_code,200)
+        self.assertEqual(self.client.post(grade_url,{**payload,"last_grade":str(first.pk),"practical":50}).status_code,302)
+        self.assertEqual(SubmissionGrade.objects.count(),2)
+        self.client.force_login(self.learner)
+        result = self.client.get(results)
+        self.assertContains(result,"81/100")
+        self.assertContains(result,"79/100")
+        self.assertNotContains(result,"private assessor case")
+
+    def test_assessor_cannot_grade_draft_or_own_submission(self):
+        record = self.record(status="draft")
+        url = reverse("learning:grade_submission",args=[record.pk])
+        self.client.force_login(self.assessor)
+        self.assertEqual(self.client.get(url).status_code,404)
+        record.status = "submitted"
+        record.user = self.assessor
+        record.save()
+        self.assertEqual(self.client.get(url).status_code,404)
+
+    def test_bounded_case_schema(self):
+        self.assertEqual(validate_cases(json.dumps(self.public)),self.public)
+        for invalid in ("{}", '[{"name":"x","function":"__import__","args":[],"expected":1}]', '[{"name":"x","function":"f","args":[],"expected":NaN}]'):
+            with self.assertRaises(ValidationError):
+                validate_cases(invalid)

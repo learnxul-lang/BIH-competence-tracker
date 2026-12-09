@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}BIH Python Studio{% endblock %}
+{% block content %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><div class="academic-reader"><header class="reader-heading"><span class="reader-kicker">BIH · Programming workspace</span><h1>Python Studio</h1><p>Independent browser-based Python workspace. Save official work from a lesson submission.</p><a href="{% url 'learning:content_list' %}">Learning library</a></header><section class="academic-note"><label for="standalone-code">solution.py</label><textarea class="python-editor" id="standalone-code" rows="12" maxlength="16000" spellcheck="false"># Example practice exercise: implement average(data).
+def average(data):
+    return sum(data) / len(data)
+
+print(average([10, 20, 30]))</textarea>{% include "python_studio_panel.html" %}</section></div><script src="{% static 'learning/python_studio.js' %}" defer></script>{% endblock %}

@@ -14,7 +14,7 @@ from django.contrib.auth.decorators import login_required
 from users.services import audit
 from .catalog import available_items, find_lesson
 from .forms import LessonReviewForm, PersonalLessonForm
-from .models import LessonReview, PersonalLesson, LessonChecklist, LessonSubmission
+from .models import LessonReview, PersonalLesson, LessonChecklist, LessonSubmission, PythonExercise
 from .reader import render_lesson, VIDEO_ID
 from .source import lesson_markdown, video_metadata, SourceUnavailable
 
@@ -78,12 +78,23 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
     if activity_enabled:
         checked = set(LessonChecklist.objects.filter(user=request.user, lesson_key=item["key"], revision=revision).values_list("activity_key", flat=True))
         submissions = {record.activity_key: record for record in LessonSubmission.objects.filter(user=request.user, lesson_key=item["key"], revision=revision)}
+    exercises = {}
+    for exercise in PythonExercise.objects.filter(lesson_key=item["key"], revision=revision).order_by("id"):
+        exercises[exercise.activity_key] = exercise
     def activity_card(activity):
         if activity["kind"] == "check":
             return render_to_string("lesson_check.html", {"activity": activity, "enabled": activity_enabled,
                                                            "checked": activity["key"] in checked})
+        record = submissions.get(activity["key"])
+        exercise = exercises.get(activity["key"])
+        if record and record.status == "submitted":
+            exercise = record.python_exercise
         return render_to_string("lesson_submission.html", {"activity": activity, "enabled": activity_enabled,
-            "record": submissions.get(activity["key"]), "lesson": item, "revision": revision}, request=request)
+            "record": record, "lesson": item, "revision": revision, "exercise": exercise,
+            "public_cases": exercise.public_tests if exercise else [], "can_configure": preview and is_administrator(request.user),
+            "python_target": "answer-" + activity["key"], "studio_id": "studio-" + activity["key"],
+            "studio_cases_id": "cases-" + activity["key"], "studio_available": bool(exercise or "python" in item["path"].lower() or item["path"].startswith("DATA SCIENCE/")),
+            "grade": record.grades.first() if record and record.status == "submitted" else None}, request=request)
     try:
         markdown = lesson_markdown(revision, item["path"], item["sha"], item["size"])
         rendered = render_lesson(markdown, item, revision, eligible, video_card=video_card if allow_video else None,
@@ -111,7 +122,7 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
         "task_total": len(rendered["tasks"]),
         "submitted_count": sum(task["key"] in submissions and submissions[task["key"]].status == "submitted" for task in rendered["tasks"]),
     }, status=503 if unavailable and not preview else 200)
-    response["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    response["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://i.ytimg.com; frame-src 'self' https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     return response
 
 
