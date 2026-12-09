@@ -93,7 +93,7 @@ def render_lesson(markdown, item, revision, eligible, video_card=None):
         token = tokens[index]
         if (token.type == "inline" and tokens[index-1].type == "paragraph_open"
                 and tokens[index+1].type == "paragraph_close"
-                and re.fullmatch(r"\\s*<!--[\\s\\S]*?-->\\s*", token.content)):
+                and re.fullmatch(r"\s*<!--(?:(?!-->)[\s\S])*-->\s*", token.content)):
             hidden.update((index-1, index, index+1))
     tokens = [token for index, token in enumerate(tokens) if index not in hidden]
     inline_cards = {}
