@@ -166,7 +166,8 @@ class LearningCentreTests(TestCase):
         self.assertContains(response, "Learning Objectives")
         self.assertContains(response, "Load YouTube video")
         self.assertNotContains(response, "<iframe")
-        self.assertIn("frame-src https://www.youtube-nocookie.com", response["Content-Security-Policy"])
+        self.assertIn("frame-src 'self' https://www.youtube-nocookie.com", response["Content-Security-Policy"])
+        self.assertIn("frame-ancestors 'none'", response["Content-Security-Policy"])
 
     @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
     def test_rights_and_quality_required_and_audited_review(self, source):
