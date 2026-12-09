@@ -1,0 +1,64 @@
+"""Participant-only dashboard metrics, scoped to current published lessons."""
+from django.db.models import OuterRef, Subquery, F, IntegerField, Avg, Count
+from django.urls import reverse
+from learning.catalog import available_items, DEPARTMENTS
+from learning.models import LessonReview, PersonalLesson, LessonChecklist, LessonSubmission, SubmissionGrade
+from users.forms import User_Registration_Form
+from users.access import is_administrator, is_assessor
+
+
+def participant_context(user, profile):
+    revision, items = available_items(profile.study_path)
+    reviews = dict(LessonReview.objects.filter(revision=revision).values_list("lesson_key", "status"))
+    visible = {item["key"]: item for item in items if reviews.get(item["key"]) != "blocked"}
+    published = {key: item for key, item in visible.items() if reviews.get(key) == "published"}
+    personal = {row.lesson_key: row for row in PersonalLesson.objects.filter(user=user, revision=revision, lesson_key__in=published)}
+    submissions = LessonSubmission.objects.filter(user=user, revision=revision, lesson_key__in=published)
+    checks = LessonChecklist.objects.filter(user=user, revision=revision, lesson_key__in=published)
+    latest_grade = SubmissionGrade.objects.filter(submission_id=OuterRef("pk")).order_by("-id")
+    graded_submissions = submissions.filter(status="submitted").annotate(
+        latest_score=Subquery(latest_grade.annotate(score=F("practical")+F("defence")+F("documentation")).values("score")[:1], output_field=IntegerField()),
+        latest_grade_at=Subquery(latest_grade.values("created_at")[:1]),
+    )
+    submitted_count = submissions.filter(status="submitted").count()
+    assessed = graded_submissions.filter(latest_score__isnull=False)
+    scores = assessed.aggregate(mean=Avg("latest_score"), count=Count("pk"))
+    complete = sum(row.progress == "completed" for row in personal.values())
+    # The denominator is published lessons, not all indexed resources or technical competence.
+    percent = round(100 * complete / len(published)) if published else None
+    touched = {}
+    def remember(key, when):
+        if key not in touched or when > touched[key]:
+            touched[key] = when
+    for key, row in personal.items():
+        remember(key, row.updated_at)
+    for key, when in submissions.values_list("lesson_key", "updated_at"):
+        remember(key, when)
+    for key, when in checks.values_list("lesson_key", "checked_at"):
+        remember(key, when)
+    resume_key = next((key for key in sorted(touched, key=lambda k: touched[k], reverse=True)
+                       if not personal.get(key) or personal[key].progress != "completed"), None)
+    resume = published.get(resume_key)
+    if resume is None:
+        resume = next((item for key, item in published.items() if key not in personal or personal[key].progress != "completed"), None)
+    recent = list(graded_submissions.order_by("-updated_at", "-pk")[:5])
+    drafts = list(submissions.filter(status="draft").order_by("-updated_at", "-pk")[:3])
+    for row in drafts:
+        row.resume_url = reverse("learning:lesson", args=[row.lesson_key]) + "#submission-" + row.activity_key
+    recent_grades = list(assessed.order_by("-latest_grade_at", "-pk")[:5])
+    resources = list(published.values())[:5]
+    return {
+        "profile": profile, "display_name": (profile.full_name or user.get_full_name() or "Participant").strip(),
+        "department_name": DEPARTMENTS.get(profile.study_path, "Unassigned study path"),
+        "level_name": dict(User_Registration_Form.LEVELS).get(profile.level, "Not assigned"),
+        "published_count": len(published), "indexed_count": len(visible),
+        "completed_count": complete, "completion_percent": percent,
+        "check_count": checks.count(), "bookmarked_count": sum(row.bookmarked for row in personal.values()),
+        "draft_count": submissions.filter(status="draft").count(), "submitted_count": submitted_count,
+        "assessed_count": scores["count"], "awaiting_count": submitted_count - scores["count"],
+        "average_score": round(scores["mean"], 1) if scores["mean"] is not None else None,
+        "resume": resume, "resume_existing": resume_key is not None and resume is not None,
+        "recent_submissions": recent, "drafts": drafts, "recent_grades": recent_grades,
+        "resources": [{"item": item, "personal": personal.get(item["key"])} for item in resources],
+        "can_admin": is_administrator(user), "can_grade": is_administrator(user) or is_assessor(user),
+    }
