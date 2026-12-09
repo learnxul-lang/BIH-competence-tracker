@@ -10,7 +10,7 @@
 </header>
 <nav class="hub-tools" aria-label="Quick access">
  <a href="{% url 'learning:content_list' %}">{% include "dashboard_icon.html" with glyph="book" %}<span>Library</span></a>
- <a href="{% url 'learning:python_studio' %}">{% include "dashboard_icon.html" with glyph="code" %}<span>Python Studio</span></a>
+ <a href="{% url 'learning:engineering_studio' %}">{% include "dashboard_icon.html" with glyph="code" %}<span>Engineering Studio</span></a>
  <a href="{% url 'learning:saved_lessons' %}">{% include "dashboard_icon.html" with glyph="bookmark" %}<span>Saved <small>{{ bookmarked_count }}</small></span></a>
  <a href="{% url 'learning:my_submissions' %}">{% include "dashboard_icon.html" with glyph="upload" %}<span>Submissions</span></a>
 </nav>

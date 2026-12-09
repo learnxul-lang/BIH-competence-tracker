@@ -84,3 +84,6 @@
 .python-input-row[hidden]{display:none!important}.python-studio button:disabled{opacity:.5;cursor:not-allowed}
 .python-test-summary{font-weight:700}.python-pass{color:#166534}.python-fail{color:#991b1b}
 @media print{.python-studio{display:none!important}}
+
+.eng-panel iframe{width:100%;min-height:250px;border:1px solid #dce6f1;border-radius:8px;background:white}
+.eng-panel iframe[hidden]{display:none}.eng-panel table{display:block;max-width:100%;overflow:auto;font-size:.82rem}.eng-panel [data-eng-schema]{font-size:.8rem}.eng-panel input[type=file]{max-width:200px;font-size:.75rem}.eng-panel summary{cursor:pointer}

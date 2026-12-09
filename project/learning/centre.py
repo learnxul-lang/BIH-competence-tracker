@@ -16,6 +16,7 @@ from .catalog import available_items, find_lesson
 from .forms import LessonReviewForm, PersonalLessonForm
 from .models import LessonReview, PersonalLesson, LessonChecklist, LessonSubmission, PythonExercise
 from .reader import render_lesson, VIDEO_ID
+from .engineering import tool_language
 from .source import lesson_markdown, video_metadata, SourceUnavailable
 
 
@@ -94,7 +95,7 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
             "record": record, "lesson": item, "revision": revision, "exercise": exercise,
             "public_cases": exercise.public_tests if exercise else [], "can_configure": preview and is_administrator(request.user),
             "python_target": "answer-" + activity["key"], "studio_id": "studio-" + activity["key"],
-            "studio_cases_id": "cases-" + activity["key"], "studio_available": bool(exercise or "python" in item["path"].lower() or item["path"].startswith("DATA SCIENCE/")),
+            "studio_cases_id": "cases-" + activity["key"], "language": exercise.language if exercise else tool_language(item["path"]),
             "grade": record.grades.first() if record and record.status == "submitted" else None}, request=request)
     try:
         markdown = lesson_markdown(revision, item["path"], item["sha"], item["size"])

@@ -1,9 +1,11 @@
 from django.urls import path
-from . import views, centre, activity_views, python_runtime, python_views
+from . import views, centre, activity_views, python_runtime, python_views, engineering, engineering_runtime
 
 app_name = 'learning'
 
 urlpatterns = [
+    path("learning/engineering/", engineering.engineering_studio, name="engineering_studio"),
+    path("learning/engineering/frame/", engineering_runtime.engineering_frame, name="engineering_frame"),
     path("learning/python/", python_views.studio, name="python_studio"),
     path("learning/python/frame/", python_runtime.python_frame, name="python_frame"),
     path("learning/python/configure/<slug:key>/<slug:activity_key>/", python_views.configure, name="python_configure"),
