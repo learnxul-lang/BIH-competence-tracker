@@ -2,27 +2,53 @@
 {% block title %}{{ lesson.title }} | BIH Learning Centre{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'learning/reader.css' %}">
-<section class="page-header"><div><p class="muted">{{ lesson.group }}</p><h1>{{ lesson.title }}</h1><p class="muted">Official BIH material · Version {{ revision|slice:":12" }}</p></div>
-<a href="{% if preview %}{% url 'learning:reviews' %}{% else %}{% url 'learning:content_list' %}{% endif %}">Back to {% if preview %}reviews{% else %}library{% endif %}</a></section>
-{% if not preview and can_review %}<section class="card"><a href="{% url 'learning:review_lesson' lesson.key %}">Manage lesson publication</a></section>{% endif %}{% if preview %}<section class="card"><h2>Administrator review preview</h2><p>Only administrators can see unpublished material here. Confirm rights and educational quality before publication. You can inspect the original YouTube videos here without publishing them. Participants receive embedded playback only after you enable it in the saved review.</p><form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Save review</button> <button class="btn btn-light" type="submit" name="next_action" value="open_lesson">Save and open published lesson</button></form></section>{% endif %}
-<div class="lesson-layout">
-<aside class="card lesson-sidebar" aria-label="Learning pathway">
-<h2>Pathway</h2>
-{% for entry in related %}<a class="lesson-side-link" {% if entry.key == lesson.key %}aria-current="page"{% endif %} href="{% if preview %}{% url 'learning:review_lesson' entry.key %}{% else %}{% url 'learning:lesson' entry.key %}{% endif %}">{{ entry.title }}</a>{% endfor %}
-{% if headings %}<h2>On this page</h2>{% for section in headings %}<a class="lesson-side-link" href="#{{ section.id }}">{{ section.title }}</a>{% endfor %}{% endif %}
-</aside>
-<div class="lesson-main">
-{% if unavailable %}<section class="card"><h2>Source temporarily unavailable</h2><p>The pinned document could not be retrieved or verified. No unverified copy was displayed.</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">Open original GitHub document</a></section>{% else %}
-{% if allow_video %}<p class="muted lesson-video-disclosure">Video thumbnails are loaded from YouTube’s image service. The official player loads only when selected. Third-party videos belong to their original creators; BIH learning records do not track watch time.</p>{% endif %}
-<article class="card lesson-body">{{ body }}</article>
-{% if videos %}<section class="card"><h2>Video resources</h2><p>Third-party videos belong to their original creators. They are optional learning resources, not BIH-owned media. Completion is based on your BIH activities, not views or watch time.</p>
-{% for video in videos %}{% include "lesson_video.html" %}{% endfor %}</section>{% endif %}
+<div class="academic-reader" data-academic-reader>
+<nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'users:workspace' %}">Workspace</a><span aria-hidden="true">›</span><a href="{% if preview %}{% url 'learning:reviews' %}{% else %}{% url 'learning:content_list' %}{% endif %}">{% if preview %}Content reviews{% else %}Learning library{% endif %}</a><span aria-hidden="true">›</span><span aria-current="page">{{ lesson.title }}</span></nav>
+<header class="reader-heading">
+  <span class="reader-kicker">BIH · Study notes</span>
+  <h1>{{ lesson.title }}</h1>
+  <p>{{ lesson.group }}</p>
+  <p class="reader-version">Source version {{ revision|slice:":12" }}{% if preview %} · Administrator review preview{% endif %}</p>
+  <div class="reader-actions">
+    {% if preview %}<a class="reader-action" href="#publication-review">Review publication</a>{% elif can_review %}<a class="reader-action" href="{% url 'learning:review_lesson' lesson.key %}">Manage lesson publication</a>{% endif %}
+    {% if not preview %}<a class="reader-action" href="#learning-record">My learning record</a>{% endif %}
+    <a class="reader-action" href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">Original document ↗</a>
+  </div>
+</header>
+{% if not unavailable %}
+<div class="reader-toolbar" aria-label="Study note reading controls">
+  <div class="reader-toolbar-row">
+    <span class="reader-position" hidden>Reading position <strong data-reader-position>0%</strong></span>
+    {% if headings %}<details class="reader-contents"><summary>Contents</summary><nav aria-label="Contents">{% for section in headings %}<a class="reader-section-link" href="#{{ section.id }}">{{ section.title }}</a>{% endfor %}</nav></details>{% endif %}
+    {% if related %}<details class="reader-pathway"><summary>Learning pathway</summary><nav aria-label="Learning pathway">{% for entry in related %}<a {% if entry.key == lesson.key %}aria-current="page"{% endif %} href="{% if preview %}{% url 'learning:review_lesson' entry.key %}{% else %}{% url 'learning:lesson' entry.key %}{% endif %}">{{ entry.title }}</a>{% endfor %}</nav></details>{% endif %}
+    <button type="button" class="reader-action reader-print" hidden data-reader-print>Print notes</button>
+  </div>
+  <progress class="reader-track" data-reader-progress max="100" value="0" aria-label="Current reading position, not competence progress" hidden></progress>
+</div>
 {% endif %}
-{% if not preview %}
-<section class="card"><h2>My learning record</h2><p>Private bookmarks, notes and self-reported activity progress. These do not award competence or unlock levels.</p><form method="post" action="{% url 'learning:save_lesson' lesson.key %}">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Save learning record</button></form></section>
-<nav class="card lesson-nav" aria-label="Lesson navigation">{% if previous %}<a href="{% url 'learning:lesson' previous.key %}">← {{ previous.title }}</a>{% endif %}{% if following %}<a href="{% url 'learning:lesson' following.key %}">{{ following.title }} →</a>{% endif %}</nav>
+{% if unavailable %}
+<section class="reader-panel"><h2>Source temporarily unavailable</h2><p>The pinned document could not be retrieved or verified. No unverified copy was displayed.</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">Open original GitHub document</a></section>
+{% else %}
+<article class="lesson-body academic-note" id="study-note" aria-label="Study notes">{{ body }}</article>
+{% if videos %}<section class="reader-panel reader-video-resources"><h2>Additional video resources</h2><p>Third-party videos belong to their original creators.</p>{% for video in videos %}{% include "lesson_video.html" %}{% endfor %}</section>{% endif %}
+{% if allow_video %}<p class="reader-disclosure">Original video thumbnails load from YouTube’s image service. The official player loads only when selected. BIH learning records do not track watch time.</p>{% endif %}
 {% endif %}
-<section class="card"><p class="muted">Source: BIH LEARNING-RESOURCES at {{ revision }}. {% if preview %}This is a private review preview, not a published lesson.{% else %}This page is a reviewed rendering of that version.{% endif %}</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">View original GitHub document</a></section>
-</div></div>
+{% if preview %}
+<details class="reader-panel reader-review" id="publication-review" {% if form.errors %}open{% endif %}>
+<summary><strong>Administrator review preview — publication controls</strong></summary>
+<p>Only administrators can see unpublished material here. Confirm rights and educational quality before publication. You can inspect original videos without publishing them; participants receive embedded playback only after you enable it in the saved review.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<div class="reader-actions"><button class="btn btn-primary" type="submit">Save review</button><button class="btn btn-light" type="submit" name="next_action" value="open_lesson">Save and open published lesson</button></div></form>
+</details>
+{% else %}
+<details class="reader-panel reader-record" id="learning-record" {% if form.errors %}open{% endif %}>
+<summary><strong>My learning record</strong>{% if personal.bookmarked %} · Bookmarked{% endif %}{% if personal %} · {{ personal.get_progress_display }}{% endif %}</summary>
+<p>Private bookmarks, notes and self-reported activity progress. These do not award competence or unlock levels.</p>
+<form method="post" action="{% url 'learning:save_lesson' lesson.key %}">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Save learning record</button></form>
+</details>
+<nav class="reader-panel lesson-nav" aria-label="Lesson navigation">{% if previous %}<a href="{% url 'learning:lesson' previous.key %}">← {{ previous.title }}</a>{% endif %}{% if following %}<a href="{% url 'learning:lesson' following.key %}">{{ following.title }} →</a>{% endif %}</nav>
+{% endif %}
+<footer class="reader-source"><p>Source: BIH LEARNING-RESOURCES · {{ revision }}. {% if preview %}Private review preview, not a published lesson.{% else %}Reviewed rendering of that version.{% endif %}</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">View original GitHub document</a></footer>
+</div>
 <script src="{% static 'learning/video.js' %}" defer></script>
+<script src="{% static 'learning/reader.js' %}" defer></script>
 {% endblock %}
