@@ -40,3 +40,37 @@ class PersonalLesson(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "lesson_key", "revision"], name="unique_personal_lesson_version")]
+
+
+class LessonChecklist(models.Model):
+    """One checked item; absence means unchecked. Never a competence score."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="lesson_checks")
+    lesson_key = models.CharField(max_length=64)
+    revision = models.CharField(max_length=40)
+    activity_key = models.CharField(max_length=64)
+    checked_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "lesson_key", "revision", "activity_key"], name="unique_lesson_check")]
+
+
+class LessonSubmission(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        SUBMITTED = "submitted", "Submitted — awaiting review"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="lesson_submissions")
+    lesson_key = models.CharField(max_length=64)
+    revision = models.CharField(max_length=40)
+    activity_key = models.CharField(max_length=64)
+    activity_title = models.CharField(max_length=200)
+    lesson_title = models.CharField(max_length=200)
+    answer = models.TextField(blank=True, max_length=16000)
+    evidence_url = models.URLField(blank=True, max_length=500)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.DRAFT)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "lesson_key", "revision", "activity_key"], name="unique_lesson_submission")]
+        indexes = [models.Index(fields=["status", "-submitted_at"], name="lesson_submitted_queue_idx")]

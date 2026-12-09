@@ -53,3 +53,24 @@
 .video-status{font-size:.85rem;color:var(--note-muted)}
 @media(max-width:600px){.reader-heading,.academic-note,.reader-panel{border-radius:16px}.reader-toolbar{position:relative}.reader-toolbar details{position:static}.reader-toolbar details nav{position:static;min-width:0;width:100%;max-width:none;box-shadow:none;margin-top:6px}.reader-toolbar details[open]{flex-basis:100%}.reader-position{flex-basis:100%}.academic-note h1{font-size:21pt}.academic-note h2{font-size:18pt}.academic-note h3{font-size:15pt}.academic-note :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:12px}.video-play-icon{width:54px;height:40px}}
 @media print{body{background:white!important}.main-header,.main-footer,.reader-breadcrumbs,.reader-toolbar,.reader-actions,.reader-panel,.reader-disclosure,.lesson-video,.reader-source{display:none!important}.academic-reader,.academic-note,main.container{width:100%!important;max-width:none!important;padding:0!important;margin:0!important;box-shadow:none!important;border:0!important;background:white!important}.reader-heading{border:0;box-shadow:none;background:white;padding:0;margin:0 0 12pt}.academic-note :is(h1,h2,h3,h4){break-after:avoid}.academic-note pre{white-space:pre-wrap;overflow-wrap:anywhere}.academic-note table{display:table;overflow:visible}.academic-note tr{break-inside:avoid}}
+
+/* Source-derived interactive tasks and checklist controls. */
+.academic-note li.lesson-check-item{list-style:none;position:relative;margin-left:-1.25em;display:list-item;padding-left:0}
+.academic-note input.lesson-check{appearance:auto;width:19px;height:19px;min-width:19px;padding:0;margin:0 8px 0 0;vertical-align:-3px;accent-color:#1d4ed8;cursor:pointer}
+.academic-note input.lesson-check:disabled{cursor:default}
+.academic-note input.lesson-check:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+.activity-overview{margin:0 0 16px}.activity-overview h2{margin:0 0 12px;font-size:1.1rem}
+.activity-summary{display:flex;flex-wrap:wrap;gap:12px 28px;font-size:.9rem;color:var(--note-muted)}
+.activity-summary strong{color:var(--note-accent)}
+.activity-overview progress{display:block;width:100%;height:7px;accent-color:#1d4ed8;margin:10px 0}
+#lesson-checklist-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.82rem;color:var(--note-muted)}
+.activity-submission{background:#f8fbff;border:1px solid #cbdcf4;border-radius:16px;padding:clamp(13px,3vw,22px);margin:1.5em 0 2em;scroll-margin-top:100px}
+.activity-kicker{font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:#1d4ed8}
+.academic-note .activity-submission h3{font-size:16pt;margin:.35em 0}
+.activity-state{display:inline-block;font-size:.8rem;color:#526480;margin-bottom:12px}
+.activity-form label,.activity-submission>label{display:block;font-size:.88rem;font-weight:700;margin:12px 0 6px}
+.activity-form textarea,.activity-submission textarea{width:100%;min-width:0;resize:vertical;background:white;line-height:1.5;font-family:Consolas,"Liberation Mono",monospace}
+.activity-form input{background:white;min-width:0}
+.activity-help,.activity-feedback{font-size:.82rem;color:#526480}.activity-feedback{color:#166534}
+.submission-answer{white-space:pre-wrap!important;overflow-wrap:anywhere!important;max-width:100%;background:#f2f4f7;padding:14px;border-radius:10px;font-family:Consolas,monospace}
+@media print{.activity-overview,.activity-submission,.lesson-check{display:none!important}}

@@ -11,7 +11,7 @@
   <p class="reader-version">Source version {{ revision|slice:":12" }}{% if preview %} · Administrator review preview{% endif %}</p>
   <div class="reader-actions">
     {% if preview %}<a class="reader-action" href="#publication-review">Review publication</a>{% elif can_review %}<a class="reader-action" href="{% url 'learning:review_lesson' lesson.key %}">Manage lesson publication</a>{% endif %}
-    {% if not preview %}<a class="reader-action" href="#learning-record">My learning record</a>{% endif %}
+    {% if not preview %}<a class="reader-action" href="#learning-record">My learning record</a><a class="reader-action" href="{% url 'learning:my_submissions' %}">My submissions</a>{% endif %}
     <a class="reader-action" href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">Original document ↗</a>
   </div>
 </header>
@@ -29,6 +29,14 @@
 {% if unavailable %}
 <section class="reader-panel"><h2>Source temporarily unavailable</h2><p>The pinned document could not be retrieved or verified. No unverified copy was displayed.</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">Open original GitHub document</a></section>
 {% else %}
+{% if check_total or task_total %}<section class="reader-panel activity-overview" aria-label="Lesson activities">
+<h2>Lesson activities</h2>
+{% if activity_enabled %}
+<div class="activity-summary"><span>Checklist <strong data-check-count>{{ check_count }}</strong> / {{ check_total }}</span><span>Tasks submitted <strong>{{ submitted_count }}</strong> / {{ task_total }}</span></div>
+{% if check_total %}<progress data-check-progress value="{{ check_count }}" max="{{ check_total }}" aria-label="Self-reported checklist completion"></progress>
+<form id="lesson-checklist-form" action="{% url 'learning:save_checklist' lesson.key %}" method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="save_all"><button class="reader-action" type="submit" data-save-checklist>Save checklist</button><span data-check-status role="status" aria-live="polite">Tick items as you work. Saves are self-reported, not competence marks.</span></form>{% endif %}
+{% else %}<p>Administrator preview: {{ check_total }} checklist items and {{ task_total }} submission areas. Participant inputs become active after publication.</p>{% endif %}
+</section>{% endif %}
 <article class="lesson-body academic-note" id="study-note" aria-label="Study notes">{{ body }}</article>
 {% if videos %}<section class="reader-panel reader-video-resources"><h2>Additional video resources</h2><p>Third-party videos belong to their original creators.</p>{% for video in videos %}{% include "lesson_video.html" %}{% endfor %}</section>{% endif %}
 {% if allow_video %}<p class="reader-disclosure">Original video thumbnails load from YouTube’s image service. The official player loads only when selected. BIH learning records do not track watch time.</p>{% endif %}
@@ -51,4 +59,5 @@
 </div>
 <script src="{% static 'learning/video.js' %}" defer></script>
 <script src="{% static 'learning/reader.js' %}" defer></script>
+<script src="{% static 'learning/activities.js' %}" defer></script>
 {% endblock %}

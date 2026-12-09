@@ -354,3 +354,155 @@ class AcademicReaderLayoutTests(LearningCentreTests):
         self.assertNotIn("internal source comment", result["html"])
         self.assertIn("example", result["html"])
         self.assertIn("<pre>", result["html"])
+
+
+from .models import LessonChecklist, LessonSubmission
+from .activity_views import valid_evidence
+
+
+ACTIVITY_SAMPLE = """# HTML Foundations
+
+## Learning objectives
+
+- [ ] Understand document structure
+- [x] Build a page
+- Ordinary list item
+- [ ] Understand **attributes**
+
+## Practice
+
+Create a simple page.
+
+### Suggested file
+
+```text
+- [ ] This is code, not a checklist
+```
+
+## BIH Lab 01 — Forms
+
+- [ ] Create a form
+
+## Practice Dataset
+
+This is a reference section, not an exercise.
+
+## Completion Checklist
+
+- [ ] Test the page
+"""
+
+
+class InteractiveActivityTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="activity-user")
+        self.profile = User_Registration_Table.objects.create(user=self.user, active_status="approved", study_path="FRT_DEV")
+        self.admin = User.objects.create_superuser(username="activity-admin")
+        self.revision, items = load_catalog()
+        self.item = next(row for row in items if "HTML Foundations" in row["title"])
+        self.key = self.item["key"]
+        self.url = reverse("learning:lesson", args=[self.key])
+        self.check_url = reverse("learning:save_checklist", args=[self.key])
+        self.inbox = reverse("learning:submission_inbox")
+        self.mine = reverse("learning:my_submissions")
+        self.activities = render_lesson(ACTIVITY_SAMPLE, self.item, self.revision, {})
+        self.check = self.activities["checks"][0]["key"]
+        self.task = self.activities["tasks"][0]["key"]
+        self.submit_url = reverse("learning:save_submission", args=[self.key, self.task])
+        self.client.force_login(self.user)
+
+    def publish(self):
+        return LessonReview.objects.create(lesson_key=self.key, revision=self.revision, status="published", rights_basis="Test permission", quality_checked=True, reviewed_by=self.admin)
+
+    def test_parser_preserves_real_checks_and_practical_sections(self):
+        self.assertEqual(len(self.activities["checks"]), 5)
+        self.assertEqual([t["title"] for t in self.activities["tasks"]], ["Practice", "BIH Lab 01 — Forms"])
+        self.assertEqual(self.activities["checks"], render_lesson(ACTIVITY_SAMPLE, self.item, self.revision, {})["checks"])
+        fallback = render_lesson("# Intro\n\nRead this.", self.item, self.revision, {})
+        self.assertEqual(fallback["tasks"][0]["title"], "Lesson submission")
+
+    @patch("learning.centre.lesson_markdown", return_value=ACTIVITY_SAMPLE)
+    def test_native_controls_and_unpublished_admin_preview(self, source):
+        self.publish()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="lesson-check"', count=5)
+        self.assertContains(response, 'class="activity-submission"', count=2)
+        self.assertContains(response, 'form="lesson-checklist-form"', count=5)
+        self.assertContains(response, "Save draft", count=2)
+        self.assertNotContains(response, ' checked>')
+        self.assertContains(response, "This is code, not a checklist")
+        LessonReview.objects.all().delete()
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("learning:review_lesson", args=[self.key]))
+        self.assertContains(response, "Participant inputs become active after publication")
+        self.assertNotContains(response, 'data-check-key=')
+        self.assertNotContains(response, "Submit work")
+
+    @patch("learning.activity_views.lesson_markdown", return_value=ACTIVITY_SAMPLE)
+    def test_check_toggle_persists_and_rejects_other_activity_keys(self, source):
+        self.publish()
+        payload = {"revision": self.revision, "action": "toggle", "activity_key": self.check, "state": "1"}
+        self.assertEqual(self.client.post(self.check_url, payload).json()["count"], 1)
+        self.assertEqual(self.client.post(self.check_url, payload).json()["count"], 1)
+        self.assertEqual(LessonChecklist.objects.count(), 1)
+        payload["activity_key"] = self.task
+        self.assertEqual(self.client.post(self.check_url, payload).status_code, 400)
+        payload.update(activity_key=self.check, state="0")
+        self.assertEqual(self.client.post(self.check_url, payload).json()["count"], 0)
+        self.assertFalse(LessonChecklist.objects.exists())
+
+    @patch("learning.activity_views.lesson_markdown", return_value=ACTIVITY_SAMPLE)
+    def test_bulk_checklist_save_and_version_scope(self, source):
+        self.publish()
+        keys = [c["key"] for c in self.activities["checks"]]
+        self.assertEqual(self.client.post(self.check_url, {"revision": self.revision, "action": "save_all", "checked": keys[:2]}).status_code, 302)
+        self.assertEqual(LessonChecklist.objects.count(), 2)
+        self.assertEqual(self.client.post(self.check_url, {"revision": "0"*40, "action": "save_all"}).status_code, 409)
+        self.assertEqual(LessonChecklist.objects.count(), 2)
+        self.assertEqual(self.client.post(self.check_url, {"revision": self.revision, "action": "save_all", "checked": [self.task]}).status_code, 400)
+        self.assertEqual(LessonChecklist.objects.count(), 2)
+
+    @patch("learning.activity_views.lesson_markdown", return_value=ACTIVITY_SAMPLE)
+    def test_drafts_are_private_and_submissions_are_locked(self, source):
+        self.publish()
+        data = {"revision": self.revision, "action": "draft", "answer": "<script>private answer</script>", "evidence_url": "https://github.com/learner/example/pull/1"}
+        self.assertEqual(self.client.post(self.submit_url, data).status_code, 302)
+        record = LessonSubmission.objects.get()
+        self.assertEqual(record.status, "draft")
+        self.assertContains(self.client.get(self.mine), "&lt;script&gt;private answer&lt;/script&gt;")
+        self.assertEqual(self.client.get(self.inbox).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertNotContains(self.client.get(self.inbox), "private answer")
+        self.client.force_login(self.user)
+        data["action"] = "submit"
+        self.assertEqual(self.client.post(self.submit_url, data).status_code, 302)
+        record.refresh_from_db()
+        self.assertEqual(record.status, "submitted")
+        self.assertIsNotNone(record.submitted_at)
+        data["answer"] = "replacement"
+        self.assertEqual(self.client.post(self.submit_url, data).status_code, 409)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(self.inbox), "&lt;script&gt;private answer&lt;/script&gt;")
+        other = User.objects.create_user(username="activity-other")
+        User_Registration_Table.objects.create(user=other, active_status="approved", study_path="FRT_DEV")
+        self.client.force_login(other)
+        self.assertNotContains(self.client.get(self.mine), "private answer")
+
+    @patch("learning.activity_views.lesson_markdown", return_value=ACTIVITY_SAMPLE)
+    def test_write_guards_and_evidence_validation(self, source):
+        data = {"revision": self.revision, "action": "submit", "answer": "Evidence"}
+        self.assertEqual(self.client.post(self.submit_url, data).status_code, 403)
+        self.publish()
+        self.assertEqual(self.client.post(self.submit_url, {**data, "answer": "", "evidence_url": ""}).status_code, 400)
+        self.assertEqual(self.client.post(self.submit_url, {**data, "evidence_url": "https://github.com.evil.example/a/b"}).status_code, 400)
+        self.assertEqual(self.client.post(reverse("learning:save_submission", args=[self.key, self.check]), data).status_code, 404)
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.user)
+        self.assertEqual(csrf_client.post(self.submit_url, data).status_code, 403)
+        self.profile.study_path = "CLOUD"
+        self.profile.save(update_fields=["study_path"])
+        self.assertEqual(self.client.post(self.submit_url, data).status_code, 404)
+        self.assertFalse(LessonSubmission.objects.exists())
+        self.assertTrue(valid_evidence("https://github.com/learner/repo/commit/abc123"))
+        self.assertFalse(valid_evidence("https://github.com@evil.example/a/b"))
+        self.assertFalse(valid_evidence("javascript:alert(1)"))

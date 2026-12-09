@@ -1,0 +1,1 @@
+<input type="checkbox" class="lesson-check" aria-label="{{ activity.title }}" {% if enabled %}name="checked" value="{{ activity.key }}" form="lesson-checklist-form" data-check-key="{{ activity.key }}"{% if checked %} checked{% endif %}{% else %}disabled{% endif %}> 

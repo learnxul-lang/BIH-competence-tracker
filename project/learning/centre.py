@@ -14,7 +14,7 @@ from django.contrib.auth.decorators import login_required
 from users.services import audit
 from .catalog import available_items, find_lesson
 from .forms import LessonReviewForm, PersonalLessonForm
-from .models import LessonReview, PersonalLesson
+from .models import LessonReview, PersonalLesson, LessonChecklist, LessonSubmission
 from .reader import render_lesson, VIDEO_ID
 from .source import lesson_markdown, video_metadata, SourceUnavailable
 
@@ -72,14 +72,27 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
         return {**video, "metadata_url": reverse(metadata_route, args=[item["key"], video["id"]])}
     def video_card(video):
         return render_to_string("lesson_video.html", {"video": card_context(video), "allow_video": allow_video})
+    activity_enabled = not preview and bool(review and review.status == "published")
+    checked = set()
+    submissions = {}
+    if activity_enabled:
+        checked = set(LessonChecklist.objects.filter(user=request.user, lesson_key=item["key"], revision=revision).values_list("activity_key", flat=True))
+        submissions = {record.activity_key: record for record in LessonSubmission.objects.filter(user=request.user, lesson_key=item["key"], revision=revision)}
+    def activity_card(activity):
+        if activity["kind"] == "check":
+            return render_to_string("lesson_check.html", {"activity": activity, "enabled": activity_enabled,
+                                                           "checked": activity["key"] in checked})
+        return render_to_string("lesson_submission.html", {"activity": activity, "enabled": activity_enabled,
+            "record": submissions.get(activity["key"]), "lesson": item, "revision": revision}, request=request)
     try:
         markdown = lesson_markdown(revision, item["path"], item["sha"], item["size"])
-        rendered = render_lesson(markdown, item, revision, eligible, video_card=video_card if allow_video else None)
+        rendered = render_lesson(markdown, item, revision, eligible, video_card=video_card if allow_video else None,
+                                 activity_card=activity_card)
         # Only parser-produced structural HTML with escaped code and validated URLs.
         body = mark_safe(rendered["html"])
         unavailable = False
     except SourceUnavailable:
-        rendered = {"videos": [], "remaining_videos": [], "headings": []}
+        rendered = {"videos": [], "remaining_videos": [], "headings": [], "checks": [], "tasks": []}
         body, unavailable = "", True
     personal = None
     if not preview:
@@ -93,6 +106,10 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
         "previous": previous, "following": following, "form": form, "personal": personal,
         "allow_video": allow_video,
         "source_verified": not unavailable, "can_review": is_administrator(request.user),
+        "activity_enabled": activity_enabled, "check_total": len(rendered["checks"]),
+        "check_count": sum(check["key"] in checked for check in rendered["checks"]),
+        "task_total": len(rendered["tasks"]),
+        "submitted_count": sum(task["key"] in submissions and submissions[task["key"]].status == "submitted" for task in rendered["tasks"]),
     }, status=503 if unavailable and not preview else 200)
     response["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     return response
