@@ -256,7 +256,7 @@ class DirectAdministratorReviewTests(TestCase):
         learner = User.objects.create_user(username="review-learner")
         User_Registration_Table.objects.create(user=learner, active_status="approved", study_path="DS")
         self.client.force_login(learner)
-        self.assertContains(self.client.get(self.url), "Open original GitHub resource")
+        self.assertContains(self.client.get(self.url), "Locked", status_code=403)
         self.assertEqual(self.client.get(self.review_url).status_code, 403)
         self.assertNotContains(self.client.get(reverse("learning:content_list")), "Review all departments")
 
@@ -266,8 +266,9 @@ class DirectAdministratorReviewTests(TestCase):
         payload = {"revision": self.revision, "status": "published",
                    "rights_basis": "Synthetic license for test", "confirm_rights": "on",
                    "quality_checked": "on", "next_action": "open_lesson"}
-        self.assertRedirects(self.client.post(self.review_url, payload), self.url)
-        self.assertContains(self.client.get(self.url), "My learning record")
+        self.assertRedirects(self.client.post(self.review_url, payload), self.url, fetch_redirect_response=False)
+        self.assertRedirects(self.client.get(self.url), self.review_url)
+        self.assertContains(self.client.get(self.review_url), "Publication settings")
         self.assertTrue(LessonReview.objects.filter(lesson_key=self.key, status="published").exists())
 
     @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
@@ -838,3 +839,111 @@ class CompactLessonReaderTests(LearningCentreTests):
         original = render_lesson(md, {**item, "source_revision":revision}, revision, {})
         self.assertEqual(result["checks"], original["checks"])
         self.assertEqual(result["tasks"], original["tasks"])
+
+
+class MandatoryDataFoundationTests(TestCase):
+    def setUp(self):
+        from learning.prerequisites import FOUNDATION_PATH
+        self.user = User.objects.create_user(username="data-gateway-learner")
+        self.profile = User_Registration_Table.objects.create(user=self.user, active_status="approved", study_path="DS")
+        self.admin = User.objects.create_superuser(username="data-gateway-admin")
+        self.client.force_login(self.user)
+        self.revision, items = load_catalog()
+        self.foundation = next(i for i in items if i["path"] == FOUNDATION_PATH)
+        self.old = next(i for i in items if i["path"] == "DATA SCIENCE/Python For Data.md")
+        self.specialist = next(i for i in items if i["path"].startswith("DATA SCIENCE/Data Scientist/") and i["available"])
+        for item in (self.foundation,self.specialist):
+            LessonReview.objects.create(lesson_key=item["key"],revision=self.revision,status="published",quality_checked=True,allow_video=True)
+        self.url=reverse("learning:lesson",args=[self.specialist["key"]])
+        self.foundation_url=reverse("learning:lesson",args=[self.foundation["key"]])
+
+    def submit(self, title, index, *, lesson=None, status="submitted", user=None):
+        from learning.models import LessonSubmission
+        item=lesson or self.foundation
+        return LessonSubmission.objects.create(user=user or self.user,lesson_key=item["key"],revision=self.revision,
+            activity_key=hashlib.sha256(str(index).encode()).hexdigest(),activity_title=title,
+            lesson_title=item["title"],answer="Evidence",status=status)
+
+    def grade(self, submission, mark):
+        from learning.models import SubmissionGrade
+        practical=min(60,mark)
+        defence=min(30,mark-practical)
+        return SubmissionGrade.objects.create(submission=submission,grader=self.admin,practical=practical,
+            defence=defence,documentation=mark-practical-defence,feedback="Reviewed evidence")
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_specialist_read_and_write_locked_but_foundation_open(self, source):
+        from learning.prerequisites import foundation_status
+        self.assertContains(self.client.get(self.url),"Locked",status_code=403)
+        self.assertEqual(self.client.get(self.foundation_url).status_code,200)
+        key=self.specialist["key"]
+        self.assertEqual(self.client.post(reverse("learning:save_lesson",args=[key]),{"revision":self.revision}).status_code,403)
+        self.assertEqual(self.client.post(reverse("learning:save_checklist",args=[key]),{"revision":self.revision}).status_code,403)
+        self.assertEqual(self.client.post(reverse("learning:save_submission",args=[key,"test"]),{"revision":self.revision}).status_code,403)
+        self.assertEqual(self.client.get(reverse("learning:video_info",args=[key,"qz0aGYrrlhU"])).status_code,403)
+        self.assertFalse(foundation_status(self.user,"DS")["passed"])
+        response=self.client.get(reverse("learning:content_list"))
+        self.assertContains(response,"Common Data Foundations")
+        self.assertContains(response,"Locked")
+        self.assertNotContains(response,self.specialist["url"])
+        self.assertContains(response,self.foundation_url)
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_latest_official_capstone_and_all_nine_labs_required(self, source):
+        from learning.prerequisites import LAB_TITLES,CAPSTONE_TITLE,foundation_status
+        PersonalLesson.objects.create(user=self.user,lesson_key=self.foundation["key"],revision=self.revision,progress="completed")
+        self.submit(LAB_TITLES[-1],100,lesson=self.old)
+        for index,title in enumerate(LAB_TITLES[:-1]):
+            self.submit(title,index)
+        draft=self.submit(LAB_TITLES[-1],8,status="draft")
+        capstone=self.submit(CAPSTONE_TITLE,9)
+        self.grade(capstone,85)
+        self.assertFalse(foundation_status(self.user,"DS")["passed"])
+        draft.status="submitted"
+        draft.save(update_fields=["status"])
+        self.grade(capstone,64)
+        self.assertFalse(foundation_status(self.user,"DS")["passed"])
+        self.assertEqual(self.client.get(self.url).status_code,403)
+        self.grade(capstone,65)
+        self.assertTrue(foundation_status(self.user,"DS")["passed"])
+        self.assertEqual(self.client.get(self.url).status_code,200)
+        self.grade(capstone,50)
+        self.assertFalse(foundation_status(self.user,"DS")["passed"])
+        self.assertEqual(self.client.get(self.url).status_code,403)
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_admin_review_remains_accessible_and_no_auto_publication(self, source):
+        self.client.force_login(self.admin)
+        response=self.client.get(reverse("learning:review_lesson",args=[self.specialist["key"]]))
+        self.assertEqual(response.status_code,200)
+        self.client.force_login(self.user)
+        LessonReview.objects.filter(lesson_key=self.foundation["key"],revision=self.revision).delete()
+        self.assertContains(self.client.get(self.url),"Awaiting publication",status_code=403)
+        self.assertFalse(LessonReview.objects.filter(lesson_key=self.foundation["key"],revision=self.revision).exists())
+
+    def test_engineering_and_nondata_scopes(self):
+        from learning.prerequisites import foundation_status,locked
+        self.profile.study_path="DE"
+        self.profile.save(update_fields=["study_path"])
+        status=foundation_status(self.user,"DE")
+        self.assertFalse(status["passed"])
+        self.assertTrue(locked({"path":"DATA SCIENCE/Data Engineer/Level 1.md"},status))
+        self.assertTrue(locked({"path":"DATA SCIENCE/SQL/SQL.md"},status))
+        self.assertFalse(locked(self.foundation,status))
+        self.assertIsNone(foundation_status(self.user,"FRT_DEV"))
+        self.assertContains(self.client.get(reverse("learning:content_list")),"Common Data Foundations")
+
+    def test_required_headings_match_public_exercise_configuration(self):
+        from learning.prerequisites import LAB_TITLES,CAPSTONE_TITLE
+        from pathlib import Path
+        import json
+        config=json.loads(Path(__file__).with_name("foundation_v2_public_exercises.json").read_text(encoding="utf-8"))
+        self.assertEqual([r["heading"] for r in config["exercises"]],list(LAB_TITLES)+[CAPSTONE_TITLE])
+        source="# Foundation\n\n"+"\n\n".join("### "+title+"\n\nSubmit work." for title in (*LAB_TITLES,CAPSTONE_TITLE))
+        result=render_lesson(source,self.foundation,self.revision,{})
+        self.assertEqual([task["title"] for task in result["tasks"]],list(LAB_TITLES)+[CAPSTONE_TITLE])
+
+    def test_locked_pathway_links_route_to_foundation(self):
+        md="[Data Scientist](Data%20Scientist/)\n\n[Resource](Data%20Scientist/Level%201%20-%20Foundations.md)"
+        result=render_lesson(md,self.foundation,self.revision,{},data_foundation_locked=True)
+        self.assertEqual(result["html"].count('href="'+self.foundation_url+'"'),2)

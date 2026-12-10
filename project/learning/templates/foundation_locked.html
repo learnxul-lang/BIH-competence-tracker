@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Foundation required | BIH{% endblock %}
+{% block content %}<section class="card"><h1>{{ lesson.title }}</h1><p>Locked — complete the Common Data Foundations first.</p>{% include "foundation_gate.html" %}<a href="{% url 'learning:content_list' %}">Back to learning library</a></section>{% endblock %}

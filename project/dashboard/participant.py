@@ -2,6 +2,7 @@
 from django.db.models import OuterRef, Subquery, F, IntegerField, Avg, Count
 from django.urls import reverse
 from learning.catalog import available_items, DEPARTMENTS
+from learning.prerequisites import foundation_status, locked
 from learning.models import LessonReview, PersonalLesson, LessonChecklist, LessonSubmission, SubmissionGrade
 from users.forms import User_Registration_Form
 from users.access import is_administrator, is_assessor
@@ -11,7 +12,8 @@ def participant_context(user, profile):
     revision, items = available_items(profile.study_path)
     reviews = dict(LessonReview.objects.filter(revision=revision).values_list("lesson_key", "status"))
     visible = {item["key"]: item for item in items if reviews.get(item["key"]) != "blocked"}
-    published = {key: item for key, item in visible.items() if reviews.get(key) == "published"}
+    gate = foundation_status(user, profile.study_path)
+    published = {key: item for key, item in visible.items() if reviews.get(key) == "published" and not locked(item, gate)}
     personal = {row.lesson_key: row for row in PersonalLesson.objects.filter(user=user, revision=revision, lesson_key__in=published)}
     submissions = LessonSubmission.objects.filter(user=user, revision=revision, lesson_key__in=published)
     checks = LessonChecklist.objects.filter(user=user, revision=revision, lesson_key__in=published)
@@ -41,6 +43,9 @@ def participant_context(user, profile):
     resume = published.get(resume_key)
     if resume is None:
         resume = next((item for key, item in published.items() if key not in personal or personal[key].progress != "completed"), None)
+    if gate and not gate["passed"] and gate["key"] in published:
+        resume = published[gate["key"]]
+        resume_key = gate["key"] if gate["key"] in touched else None
     recent = list(graded_submissions.order_by("-updated_at", "-pk")[:5])
     drafts = list(submissions.filter(status="draft").order_by("-updated_at", "-pk")[:3])
     for row in drafts:
@@ -48,7 +53,7 @@ def participant_context(user, profile):
     recent_grades = list(assessed.order_by("-latest_grade_at", "-pk")[:5])
     resources = list(published.values())[:5]
     return {
-        "profile": profile, "display_name": (profile.full_name or user.get_full_name() or "Participant").strip(),
+        "foundation_gate": gate, "profile": profile, "display_name": (profile.full_name or user.get_full_name() or "Participant").strip(),
         "department_name": DEPARTMENTS.get(profile.study_path, "Unassigned study path"),
         "level_name": dict(User_Registration_Form.LEVELS).get(profile.level, "Not assigned"),
         "published_count": len(published), "indexed_count": len(visible),

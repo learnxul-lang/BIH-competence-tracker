@@ -16,6 +16,7 @@ from users.access import approved_participant, administrator_required
 from .catalog import find_lesson, available_items
 from .models import LessonReview, LessonChecklist, LessonSubmission, PythonExercise
 from .reader import render_lesson
+from .prerequisites import participant_foundation, locked
 from .source import lesson_markdown, SourceUnavailable
 
 
@@ -23,6 +24,8 @@ def activity_scope(request, key):
     revision, item = find_lesson(key, request.user.user_registration_table.study_path)
     if item is None:
         raise Http404
+    if locked(item, participant_foundation(request.user)):
+        raise PermissionDenied("Common Data Foundations required.")
     if request.POST.get("revision") != revision:
         return revision, item, None, JsonResponse({"error": "Lesson version changed. Reload the lesson."}, status=409)
     if not LessonReview.objects.filter(lesson_key=key, revision=revision, status="published").exists():
@@ -142,7 +145,8 @@ def save_submission(request, key, activity_key):
 def my_submissions(request):
     revision, items = available_items(request.user.user_registration_table.study_path)
     published = set(LessonReview.objects.filter(revision=revision, status="published").values_list("lesson_key", flat=True))
-    current = {item["key"] for item in items} & published
+    gate = participant_foundation(request.user)
+    current = {item["key"] for item in items if not locked(item, gate)} & published
     records = LessonSubmission.objects.filter(user=request.user).order_by("-updated_at")[:200]
     return render(request, "lesson_submissions_list.html", {"records": records, "current": current, "revision": revision, "inbox": False})
 

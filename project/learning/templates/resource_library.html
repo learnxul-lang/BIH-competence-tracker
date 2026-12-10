@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="{% static 'learning/library.css' %}">
 <div class="learning-library">
 <header class="library-heading"><div><h1>Learning resource library</h1><p>{{ department_name }}</p></div>{% if can_review %}<a class="library-secondary" href="{% url 'learning:reviews' %}">Reviews</a>{% endif %}</header>
+{% if foundation_gate %}{% include "foundation_gate.html" %}{% endif %}
 <div class="library-toolbar">
 <nav class="library-tabs" aria-label="Learning resource categories">
 <a href="?scope=department" {% if scope == 'department' %}aria-current="page"{% endif %}>My study path</a>
@@ -23,11 +24,12 @@
 {% for resource in group.items %}
 <article class="library-tile">
 <div class="library-tile-head"><span class="library-book" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v15"/></svg></span>
-{% if resource.review_status == 'published' %}{% if resource.personal.progress == 'completed' %}<span class="library-status library-done">Complete</span>{% elif resource.personal.progress == 'in_progress' %}<span class="library-status">In progress</span>{% endif %}
+{% if resource.foundation_locked %}<span class="library-status">Locked</span>{% elif resource.review_status == 'published' %}{% if resource.personal.progress == 'completed' %}<span class="library-status library-done">Complete</span>{% elif resource.personal.progress == 'in_progress' %}<span class="library-status">In progress</span>{% endif %}
 {% elif resource.review_status == 'blocked' %}<span class="library-status">Withheld</span>{% elif resource.review_status == 'link_only' %}<span class="library-status">Source only</span>{% else %}<span class="library-status">Pending review</span>{% endif %}</div>
 <h3>{{ resource.title }}</h3>
 <div class="library-tile-actions">
-{% if resource.review_status == 'blocked' %}{% if can_review %}<a class="library-secondary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% endif %}
+{% if resource.foundation_locked %}<a class="library-secondary" href="{% url 'learning:lesson' foundation_gate.key %}">Complete foundations</a>{% if can_review %}<a class="library-secondary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% endif %}
+{% elif resource.review_status == 'blocked' %}{% if can_review %}<a class="library-secondary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% endif %}
 {% elif resource.review_status == 'published' %}<a class="library-primary" href="{% url 'learning:lesson' resource.key %}">{% if resource.personal.progress == 'in_progress' %}Resume{% else %}Open lesson{% endif %}</a>{% if can_review %}<a class="library-secondary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% endif %}
 {% elif can_review %}<a class="library-primary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% else %}<a class="library-primary" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">Open source <span aria-hidden="true">↗</span></a>{% endif %}
 {% if resource.personal.bookmarked and resource.review_status == 'published' %}<span class="library-bookmarked" aria-label="Bookmarked" title="Bookmarked"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>{% endif %}

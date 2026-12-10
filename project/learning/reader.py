@@ -79,7 +79,7 @@ def code_highlight(code, lang, attrs):
         return escape(code)
 
 
-def render_lesson(markdown, item, revision, eligible, video_card=None, activity_card=None):
+def render_lesson(markdown, item, revision, eligible, video_card=None, activity_card=None, data_foundation_locked=False):
     # Raw HTML is never interpreted; the parser also rejects unsafe link schemes.
     md = MarkdownIt("commonmark", {"html": False, "linkify": False, "maxNesting": 24,
                                     "highlight": code_highlight}).enable("table")
@@ -135,6 +135,16 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
                             tokens[i + 1].type == "paragraph_close" and tokens[i + 1].level == 0):
                         inline_cards.setdefault(i + 1, []).append(video)
                 href = safe_href(original, item, item.get("source_revision", revision), eligible)
+                if href and data_foundation_locked and item["path"].startswith("DATA SCIENCE/"):
+                    from .prerequisites import FOUNDATION_PATH, ORIENTATION
+                    from .catalog import load_catalog
+                    parsed = urlsplit(original)
+                    if not parsed.scheme and not parsed.netloc and parsed.path and not original.startswith("/"):
+                        target = posixpath.normpath(posixpath.join(posixpath.dirname(item["path"]), unquote(parsed.path)))
+                        if target.startswith("DATA SCIENCE/") and target not in ORIENTATION:
+                            _, catalogue = load_catalog()
+                            foundation = next(r for r in catalogue if r["path"] == FOUNDATION_PATH)
+                            href = reverse("learning:lesson", args=[foundation["key"]])
                 child.attrs = {"href": href or "#", "rel": "noopener noreferrer"}
             elif child.type == "image":
                 # Never fetch third-party images automatically, including tracking pixels.
