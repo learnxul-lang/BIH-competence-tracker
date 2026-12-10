@@ -947,3 +947,32 @@ class MandatoryDataFoundationTests(TestCase):
         md="[Data Scientist](Data%20Scientist/)\n\n[Resource](Data%20Scientist/Level%201%20-%20Foundations.md)"
         result=render_lesson(md,self.foundation,self.revision,{},data_foundation_locked=True)
         self.assertEqual(result["html"].count('href="'+self.foundation_url+'"'),2)
+
+
+class ApprovedFoundationPublicationTests(TestCase):
+    def test_explicit_release_is_scoped_idempotent_and_preserves_staff_configuration(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        from learning.bilm import NAMES
+        from learning.prerequisites import FOUNDATION_PATH, LAB_TITLES, CAPSTONE_TITLE
+        from learning.models import PythonExercise
+        revision, items = load_catalog()
+        item=next(i for i in items if i["path"]==FOUNDATION_PATH)
+        scope={"lesson_key":item["key"],"revision":revision}
+        source="# Foundation\n\n"+"\n\n".join("```bilm\n"+name+"\n```" for name in sorted(NAMES))+"\n\n"+"\n\n".join("### "+title+"\n\nSubmit work." for title in (*LAB_TITLES,CAPSTONE_TITLE))
+        tasks=render_lesson(source,item,revision,{})["tasks"]
+        existing=PythonExercise.objects.create(**scope,activity_key=tasks[0]["key"],starter="Keep me",rubric="Existing")
+        with patch("learning.management.commands.publish_data_foundation.lesson_markdown",return_value=source):
+            with self.assertRaises(CommandError):
+                call_command("publish_data_foundation")
+            self.assertFalse(LessonReview.objects.exists())
+            call_command("publish_data_foundation",confirm_approved_release=True)
+            call_command("publish_data_foundation",confirm_approved_release=True)
+        review=LessonReview.objects.get(**scope)
+        self.assertEqual(review.status,"published")
+        self.assertTrue(review.quality_checked)
+        self.assertFalse(review.allow_video)
+        self.assertEqual(LessonReview.objects.count(),1)
+        self.assertEqual(PythonExercise.objects.filter(**scope).count(),10)
+        existing.refresh_from_db()
+        self.assertEqual(existing.starter,"Keep me")
