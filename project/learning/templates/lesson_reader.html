@@ -1,14 +1,16 @@
 {% extends "base.html" %}{% load static %}
-{% block title %}{{ lesson.title }} | BIH Learning Centre{% endblock %}
+{% block title %}{{ lesson.title }} | BIH Learning Centre<script src="{% static 'learning/bilm.js' %}" defer></script>
+{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'learning/reader.css' %}">
+<link rel="stylesheet" href="{% static 'learning/bilm.css' %}">
 <div class="academic-reader" data-academic-reader>
 <nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'users:workspace' %}">Workspace</a><span aria-hidden="true">›</span><a href="{% if preview %}{% url 'learning:reviews' %}{% else %}{% url 'learning:content_list' %}{% endif %}">{% if preview %}Content reviews{% else %}Learning library{% endif %}</a><span aria-hidden="true">›</span><span aria-current="page">{{ lesson.title }}</span></nav>
 <header class="reader-heading">
   <span class="reader-kicker">BIH · Study notes</span>
   <h1>{{ lesson.title }}</h1>
   <p>{{ lesson.group }}</p>
-  <p class="reader-version">Source version {{ revision|slice:":12" }}{% if preview %} · Administrator review preview{% endif %}</p>
+  <p class="reader-version">Source version {{ lesson.source_revision|default:revision|slice:":12" }}{% if preview %} · Administrator review preview{% endif %}</p>
   <div class="reader-actions">
     {% if preview %}<a class="reader-action" href="#publication-review">Review publication</a>{% elif can_review %}<a class="reader-action" href="{% url 'learning:review_lesson' lesson.key %}">Manage lesson publication</a>{% endif %}
     {% if not preview %}<a class="reader-action" href="#learning-record">My learning record</a><a class="reader-action" href="{% url 'learning:my_submissions' %}">My submissions</a>{% endif %}
@@ -55,7 +57,7 @@
 </details>
 <nav class="reader-panel lesson-nav" aria-label="Lesson navigation">{% if previous %}<a href="{% url 'learning:lesson' previous.key %}">← {{ previous.title }}</a>{% endif %}{% if following %}<a href="{% url 'learning:lesson' following.key %}">{{ following.title }} →</a>{% endif %}</nav>
 {% endif %}
-<footer class="reader-source"><p>Source: BIH LEARNING-RESOURCES · {{ revision }}. {% if preview %}Private review preview, not a published lesson.{% else %}Reviewed rendering of that version.{% endif %}</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">View original GitHub document</a></footer>
+<footer class="reader-source"><p>Source: BIH LEARNING-RESOURCES · {{ lesson.source_revision|default:revision }}. {% if preview %}Private review preview, not a published lesson.{% else %}Reviewed rendering of that version.{% endif %}</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">View original GitHub document</a></footer>
 </div>
 <script src="{% static 'learning/video.js' %}" defer></script>
 <script src="{% static 'learning/reader.js' %}" defer></script>

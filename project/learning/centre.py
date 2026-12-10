@@ -98,7 +98,7 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
             "studio_cases_id": "cases-" + activity["key"], "language": exercise.language if exercise else tool_language(item["path"]),
             "grade": record.grades.first() if record and record.status == "submitted" else None}, request=request)
     try:
-        markdown = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+        markdown = lesson_markdown(item.get("source_revision", revision), item.get("source_path", item["path"]), item["sha"], item["size"])
         rendered = render_lesson(markdown, item, revision, eligible, video_card=video_card if allow_video else None,
                                  activity_card=activity_card)
         # Only parser-produced structural HTML with escaped code and validated URLs.
@@ -222,7 +222,7 @@ def review_video_info(request, key, video_id):
 
 def _video_info(revision, item, video_id):
     try:
-        source = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+        source = lesson_markdown(item.get("source_revision", revision), item.get("source_path", item["path"]), item["sha"], item["size"])
         videos = render_lesson(source, item, revision, {})["videos"]
     except SourceUnavailable:
         return JsonResponse({"available": False}, status=503)
@@ -258,7 +258,7 @@ def review_lesson(request, key):
             data = form.cleaned_data
             if data["status"] == "published":
                 try:
-                    raw = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+                    raw = lesson_markdown(item.get("source_revision", revision), item.get("source_path", item["path"]), item["sha"], item["size"])
                     render_lesson(raw, item, revision, {})
                 except SourceUnavailable:
                     form.add_error("status", "Cannot publish while the pinned source is unavailable.")

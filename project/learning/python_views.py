@@ -40,7 +40,7 @@ def configure(request, key, activity_key):
     if item is None:
         raise Http404
     try:
-        raw = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+        raw = lesson_markdown(item.get("source_revision", revision), item.get("source_path", item["path"]), item["sha"], item["size"])
     except SourceUnavailable:
         return studio_response(request, "python_configure.html", {"unavailable": True}, status=503)
     activity = next((t for t in render_lesson(raw, item, revision, {})["tasks"] if t["key"] == activity_key), None)

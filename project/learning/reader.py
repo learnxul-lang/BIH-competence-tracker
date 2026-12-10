@@ -14,6 +14,7 @@ from pygments.util import ClassNotFound
 
 from .catalog import ROOT
 from .activities import discover_activities
+from .bilm import render_bilm
 
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 # Limit lexers to known curriculum languages; never load custom lexers or guess.
@@ -133,7 +134,7 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
                     if (video_card is not None and i + 1 < len(tokens) and
                             tokens[i + 1].type == "paragraph_close" and tokens[i + 1].level == 0):
                         inline_cards.setdefault(i + 1, []).append(video)
-                href = safe_href(original, item, revision, eligible)
+                href = safe_href(original, item, item.get("source_revision", revision), eligible)
                 child.attrs = {"href": href or "#", "rel": "noopener noreferrer"}
             elif child.type == "image":
                 # Never fetch third-party images automatically, including tracking pixels.
@@ -142,6 +143,15 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
     def image_rule(tokens, index, options, env):
         return '<span class="lesson-image-label">' + escape(tokens[index].content or "Source image") + "</span>"
     md.renderer.rules["image"] = image_rule
+    original_fence = md.renderer.rules["fence"]
+    def fence_rule(tokens, index, options, env):
+        token = tokens[index]
+        if token.info.strip() == "bilm":
+            visual = render_bilm(token.content.strip())
+            if visual is not None:
+                return visual
+        return original_fence(tokens, index, options, env)
+    md.renderer.rules["fence"] = fence_rule
     # Links and image attributes were replaced; only parser-generated structural HTML and escaped code remain.
     placed = set()
     if video_card is not None or activity_card is not None:
