@@ -16,7 +16,7 @@ from users.access import approved_participant, administrator_required
 from .catalog import find_lesson, available_items
 from .models import LessonReview, LessonChecklist, LessonSubmission, PythonExercise
 from .reader import render_lesson
-from .prerequisites import participant_foundation, locked
+from .prerequisites import participant_foundation, locked, archived_foundation
 from .source import lesson_markdown, SourceUnavailable
 
 
@@ -24,7 +24,7 @@ def activity_scope(request, key):
     revision, item = find_lesson(key, request.user.user_registration_table.study_path)
     if item is None:
         raise Http404
-    if locked(item, participant_foundation(request.user)):
+    if archived_foundation(item) or locked(item, participant_foundation(request.user)):
         raise PermissionDenied("Common Data Foundations required.")
     if request.POST.get("revision") != revision:
         return revision, item, None, JsonResponse({"error": "Lesson version changed. Reload the lesson."}, status=409)
@@ -146,7 +146,7 @@ def my_submissions(request):
     revision, items = available_items(request.user.user_registration_table.study_path)
     published = set(LessonReview.objects.filter(revision=revision, status="published").values_list("lesson_key", flat=True))
     gate = participant_foundation(request.user)
-    current = {item["key"] for item in items if not locked(item, gate)} & published
+    current = {item["key"] for item in items if not locked(item, gate) and not archived_foundation(item)} & published
     records = list(LessonSubmission.objects.filter(user=request.user).order_by("-updated_at")[:200])
     if request.user.user_registration_table.study_path in {"DS","DE"}:
         from .foundation_v3 import snapshot

@@ -144,7 +144,7 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
                         if target.startswith("DATA SCIENCE/") and target not in ORIENTATION:
                             _, catalogue = load_catalog()
                             foundation = next(r for r in catalogue if r["path"] == FOUNDATION_PATH)
-                            href = reverse("learning:lesson", args=[foundation["key"]])
+                            href = reverse("learning:foundation_v3_home")
                 child.attrs = {"href": href or "#", "rel": "noopener noreferrer"}
             elif child.type == "image":
                 # Never fetch third-party images automatically, including tracking pixels.

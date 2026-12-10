@@ -4,9 +4,11 @@ from . import views, centre, activity_views, python_runtime, python_views, engin
 app_name = 'learning'
 
 urlpatterns = [
-    path('learning/foundation-v3-bank/', foundation_views.question_bank, name='foundation_v3_bank'),
-    path('learning/foundation-v3/', foundation_views.foundation_home, name='foundation_v3_home'),
-    path('learning/foundation-v3/<slug:key>/', foundation_views.foundation_workspace, name='foundation_v3'),
+    path('learning/foundation-bank/', foundation_views.question_bank, name='foundation_v3_bank'),
+    path('learning/foundation/', foundation_views.foundation_home, name='foundation_v3_home'),
+    path('learning/foundation/<slug:key>/', foundation_views.foundation_workspace, name='foundation_v3'),
+    path('learning/foundation-v3/', foundation_views.foundation_home),
+    path('learning/foundation-v3/<slug:key>/', foundation_views.foundation_workspace),
     path("learning/engineering/", engineering.engineering_studio, name="engineering_studio"),
     path("learning/engineering/frame/", engineering_runtime.engineering_frame, name="engineering_frame"),
     path("learning/python/", python_views.studio, name="python_studio"),
