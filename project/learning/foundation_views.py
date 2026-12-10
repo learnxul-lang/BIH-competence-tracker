@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
-from users.access import approved_participant
+from users.access import approved_participant, administrator_required
 from .activity_views import valid_evidence
 from .foundation_v3 import (VERSION, REVISION, LESSON_KEY, THRESHOLD, PASS_MARK,
     snapshot, curriculum, practice_feedback, activity_key, exercise_defaults)
@@ -96,8 +96,8 @@ def foundation_workspace(request,key):
                     raise PermissionDenied("Practice mastery required.")
                 record=unit["record"]
                 if action=="retry":
-                    if unit["kind"]=="lab" or not record or record.status!="submitted" or unit["mark"] is None or unit["mark"]>=PASS_MARK:
-                        return error("Reassessment is available after a failed official phase or capstone assessment.",409)
+                    if not record or record.status!="submitted" or unit["mark"] is None or unit["mark"]>=PASS_MARK:
+                        return error("Reassessment is available after a failed official assessment.",409)
                     number=unit["attempt_no"]+1
                     exercise=PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=REVISION,
                         activity_key=activity_key(key,number),**exercise_defaults(unit))
@@ -163,6 +163,11 @@ def foundation_workspace(request,key):
             if question["kind"]=="choice":
                 question["choices"]=random.sample(question["choices"],len(question["choices"]))
         random.shuffle(questions)
+        missed={row["id"] for row in feedback if not row["correct"]}
+        for question in questions:
+            question["revision_needed"]=question["id"] in missed
+            question["concept_hint"]=unit["concept"]
+        questions.sort(key=lambda q:not q["revision_needed"])
     record=unit["record"]
     grade=record.grades.first() if record and record.status=="submitted" else None
     next_unit=rows[rows.index(unit)+1] if rows.index(unit)+1<len(rows) else None
@@ -180,6 +185,14 @@ def foundation_workspace(request,key):
         "mastered":sum(r["kind"]=="lab" and r["mastered"] for r in rows),
         "phases_passed":sum(r["kind"]=="phase" and r["complete"] for r in rows),
         "capstone_passed":rows[-1]["complete"],"record":record,"grade":grade,"next_unit":next_unit,"previous":previous,
-        "visual":visual,"cases":unit.get("tests",[]),"studio_id":"foundation-studio",
+        "visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
         "studio_cases_id":"foundation-cases","python_target":"foundation-code"}
     return studio_response(request,"foundation_v3_workspace.html",context)
+
+
+@administrator_required
+@never_cache
+@require_http_methods(["GET"])
+def question_bank(request):
+    # Versioned, reviewed curriculum in Git; no mutable questions in an active course.
+    return studio_response(request,"foundation_v3_bank.html",{"labs":curriculum()["labs"],"version":VERSION})

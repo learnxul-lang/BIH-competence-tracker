@@ -4,6 +4,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+from django.db.models import F
 from .models import FoundationUnitProgress, FoundationPracticeAttempt, LessonSubmission
 from .python_assessment import validate_cases
 
@@ -39,11 +40,10 @@ def mark_for(record):
 
 def snapshot(user):
     progress={r.unit:r for r in FoundationUnitProgress.objects.filter(user=user,version=VERSION)}
-    mastery={}
     # Preserve a passed attempt; later voluntary practice does not revoke it.
-    for attempt in FoundationPracticeAttempt.objects.filter(user=user,version=VERSION).only("unit","correct","total"):
-        if attempt.total and 100*attempt.correct >= THRESHOLD*attempt.total:
-            mastery[attempt.unit]=True
+    mastered_units=FoundationPracticeAttempt.objects.filter(user=user,version=VERSION,total__gt=0).annotate(
+        scaled_correct=F("correct")*100).filter(scaled_correct__gte=F("total")*THRESHOLD).order_by().values_list("unit",flat=True).distinct()
+    mastery=dict.fromkeys(mastered_units,True)
     submissions={r.activity_key:r for r in LessonSubmission.objects.filter(user=user,lesson_key=LESSON_KEY,revision=REVISION).prefetch_related("grades")}
     result=[]
     open_next=True
@@ -56,7 +56,8 @@ def snapshot(user):
             index+=1
         record=attempts[-1] if attempts else None
         mark=mark_for(record)
-        passed=bool(record and record.status=="submitted" and (unit["kind"]=="lab" or (mark is not None and mark>=PASS_MARK)))
+        passed=(any(r.status=="submitted" for r in attempts) if unit["kind"]=="lab" else
+                bool(record and record.status=="submitted" and mark is not None and mark>=PASS_MARK))
         result.append({**unit,"unlocked":open_next,"progress":progress.get(key),"mastered":mastery.get(key,False),
             "record":record,"attempts":attempts,"attempt_no":index-1 if attempts else 1,"mark":mark,"complete":passed,
             "lab_open":open_next and (unit["kind"]!="lab" or mastery.get(key,False))})

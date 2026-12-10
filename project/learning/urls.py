@@ -4,6 +4,7 @@ from . import views, centre, activity_views, python_runtime, python_views, engin
 app_name = 'learning'
 
 urlpatterns = [
+    path('learning/foundation-v3-bank/', foundation_views.question_bank, name='foundation_v3_bank'),
     path('learning/foundation-v3/', foundation_views.foundation_home, name='foundation_v3_home'),
     path('learning/foundation-v3/<slug:key>/', foundation_views.foundation_workspace, name='foundation_v3'),
     path("learning/engineering/", engineering.engineering_studio, name="engineering_studio"),
