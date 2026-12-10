@@ -112,3 +112,31 @@ class SubmissionGrade(models.Model):
     class Meta:
         ordering = ["-id"]
         constraints = [models.CheckConstraint(condition=models.Q(practical__lte=60, defence__lte=30, documentation__lte=10), name="valid_submission_grade")]
+
+
+class FoundationUnitProgress(models.Model):
+    """V3 learning events; no automatic competence marks."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    version = models.CharField(max_length=40)
+    unit = models.CharField(max_length=16)
+    learned = models.BooleanField(default=False)
+    demonstrated = models.BooleanField(default=False)
+    last_stage = models.CharField(max_length=16, default="learn")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user","version","unit"], name="unique_foundation_v3_unit")]
+
+
+class FoundationPracticeAttempt(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    version = models.CharField(max_length=40)
+    unit = models.CharField(max_length=16)
+    answers = models.JSONField(default=dict)
+    correct = models.PositiveSmallIntegerField()
+    total = models.PositiveSmallIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        indexes = [models.Index(fields=["user","version","unit","-id"], name="foundation_v3_attempt_idx")]

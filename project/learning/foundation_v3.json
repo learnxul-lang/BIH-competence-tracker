@@ -118,6 +118,13 @@
             "name": "N"
           },
           "hint": "Trace the stated input and expected transformation. Variables bind names to values. int, float, str and bool represent distinct types; convert explicitly."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete the conversion: count = ___('12')",
+          "answer": "int",
+          "hint": "Use the integer constructor."
         }
       ]
     },
@@ -203,6 +210,13 @@
           "prompt": "Predict the JSON result of discount(80, 12.5) using the lab contract: Return total price after percentage discount, rounded to two decimals.",
           "answer": 70,
           "hint": "Trace the stated input and expected transformation. Use arithmetic and parentheses to make order of operations explicit. Division returns a float."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Fix division by writing the operator for remainder: 10 ___ 3",
+          "answer": "%",
+          "hint": "Modulo returns the remainder."
         }
       ]
     },
@@ -285,6 +299,13 @@
           "prompt": "Predict the JSON result of classify(100) using the lab contract: Return 'pass' if mark is at least 65, otherwise 'retry'.",
           "answer": "pass",
           "hint": "Trace the stated input and expected transformation. if, elif and else select mutually exclusive branches. Test boundaries."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Fill the comparison: if mark ___ 65:",
+          "answer": ">=",
+          "hint": "Include the boundary."
         }
       ]
     },
@@ -376,6 +397,13 @@
           "prompt": "Predict the JSON result of calculate_total([-5,10]) using the lab contract: Calculate the total without sum(). Use a loop and return the accumulator.",
           "answer": 5,
           "hint": "Trace the stated input and expected transformation. A for loop visits each element. An accumulator records a running result."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete the accumulator: total ___ n",
+          "answer": "+=",
+          "hint": "Add each current value to the running total."
         }
       ]
     },
@@ -476,6 +504,13 @@
             2
           ],
           "hint": "Trace the stated input and expected transformation. Lists preserve order, tuples are immutable, sets eliminate duplicates."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Replace the missing constructor: sorted(___(ids))",
+          "answer": "set",
+          "hint": "A set removes duplicates."
         }
       ]
     },
@@ -582,6 +617,13 @@
             "Data": 1
           },
           "hint": "Trace the stated input and expected transformation. Dictionaries associate keys with values. get provides a default for absent keys."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete the default lookup: counts.___(team, 0)",
+          "answer": "get",
+          "hint": "Use a default for an absent key."
         }
       ]
     },
@@ -664,6 +706,13 @@
           "prompt": "Predict the JSON result of parse_count(\"-3\") using the lab contract: Convert a string to int; return None for an invalid integer string.",
           "answer": -3,
           "hint": "Trace the stated input and expected transformation. Functions return results for reuse. Validate inputs and handle predictable conversion errors."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Fix the handler: except ___:",
+          "answer": "ValueError",
+          "hint": "Invalid integer conversion raises this exception."
         }
       ]
     },
@@ -901,6 +950,13 @@
             1
           ],
           "hint": "Trace the stated input and expected transformation. An ndarray stores values with a shape and dtype. np.array converts nested lists."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete: np.___([[1, 2]])",
+          "answer": "array",
+          "hint": "Construct an ndarray."
         }
       ]
     },
@@ -1004,6 +1060,13 @@
           "prompt": "Predict the JSON result of above([], 0) using the lab contract: Return values strictly greater than threshold using a NumPy boolean mask, as a plain list.",
           "answer": [],
           "hint": "Trace the stated input and expected transformation. Boolean masks select elements satisfying a condition. Slices exclude the stop index."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete the slice to select first two values: a[:___]",
+          "answer": "2",
+          "hint": "The stop index is exclusive."
         }
       ]
     },
@@ -1340,6 +1403,13 @@
             3
           ],
           "hint": "Trace the stated input and expected transformation. For a 2D score matrix, axis=1 aggregates each row. Convert results to Python lists."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete: a.mean(axis=___) for row means",
+          "answer": "1",
+          "hint": "Aggregate across columns."
         }
       ]
     },
@@ -1528,6 +1598,13 @@
           "prompt": "Predict the JSON result of csv_rows(\"x\\n7\\n\") using the lab contract: Read CSV text with pandas and return the row count.",
           "answer": 1,
           "hint": "Trace the stated input and expected transformation. CSV is text with delimited fields; StringIO enables reproducible in-memory parsing."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete: pd.___(StringIO(text))",
+          "answer": "read_csv",
+          "hint": "Parse CSV text."
         }
       ]
     },
@@ -1643,6 +1720,13 @@
             "missing": 2
           },
           "hint": "Trace the stated input and expected transformation. Inspect shape, missing values and duplicates before transformations."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete: df.___().sum().sum() for missing-cell count",
+          "answer": "isna",
+          "hint": "Build a missingness mask."
         }
       ]
     },
@@ -1700,9 +1784,9 @@
           "id": "q1",
           "kind": "choice",
           "prompt": "Which comparison includes the cutoff?",
-          "answer": " >=",
+          "answer": ">=",
           "choices": [
-            " >=",
+            ">=",
             ">",
             "<"
           ],
@@ -1855,6 +1939,13 @@
             "A": 7
           },
           "hint": "Trace the stated input and expected transformation. groupby partitions records into groups; aggregation summarizes each group."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete: df.___('team')['score'].mean()",
+          "answer": "groupby",
+          "hint": "Partition by team."
         }
       ]
     },
@@ -2250,6 +2341,13 @@
             1
           ],
           "hint": "Trace the stated input and expected transformation. Define a duplicate key and retention rule. Keep first occurrence in this lab."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Fix the duplicate removal call: df.drop_duplicates('id', keep='___')",
+          "answer": "first",
+          "hint": "Preserve first occurrence."
         }
       ]
     },
@@ -2449,6 +2547,13 @@
           "prompt": "Predict the JSON result of lookup_scores([], []) using the lab contract: Return scores in ID order from a unique lookup table of id and score records, using None for unmatched IDs.",
           "answer": [],
           "hint": "Trace the stated input and expected transformation. A left join preserves rows from the left table; validate lookup keys before merging."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete: left.merge(right, on='id', how='___')",
+          "answer": "left",
+          "hint": "Preserve all left rows."
         }
       ]
     },
@@ -2652,6 +2757,13 @@
             "C": 1
           },
           "hint": "Trace the stated input and expected transformation. Bars compare categories; lines show ordered changes over time. Label axes."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete: plt.___(['A','B'], [2,3])",
+          "answer": "bar",
+          "hint": "Compare categories."
         }
       ]
     },
@@ -2886,6 +2998,13 @@
             ]
           ],
           "hint": "Trace the stated input and expected transformation. Scatter plots show paired observations. Correlation does not establish causation."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete: plt.___(xs, ys) for paired numeric data",
+          "answer": "scatter",
+          "hint": "Plot observations as points."
         }
       ]
     },
@@ -3263,6 +3382,13 @@
           "prompt": "Predict the JSON result of clamp(65) using the lab contract: Implement a clamp to 0–100 for numeric values; write additional asserts for both boundaries.",
           "answer": 65,
           "hint": "Trace the stated input and expected transformation. Tests compare expected and actual behavior, including edge cases and boundaries."
+        },
+        {
+          "id": "q6",
+          "kind": "code",
+          "prompt": "Complete the statement: ___ double(0) == 0",
+          "answer": "assert",
+          "hint": "A test fails if its condition is false."
         }
       ]
     },
