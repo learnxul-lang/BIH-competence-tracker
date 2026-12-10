@@ -28,7 +28,7 @@ def activity_scope(request, key):
     if not LessonReview.objects.filter(lesson_key=key, revision=revision, status="published").exists():
         raise PermissionDenied
     try:
-        raw = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+        raw = lesson_markdown(item.get("source_revision", revision), item.get("source_path", item["path"]), item["sha"], item["size"])
         activities = render_lesson(raw, item, revision, {})
     except SourceUnavailable:
         return revision, item, None, JsonResponse({"error": "Source unavailable. Nothing was saved."}, status=503)
