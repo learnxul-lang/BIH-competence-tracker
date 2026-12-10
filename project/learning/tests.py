@@ -436,7 +436,7 @@ class InteractiveActivityTests(TestCase):
         LessonReview.objects.all().delete()
         self.client.force_login(self.admin)
         response = self.client.get(reverse("learning:review_lesson", args=[self.key]))
-        self.assertContains(response, "Participant inputs become active after publication")
+        self.assertContains(response, "Preview only.")
         self.assertNotContains(response, 'data-check-key=')
         self.assertNotContains(response, "Submit work")
 
@@ -800,6 +800,41 @@ class BilmTests(TestCase):
         self.assertContains(response,'data-bilm="weighted-score"')
         self.assertContains(response,"learning/bilm.js")
         self.assertContains(response,"learning/bilm.css")
-        self.assertContains(response,"a38e075d8778")
+        self.assertNotContains(response,"a38e075d8778")
         source.assert_called_once_with(new["source_revision"],new["source_path"],new["sha"],new["size"])
         self.assertIn("script-src 'self'",response["Content-Security-Policy"])
+
+
+class CompactLessonReaderTests(LearningCentreTests):
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_learner_view_has_no_admin_metadata(self, source):
+        self.publish()
+        response = self.client.get(self.url)
+        for wording in ("Source version", "View original GitHub document", "Source details",
+                        "Original video thumbnails load", "Publication settings", "Administrator review preview"):
+            self.assertNotContains(response, wording)
+        self.assertContains(response, "Load YouTube video")
+        self.assertContains(response, 'id="learning-record"')
+        self.assertContains(response, "My submissions")
+
+    @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
+    def test_admin_details_are_collapsed_and_review_still_works(self, source):
+        self.client.force_login(self.admin)
+        response = self.client.get(self.review_url)
+        self.assertContains(response, "<summary><strong>Publication settings</strong></summary>")
+        self.assertContains(response, "<summary>Source details</summary>")
+        self.assertContains(response, "View original GitHub document")
+        self.assertContains(response, "Save and open published lesson")
+
+    def test_v2_transition_is_shortened_without_changing_activities(self):
+        revision, items = load_catalog()
+        item = next(i for i in items if i["path"] == "DATA SCIENCE/Python For Data V2.md")
+        md = "# Foundation\n\n- [ ] Learn\n\n## Lab 01\n\nSubmit work.\n\n## Next step\n\n```bilm\nlesson-completion\n```\n\nAfter the common foundation and its competence assessment, proceed to the chosen specialist foundation:\n\n[Data Analyst](Data%20Analyst/)\n"
+        result = render_lesson(md, item, revision, {})
+        self.assertIn("Foundation progress", result["html"])
+        self.assertIn("Next pathways", result["html"])
+        self.assertNotIn("After the common foundation", result["html"])
+        self.assertNotIn("Saved through the lesson checklist", result["html"])
+        original = render_lesson(md, {**item, "source_revision":revision}, revision, {})
+        self.assertEqual(result["checks"], original["checks"])
+        self.assertEqual(result["tasks"], original["tasks"])

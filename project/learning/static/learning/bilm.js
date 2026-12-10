@@ -38,7 +38,7 @@
       }
       case "lesson-completion":{
         const count=q(document,"[data-check-count]"),progress=q(document,"[data-check-progress]");
-        const update=()=>{const n=progress?Number(progress.value):0,total=progress?Number(progress.max):0,pct=total?Math.round(100*n/total):0;q(root,"[data-bilm-ring]").setAttribute("stroke-dasharray",pct+" 100");q(root,"[data-bilm-percent]").textContent=total?pct+"%":"—";q(root,"[data-bilm-progress-text]").textContent=total?n+" of "+total+" checklist items":"Available after publication";};
+        const update=()=>{const n=progress?Number(progress.value):0,total=progress?Number(progress.max):0,pct=total?Math.round(100*n/total):0;q(root,"[data-bilm-ring]").setAttribute("stroke-dasharray",pct+" 100");q(root,"[data-bilm-ring]").style.visibility=pct>0?"visible":"hidden";q(root,"[data-bilm-percent]").textContent=total?pct+"%":"—";q(root,"[data-bilm-progress-text]").textContent=total?(pct+"% complete"):"Preview";};
         if(count)new MutationObserver(update).observe(count,{childList:true,characterData:true,subtree:true});if(progress)new MutationObserver(update).observe(progress,{attributes:true,attributeFilter:["value","max"]});update();break;
       }
     }
