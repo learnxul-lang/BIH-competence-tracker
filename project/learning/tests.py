@@ -256,7 +256,7 @@ class DirectAdministratorReviewTests(TestCase):
         learner = User.objects.create_user(username="review-learner")
         User_Registration_Table.objects.create(user=learner, active_status="approved", study_path="DS")
         self.client.force_login(learner)
-        self.assertContains(self.client.get(self.url), "Open original GitHub resource")
+        self.assertContains(self.client.get(self.url), "Locked", status_code=403)
         self.assertEqual(self.client.get(self.review_url).status_code, 403)
         self.assertNotContains(self.client.get(reverse("learning:content_list")), "Review all departments")
 
@@ -266,8 +266,9 @@ class DirectAdministratorReviewTests(TestCase):
         payload = {"revision": self.revision, "status": "published",
                    "rights_basis": "Synthetic license for test", "confirm_rights": "on",
                    "quality_checked": "on", "next_action": "open_lesson"}
-        self.assertRedirects(self.client.post(self.review_url, payload), self.url)
-        self.assertContains(self.client.get(self.url), "My learning record")
+        self.assertRedirects(self.client.post(self.review_url, payload), self.url, fetch_redirect_response=False)
+        self.assertRedirects(self.client.get(self.url), self.review_url)
+        self.assertContains(self.client.get(self.review_url), "Publication settings")
         self.assertTrue(LessonReview.objects.filter(lesson_key=self.key, status="published").exists())
 
     @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
