@@ -976,3 +976,116 @@ class ApprovedFoundationPublicationTests(TestCase):
         self.assertEqual(PythonExercise.objects.filter(**scope).count(),10)
         existing.refresh_from_db()
         self.assertEqual(existing.starter,"Keep me")
+
+
+class FoundationV3Tests(TestCase):
+    def setUp(self):
+        self.user=User.objects.create_user(username="v3-learner")
+        self.profile=User_Registration_Table.objects.create(user=self.user,active_status="approved",study_path="DS")
+        self.admin=User.objects.create_superuser(username="v3-assessor")
+        self.client.force_login(self.user)
+        from learning.foundation_v3 import VERSION
+        self.version=VERSION
+        self.url=reverse("learning:foundation_v3",args=["lab-01"])
+
+    def post(self,action,**data):
+        return self.client.post(self.url,{"version":self.version,"action":action,**data})
+
+    def answers(self,wrong=False):
+        import json
+        from learning.foundation_v3 import curriculum
+        return {q["id"]:("incorrect" if wrong else json.dumps(q["answer"]) if q["kind"]=="output" else q["answer"]) for q in curriculum()["labs"][0]["questions"]}
+
+    def master(self):
+        self.assertEqual(self.post("learn").status_code,302)
+        self.assertEqual(self.post("demo").status_code,302)
+        self.assertEqual(self.post("practice",**self.answers()).status_code,302)
+
+    def test_curriculum_has_34_labs_188_questions_102_valid_cases(self):
+        from learning.foundation_v3 import curriculum, units, exercise_defaults, check_question
+        import json
+        data=curriculum()
+        self.assertEqual(len(data["labs"]),34)
+        self.assertEqual([sum(x["phase"]==i for x in data["labs"]) for i in range(1,7)],[8,5,6,6,5,4])
+        self.assertEqual(sum(len(x["questions"]) for x in data["labs"]),188)
+        self.assertEqual(sum(len(x["tests"]) for x in data["labs"]),102)
+        self.assertEqual(len(units()),41)
+        for lab in data["labs"]:
+            self.assertGreaterEqual(len(lab["questions"]),5)
+            self.assertEqual(len({q["id"] for q in lab["questions"]}),len(lab["questions"]))
+            self.assertEqual(len(exercise_defaults({**lab,"kind":"lab"})["public_tests"]),3)
+            for q in lab["questions"]:
+                self.assertTrue(check_question(q,json.dumps(q["answer"]) if q["kind"]=="output" else q["answer"]))
+
+    def test_practice_is_server_checked_and_required(self):
+        from learning.foundation_v3 import snapshot
+        from learning.models import FoundationPracticeAttempt, LessonSubmission
+        self.assertContains(self.client.get(self.url),"Variables and data types")
+        self.assertEqual(self.post("practice",**self.answers()).status_code,403)
+        self.assertEqual(self.post("submit",attempt="1",answer="code").status_code,403)
+        self.assertEqual(self.client.get(reverse("learning:foundation_v3",args=["lab-02"])).status_code,403)
+        self.assertEqual(self.post("learn").status_code,302)
+        self.assertEqual(self.post("demo").status_code,302)
+        self.assertEqual(self.post("practice",**self.answers(wrong=True)).status_code,302)
+        self.assertEqual(FoundationPracticeAttempt.objects.get().correct,0)
+        self.assertFalse(snapshot(self.user)[0]["lab_open"])
+        self.assertEqual(self.post("draft",attempt="1",answer="code").status_code,403)
+        self.assertEqual(self.post("practice",**self.answers()).status_code,302)
+        self.assertTrue(snapshot(self.user)[0]["lab_open"])
+        self.assertContains(self.client.get(self.url,{"stage":"lab"}),"data-python-studio")
+        self.assertEqual(self.post("draft",attempt="1",answer="draft").status_code,302)
+        self.assertContains(self.client.get(self.url,{"stage":"lab"}),"draft")
+        self.assertEqual(self.post("submit",attempt="1",answer="final").status_code,302)
+        self.assertEqual(self.post("draft",attempt="1",answer="tampered").status_code,409)
+        self.assertEqual(LessonSubmission.objects.get().answer,"final")
+        self.assertEqual(self.client.get(reverse("learning:foundation_v3",args=["lab-02"])).status_code,200)
+
+    def test_reassessment_and_phase_gate(self):
+        from learning.foundation_v3 import units, snapshot, VERSION, REVISION, LESSON_KEY, activity_key
+        from learning.models import FoundationPracticeAttempt, LessonSubmission, SubmissionGrade
+        # Synthetic already-completed first phase labs.
+        for unit in units()[:8]:
+            FoundationPracticeAttempt.objects.create(user=self.user,version=VERSION,unit=unit["key"],answers={},correct=5,total=5)
+            LessonSubmission.objects.create(user=self.user,lesson_key=LESSON_KEY,revision=REVISION,activity_key=activity_key(unit["key"],1),
+                activity_title=unit["title"],lesson_title="V3",answer="Evidence",status="submitted")
+        self.url=reverse("learning:foundation_v3",args=["phase-1"])
+        self.assertEqual(self.client.get(self.url).status_code,200)
+        self.assertEqual(self.post("submit",attempt="1",answer="project").status_code,302)
+        record=snapshot(self.user)[8]["record"]
+        self.assertEqual(self.client.get(reverse("learning:foundation_v3",args=["lab-09"])).status_code,403)
+        SubmissionGrade.objects.create(submission=record,grader=self.admin,practical=40,defence=10,documentation=5,feedback="Revise")
+        self.assertEqual(self.post("retry").status_code,302)
+        self.assertEqual(self.post("submit",attempt="2",answer="improved").status_code,302)
+        revised=snapshot(self.user)[8]["record"]
+        self.assertNotEqual(record.pk,revised.pk)
+        SubmissionGrade.objects.create(submission=revised,grader=self.admin,practical=50,defence=10,documentation=5,feedback="Passed")
+        self.assertEqual(self.client.get(reverse("learning:foundation_v3",args=["lab-09"])).status_code,200)
+        record.refresh_from_db()
+        self.assertEqual(record.answer,"project")
+        self.assertEqual(record.grades.first().total,55)
+
+    def test_scoped_access_bank_and_autosave(self):
+        self.assertEqual(self.client.get(reverse("learning:foundation_v3_bank")).status_code,403)
+        self.master()
+        result=self.client.post(self.url,{"version":self.version,"action":"draft","attempt":"1","answer":"Saved"},HTTP_X_FOUNDATION_AUTOSAVE="1")
+        self.assertEqual(result.json(),{"saved":True})
+        self.assertEqual(self.client.post(self.url,{"version":"other","action":"draft","attempt":"1"}).status_code,409)
+        self.assertEqual(self.post("draft",attempt="1",answer="x",evidence_url="https://example.com/x").status_code,400)
+        other=User.objects.create_user(username="v3-other")
+        User_Registration_Table.objects.create(user=other,active_status="approved",study_path="DE")
+        self.client.force_login(other)
+        self.assertNotContains(self.client.get(self.url),"Saved")
+        self.assertEqual(self.client.get(self.url,{"stage":"lab"}).status_code,302)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(reverse("learning:foundation_v3_bank")),"V3 question bank")
+        self.client.force_login(self.user)
+        self.profile.study_path="FRT_DEV"
+        self.profile.save(update_fields=["study_path"])
+        self.assertEqual(self.client.get(self.url).status_code,403)
+
+    def test_pilot_does_not_overwrite_v2_qualification(self):
+        from learning.prerequisites import foundation_status
+        from learning.foundation_v3 import REVISION
+        status=foundation_status(self.user,"DS")
+        self.assertEqual(status["labs_total"],9)
+        self.assertFalse(status["passed"])

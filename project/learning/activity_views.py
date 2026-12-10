@@ -147,7 +147,13 @@ def my_submissions(request):
     published = set(LessonReview.objects.filter(revision=revision, status="published").values_list("lesson_key", flat=True))
     gate = participant_foundation(request.user)
     current = {item["key"] for item in items if not locked(item, gate)} & published
-    records = LessonSubmission.objects.filter(user=request.user).order_by("-updated_at")[:200]
+    records = list(LessonSubmission.objects.filter(user=request.user).order_by("-updated_at")[:200])
+    if request.user.user_registration_table.study_path in {"DS","DE"}:
+        from .foundation_v3 import snapshot
+        links={record.pk:reverse("learning:foundation_v3",args=[unit["key"]])+"?stage="+("results" if record.status=="submitted" else "lab")
+               for unit in snapshot(request.user) if unit["unlocked"] for record in unit["attempts"] if record==unit["record"]}
+        for record in records:
+            record.foundation_url=links.get(record.pk)
     return render(request, "lesson_submissions_list.html", {"records": records, "current": current, "revision": revision, "inbox": False})
 
 
