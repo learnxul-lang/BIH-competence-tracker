@@ -26,7 +26,7 @@ FOUNDATION_V2 = {
 SHARED = ("0-Fields in Computer Sciences/", "CAREER DEVELOPMENT/", "GitHub & Collaboration/")
 PATHS = {
     "DS": ("DATA SCIENCE/",),
-    "DE": ("DATA SCIENCE/Data Engineer/", "DATA SCIENCE/Python For Data.md", "DATA SCIENCE/SQL/"),
+    "DE": ("DATA SCIENCE/Data Engineer/", "DATA SCIENCE/Python For Data.md", "DATA SCIENCE/Python For Data V2.md", "DATA SCIENCE/SQL/"),
     "NET": ("NETWORKS/",),
     "FRT_DEV": ("SOFTWARE DEVELOPMENT/FRONTEND/",),
     "BCK_DEV": ("SOFTWARE DEVELOPMENT/BACKEND/",),

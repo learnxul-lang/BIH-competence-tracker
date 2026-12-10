@@ -27,5 +27,5 @@ def render_bilm(name):
         "weights":[("Technical feasibility",40,80),("Market potential",30,70),("Impact",20,90),("Presentation",10,60)],
         "cleaning":["Detect","Document","Decide","Transform","Validate"],
         "log_fields":[("Problem","Inconsistent team names"),("Evidence","data science, DataScience"),("Decision","Standardize known aliases"),("Transformation","Normalize text"),("Validation","Check allowed categories")],
-        "points":[(80,2),(65,1),(90,3),(95,4)],
+        "points":[(a,p,42+int(a*2.8),190-p*34) for a,p in [(80,2),(65,1),(90,3),(95,4)]],
     })

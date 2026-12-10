@@ -746,3 +746,60 @@ class EngineeringStudioTests(TestCase):
         self.assertNotContains(response,"secret JS")
         self.assertContains(response, "function add")
         self.assertContains(response, 'name="exercise_id" value="'+str(exercise.pk)+'"')
+
+
+class BilmTests(TestCase):
+    def test_allowlisted_fences_are_rendered_without_source_html(self):
+        from learning.bilm import NAMES
+        from learning.reader import render_lesson
+        revision, items = load_catalog()
+        item = next(i for i in items if i["path"] == "DATA SCIENCE/Python For Data V2.md")
+        md = "\n\n".join("```bilm\n"+name+"\n```" for name in sorted(NAMES))
+        md += "\n\n```bilm\n<script>alert(1)</script>\n```\n\n<script>alert(2)</script>"
+        result = render_lesson(md,item,revision,{})["html"]
+        for name in NAMES:
+            self.assertIn('data-bilm="'+name+'"',result)
+        self.assertEqual(result.count('class="bilm"'),12)
+        self.assertNotIn("<script>",result)
+        self.assertIn("&lt;script&gt;",result)
+
+    def test_v2_has_distinct_immutable_identity_and_department_scope(self):
+        from learning.catalog import available_items, find_lesson
+        revision, items = load_catalog()
+        old = next(i for i in items if i["path"] == "DATA SCIENCE/Python For Data.md")
+        new = next(i for i in items if i["path"] == "DATA SCIENCE/Python For Data V2.md")
+        self.assertNotEqual(old["key"],new["key"])
+        self.assertEqual(old["source_revision"],revision)
+        self.assertEqual(new["source_revision"],"a38e075d8778f73842f261d4cfce0877743b5b22")
+        self.assertEqual(new["source_path"],old["path"])
+        self.assertIn(new["source_revision"],new["url"])
+        self.assertEqual(find_lesson(new["key"],"DE")[1]["key"],new["key"])
+        self.assertEqual(find_lesson(new["key"],"FRT_DEV")[1],None)
+
+    def test_public_exercise_drafts_validate(self):
+        import json
+        from pathlib import Path
+        from learning.python_assessment import ExerciseForm
+        config=json.loads(Path(__file__).with_name("foundation_v2_public_exercises.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(config["exercises"]),10)
+        self.assertEqual(sum(len(row["public_tests"]) for row in config["exercises"]),17)
+        for row in config["exercises"]:
+            self.assertNotIn("assessor_tests",row)
+            form=ExerciseForm({"language":row["language"],"starter":row["starter"],"public_tests":json.dumps(row["public_tests"]),"rubric":row["rubric"]})
+            self.assertTrue(form.is_valid(),form.errors)
+
+    @patch("learning.centre.lesson_markdown",return_value="# Foundation\n\n```bilm\nweighted-score\n```\n\n- [ ] Learn\n")
+    def test_published_v2_reader_serves_local_assets_and_exact_source(self, source):
+        user=User.objects.create_user(username="bilm-learner")
+        User_Registration_Table.objects.create(user=user,active_status="approved",study_path="DS")
+        self.client.force_login(user)
+        revision,items=load_catalog()
+        new=next(i for i in items if i["path"]=="DATA SCIENCE/Python For Data V2.md")
+        LessonReview.objects.create(lesson_key=new["key"],revision=revision,status="published",quality_checked=True)
+        response=self.client.get(reverse("learning:lesson",args=[new["key"]]))
+        self.assertContains(response,'data-bilm="weighted-score"')
+        self.assertContains(response,"learning/bilm.js")
+        self.assertContains(response,"learning/bilm.css")
+        self.assertContains(response,"a38e075d8778")
+        source.assert_called_once_with(new["source_revision"],new["source_path"],new["sha"],new["size"])
+        self.assertIn("script-src 'self'",response["Content-Security-Policy"])
