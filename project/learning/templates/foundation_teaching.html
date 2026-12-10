@@ -1,0 +1,11 @@
+<div class="fv-objectives"><h4>What you will learn</h4><ul><li>Explain {{ unit.title|lower }} in your own words.</li><li>Read and trace the code in the example below.</li><li>Apply the syntax and avoid the common mistakes before starting practice.</li></ul></div>
+<div class="fv-analogy"><span class="fv-eyebrow">Think of it like this</span><p>{{ teaching.analogy }}</p></div>
+<h4>Understanding the concept</h4>
+{% for paragraph in teaching.explanation %}<p>{{ paragraph }}</p>{% endfor %}
+<h4>How to read the code</h4>
+<dl class="fv-syntax">{% for row in teaching.syntax %}<div><dt><code>{{ row.code }}</code></dt><dd>{{ row.meaning }}</dd></div>{% endfor %}</dl>
+<h4>Worked example</h4><pre class="fv-example"><code>{{ unit.example }}</code></pre>
+{% include "foundation_trace.html" %}
+{% if visual %}<div class="lesson-body">{{ visual|safe }}</div>{% endif %}
+<h4>Common mistakes and how to fix them</h4><div class="fv-mistakes">{% for row in teaching.mistakes %}<div><strong>{{ row.mistake }}</strong><p>{{ row.fix }}</p></div>{% endfor %}</div>
+<h4>Where you will use this</h4><p>{{ teaching.career }}</p>

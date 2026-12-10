@@ -1129,3 +1129,43 @@ class FinalFoundationReleaseTests(TestCase):
         self.assertTrue(foundation_status(self.user,"DE")["passed"])
         FoundationPracticeAttempt.objects.filter(user=self.user,unit="lab-01").delete()
         self.assertFalse(foundation_status(self.user,"DS")["passed"])
+
+
+class FoundationTeachingTests(TestCase):
+    def test_every_lab_has_distinct_teaching_and_visual_trace(self):
+        from learning.foundation_v3 import curriculum
+        from learning.foundation_teaching import teaching_notes
+        notes=teaching_notes()
+        labs=curriculum()["labs"]
+        self.assertEqual(set(notes),{lab["id"] for lab in labs})
+        self.assertEqual(len(notes),34)
+        self.assertEqual(len({row["analogy"] for row in notes.values()}),34)
+        self.assertEqual(sum(len(row["trace"]) for row in notes.values()),122)
+        for lab in labs:
+            row=notes[lab["id"]]
+            self.assertGreaterEqual(len(row["explanation"]),3)
+            self.assertGreaterEqual(len(row["syntax"]),3)
+            self.assertGreaterEqual(len(row["trace"]),3)
+            self.assertGreaterEqual(len(row["mistakes"]),2)
+            self.assertTrue(row["career"])
+        self.assertEqual([row["state"] for row in notes["04"]["trace"]][1:6],
+            ["0 + 3 = 3","3 + 5 = 8","8 + 2 = 10","10 + 4 = 14","14 + 6 = 20"])
+
+    def test_learn_stage_contains_teaching_before_practice(self):
+        from learning.foundation_v3 import VERSION
+        user=User.objects.create_user(username="foundation-teaching-test")
+        User_Registration_Table.objects.create(user=user,active_status="approved",study_path="DS")
+        self.client.force_login(user)
+        url=reverse("learning:foundation_v3",args=["lab-01"])
+        response=self.client.get(url)
+        for wording in ("What you will learn","Think of it like this","Understanding the concept",
+                        "How to read the code","Worked example","See it happen","Common mistakes and how to fix them",
+                        "Where you will use this","data-fv-trace","Continue to demonstration"):
+            self.assertContains(response,wording)
+        self.assertContains(response,"labelled containers")
+        self.assertNotContains(response,"Open laboratory")
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"submit","attempt":"1","answer":"bypass"}).status_code,403)
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"learn"}).status_code,302)
+        demo=self.client.get(url,{"stage":"demo"})
+        self.assertContains(demo,"data-fv-trace")
+        self.assertContains(demo,"data-python-studio")

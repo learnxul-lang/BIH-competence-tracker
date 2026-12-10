@@ -1,0 +1,1902 @@
+{
+  "10": {
+    "analogy": "Imagine a line of numbered lockers. Indexing opens one locker, slicing opens a range, and filtering opens only lockers that satisfy a rule.",
+    "explanation": [
+      "An index identifies a position; NumPy starts at zero. a[0] selects the first element. For a 2D array a[row, column] selects a cell.",
+      "A slice a[start:stop] selects a range including start but excluding stop. Omitting start begins at zero; omitting stop goes to the end.",
+      "A Boolean mask is an array of True and False values made by comparing each element to a condition. a[a > 5] returns only matching values. Call .tolist() to return a regular Python list."
+    ],
+    "syntax": [
+      {
+        "code": "a[0]",
+        "meaning": "First element."
+      },
+      {
+        "code": "a[:2]",
+        "meaning": "First two elements."
+      },
+      {
+        "code": "a > 5",
+        "meaning": "Build a Boolean mask."
+      },
+      {
+        "code": "a[a > 5].tolist()",
+        "meaning": "Select and convert matching values."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Input",
+        "state": "[2, 7, 4, 9]",
+        "detail": "Four values to inspect."
+      },
+      {
+        "label": "Mask",
+        "state": "[False, True, False, True]",
+        "detail": "Each value is compared with 5."
+      },
+      {
+        "label": "Select",
+        "state": "[7, 9]",
+        "detail": "Keep only true positions."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "a = 5",
+        "fix": "This assigns a value; it does not compare elements."
+      },
+      {
+        "mistake": "a[2] for first two values",
+        "fix": "Use a[:2], because a[2] selects only the third element."
+      }
+    ],
+    "career": "Scientists select observations meeting criteria; analysts filter records before calculating summaries."
+  },
+  "11": {
+    "analogy": "Imagine applying the same 10% increase to every price on a shelf. You need not calculate each price separately.",
+    "explanation": [
+      "Vectorized operations apply arithmetic to entire arrays without explicitly writing a Python loop. Multiplying an array by a number scales every element.",
+      "Broadcasting lets NumPy combine compatible shapes. A scalar is a single value that can be combined with any element of an array. Two arrays can combine elementwise when their shapes are compatible; compare dimensions from the right, with equal sizes or size 1.",
+      "Python lists behave differently: [1,2] * 2 repeats the list. NumPy arrays multiply the numbers. Convert results to a regular list when returning them to a JSON-based test."
+    ],
+    "syntax": [
+      {
+        "code": "a * 2",
+        "meaning": "Multiply every element by two."
+      },
+      {
+        "code": "a + 3",
+        "meaning": "Add three to every element."
+      },
+      {
+        "code": "a * b",
+        "meaning": "Elementwise product for compatible arrays."
+      },
+      {
+        "code": "a.tolist()",
+        "meaning": "Return a normal list."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Input",
+        "state": "[1, 2, 3]",
+        "detail": "A numerical array."
+      },
+      {
+        "label": "Broadcast",
+        "state": "× 2 · × 2 · × 2",
+        "detail": "Apply the same scalar to each cell."
+      },
+      {
+        "label": "Output",
+        "state": "[2, 4, 6]",
+        "detail": "Each element doubles."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "[1, 2] * 2",
+        "fix": "A Python list repeats; convert to ndarray before numerical multiplication."
+      },
+      {
+        "mistake": "Incompatible array shapes",
+        "fix": "Inspect shape before combining arrays."
+      }
+    ],
+    "career": "Scientists scale features; engineers transform numerical columns efficiently."
+  },
+  "12": {
+    "analogy": "Imagine measuring the heights of a group. The mean describes a central height; the standard deviation describes how spread out the heights are.",
+    "explanation": [
+      "The arithmetic mean is the total divided by the number of values. It uses every value and may be influenced by unusually large or small observations.",
+      "Population standard deviation measures spread. First find the mean, then square each distance from the mean, average those squared distances and take the square root. A standard deviation of zero means all values are equal.",
+      "NumPy mean and std calculate these measures. Use ddof=0 for population standard deviation; ddof=1 is a different convention used for sample estimates. Check empty inputs before calculating and round the final results."
+    ],
+    "syntax": [
+      {
+        "code": "np.mean(values)",
+        "meaning": "Compute the mean."
+      },
+      {
+        "code": "np.std(values, ddof=0)",
+        "meaning": "Population standard deviation."
+      },
+      {
+        "code": "round(float(result), 2)",
+        "meaning": "Round the final number."
+      },
+      {
+        "code": "if len(values) == 0:",
+        "meaning": "Handle empty input before calculating."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Values",
+        "state": "2, 4, 6",
+        "detail": "Three measurements."
+      },
+      {
+        "label": "Mean",
+        "state": "(2 + 4 + 6) / 3 = 4",
+        "detail": "Find the center."
+      },
+      {
+        "label": "Squared distances",
+        "state": "4, 0, 4",
+        "detail": "Distances are -2, 0, 2; square each."
+      },
+      {
+        "label": "Spread",
+        "state": "√(8/3) ≈ 1.63",
+        "detail": "Population standard deviation."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "np.std([], ddof=0)",
+        "fix": "There are no measurements. Handle empty data explicitly."
+      },
+      {
+        "mistake": "Round each intermediate calculation",
+        "fix": "Keep precision until the final result."
+      }
+    ],
+    "career": "Analysts compare performance variation; scientists measure feature distributions."
+  },
+  "13": {
+    "analogy": "A school marks table has one learner per row and one subject per column. A row average gives each learner's mean mark.",
+    "explanation": [
+      "A two-dimensional matrix can store projects in rows and evaluation criteria in columns. Decide which dimension represents a record before aggregating.",
+      "axis=0 reduces the row dimension and produces one result per column. axis=1 reduces the column dimension and produces one result per row.",
+      "Use mean(axis=1) for project means, round the output and convert it to a list. Keep the meaning of rows and columns documented."
+    ],
+    "syntax": [
+      {
+        "code": "a.shape",
+        "meaning": "Inspect rows and columns."
+      },
+      {
+        "code": "a.mean(axis=1)",
+        "meaning": "One mean for each row."
+      },
+      {
+        "code": "a.mean(axis=0)",
+        "meaning": "One mean for each column."
+      },
+      {
+        "code": "a.mean(axis=1).round(2).tolist()",
+        "meaning": "Round and return a regular list."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Matrix",
+        "state": "10  20 | 30  40",
+        "detail": "Two projects, two criteria each."
+      },
+      {
+        "label": "Row 1",
+        "state": "(10 + 20) / 2 = 15",
+        "detail": "Average first project."
+      },
+      {
+        "label": "Row 2",
+        "state": "(30 + 40) / 2 = 35",
+        "detail": "Average second project."
+      },
+      {
+        "label": "Result",
+        "state": "[15, 35]",
+        "detail": "One result per project."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using axis=0 for row means",
+        "fix": "This produces column means instead. Draw the matrix."
+      },
+      {
+        "mistake": "Returning an ndarray",
+        "fix": "Convert to a plain list for the required output."
+      }
+    ],
+    "career": "Analysts summarize evaluation scores; scientists reduce feature matrices."
+  },
+  "14": {
+    "analogy": "A spreadsheet has many named columns. A Series is one column; a DataFrame is the whole table.",
+    "explanation": [
+      "Pandas is a library for working with labelled tabular data. A Series contains values with an index. A DataFrame contains rows and named columns, often with different types per column.",
+      "Create a DataFrame from a dictionary of columns or a list of record dictionaries. Every record is a row. df['name'] selects a Series, while df[['name']] selects a one-column DataFrame.",
+      "Use df.shape to see dimensions, df.columns to see labels, and .tolist() on a Series to get regular Python values. Handle an empty record list before selecting a column that might not exist."
+    ],
+    "syntax": [
+      {
+        "code": "import pandas as pd",
+        "meaning": "Import pandas."
+      },
+      {
+        "code": "pd.DataFrame(records)",
+        "meaning": "Build a table from records."
+      },
+      {
+        "code": "df['name']",
+        "meaning": "Select one column."
+      },
+      {
+        "code": "df['name'].tolist()",
+        "meaning": "Return a list of column values."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Records",
+        "state": "{'name':'Ada'}, {'name':'Sam'}",
+        "detail": "Each dictionary represents one row."
+      },
+      {
+        "label": "Table",
+        "state": "name | Ada | Sam",
+        "detail": "Create a single named column."
+      },
+      {
+        "label": "Select",
+        "state": "['Ada', 'Sam']",
+        "detail": "Retrieve the column as a list."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "df.name()",
+        "fix": "Column selection is not a function call. Use square brackets."
+      },
+      {
+        "mistake": "Select a missing column",
+        "fix": "Check available columns or handle the empty case first."
+      }
+    ],
+    "career": "Analysts inspect spreadsheets and reports; data engineers prepare structured tables."
+  },
+  "15": {
+    "analogy": "A CSV file is like a notebook with one record per line and commas dividing the fields. A reader turns the notebook into a table.",
+    "explanation": [
+      "CSV means comma-separated values. The first row usually contains column names, and the following rows contain data. CSV stores text, so the reader may infer types; check those types after loading.",
+      "pd.read_csv accepts a file path or a file-like object. StringIO lets you treat a string as an open text file, which is useful in a browser-based lab without local files.",
+      "Use df.shape[0] or len(df) to count data rows, excluding the header. Export a DataFrame with to_csv(index=False) when you do not want an extra index column."
+    ],
+    "syntax": [
+      {
+        "code": "from io import StringIO",
+        "meaning": "Import an in-memory text stream."
+      },
+      {
+        "code": "pd.read_csv(StringIO(text))",
+        "meaning": "Read CSV text as a table."
+      },
+      {
+        "code": "len(df)",
+        "meaning": "Count rows."
+      },
+      {
+        "code": "df.to_csv(index=False)",
+        "meaning": "Export without the row index."
+      }
+    ],
+    "trace": [
+      {
+        "label": "CSV text",
+        "state": "x\\n1\\n2",
+        "detail": "The first line is the header."
+      },
+      {
+        "label": "Parsed table",
+        "state": "x | 1 | 2",
+        "detail": "There are two observations."
+      },
+      {
+        "label": "Shape",
+        "state": "(2, 1)",
+        "detail": "Two rows and one column."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Counting the header as a data row",
+        "fix": "The reader uses it as the column name by default."
+      },
+      {
+        "mistake": "Using pd.to_csv",
+        "fix": "Export using the DataFrame method df.to_csv."
+      }
+    ],
+    "career": "Data engineers import files into pipelines; analysts export processed tables."
+  },
+  "16": {
+    "analogy": "Before cooking, check your ingredients. Before analysis, inspect the dataset so that missing or duplicated values do not surprise you.",
+    "explanation": [
+      "Data inspection is an initial check, not cleaning. Find the number of rows and columns, column types, missing cells, repeated records and sample values. Record what you find.",
+      "df.head() shows a few rows, df.info() describes columns and types, and df.describe() summarizes numeric data. df.isna() produces a Boolean table that marks missing cells.",
+      "Summing a Boolean mask counts True values. df.isna().sum() counts missing cells per column; summing again produces the overall number. Empty tables have zero rows and zero missing cells."
+    ],
+    "syntax": [
+      {
+        "code": "df.shape",
+        "meaning": "Rows and columns."
+      },
+      {
+        "code": "df.isna().sum()",
+        "meaning": "Missing cells per column."
+      },
+      {
+        "code": "df.isna().sum().sum()",
+        "meaning": "Total missing cells."
+      },
+      {
+        "code": "df.duplicated().sum()",
+        "meaning": "Count repeated rows beyond the first."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Data",
+        "state": "[1, None, 1]",
+        "detail": "Three rows in column x."
+      },
+      {
+        "label": "Missing mask",
+        "state": "[False, True, False]",
+        "detail": "Only the second cell is missing."
+      },
+      {
+        "label": "Summary",
+        "state": "rows = 3 · missing = 1",
+        "detail": "A quality problem is recorded before changing anything."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Treat all missing cells as zero",
+        "fix": "Missing means unknown, not necessarily zero."
+      },
+      {
+        "mistake": "Clean before inspecting",
+        "fix": "Record the original problems and counts first."
+      }
+    ],
+    "career": "Analysts check whether data can support conclusions; engineers monitor incoming data quality."
+  },
+  "17": {
+    "analogy": "Imagine selecting learners who qualify for an award and then arranging them from lowest to highest mark.",
+    "explanation": [
+      "Filtering keeps rows that satisfy a condition. A comparison such as df['score'] >= 65 produces a Boolean Series. Put that Series inside df[...] to select matching rows.",
+      "Sorting changes the order of rows without deciding which rows qualify. sort_values('score') orders by score ascending by default; ascending=False reverses the order.",
+      "Separate the filtering rule from the sorting rule. Check equality at the minimum and handle empty data. Select the score column and convert it to a list when the required result is a list."
+    ],
+    "syntax": [
+      {
+        "code": "df['score'] >= 65",
+        "meaning": "Make a qualifying mask."
+      },
+      {
+        "code": "df[mask]",
+        "meaning": "Keep the qualifying rows."
+      },
+      {
+        "code": "df.sort_values('score')",
+        "meaning": "Sort rows by score."
+      },
+      {
+        "code": "df['score'].tolist()",
+        "meaning": "Convert selected scores to a list."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Scores",
+        "state": "80, 60, 90",
+        "detail": "Three original values."
+      },
+      {
+        "label": "Mask",
+        "state": "True, False, True",
+        "detail": "Keep scores at least 65."
+      },
+      {
+        "label": "Selected",
+        "state": "80, 90",
+        "detail": "The score 60 is removed."
+      },
+      {
+        "label": "Sorted",
+        "state": "[80, 90]",
+        "detail": "Return scores in ascending order."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Using > for an inclusive cutoff",
+        "fix": "Use >= when the cutoff itself qualifies."
+      },
+      {
+        "mistake": "Sort instead of filter",
+        "fix": "Sorting does not remove unqualified rows."
+      }
+    ],
+    "career": "Analysts rank qualifying records; scientists select training examples."
+  },
+  "18": {
+    "analogy": "Imagine sorting receipts into envelopes by shop. Add or average the amounts inside each envelope to compare the shops.",
+    "explanation": [
+      "Grouping splits a table into groups with the same key, such as team. Aggregation summarizes each group with a count, sum, mean, minimum or maximum.",
+      "Pandas groupby separates the groups, then selecting a numeric column and applying mean calculates an average for each group. The result is often a Series with group labels as its index.",
+      "Use .round(2) on numeric group results and .to_dict() to return a dictionary. Check missing group labels and empty inputs rather than silently treating missing values as a real category."
+    ],
+    "syntax": [
+      {
+        "code": "df.groupby('team')",
+        "meaning": "Group records by team."
+      },
+      {
+        "code": "['score'].mean()",
+        "meaning": "Average score in each group."
+      },
+      {
+        "code": ".round(2)",
+        "meaning": "Round each final average."
+      },
+      {
+        "code": ".to_dict()",
+        "meaning": "Return named group results."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Records",
+        "state": "A:10 · A:20 · B:30",
+        "detail": "Three observations."
+      },
+      {
+        "label": "Groups",
+        "state": "A → [10,20] | B → [30]",
+        "detail": "Separate observations by team."
+      },
+      {
+        "label": "Means",
+        "state": "A:15 · B:30",
+        "detail": "Average within each group."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Average all scores before grouping",
+        "fix": "That produces an overall average, not a team average."
+      },
+      {
+        "mistake": "Confusing count and sum",
+        "fix": "Count observations with count/size; sum adds values."
+      }
+    ],
+    "career": "Analysts compare departments; engineers create aggregate reporting tables."
+  },
+  "19": {
+    "analogy": "A shop receipt lists quantity and unit price. The total is a new column calculated from the other two.",
+    "explanation": [
+      "A derived column is calculated from existing columns. Pandas performs arithmetic on whole Series, matching their indexes. A multiplication of quantity and price gives row-level revenue.",
+      "Assign the result to a new named column with df['revenue'] = .... The original fields remain available so a reviewer can trace the calculation.",
+      "Round only after calculating revenue. Keep missing values visible unless a documented rule says how to handle them. Return a list in the same record order when the task requires it."
+    ],
+    "syntax": [
+      {
+        "code": "df['quantity'] * df['price']",
+        "meaning": "Calculate revenue for each row."
+      },
+      {
+        "code": "df['revenue'] = result",
+        "meaning": "Create a named derived column."
+      },
+      {
+        "code": "df['revenue'].round(2)",
+        "meaning": "Round final revenue values."
+      },
+      {
+        "code": "df['revenue'].tolist()",
+        "meaning": "Convert the result."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Unit prices",
+        "state": "10, 20",
+        "detail": "Two records."
+      },
+      {
+        "label": "Multiplier",
+        "state": "2 for each price",
+        "detail": "Apply the vectorized calculation."
+      },
+      {
+        "label": "New column",
+        "state": "20, 40",
+        "detail": "Store both calculated values."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Overwrite raw input columns unnecessarily",
+        "fix": "Create a separate derived column for traceability."
+      },
+      {
+        "mistake": "Multiply string values",
+        "fix": "Check that quantity and price are numeric first."
+      }
+    ],
+    "career": "Analysts calculate revenue and margins; data engineers create derived fields."
+  },
+  "20": {
+    "analogy": "Imagine checking a thermometer or a form: a value might be present but still impossible, such as attendance of 105%.",
+    "explanation": [
+      "Data quality describes whether data is fit for its purpose. A valid record must satisfy the rules for its fields: correct type, allowed values, range, uniqueness and relationships.",
+      "A range rule can be written as 0 <= rate <= 100. Values outside the range are invalid even if they are numbers. The not operator reverses a condition.",
+      "Use a loop or list comprehension to collect violations in original order. Detect problems before changing the data. Record the rule, affected rows and the chosen treatment."
+    ],
+    "syntax": [
+      {
+        "code": "0 <= rate <= 100",
+        "meaning": "Check the inclusive valid range."
+      },
+      {
+        "code": "not condition",
+        "meaning": "Reverse the Boolean result."
+      },
+      {
+        "code": "[r for r in rates if not 0 <= r <= 100]",
+        "meaning": "Collect invalid rates."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Input",
+        "state": "80 | 105 | -2 | 0",
+        "detail": "Four attendance values."
+      },
+      {
+        "label": "Validation",
+        "state": "valid | invalid | invalid | valid",
+        "detail": "Zero is allowed; negative and above 100 are not."
+      },
+      {
+        "label": "Flagged",
+        "state": "[105, -2]",
+        "detail": "Keep evidence of the invalid values."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Clamp values without recording them",
+        "fix": "This hides quality problems. Flag first and document the rule."
+      },
+      {
+        "mistake": "Use 0 < rate < 100",
+        "fix": "This incorrectly rejects valid boundary values."
+      }
+    ],
+    "career": "Data engineers reject malformed input; analysts avoid misleading summaries."
+  },
+  "21": {
+    "analogy": "An unanswered survey question is not the same as an answer of zero. Unknown and zero communicate different things.",
+    "explanation": [
+      "Missing values represent information that is unavailable. Python uses None; pandas may represent missing numeric values as NaN and other missing types differently. Use isna() or notna() to check missing values.",
+      "Possible treatments include leaving the value missing, excluding it from a calculation or filling it using a justified rule. Never assume a missing value is zero without evidence.",
+      "For the mean of known numeric observations, exclude None values, count the remaining observations and divide their total by their count. If none remain, the mean is undefined; return None."
+    ],
+    "syntax": [
+      {
+        "code": "s.isna()",
+        "meaning": "Identify missing values."
+      },
+      {
+        "code": "s.dropna()",
+        "meaning": "Remove missing observations from a Series."
+      },
+      {
+        "code": "x is not None",
+        "meaning": "Keep known values in a plain Python list."
+      },
+      {
+        "code": "None",
+        "meaning": "Return when no valid observations exist."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Input",
+        "state": "[2, None, 4]",
+        "detail": "The middle observation is unknown."
+      },
+      {
+        "label": "Known values",
+        "state": "[2, 4]",
+        "detail": "Exclude the missing value."
+      },
+      {
+        "label": "Mean",
+        "state": "(2 + 4) / 2 = 3",
+        "detail": "Divide by two known observations."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Replace None with zero automatically",
+        "fix": "This changes the mean and may bias the result."
+      },
+      {
+        "mistake": "Use if x to filter",
+        "fix": "This drops valid zero values too. Check missingness explicitly."
+      }
+    ],
+    "career": "Analysts report missingness; scientists choose defensible imputation strategies."
+  },
+  "22": {
+    "analogy": "If the same learner appears twice on a registration sheet, decide which record to keep before counting learners.",
+    "explanation": [
+      "A duplicate can be an identical row or a repeated business key, such as participant_id. Decide what identifies the same entity. Repeated values in another field are not automatically duplicates.",
+      "Pandas duplicated identifies repeated records; drop_duplicates removes them based on selected columns. keep='first' retains the first occurrence; keep='last' retains the last.",
+      "In this lab the identifier is the duplicate key and the first occurrence is retained. Preserve order unless the task calls for sorting. In real data, conflicting repeated records may need review rather than automatic deletion."
+    ],
+    "syntax": [
+      {
+        "code": "df.duplicated('id')",
+        "meaning": "Flag duplicate IDs after their first occurrence."
+      },
+      {
+        "code": "df.drop_duplicates('id', keep='first')",
+        "meaning": "Retain first records for each ID."
+      },
+      {
+        "code": "df['id'].tolist()",
+        "meaning": "Return ordered identifiers."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Input",
+        "state": "1 | 1 | 2",
+        "detail": "ID 1 repeats."
+      },
+      {
+        "label": "Retention",
+        "state": "keep 1 | remove 1 | keep 2",
+        "detail": "Keep the first occurrence."
+      },
+      {
+        "label": "Result",
+        "state": "[1, 2]",
+        "detail": "One row for each ID."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Use set(ids) when order matters",
+        "fix": "A set does not guarantee the original order."
+      },
+      {
+        "mistake": "Remove every repeated value",
+        "fix": "Use a meaningful key; legitimate records may share a category."
+      }
+    ],
+    "career": "Engineers prevent double counting; analysts reconcile unique customer and participant totals."
+  },
+  "23": {
+    "analogy": "Different people might write 'Cloud', ' CLOUD ' or 'cloud' on a form. These labels should mean the same thing if they are known aliases.",
+    "explanation": [
+      "Standardization makes equivalent values consistent. For text, strip removes surrounding spaces and lower changes letters to lowercase. Decide the allowed categories before mapping aliases.",
+      "Use an explicit dictionary of known aliases. For example, both 'data science' and 'datascience' can map to 'Data Science'. Unknown categories should remain unknown, not be guessed.",
+      "Check for None before using string methods. Type conversion is also part of standardization: parse numeric text or dates only when valid, and document failures."
+    ],
+    "syntax": [
+      {
+        "code": "value.strip().lower()",
+        "meaning": "Normalize spaces and capitalization."
+      },
+      {
+        "code": "aliases.get(normalized)",
+        "meaning": "Return a known canonical label or None."
+      },
+      {
+        "code": "if value is None:",
+        "meaning": "Handle missing input first."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Raw",
+        "state": "' DataScience '",
+        "detail": "The spelling and spaces vary."
+      },
+      {
+        "label": "Strip",
+        "state": "'DataScience'",
+        "detail": "Remove surrounding spaces."
+      },
+      {
+        "label": "Lower",
+        "state": "'datascience'",
+        "detail": "Normalize case."
+      },
+      {
+        "label": "Map",
+        "state": "Data Science",
+        "detail": "Look up the approved label."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Call strip on None",
+        "fix": "Check for missing input first."
+      },
+      {
+        "mistake": "Guess a team for unknown text",
+        "fix": "Return None and investigate unknown categories."
+      }
+    ],
+    "career": "Engineers standardize input from multiple sources; analysts group equivalent categories correctly."
+  },
+  "24": {
+    "analogy": "Imagine two school lists: one has learner IDs, another has marks. Match them by ID rather than by their row positions.",
+    "explanation": [
+      "A join combines tables using matching keys. A primary key identifies a row uniquely; a foreign key points to a related record. Matching by position can connect unrelated records.",
+      "An inner join keeps matched rows only. A left join keeps every left row, adding missing values for unmatched right-side fields. In pandas merge(..., on='id', how='left') expresses this rule.",
+      "Check that lookup keys are unique if expecting a many-to-one join. Repeated lookup keys can multiply rows. Preserve input order and turn unmatched scores into None for a JSON-compatible result."
+    ],
+    "syntax": [
+      {
+        "code": "left.merge(right, on='id', how='left')",
+        "meaning": "Keep all left rows and match by ID."
+      },
+      {
+        "code": "validate='many_to_one'",
+        "meaning": "Require unique right-side keys."
+      },
+      {
+        "code": "lookup.get(identifier)",
+        "meaning": "Get a matching value or None."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Left IDs",
+        "state": "1 | 2",
+        "detail": "Keep both left records."
+      },
+      {
+        "label": "Right lookup",
+        "state": "1 → 80",
+        "detail": "Only ID 1 has a score."
+      },
+      {
+        "label": "Match",
+        "state": "1 → 80 | 2 → missing",
+        "detail": "A left join preserves ID 2."
+      },
+      {
+        "label": "Result",
+        "state": "[80, null]",
+        "detail": "Return missing as None in Python."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Join by row number",
+        "fix": "Match meaningful keys instead."
+      },
+      {
+        "mistake": "Ignore duplicate lookup IDs",
+        "fix": "Check key uniqueness to prevent row multiplication."
+      }
+    ],
+    "career": "Data engineers integrate systems; analysts combine transactions with customer attributes."
+  },
+  "25": {
+    "analogy": "Think of a laundry process: separate clothes, wash, dry and check. Cleaning data also follows an ordered, repeatable sequence.",
+    "explanation": [
+      "A cleaning pipeline is a sequence of transformations that can run again on raw data. Preserve the original data; work on a separate copy or create new values.",
+      "For text categories, first skip missing entries, strip spaces, normalize case and skip empty strings. Then remove duplicate normalized values while preserving their first appearance.",
+      "Validate the output against the stated rules. Document changes with original and resulting counts, and avoid silently changing unfamiliar categories. Running the same pipeline again should produce the same result for the same input."
+    ],
+    "syntax": [
+      {
+        "code": "x is not None",
+        "meaning": "Skip missing values."
+      },
+      {
+        "code": "x.strip().lower()",
+        "meaning": "Normalize valid strings."
+      },
+      {
+        "code": "if cleaned:",
+        "meaning": "Keep nonempty strings."
+      },
+      {
+        "code": "list(dict.fromkeys(values))",
+        "meaning": "Deduplicate while preserving insertion order."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Raw",
+        "state": "' Cloud ' | 'cloud' | 'Data'",
+        "detail": "Inconsistent text."
+      },
+      {
+        "label": "Normalize",
+        "state": "cloud | cloud | data",
+        "detail": "Trim and lowercase."
+      },
+      {
+        "label": "Deduplicate",
+        "state": "cloud | data",
+        "detail": "Keep first occurrences."
+      },
+      {
+        "label": "Validate",
+        "state": "['cloud', 'data']",
+        "detail": "Confirm two nonempty unique categories."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Overwrite the raw dataset",
+        "fix": "Keep raw and cleaned data separately."
+      },
+      {
+        "mistake": "Deduplicate before normalizing",
+        "fix": "Equivalent spellings may survive. Normalize first."
+      }
+    ],
+    "career": "Data engineers automate cleaning pipelines; scientists prepare consistent training data."
+  },
+  "26": {
+    "analogy": "A bar chart is like comparing stacks of books by subject. A line chart is like following a temperature reading over time.",
+    "explanation": [
+      "A bar chart compares values for separate categories. Each bar represents a category and its height represents a count or measurement. Start the numerical axis at zero for ordinary bars to avoid misleading comparisons.",
+      "A line chart connects observations in a meaningful order, often time. It should not connect unordered categories as if they were a continuous process. Label both axes and give the chart a clear title.",
+      "Matplotlib provides plt.bar and plt.plot. Count the categories first, then plot category labels against counts. A numeric test can check the counts but cannot prove the chart is labelled or appropriate."
+    ],
+    "syntax": [
+      {
+        "code": "plt.bar(labels, counts)",
+        "meaning": "Compare categories with bars."
+      },
+      {
+        "code": "plt.plot(dates, values)",
+        "meaning": "Show change over an ordered axis."
+      },
+      {
+        "code": "plt.xlabel('Team')",
+        "meaning": "Label the horizontal axis."
+      },
+      {
+        "code": "plt.ylabel('Count')",
+        "meaning": "Label the vertical axis."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Data",
+        "state": "A: 2 · B: 3",
+        "detail": "Two category counts."
+      },
+      {
+        "label": "Choose chart",
+        "state": "Bar chart",
+        "detail": "Categories are not a time series."
+      },
+      {
+        "label": "Bars",
+        "state": "A: ██ | B: ███",
+        "detail": "Bar length represents count."
+      },
+      {
+        "label": "Label",
+        "state": "Team → Count",
+        "detail": "Add axis labels and a title."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Connect unrelated categories with a line",
+        "fix": "Use bars unless there is meaningful order."
+      },
+      {
+        "mistake": "Missing axis labels",
+        "fix": "Tell the reader exactly what each axis measures."
+      }
+    ],
+    "career": "Analysts communicate category comparisons and trends; engineers produce monitoring charts."
+  },
+  "27": {
+    "analogy": "Imagine sorting test marks into score ranges. A histogram shows how many observations fall into each range.",
+    "explanation": [
+      "A histogram shows the distribution of numerical data. Divide the numerical axis into intervals called bins, and count how many observations fall into each interval. Adjacent bars represent adjacent numerical ranges.",
+      "A boundary must have a consistent rule. In a two-bin exercise, values below 50 go into one bin, and values at least 50 go into the other. Exactly 50 must not count twice.",
+      "Matplotlib hist accepts explicit bin edges. For a general histogram, choose reasonable edges and label the measurement and frequency. A histogram can reveal spread, clusters or unusual values."
+    ],
+    "syntax": [
+      {
+        "code": "plt.hist(values, bins=[0,2,4])",
+        "meaning": "Plot frequencies in the specified intervals."
+      },
+      {
+        "code": "value < 50",
+        "meaning": "Select the lower group."
+      },
+      {
+        "code": "value >= 50",
+        "meaning": "Select the upper group."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Values",
+        "state": "20, 50, 90",
+        "detail": "Three observations."
+      },
+      {
+        "label": "Below 50",
+        "state": "20 → 1",
+        "detail": "One value falls below 50."
+      },
+      {
+        "label": "At least 50",
+        "state": "50, 90 → 2",
+        "detail": "Two values meet the cutoff."
+      },
+      {
+        "label": "Frequency",
+        "state": "Below: █ | At least: ██",
+        "detail": "Bin counts are [1, 2]."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Count 50 in both bins",
+        "fix": "Use non-overlapping conditions."
+      },
+      {
+        "mistake": "Use a bar chart of raw numeric categories for a distribution",
+        "fix": "Group numerical values into meaningful intervals."
+      }
+    ],
+    "career": "Scientists inspect feature distributions; analysts compare score or delivery-time distributions."
+  },
+  "28": {
+    "analogy": "Imagine plotting each learner's study hours and mark as one dot. The dot shows two measurements belonging to the same learner.",
+    "explanation": [
+      "A scatter plot uses points to show pairs of numerical measurements. The x-coordinate is one variable and the y-coordinate is the other. Each point represents one observation.",
+      "Pairs must refer to the same record. Use zip(xs, ys) to match positions when the inputs represent aligned observations. Remove the entire pair when either value is missing; do not independently filter the two lists.",
+      "A pattern may suggest association. Correlation does not prove that one variable causes the other: another factor, bias or chance may explain it. Label axes and report limitations."
+    ],
+    "syntax": [
+      {
+        "code": "zip(xs, ys)",
+        "meaning": "Pair aligned observations."
+      },
+      {
+        "code": "x is not None and y is not None",
+        "meaning": "Keep only complete pairs."
+      },
+      {
+        "code": "plt.scatter(xs, ys)",
+        "meaning": "Plot paired values."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Pairs",
+        "state": "(60,1) | (80,2) | (90,3)",
+        "detail": "Attendance and projects are paired."
+      },
+      {
+        "label": "Coordinates",
+        "state": "x = attendance · y = projects",
+        "detail": "One point per participant."
+      },
+      {
+        "label": "Pattern",
+        "state": "Higher x often has higher y",
+        "detail": "This is an association, not proof of causation."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Filter x and y independently",
+        "fix": "This can misalign observations; filter whole pairs."
+      },
+      {
+        "mistake": "Claim causation from an upward pattern",
+        "fix": "Report association and possible confounding."
+      }
+    ],
+    "career": "Scientists explore relationships; analysts compare engagement with performance."
+  },
+  "29": {
+    "analogy": "A detective looks for clues before making a conclusion. Exploratory data analysis investigates patterns before choosing a model or making a recommendation.",
+    "explanation": [
+      "EDA begins with questions about the data: what does each column represent, how many valid observations exist, and are there missing or unusual values? Look at summaries and plots together.",
+      "Count valid values, calculate minima, maxima and typical values, and compare groups where meaningful. Investigate unexpected extremes instead of automatically removing them.",
+      "Interpret results in context. A small or unrepresentative sample limits conclusions. State what the data supports and what further evidence is needed. For empty data, return no extrema instead of calling min or max."
+    ],
+    "syntax": [
+      {
+        "code": "valid = [x for x in values if x is not None]",
+        "meaning": "Keep known observations."
+      },
+      {
+        "code": "len(valid)",
+        "meaning": "Count observations."
+      },
+      {
+        "code": "min(valid), max(valid)",
+        "meaning": "Find the extremes if nonempty."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Values",
+        "state": "60, 80, 90",
+        "detail": "Three observations."
+      },
+      {
+        "label": "Extremes",
+        "state": "min = 60 · max = 90",
+        "detail": "Observe the range."
+      },
+      {
+        "label": "Mean",
+        "state": "230 / 3 ≈ 76.67",
+        "detail": "Describe the center."
+      },
+      {
+        "label": "Interpret",
+        "state": "range = 30",
+        "detail": "Explore why values differ; avoid causal claims."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Call min on an empty list",
+        "fix": "Handle empty input before calculating."
+      },
+      {
+        "mistake": "Remove an extreme without evidence",
+        "fix": "Investigate and document anomalies first."
+      }
+    ],
+    "career": "Analysts explore operational patterns; scientists decide which questions need deeper modelling."
+  },
+  "30": {
+    "analogy": "Imagine telling a friend that three people passed. That sounds different if there were five learners instead of a hundred. Give the denominator.",
+    "explanation": [
+      "A useful finding states the result, the population or sample it describes, and why it matters. Include counts, percentages and the denominator so readers can interpret the size of the result.",
+      "A rate is a fraction expressed as a percentage. Count observations that meet the rule and divide by the number of eligible known observations, then multiply by 100. When no valid observations exist, the rate is undefined.",
+      "State the limitation: missing observations, small samples or incomplete coverage may change the interpretation. Distinguish observed findings from recommendations and avoid causal claims without suitable evidence."
+    ],
+    "syntax": [
+      {
+        "code": "100 * passes / valid_count",
+        "meaning": "Calculate a percentage."
+      },
+      {
+        "code": "round(rate, 2)",
+        "meaning": "Round the reported result."
+      },
+      {
+        "code": "if valid_count == 0:",
+        "meaning": "Handle the undefined rate."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Evidence",
+        "state": "3 passes / 5 valid records",
+        "detail": "Show both counts."
+      },
+      {
+        "label": "Calculate",
+        "state": "3 ÷ 5 × 100",
+        "detail": "Convert the fraction to percent."
+      },
+      {
+        "label": "Report",
+        "state": "60% of five valid records",
+        "detail": "State the denominator and limitations."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Report 60% without context",
+        "fix": "Include sample size and rule."
+      },
+      {
+        "mistake": "Divide by all records including unknowns without justification",
+        "fix": "Use the eligible denominator stated in the task."
+      }
+    ],
+    "career": "Analysts write evidence-based reports; scientists explain experimental results and uncertainty."
+  },
+  "31": {
+    "analogy": "A ticket scanner checks that each ticket has a real number and is not used twice. Data validation performs similar checks before trusting records.",
+    "explanation": [
+      "Validation checks whether data satisfies explicit requirements. For IDs, the requirements in this lesson are positive whole numbers and uniqueness. An empty list satisfies those rules because no invalid ID is present.",
+      "Python bool is a subclass of int. isinstance(True, int) returns True, so use type(value) is int when booleans must be excluded. Check positivity and compare the number of unique values to the list length.",
+      "Validate before joining or aggregating data. Record failed checks rather than silently deleting invalid rows. Validation is different from cleaning: it reports whether rules hold."
+    ],
+    "syntax": [
+      {
+        "code": "type(value) is int",
+        "meaning": "Accept actual integers, not bool."
+      },
+      {
+        "code": "value > 0",
+        "meaning": "Check positivity."
+      },
+      {
+        "code": "len(set(ids)) == len(ids)",
+        "meaning": "Check uniqueness after validating types."
+      },
+      {
+        "code": "all(conditions)",
+        "meaning": "Check every item; all([]) is True."
+      }
+    ],
+    "trace": [
+      {
+        "label": "IDs",
+        "state": "1 | 2 | True",
+        "detail": "One boolean appears among integers."
+      },
+      {
+        "label": "Type check",
+        "state": "int | int | bool",
+        "detail": "True is not accepted as an ID."
+      },
+      {
+        "label": "Decision",
+        "state": "False",
+        "detail": "The entire list fails validation."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "isinstance(x, int) alone",
+        "fix": "This also accepts booleans. Use the exact type test."
+      },
+      {
+        "mistake": "Only check uniqueness",
+        "fix": "A unique negative ID still fails positivity."
+      }
+    ],
+    "career": "Engineers validate database keys; analysts reconcile records and prevent invalid joins."
+  },
+  "32": {
+    "analogy": "Think of checking a calculator with known sums. If it cannot produce the expected result on simple inputs, don't trust it with a difficult one.",
+    "explanation": [
+      "A test compares an actual result to a known expected result. A normal case checks usual behavior, an edge case checks unusual input, and a boundary case checks where the behavior changes.",
+      "An assert statement raises AssertionError if its expression is false. Write tests for the function's stated contract, not just for the example that already worked.",
+      "Clamping a number keeps it inside a range: below the lower bound becomes the lower bound, above the upper bound becomes the upper bound, and in-range values stay unchanged. Test both boundaries and values outside them."
+    ],
+    "syntax": [
+      {
+        "code": "assert double(0) == 0",
+        "meaning": "Compare actual and expected output."
+      },
+      {
+        "code": "assert double(3) == 6",
+        "meaning": "Test normal behavior."
+      },
+      {
+        "code": "min(100, max(0, value))",
+        "meaning": "One way to clamp to the inclusive range."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Case",
+        "state": "double(0)",
+        "detail": "Choose an edge input."
+      },
+      {
+        "label": "Expected",
+        "state": "0",
+        "detail": "The contract says double the number."
+      },
+      {
+        "label": "Actual",
+        "state": "0",
+        "detail": "The function returns zero."
+      },
+      {
+        "label": "Comparison",
+        "state": "0 == 0 → pass",
+        "detail": "The assertion succeeds."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Only test the middle of a range",
+        "fix": "Include both limits and out-of-range inputs."
+      },
+      {
+        "mistake": "Treat successful browser tests as official competence",
+        "fix": "Tests are evidence; an assessor must verify the broader work."
+      }
+    ],
+    "career": "Engineers protect data pipelines with automated tests; scientists verify analysis functions."
+  },
+  "33": {
+    "analogy": "A recipe with exact ingredients and steps can be repeated by someone else. Reproducible code works in the same way.",
+    "explanation": [
+      "Modular code divides a large problem into small functions, each with one clear responsibility. Explicit parameters make inputs visible and return values make outputs reusable.",
+      "Avoid changing a caller's data unexpectedly. Build a new list with a comprehension rather than modifying the original when the contract requires a new result.",
+      "Reproducibility means that the same input, code and documented dependencies produce the same output. Keep raw data, code, instructions and dependency versions together; avoid undocumented manual edits or hidden global state."
+    ],
+    "syntax": [
+      {
+        "code": "def transform(values):",
+        "meaning": "Define one reusable operation."
+      },
+      {
+        "code": "[x * x for x in values]",
+        "meaning": "Create a new transformed list."
+      },
+      {
+        "code": "return result",
+        "meaning": "Pass output to the next step."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Original",
+        "state": "[2, 3]",
+        "detail": "Input remains available."
+      },
+      {
+        "label": "Transform",
+        "state": "2² = 4 · 3² = 9",
+        "detail": "Apply a rule to each item."
+      },
+      {
+        "label": "New list",
+        "state": "[4, 9]",
+        "detail": "Return a separate result."
+      },
+      {
+        "label": "Original again",
+        "state": "[2, 3]",
+        "detail": "No unexpected mutation."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Use values.sort() when returning a new list",
+        "fix": "This mutates the original. Use sorted or a comprehension."
+      },
+      {
+        "mistake": "Depend on hidden global data",
+        "fix": "Pass inputs explicitly and record dependencies."
+      }
+    ],
+    "career": "Engineers build repeatable pipelines; scientists reproduce experiments and feature transformations."
+  },
+  "34": {
+    "analogy": "A good recipe explains the ingredients, quantities, steps and expected outcome. Documentation explains how to use code and what to expect.",
+    "explanation": [
+      "A docstring is a string placed as the first statement inside a function, module or class. It explains purpose, parameters, return value and important assumptions. Comments explain why a particular instruction is used.",
+      "A README explains how to set up and run the project, what the input data means, what the outputs are and what limitations apply. Include dependencies and reproducible examples without private information.",
+      "Document edge cases and error behavior. For a ratio, a denominator of zero has no defined result; if the contract says return None, state that explicitly. Round the final ratio to two decimals."
+    ],
+    "syntax": [
+      {
+        "code": "def area(w, h):",
+        "meaning": "Name the function and parameters."
+      },
+      {
+        "code": "    \"\"\"Return rectangle area.\"\"\"",
+        "meaning": "A docstring at the start of the body."
+      },
+      {
+        "code": "return w * h",
+        "meaning": "Return the calculated result."
+      },
+      {
+        "code": "if denominator == 0:",
+        "meaning": "Handle the undefined case before division."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Contract",
+        "state": "area(w, h) → area",
+        "detail": "Explain input and output."
+      },
+      {
+        "label": "Example",
+        "state": "area(2, 3)",
+        "detail": "Choose reproducible inputs."
+      },
+      {
+        "label": "Output",
+        "state": "6",
+        "detail": "Show the expected result."
+      },
+      {
+        "label": "Documentation",
+        "state": "Purpose · inputs · outputs · limits",
+        "detail": "Make the code understandable to another learner."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Put the docstring after return",
+        "fix": "Place it as the first function statement."
+      },
+      {
+        "mistake": "Include credentials in the README",
+        "fix": "Never publish passwords, tokens or private participant data."
+      }
+    ],
+    "career": "All data professionals document workflows so other people can verify and reproduce results."
+  },
+  "01": {
+    "analogy": "Think of labelled containers in a kitchen: one holds flour, another sugar. The label is the variable name; the contents are its value.",
+    "explanation": [
+      "A variable is a name that refers to a value. Python creates it when you assign a value with =. A name may refer to another value later. A variable name cannot contain spaces or begin with a digit.",
+      "A data type tells Python what a value means and what operations are possible. An int is a whole number, a float is a decimal number, a str is text, and a bool is True or False. None means no value is available. A number in quotation marks is text, not a number.",
+      "Convert text to a number before doing arithmetic. int('21') gives 21; float('2.5') gives 2.5. Use type(value) to inspect a type. A dictionary can store several named fields; put each key in quotes and separate keys and values with colons."
+    ],
+    "syntax": [
+      {
+        "code": "age = 21",
+        "meaning": "Store the integer 21 under the name age."
+      },
+      {
+        "code": "int('21')",
+        "meaning": "Convert numeric text to a whole number."
+      },
+      {
+        "code": "float('2.5')",
+        "meaning": "Convert text to a decimal number."
+      },
+      {
+        "code": "{'name': 'Ada', 'age': 21}",
+        "meaning": "A dictionary with two named fields."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Read input",
+        "state": "'21' → str",
+        "detail": "Quotation marks mean the input is text."
+      },
+      {
+        "label": "Convert",
+        "state": "int('21') → 21",
+        "detail": "The string becomes an integer."
+      },
+      {
+        "label": "Store",
+        "state": "age = 21",
+        "detail": "The name refers to the integer."
+      },
+      {
+        "label": "Calculate",
+        "state": "21 + 1 → 22",
+        "detail": "Adding one now gives a numeric result."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "'21' + 1",
+        "fix": "Python cannot add text to an integer. Convert the text first."
+      },
+      {
+        "mistake": "int('hello')",
+        "fix": "Not all text is a number. Check input or handle ValueError."
+      }
+    ],
+    "career": "Data analysts convert CSV columns into usable numbers; data engineers check field types before loading databases."
+  },
+  "02": {
+    "analogy": "Imagine shopping with a calculator: work out the price after a discount, then add the delivery fee. The order matters.",
+    "explanation": [
+      "Arithmetic operators work on numbers. Addition and subtraction combine amounts; multiplication scales an amount; / divides and returns a float. // is floor division, % gives the remainder, and ** raises a number to a power.",
+      "Python does multiplication and division before addition and subtraction. Parentheses tell Python which operation to do first. For example, 2 + 3 * 4 is 14, while (2 + 3) * 4 is 20.",
+      "A percentage means a part out of 100. To calculate a discount, multiply the price by percent / 100, then subtract that amount from the price. Round the final result with round(value, 2), not every intermediate step."
+    ],
+    "syntax": [
+      {
+        "code": "price * percent / 100",
+        "meaning": "Calculate the amount taken off."
+      },
+      {
+        "code": "price - discount",
+        "meaning": "Calculate the new price."
+      },
+      {
+        "code": "10 % 3",
+        "meaning": "Remainder is 1."
+      },
+      {
+        "code": "round(3.456, 2)",
+        "meaning": "Returns 3.46."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Original expression",
+        "state": "(10 + 6) / 2",
+        "detail": "Parentheses are evaluated first."
+      },
+      {
+        "label": "Addition",
+        "state": "16 / 2",
+        "detail": "Replace the bracketed expression with 16."
+      },
+      {
+        "label": "Division",
+        "state": "8.0",
+        "detail": "The / operator returns a float."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "price - percent",
+        "fix": "A percentage is not an amount of money. Convert it to an amount first."
+      },
+      {
+        "mistake": "5 / 0",
+        "fix": "Division by zero is invalid; check the denominator."
+      }
+    ],
+    "career": "Analysts calculate discounts, revenue and growth rates; scientists calculate normalized features."
+  },
+  "03": {
+    "analogy": "Imagine a traffic light. If it is green, go; otherwise, wait. A program can make a similar choice using a rule.",
+    "explanation": [
+      "A condition is an expression that evaluates to True or False. Use comparisons such as >, <, >=, <=, == and !=. A single = assigns a value; == compares values.",
+      "An if statement runs its indented block only when the condition is true. elif tests another condition only if the previous ones failed. else runs when none of the previous conditions are true.",
+      "A boundary is the point where a rule changes. If the pass mark is 65, the expression score >= 65 includes 65. Test 64, 65 and 66 rather than testing only high marks."
+    ],
+    "syntax": [
+      {
+        "code": "if score >= 65:",
+        "meaning": "Test the condition; the colon starts a block."
+      },
+      {
+        "code": "    print('pass')",
+        "meaning": "Indented instructions belong to the true branch."
+      },
+      {
+        "code": "else:",
+        "meaning": "Run the alternative if the condition is false."
+      },
+      {
+        "code": "score == 65",
+        "meaning": "Check equality, not assignment."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Input",
+        "state": "score = 65",
+        "detail": "Start with the mark."
+      },
+      {
+        "label": "Decision",
+        "state": "65 >= 65 → True",
+        "detail": "The boundary is included."
+      },
+      {
+        "label": "True branch",
+        "state": "pass",
+        "detail": "The indented if block runs."
+      },
+      {
+        "label": "Finish",
+        "state": "else skipped",
+        "detail": "Only one branch runs."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "if score = 65:",
+        "fix": "Use == for equality, or >= for a minimum."
+      },
+      {
+        "mistake": "score > 65",
+        "fix": "This excludes exactly 65. Check the boundary."
+      }
+    ],
+    "career": "Data analysts classify outcomes; data engineers route records to valid or invalid processing queues."
+  },
+  "04": {
+    "analogy": "Imagine counting apples from five baskets. Keep a running total as you visit each basket instead of starting again each time.",
+    "explanation": [
+      "A loop repeats an instruction. A for loop visits the items of a collection one at a time. The current item is assigned to the loop variable, and the indented body runs for that item.",
+      "An accumulator is a variable that remembers a running result. Start a total at zero before the loop. For each item, total += number means total = total + number. When the loop ends, the final total is ready.",
+      "range(3) produces 0, 1 and 2, not 3. A while loop repeats while a condition remains true; it needs a way to stop. Use for when you already know the items to visit. Empty lists cause a for loop body to run zero times."
+    ],
+    "syntax": [
+      {
+        "code": "for number in numbers:",
+        "meaning": "Visit each item; number is the current item."
+      },
+      {
+        "code": "    total += number",
+        "meaning": "Add the item to the running total."
+      },
+      {
+        "code": "range(3)",
+        "meaning": "Visit 0, 1 and 2."
+      },
+      {
+        "code": "return total",
+        "meaning": "Return the result after the loop, inside a function."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Start",
+        "state": "[3, 5, 2, 4, 6] · total = 0",
+        "detail": "Start with an empty total."
+      },
+      {
+        "label": "Iteration 1",
+        "state": "0 + 3 = 3",
+        "detail": "Take the first number."
+      },
+      {
+        "label": "Iteration 2",
+        "state": "3 + 5 = 8",
+        "detail": "Keep the previous total and add five."
+      },
+      {
+        "label": "Iteration 3",
+        "state": "8 + 2 = 10",
+        "detail": "Add two."
+      },
+      {
+        "label": "Iteration 4",
+        "state": "10 + 4 = 14",
+        "detail": "Add four."
+      },
+      {
+        "label": "Iteration 5",
+        "state": "14 + 6 = 20",
+        "detail": "Add six."
+      },
+      {
+        "label": "End",
+        "state": "total = 20",
+        "detail": "All five items have been visited."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "total = 0 inside the loop",
+        "fix": "This resets the accumulator every time. Initialize before the loop."
+      },
+      {
+        "mistake": "return inside the loop",
+        "fix": "The function may end after one item. Return after all items."
+      },
+      {
+        "mistake": "Missing colon or indentation",
+        "fix": "Use a colon and indent the repeated instructions."
+      }
+    ],
+    "career": "Analysts process many rows of transactions; data engineers process batches of records."
+  },
+  "05": {
+    "analogy": "A shopping list has an order, a fixed address can be a tuple, and a guest list with no repeated names behaves like a set.",
+    "explanation": [
+      "A list is an ordered collection. Use square brackets, e.g. [3, 1, 3]. It can contain duplicates and can be changed with append or assignment. Python starts indexing at zero.",
+      "A tuple is ordered but cannot be changed after creation. A set stores distinct hashable items and does not promise a useful order. Sets are helpful for removing duplicates or testing membership.",
+      "Use set(values) to remove duplicate values, then sorted(...) to produce an ordered list. A set itself is not a list, and an empty set is set(), not {}."
+    ],
+    "syntax": [
+      {
+        "code": "values[0]",
+        "meaning": "Read the first list element."
+      },
+      {
+        "code": "values.append(4)",
+        "meaning": "Add a value to the end of a list."
+      },
+      {
+        "code": "(3, 1, 3)",
+        "meaning": "A tuple."
+      },
+      {
+        "code": "sorted(set(values))",
+        "meaning": "Remove repeats and return a sorted list."
+      }
+    ],
+    "trace": [
+      {
+        "label": "List",
+        "state": "[3, 1, 3]",
+        "detail": "The value 3 appears twice."
+      },
+      {
+        "label": "Set",
+        "state": "{1, 3}",
+        "detail": "Each distinct value appears once; order is not guaranteed."
+      },
+      {
+        "label": "Sorted list",
+        "state": "[1, 3]",
+        "detail": "Sort and return a list."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "set()[0]",
+        "fix": "A set does not support positional indexing. Convert or sort first."
+      },
+      {
+        "mistake": "{}",
+        "fix": "This creates an empty dictionary; use set() for an empty set."
+      }
+    ],
+    "career": "Data engineers find unique identifiers; analysts organize category lists."
+  },
+  "06": {
+    "analogy": "Think of a contact book: you look up a name and retrieve its phone number. A dictionary uses keys to find values.",
+    "explanation": [
+      "A dictionary stores key-value pairs. Keys are unique and must be hashable, such as strings or integers. Values can be numbers, lists or even other dictionaries.",
+      "Use d[key] when you know the key exists. Use d.get(key, default) when it might be missing. A nested structure can represent a list of participant records, each containing a team field.",
+      "To count categories, start with an empty dictionary. Visit each item, read its category and add one to the old count. If the category is new, get(category, 0) returns zero."
+    ],
+    "syntax": [
+      {
+        "code": "{'team': 'Cloud'}",
+        "meaning": "A record with one field."
+      },
+      {
+        "code": "record['team']",
+        "meaning": "Retrieve the team field."
+      },
+      {
+        "code": "counts.get(team, 0)",
+        "meaning": "Read the current count, or zero."
+      },
+      {
+        "code": "counts[team] = value",
+        "meaning": "Store or replace the count."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Start",
+        "state": "{}",
+        "detail": "No teams counted yet."
+      },
+      {
+        "label": "First Cloud",
+        "state": "{'Cloud': 1}",
+        "detail": "The missing count defaults to zero."
+      },
+      {
+        "label": "Second Cloud",
+        "state": "{'Cloud': 2}",
+        "detail": "Increment the existing count."
+      },
+      {
+        "label": "Data",
+        "state": "{'Cloud': 2, 'Data': 1}",
+        "detail": "Add a new key."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "counts[team] += 1 for a new key",
+        "fix": "A missing key raises KeyError. Use get with a default."
+      },
+      {
+        "mistake": "Using a list as a key",
+        "fix": "Lists are not hashable; use a suitable immutable key."
+      }
+    ],
+    "career": "Analysts count transactions by category; engineers map IDs to lookup values."
+  },
+  "07": {
+    "analogy": "A function is like a small appliance: put in ingredients, follow a recipe, and receive a result. If the ingredients are invalid, handle the problem safely.",
+    "explanation": [
+      "A function groups instructions under a name. def declares it; parameters are names for incoming values. Call the function with arguments. return gives the result back to the caller, while print only displays something.",
+      "Exceptions are errors that occur while code runs. A try block attempts an operation, and except handles a specified error. int('x') raises ValueError because the text is not a valid integer.",
+      "Handle predictable errors close to the operation that may fail. Returning None can represent invalid input if your contract says so. Avoid catching every exception blindly because that hides programming mistakes."
+    ],
+    "syntax": [
+      {
+        "code": "def parse(text):",
+        "meaning": "Declare a function with one parameter."
+      },
+      {
+        "code": "try:",
+        "meaning": "Attempt the conversion."
+      },
+      {
+        "code": "except ValueError:",
+        "meaning": "Handle a conversion failure."
+      },
+      {
+        "code": "return None",
+        "meaning": "Return an explicit missing result."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Call",
+        "state": "parse('x')",
+        "detail": "Pass text into the function."
+      },
+      {
+        "label": "Attempt",
+        "state": "int('x')",
+        "detail": "Python cannot convert this string."
+      },
+      {
+        "label": "Handle",
+        "state": "ValueError → except",
+        "detail": "The matching handler runs."
+      },
+      {
+        "label": "Return",
+        "state": "None",
+        "detail": "The caller receives a missing result."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "print(result) instead of return",
+        "fix": "A caller cannot use a printed value as a returned result."
+      },
+      {
+        "mistake": "except: pass",
+        "fix": "This hides unexpected errors. Catch the specific exception."
+      }
+    ],
+    "career": "Data engineers build reusable parsers; analysts write repeatable calculations."
+  },
+  "08": {
+    "analogy": "Imagine preparing a class report: count learners, calculate the class average and count passes. Each task uses a skill you have already learned.",
+    "explanation": [
+      "Break a problem into small questions before writing code: what is the input, what output is expected, and what edge cases need handling? A list can hold marks; a dictionary can return several results together.",
+      "To find a mean, divide the sum by the number of observations. When the list is empty there is no mean, so return None rather than dividing by zero. To count passes, use a condition for each mark.",
+      "A list comprehension creates a new list by iterating and optionally filtering. You can count matching items with len. Write separate small tests for normal, empty and boundary input."
+    ],
+    "syntax": [
+      {
+        "code": "len(marks)",
+        "meaning": "Number of marks."
+      },
+      {
+        "code": "sum(marks) / len(marks)",
+        "meaning": "Mean when the list is nonempty."
+      },
+      {
+        "code": "[m for m in marks if m >= 65]",
+        "meaning": "Keep only passing marks."
+      },
+      {
+        "code": "{'count': n, 'mean': average}",
+        "meaning": "Return named results."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Input",
+        "state": "[60, 70, 80]",
+        "detail": "Three marks."
+      },
+      {
+        "label": "Filter",
+        "state": "[70, 80]",
+        "detail": "Keep marks at least 65."
+      },
+      {
+        "label": "Count",
+        "state": "2",
+        "detail": "There are two passes."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Divide before checking length",
+        "fix": "Guard an empty collection first."
+      },
+      {
+        "mistake": "Count with > instead of >=",
+        "fix": "Use the stated pass threshold exactly."
+      }
+    ],
+    "career": "Analysts combine several measures into one report; scientists build repeatable summary functions."
+  },
+  "09": {
+    "analogy": "Think of a spreadsheet grid. A row is one record and columns store different measurements. An array is a numerical grid Python can calculate with efficiently.",
+    "explanation": [
+      "NumPy is a library for numerical computing. import numpy as np creates a short name for the library. np.array turns a list or nested lists into an ndarray.",
+      "A one-dimensional array has one axis, a two-dimensional array has rows and columns. shape is a tuple giving the length of each axis, size is the total number of elements and dtype describes the stored type.",
+      "For a rectangular nested list, each inner list is a row and every row has the same length. Convert the shape tuple to a plain list if the output contract asks for a list."
+    ],
+    "syntax": [
+      {
+        "code": "import numpy as np",
+        "meaning": "Import the numerical library."
+      },
+      {
+        "code": "np.array([[1, 2], [3, 4]])",
+        "meaning": "Create a 2 by 2 array."
+      },
+      {
+        "code": "a.shape",
+        "meaning": "Dimensions as a tuple."
+      },
+      {
+        "code": "list(a.shape)",
+        "meaning": "Convert the dimensions to a Python list."
+      }
+    ],
+    "trace": [
+      {
+        "label": "Rows",
+        "state": "[1, 2] | [3, 4]",
+        "detail": "There are two rows."
+      },
+      {
+        "label": "Columns",
+        "state": "2 entries in each row",
+        "detail": "There are two columns."
+      },
+      {
+        "label": "Shape",
+        "state": "(2, 2)",
+        "detail": "Rows first, then columns."
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Confusing size with shape",
+        "fix": "Size is 4 here; shape is (2, 2)."
+      },
+      {
+        "mistake": "Unequal row lengths",
+        "fix": "Use rectangular rows for a 2D numerical array."
+      }
+    ],
+    "career": "Scientists store matrices of features; engineers handle numerical batches."
+  }
+}
