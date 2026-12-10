@@ -28,7 +28,7 @@
 {% elif resource.review_status == 'blocked' %}<span class="library-status">Withheld</span>{% elif resource.review_status == 'link_only' %}<span class="library-status">Source only</span>{% else %}<span class="library-status">Pending review</span>{% endif %}</div>
 <h3>{{ resource.title }}</h3>
 <div class="library-tile-actions">
-{% if resource.foundation_locked %}<a class="library-secondary" href="{% url 'learning:lesson' foundation_gate.key %}">Complete foundations</a>{% if can_review %}<a class="library-secondary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% endif %}
+{% if resource.foundation_locked %}<a class="library-secondary" href="{% url 'learning:foundation_v3_home' %}">Complete foundations</a>{% if can_review %}<a class="library-secondary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% endif %}
 {% elif resource.review_status == 'blocked' %}{% if can_review %}<a class="library-secondary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% endif %}
 {% elif resource.review_status == 'published' %}<a class="library-primary" href="{% url 'learning:lesson' resource.key %}">{% if resource.personal.progress == 'in_progress' %}Resume{% else %}Open lesson{% endif %}</a>{% if can_review %}<a class="library-secondary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% endif %}
 {% elif can_review %}<a class="library-primary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% else %}<a class="library-primary" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">Open source <span aria-hidden="true">↗</span></a>{% endif %}

@@ -24,7 +24,7 @@
 <div class="hub-layout">
  <div class="hub-main">
   <section class="hub-card" aria-labelledby="continue-heading"><div class="hub-heading"><h2 id="continue-heading">Continue learning</h2><a href="{% url 'learning:content_list' %}">All lessons</a></div>
-  {% if resume %}<div class="hub-resume"><h3>{{ resume.title }}</h3><a class="hub-button hub-button-primary" href="{% url 'learning:lesson' resume.key %}">{% if resume_existing %}Resume{% else %}Start{% endif %}</a></div>
+  {% if foundation_gate and not foundation_gate.passed %}<div class="hub-resume"><h3>Common Data Foundations</h3><a class="hub-button hub-button-primary" href="{% url 'learning:foundation_v3_home' %}">Resume foundation</a></div>{% elif resume %}<div class="hub-resume"><h3>{{ resume.title }}</h3><a class="hub-button hub-button-primary" href="{% url 'learning:lesson' resume.key %}">{% if resume_existing %}Resume{% else %}Start{% endif %}</a></div>
   {% else %}<p class="hub-empty">{% if published_count %}All published lessons complete{% else %}No published lessons yet{% endif %}</p>{% endif %}
   <div class="hub-progress"><div><span>Lessons complete</span><strong>{{ completed_count }}/{{ published_count }}{% if completion_percent is not None %} · {{ completion_percent }}%{% endif %}</strong></div>{% if completion_percent is not None %}<progress value="{{ completed_count }}" max="{{ published_count }}" aria-label="Self-reported lesson completion">{{ completion_percent }}%</progress>{% endif %}</div></section>
   <section class="hub-card"><div class="hub-heading"><h2>Submissions</h2><a href="{% url 'learning:my_submissions' %}">View all</a></div>

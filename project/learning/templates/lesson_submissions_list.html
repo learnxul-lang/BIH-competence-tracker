@@ -8,6 +8,6 @@
 {% if record.submitted_at %}<p>Submitted: {{ record.submitted_at|date:"j M Y, H:i" }}</p>{% endif %}
 {% if record.answer %}<pre class="submission-answer">{{ record.answer }}</pre>{% endif %}
 {% if record.evidence_url %}<p><a href="{{ record.evidence_url }}" target="_blank" rel="noopener noreferrer">GitHub evidence ↗</a></p>{% endif %}
-{% if record.foundation_url %}<a href="{{ record.foundation_url }}">Open V3 workspace</a>{% elif not inbox and record.revision == revision and record.lesson_key in current %}<a href="{% url 'learning:lesson' record.lesson_key %}#submission-{{ record.activity_key }}">Open submission in lesson</a>{% endif %}
+{% if record.foundation_url %}<a href="{{ record.foundation_url }}">Open foundation workspace</a>{% elif not inbox and record.revision == revision and record.lesson_key in current %}<a href="{% url 'learning:lesson' record.lesson_key %}#submission-{{ record.activity_key }}">Open submission in lesson</a>{% endif %}
 </details>{% empty %}<section class="reader-panel">No submissions yet.</section>{% endfor %}
 </div>{% endblock %}
