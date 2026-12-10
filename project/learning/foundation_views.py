@@ -1,0 +1,185 @@
+"""V3 unified course workspace; all writes are authenticated, CSRF-protected and scoped."""
+import random
+from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.http import Http404, JsonResponse
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
+from users.access import approved_participant
+from .activity_views import valid_evidence
+from .foundation_v3 import (VERSION, REVISION, LESSON_KEY, THRESHOLD, PASS_MARK,
+    snapshot, curriculum, practice_feedback, activity_key, exercise_defaults)
+from .models import FoundationUnitProgress, FoundationPracticeAttempt, LessonSubmission, PythonExercise
+from .python_views import studio_response
+
+STAGES=("learn","demo","practice","lab","results")
+VISUALS={"lab-09":"numpy-array","lab-13":"project-heatmap","lab-16":"participant-table",
+         "lab-23":"cleaning-workflow","lab-24":"database-relations","lab-26":"chart-selection",
+         "lab-28":"eda-scatter"}
+
+def locate(rows, key):
+    return next((r for r in rows if r["key"]==key),None)
+
+def route(key,stage):
+    return reverse("learning:foundation_v3",args=[key])+"?stage="+stage
+
+def scoped(request):
+    if request.user.user_registration_table.study_path not in {"DS","DE"}:
+        raise PermissionDenied("Data pathway participants only.")
+
+def error(message,status=400):
+    return JsonResponse({"error":message},status=status)
+
+def resume(rows):
+    opened=[u for u in rows if u["unlocked"]]
+    unfinished=next((u for u in opened if not u["complete"]),None)
+    return unfinished or opened[-1]
+
+@approved_participant
+@never_cache
+@require_http_methods(["GET","POST"])
+def foundation_home(request):
+    scoped(request)
+    if request.method!="GET":
+        return error("Use the unit workspace.",405)
+    rows=snapshot(request.user)
+    unit=resume(rows)
+    stage=unit["progress"].last_stage if unit["progress"] else ("learn" if unit["kind"]=="lab" else "lab")
+    return redirect(route(unit["key"],stage))
+
+@approved_participant
+@never_cache
+@require_http_methods(["GET","POST"])
+def foundation_workspace(request,key):
+    scoped(request)
+    if request.method=="POST":
+        # Serialize learner writes, including repeat submissions and autosaves.
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            rows=snapshot(request.user)
+            unit=locate(rows,key)
+            if unit is None:
+                raise Http404
+            if not unit["unlocked"]:
+                raise PermissionDenied("Complete preceding activities first.")
+            if request.POST.get("version")!=VERSION:
+                return error("Course version changed. Reload.",409)
+            action=request.POST.get("action")
+            progress,_=FoundationUnitProgress.objects.get_or_create(user=request.user,version=VERSION,unit=key)
+            if action=="learn":
+                if unit["kind"]!="lab":
+                    return error("Not a lesson.")
+                progress.learned=True
+                progress.last_stage="demo"
+            elif action=="demo":
+                if unit["kind"]!="lab" or not progress.learned:
+                    raise PermissionDenied("Finish the lesson first.")
+                progress.demonstrated=True
+                progress.last_stage="practice"
+            elif action=="practice":
+                if unit["kind"]!="lab" or not progress.learned or not progress.demonstrated:
+                    raise PermissionDenied("Finish the lesson and demonstration first.")
+                answers={q["id"]:request.POST.get(q["id"],"") for q in unit["questions"]}
+                if any(len(value)>1500 for value in answers.values()) or any(not value.strip() for value in answers.values()):
+                    return error("Answer every question (maximum 1,500 characters each).")
+                feedback=practice_feedback(unit,answers)
+                correct=sum(row["correct"] for row in feedback)
+                FoundationPracticeAttempt.objects.create(user=request.user,version=VERSION,unit=key,
+                    answers=answers,correct=correct,total=len(feedback))
+                progress.last_stage="practice"
+            elif action in {"draft","submit","retry"}:
+                if not unit["lab_open"]:
+                    raise PermissionDenied("Practice mastery required.")
+                record=unit["record"]
+                if action=="retry":
+                    if unit["kind"]=="lab" or not record or record.status!="submitted" or unit["mark"] is None or unit["mark"]>=PASS_MARK:
+                        return error("Reassessment is available after a failed official phase or capstone assessment.",409)
+                    number=unit["attempt_no"]+1
+                    exercise=PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=REVISION,
+                        activity_key=activity_key(key,number),**exercise_defaults(unit))
+                    LessonSubmission.objects.create(user=request.user,lesson_key=LESSON_KEY,revision=REVISION,
+                        activity_key=activity_key(key,number),activity_title=unit["title"],
+                        lesson_title="Common Data Foundations V3",python_exercise=exercise,
+                        answer=record.answer,evidence_url=record.evidence_url)
+                    progress.last_stage="lab"
+                else:
+                    if record and record.status=="submitted":
+                        return error("Submitted work is locked.",409)
+                    if request.POST.get("attempt")!=str(unit["attempt_no"]):
+                        return error("Attempt changed. Reload.",409)
+                    answer=request.POST.get("answer","")
+                    evidence=request.POST.get("evidence_url","").strip()
+                    report=request.POST.get("practice_report","")
+                    if len(answer)>16000 or len(report)>4000 or not valid_evidence(evidence):
+                        return error("Invalid answer or GitHub evidence.")
+                    if action=="submit" and not (answer.strip() or evidence):
+                        return error("Write your solution or provide evidence.")
+                    if not record:
+                        akey=activity_key(key,unit["attempt_no"])
+                        exercise=PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=REVISION,
+                            activity_key=akey,**exercise_defaults(unit))
+                        record=LessonSubmission(user=request.user,lesson_key=LESSON_KEY,revision=REVISION,
+                            activity_key=akey,activity_title=unit["title"],lesson_title="Common Data Foundations V3",
+                            python_exercise=exercise)
+                    record.answer,record.evidence_url,record.practice_report=answer,evidence,report
+                    if action=="submit":
+                        record.status="submitted"
+                        record.submitted_at=timezone.now()
+                    record.save()
+                    progress.last_stage="results" if action=="submit" else "lab"
+            else:
+                return error("Invalid action.")
+            progress.save()
+            if action=="draft" and request.headers.get("X-Foundation-Autosave")=="1":
+                return JsonResponse({"saved":True})
+            return redirect(route(key,progress.last_stage))
+
+    rows=snapshot(request.user)
+    unit=locate(rows,key)
+    if unit is None:
+        raise Http404
+    if not unit["unlocked"]:
+        return studio_response(request,"foundation_v3_locked.html",{"unit":unit,"resume_url":route(resume(rows)["key"],"learn")},status=403)
+    p=unit["progress"]
+    allowed=["lab","results"] if unit["kind"]!="lab" else ["learn"]+(["demo"] if p and p.learned else [])+(["practice"] if p and p.demonstrated else [])+(["lab","results"] if unit["lab_open"] else [])
+    stage=request.GET.get("stage",p.last_stage if p else allowed[0])
+    if stage not in allowed:
+        return redirect(route(key,allowed[-1]))
+    history=[]
+    feedback=[]
+    questions=[]
+    if unit["kind"]=="lab":
+        attempts=FoundationPracticeAttempt.objects.filter(user=request.user,version=VERSION,unit=key)
+        history=list(attempts[:10])
+        if history:
+            feedback=practice_feedback(unit,history[0].answers)
+        # Shuffle display only; canonical IDs and correct answers remain server-side.
+        questions=[{k:v for k,v in q.items() if k not in {"answer","hint"}} for q in unit["questions"]]
+        for question in questions:
+            if question["kind"]=="choice":
+                question["choices"]=random.sample(question["choices"],len(question["choices"]))
+        random.shuffle(questions)
+    record=unit["record"]
+    grade=record.grades.first() if record and record.status=="submitted" else None
+    next_unit=rows[rows.index(unit)+1] if rows.index(unit)+1<len(rows) else None
+    previous=rows[rows.index(unit)-1] if rows.index(unit)>0 else None
+    groups=[]
+    for i,name in enumerate([*curriculum()["phases"],"Final capstone"],1):
+        items=[row for row in rows if row["phase"]==i]
+        groups.append({"name":name,"items":items,"done":sum(r["complete"] for r in items),"total":len(items)})
+    from .bilm import render_bilm
+    visual=render_bilm(VISUALS[key]) if key in VISUALS else ""
+    context={"unit":unit,"groups":groups,"stage":stage,"tabs":[{"name":s,"allowed":s in allowed} for s in STAGES if unit["kind"]=="lab" or s in {"lab","results"}],
+        "version":VERSION,"questions":questions,"history":history,"feedback":feedback,
+        "practice_threshold":THRESHOLD,"pass_mark":PASS_MARK,
+        "completed":sum(r["kind"]=="lab" and r["complete"] for r in rows),
+        "mastered":sum(r["kind"]=="lab" and r["mastered"] for r in rows),
+        "phases_passed":sum(r["kind"]=="phase" and r["complete"] for r in rows),
+        "capstone_passed":rows[-1]["complete"],"record":record,"grade":grade,"next_unit":next_unit,"previous":previous,
+        "visual":visual,"cases":unit.get("tests",[]),"studio_id":"foundation-studio",
+        "studio_cases_id":"foundation-cases","python_target":"foundation-code"}
+    return studio_response(request,"foundation_v3_workspace.html",context)
