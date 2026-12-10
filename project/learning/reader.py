@@ -135,7 +135,7 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
                             tokens[i + 1].type == "paragraph_close" and tokens[i + 1].level == 0):
                         inline_cards.setdefault(i + 1, []).append(video)
                 href = safe_href(original, item, item.get("source_revision", revision), eligible)
-                if data_foundation_locked and item["path"].startswith("DATA SCIENCE/"):
+                if href and data_foundation_locked and item["path"].startswith("DATA SCIENCE/"):
                     from .prerequisites import FOUNDATION_PATH, ORIENTATION
                     from .catalog import load_catalog
                     parsed = urlsplit(original)
