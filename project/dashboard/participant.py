@@ -2,7 +2,7 @@
 from django.db.models import OuterRef, Subquery, F, IntegerField, Avg, Count
 from django.urls import reverse
 from learning.catalog import available_items, DEPARTMENTS
-from learning.prerequisites import foundation_status, locked
+from learning.prerequisites import foundation_status, locked, archived_foundation
 from learning.models import LessonReview, PersonalLesson, LessonChecklist, LessonSubmission, SubmissionGrade
 from users.forms import User_Registration_Form
 from users.access import is_administrator, is_assessor
@@ -11,7 +11,7 @@ from users.access import is_administrator, is_assessor
 def participant_context(user, profile):
     revision, items = available_items(profile.study_path)
     reviews = dict(LessonReview.objects.filter(revision=revision).values_list("lesson_key", "status"))
-    visible = {item["key"]: item for item in items if reviews.get(item["key"]) != "blocked"}
+    visible = {item["key"]: item for item in items if reviews.get(item["key"]) != "blocked" and not archived_foundation(item)}
     gate = foundation_status(user, profile.study_path)
     published = {key: item for key, item in visible.items() if reviews.get(key) == "published" and not locked(item, gate)}
     personal = {row.lesson_key: row for row in PersonalLesson.objects.filter(user=user, revision=revision, lesson_key__in=published)}

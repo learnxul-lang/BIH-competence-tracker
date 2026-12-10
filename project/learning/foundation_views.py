@@ -103,7 +103,7 @@ def foundation_workspace(request,key):
                         activity_key=activity_key(key,number),**exercise_defaults(unit))
                     LessonSubmission.objects.create(user=request.user,lesson_key=LESSON_KEY,revision=REVISION,
                         activity_key=activity_key(key,number),activity_title=unit["title"],
-                        lesson_title="Common Data Foundations V3",python_exercise=exercise,
+                        lesson_title="Common Data Foundations",python_exercise=exercise,
                         answer=record.answer,evidence_url=record.evidence_url)
                     progress.last_stage="lab"
                 else:
@@ -123,7 +123,7 @@ def foundation_workspace(request,key):
                         exercise=PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=REVISION,
                             activity_key=akey,**exercise_defaults(unit))
                         record=LessonSubmission(user=request.user,lesson_key=LESSON_KEY,revision=REVISION,
-                            activity_key=akey,activity_title=unit["title"],lesson_title="Common Data Foundations V3",
+                            activity_key=akey,activity_title=unit["title"],lesson_title="Common Data Foundations",
                             python_exercise=exercise)
                     record.answer,record.evidence_url,record.practice_report=answer,evidence,report
                     if action=="submit":

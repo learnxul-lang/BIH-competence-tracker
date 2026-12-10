@@ -21,7 +21,7 @@ PASS_MARK = 65
 def is_data_specialist(item):
     return item["path"].startswith("DATA SCIENCE/") and item["path"] not in ORIENTATION
 
-def foundation_status(user, study_path):
+def legacy_foundation_status(user, study_path):
     if study_path not in DATA_PATHS:
         return None
     revision, items = load_catalog()
@@ -41,6 +41,29 @@ def foundation_status(user, study_path):
     return {"key":foundation["key"], "published":published, "passed":passed,
             "labs_done":len(labs), "labs_total":len(LAB_TITLES), "mark":mark,
             "capstone_submitted":capstone is not None, "pass_mark":PASS_MARK}
+
+def archived_foundation(item):
+    return item["path"] in {"DATA SCIENCE/Python For Data.md", FOUNDATION_PATH}
+
+def foundation_status(user, study_path):
+    if study_path not in DATA_PATHS:
+        return None
+    from .foundation_v3 import snapshot, LESSON_KEY
+    rows = snapshot(user)
+    labs = [r for r in rows if r["kind"] == "lab"]
+    phases = [r for r in rows if r["kind"] == "phase"]
+    capstone = rows[-1]
+    mastered = sum(r["mastered"] for r in labs)
+    done = sum(r["complete"] for r in labs)
+    passed_phases = sum(r["complete"] for r in phases)
+    legacy = legacy_foundation_status(user, study_path)
+    passed = (mastered == len(labs) and done == len(labs) and
+              passed_phases == len(phases) and capstone["complete"])
+    return {"key": LESSON_KEY, "published": True, "passed": bool(passed or legacy["passed"]),
+            "previous_credit": legacy["passed"], "labs_done": done, "labs_total": len(labs),
+            "mastered": mastered, "phases_passed": passed_phases, "phases_total": len(phases),
+            "mark": capstone["mark"], "capstone_submitted": bool(capstone["record"] and capstone["record"].status == "submitted"),
+            "pass_mark": PASS_MARK}
 
 def locked(item, status):
     return bool(status is not None and not status["passed"] and is_data_specialist(item))

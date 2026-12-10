@@ -791,17 +791,17 @@ class BilmTests(TestCase):
 
     @patch("learning.centre.lesson_markdown",return_value="# Foundation\n\n```bilm\nweighted-score\n```\n\n- [ ] Learn\n")
     def test_published_v2_reader_serves_local_assets_and_exact_source(self, source):
-        user=User.objects.create_user(username="bilm-learner")
+        user=User.objects.create_superuser(username="bilm-learner")
         User_Registration_Table.objects.create(user=user,active_status="approved",study_path="DS")
         self.client.force_login(user)
         revision,items=load_catalog()
         new=next(i for i in items if i["path"]=="DATA SCIENCE/Python For Data V2.md")
         LessonReview.objects.create(lesson_key=new["key"],revision=revision,status="published",quality_checked=True)
-        response=self.client.get(reverse("learning:lesson",args=[new["key"]]))
+        response=self.client.get(reverse("learning:review_lesson",args=[new["key"]]))
         self.assertContains(response,'data-bilm="weighted-score"')
         self.assertContains(response,"learning/bilm.js")
         self.assertContains(response,"learning/bilm.css")
-        self.assertNotContains(response,"a38e075d8778")
+        self.assertContains(response,"a38e075d8778")
         source.assert_called_once_with(new["source_revision"],new["source_path"],new["sha"],new["size"])
         self.assertIn("script-src 'self'",response["Content-Security-Policy"])
 
@@ -855,7 +855,7 @@ class MandatoryDataFoundationTests(TestCase):
         for item in (self.foundation,self.specialist):
             LessonReview.objects.create(lesson_key=item["key"],revision=self.revision,status="published",quality_checked=True,allow_video=True)
         self.url=reverse("learning:lesson",args=[self.specialist["key"]])
-        self.foundation_url=reverse("learning:lesson",args=[self.foundation["key"]])
+        self.foundation_url=reverse("learning:foundation_v3_home")
 
     def submit(self, title, index, *, lesson=None, status="submitted", user=None):
         from learning.models import LessonSubmission
@@ -875,7 +875,7 @@ class MandatoryDataFoundationTests(TestCase):
     def test_specialist_read_and_write_locked_but_foundation_open(self, source):
         from learning.prerequisites import foundation_status
         self.assertContains(self.client.get(self.url),"Locked",status_code=403)
-        self.assertEqual(self.client.get(self.foundation_url).status_code,200)
+        self.assertRedirects(self.client.get(self.foundation_url),reverse("learning:foundation_v3",args=["lab-01"])+"?stage=learn")
         key=self.specialist["key"]
         self.assertEqual(self.client.post(reverse("learning:save_lesson",args=[key]),{"revision":self.revision}).status_code,403)
         self.assertEqual(self.client.post(reverse("learning:save_checklist",args=[key]),{"revision":self.revision}).status_code,403)
@@ -918,7 +918,7 @@ class MandatoryDataFoundationTests(TestCase):
         self.assertEqual(response.status_code,200)
         self.client.force_login(self.user)
         LessonReview.objects.filter(lesson_key=self.foundation["key"],revision=self.revision).delete()
-        self.assertContains(self.client.get(self.url),"Awaiting publication",status_code=403)
+        self.assertContains(self.client.get(self.url),"Common Data Foundations",status_code=403)
         self.assertFalse(LessonReview.objects.filter(lesson_key=self.foundation["key"],revision=self.revision).exists())
 
     def test_engineering_and_nondata_scopes(self):
@@ -1077,15 +1077,55 @@ class FoundationV3Tests(TestCase):
         self.assertNotContains(self.client.get(self.url),"Saved")
         self.assertEqual(self.client.get(self.url,{"stage":"lab"}).status_code,302)
         self.client.force_login(self.admin)
-        self.assertContains(self.client.get(reverse("learning:foundation_v3_bank")),"V3 question bank")
+        self.assertContains(self.client.get(reverse("learning:foundation_v3_bank")),"Foundation question bank")
         self.client.force_login(self.user)
         self.profile.study_path="FRT_DEV"
         self.profile.save(update_fields=["study_path"])
         self.assertEqual(self.client.get(self.url).status_code,403)
 
-    def test_pilot_does_not_overwrite_v2_qualification(self):
+    def test_current_foundation_is_mandatory(self):
         from learning.prerequisites import foundation_status
         from learning.foundation_v3 import REVISION
         status=foundation_status(self.user,"DS")
-        self.assertEqual(status["labs_total"],9)
+        self.assertEqual(status["labs_total"],34)
         self.assertFalse(status["passed"])
+
+
+class FinalFoundationReleaseTests(TestCase):
+    def setUp(self):
+        self.user=User.objects.create_user(username="final-foundation")
+        User_Registration_Table.objects.create(user=self.user,active_status="approved",study_path="DS")
+        self.client.force_login(self.user)
+        self.revision, self.items=load_catalog()
+    def test_single_course_and_legacy_read_redirect_and_write_denial(self):
+        from learning.prerequisites import archived_foundation
+        response=self.client.get(reverse("learning:content_list"))
+        self.assertContains(response,"Common Data Foundations")
+        self.assertNotContains(response,"Python For Data V2")
+        self.assertNotContains(response,"Explore V3")
+        self.assertNotContains(response,"Python For Data</h3>")
+        for item in self.items:
+            if archived_foundation(item):
+                self.assertRedirects(self.client.get(reverse("learning:lesson",args=[item["key"]])),reverse("learning:foundation_v3_home"),fetch_redirect_response=False)
+                self.assertEqual(self.client.post(reverse("learning:save_submission",args=[item["key"],"test"]),{"revision":self.revision}).status_code,403)
+        response=self.client.get(reverse("learning:foundation_v3",args=["lab-01"]))
+        self.assertContains(response,"Common Data Foundations")
+        self.assertNotContains(response,"Pilot")
+        self.assertNotContains(response,"V2")
+        self.assertNotContains(response,"V3")
+    def test_new_course_requires_all_practice_labs_phases_and_capstone(self):
+        from learning.foundation_v3 import units, VERSION, REVISION, LESSON_KEY, activity_key
+        from learning.models import FoundationPracticeAttempt, LessonSubmission, SubmissionGrade
+        from learning.prerequisites import foundation_status
+        grader=User.objects.create_superuser(username="final-grader")
+        for unit in units():
+            if unit["kind"]=="lab":
+                FoundationPracticeAttempt.objects.create(user=self.user,version=VERSION,unit=unit["key"],answers={},correct=5,total=5)
+            record=LessonSubmission.objects.create(user=self.user,lesson_key=LESSON_KEY,revision=REVISION,
+                activity_key=activity_key(unit["key"],1),activity_title=unit["title"],lesson_title="Common Data Foundations",answer="Evidence",status="submitted")
+            if unit["kind"]!="lab":
+                SubmissionGrade.objects.create(submission=record,grader=grader,practical=50,defence=10,documentation=5,feedback="Pass")
+        self.assertTrue(foundation_status(self.user,"DS")["passed"])
+        self.assertTrue(foundation_status(self.user,"DE")["passed"])
+        FoundationPracticeAttempt.objects.filter(user=self.user,unit="lab-01").delete()
+        self.assertFalse(foundation_status(self.user,"DS")["passed"])
