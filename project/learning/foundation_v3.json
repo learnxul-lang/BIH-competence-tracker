@@ -1,0 +1,3488 @@
+{
+  "version": "v3-2026-12-11",
+  "phases": [
+    "Python programming",
+    "Numerical computing",
+    "Data manipulation",
+    "Data quality and integration",
+    "Visualization and analysis",
+    "Reliable data practices"
+  ],
+  "labs": [
+    {
+      "id": "01",
+      "phase": 1,
+      "title": "Variables and data types",
+      "concept": "Variables bind names to values. int, float, str and bool represent distinct types; convert explicitly.",
+      "example": "age = int('21')\nprint(age + 1)",
+      "task": "Return a dictionary with integer count, float rate and string name from three input strings.",
+      "starter": "def convert(count, rate, name):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "convert",
+          "args": [
+            "3",
+            "2.5",
+            "Ada"
+          ],
+          "expected": {
+            "count": 3,
+            "rate": 2.5,
+            "name": "Ada"
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "convert",
+          "args": [
+            "0",
+            "0",
+            "Sam"
+          ],
+          "expected": {
+            "count": 0,
+            "rate": 0,
+            "name": "Sam"
+          }
+        },
+        {
+          "name": "Additional case",
+          "function": "convert",
+          "args": [
+            "-2",
+            "1.25",
+            "N"
+          ],
+          "expected": {
+            "count": -2,
+            "rate": 1.25,
+            "name": "N"
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which converts '12' to an integer?",
+          "answer": "int('12')",
+          "choices": [
+            "int('12')",
+            "str('12')",
+            "bool('12')"
+          ],
+          "hint": "Variables bind names to values. int, float, str and bool represent distinct types; convert explicitly."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What is type(3.5).__name__?",
+          "answer": "float",
+          "choices": [
+            "float",
+            "int",
+            "str"
+          ],
+          "hint": "Variables bind names to values. int, float, str and bool represent distinct types; convert explicitly."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of convert(\"3\", \"2.5\", \"Ada\") using the lab contract: Return a dictionary with integer count, float rate and string name from three input strings.",
+          "answer": {
+            "count": 3,
+            "rate": 2.5,
+            "name": "Ada"
+          },
+          "hint": "Trace the stated input and expected transformation. Variables bind names to values. int, float, str and bool represent distinct types; convert explicitly."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of convert(\"0\", \"0\", \"Sam\") using the lab contract: Return a dictionary with integer count, float rate and string name from three input strings.",
+          "answer": {
+            "count": 0,
+            "rate": 0,
+            "name": "Sam"
+          },
+          "hint": "Trace the stated input and expected transformation. Variables bind names to values. int, float, str and bool represent distinct types; convert explicitly."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of convert(\"-2\", \"1.25\", \"N\") using the lab contract: Return a dictionary with integer count, float rate and string name from three input strings.",
+          "answer": {
+            "count": -2,
+            "rate": 1.25,
+            "name": "N"
+          },
+          "hint": "Trace the stated input and expected transformation. Variables bind names to values. int, float, str and bool represent distinct types; convert explicitly."
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "phase": 1,
+      "title": "Operators and calculations",
+      "concept": "Use arithmetic and parentheses to make order of operations explicit. Division returns a float.",
+      "example": "print((10 + 6) / 2)",
+      "task": "Return total price after percentage discount, rounded to two decimals.",
+      "starter": "def discount(price, percent):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "discount",
+          "args": [
+            100,
+            20
+          ],
+          "expected": 80
+        },
+        {
+          "name": "Edge case",
+          "function": "discount",
+          "args": [
+            50,
+            0
+          ],
+          "expected": 50
+        },
+        {
+          "name": "Additional case",
+          "function": "discount",
+          "args": [
+            80,
+            12.5
+          ],
+          "expected": 70
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which operator gives a remainder?",
+          "answer": "%",
+          "choices": [
+            "%",
+            "//",
+            "**"
+          ],
+          "hint": "Use arithmetic and parentheses to make order of operations explicit. Division returns a float."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which expression evaluates to 14?",
+          "answer": "2 + 3 * 4",
+          "choices": [
+            "2 + 3 * 4",
+            "(2 + 3) * 4",
+            "2 * 3 + 4"
+          ],
+          "hint": "Use arithmetic and parentheses to make order of operations explicit. Division returns a float."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of discount(100, 20) using the lab contract: Return total price after percentage discount, rounded to two decimals.",
+          "answer": 80,
+          "hint": "Trace the stated input and expected transformation. Use arithmetic and parentheses to make order of operations explicit. Division returns a float."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of discount(50, 0) using the lab contract: Return total price after percentage discount, rounded to two decimals.",
+          "answer": 50,
+          "hint": "Trace the stated input and expected transformation. Use arithmetic and parentheses to make order of operations explicit. Division returns a float."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of discount(80, 12.5) using the lab contract: Return total price after percentage discount, rounded to two decimals.",
+          "answer": 70,
+          "hint": "Trace the stated input and expected transformation. Use arithmetic and parentheses to make order of operations explicit. Division returns a float."
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "phase": 1,
+      "title": "Conditional statements",
+      "concept": "if, elif and else select mutually exclusive branches. Test boundaries.",
+      "example": "score = 65\nif score >= 65:\n    print('pass')\nelse:\n    print('retry')",
+      "task": "Return 'pass' if mark is at least 65, otherwise 'retry'.",
+      "starter": "def classify(mark):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "classify",
+          "args": [
+            65
+          ],
+          "expected": "pass"
+        },
+        {
+          "name": "Edge case",
+          "function": "classify",
+          "args": [
+            64
+          ],
+          "expected": "retry"
+        },
+        {
+          "name": "Additional case",
+          "function": "classify",
+          "args": [
+            100
+          ],
+          "expected": "pass"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which comparison includes 65?",
+          "answer": "mark >= 65",
+          "choices": [
+            "mark >= 65",
+            "mark > 65",
+            "mark == 64"
+          ],
+          "hint": "if, elif and else select mutually exclusive branches. Test boundaries."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which keyword handles remaining cases?",
+          "answer": "else",
+          "choices": [
+            "else",
+            "for",
+            "return"
+          ],
+          "hint": "if, elif and else select mutually exclusive branches. Test boundaries."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of classify(65) using the lab contract: Return 'pass' if mark is at least 65, otherwise 'retry'.",
+          "answer": "pass",
+          "hint": "Trace the stated input and expected transformation. if, elif and else select mutually exclusive branches. Test boundaries."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of classify(64) using the lab contract: Return 'pass' if mark is at least 65, otherwise 'retry'.",
+          "answer": "retry",
+          "hint": "Trace the stated input and expected transformation. if, elif and else select mutually exclusive branches. Test boundaries."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of classify(100) using the lab contract: Return 'pass' if mark is at least 65, otherwise 'retry'.",
+          "answer": "pass",
+          "hint": "Trace the stated input and expected transformation. if, elif and else select mutually exclusive branches. Test boundaries."
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "phase": 1,
+      "title": "Loops and iterations",
+      "concept": "A for loop visits each element. An accumulator records a running result.",
+      "example": "total = 0\nfor n in [2, 4, 6]:\n    total += n\nprint(total)",
+      "task": "Calculate the total without sum(). Use a loop and return the accumulator.",
+      "starter": "def calculate_total(numbers):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "calculate_total",
+          "args": [
+            [
+              12,
+              18,
+              7,
+              23,
+              15
+            ]
+          ],
+          "expected": 75
+        },
+        {
+          "name": "Edge case",
+          "function": "calculate_total",
+          "args": [
+            []
+          ],
+          "expected": 0
+        },
+        {
+          "name": "Additional case",
+          "function": "calculate_total",
+          "args": [
+            [
+              -5,
+              10
+            ]
+          ],
+          "expected": 5
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Where should total = 0 go?",
+          "answer": "Before the loop",
+          "choices": [
+            "Before the loop",
+            "Inside each iteration",
+            "After return"
+          ],
+          "hint": "A for loop visits each element. An accumulator records a running result."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What does range(3) produce?",
+          "answer": "0, 1, 2",
+          "choices": [
+            "0, 1, 2",
+            "1, 2, 3",
+            "0, 1, 2, 3"
+          ],
+          "hint": "A for loop visits each element. An accumulator records a running result."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of calculate_total([12,18,7,23,15]) using the lab contract: Calculate the total without sum(). Use a loop and return the accumulator.",
+          "answer": 75,
+          "hint": "Trace the stated input and expected transformation. A for loop visits each element. An accumulator records a running result."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of calculate_total([]) using the lab contract: Calculate the total without sum(). Use a loop and return the accumulator.",
+          "answer": 0,
+          "hint": "Trace the stated input and expected transformation. A for loop visits each element. An accumulator records a running result."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of calculate_total([-5,10]) using the lab contract: Calculate the total without sum(). Use a loop and return the accumulator.",
+          "answer": 5,
+          "hint": "Trace the stated input and expected transformation. A for loop visits each element. An accumulator records a running result."
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "phase": 1,
+      "title": "Lists, tuples and sets",
+      "concept": "Lists preserve order, tuples are immutable, sets eliminate duplicates.",
+      "example": "print(sorted(set([3, 1, 3])))",
+      "task": "Return a sorted list of unique integer identifiers.",
+      "starter": "def unique_ids(ids):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "unique_ids",
+          "args": [
+            [
+              3,
+              1,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            3
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "unique_ids",
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "name": "Additional case",
+          "function": "unique_ids",
+          "args": [
+            [
+              2,
+              2,
+              2
+            ]
+          ],
+          "expected": [
+            2
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which collection is immutable?",
+          "answer": "tuple",
+          "choices": [
+            "tuple",
+            "list",
+            "set"
+          ],
+          "hint": "Lists preserve order, tuples are immutable, sets eliminate duplicates."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which operation removes duplicates?",
+          "answer": "set(values)",
+          "choices": [
+            "set(values)",
+            "list(values)",
+            "values + values"
+          ],
+          "hint": "Lists preserve order, tuples are immutable, sets eliminate duplicates."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of unique_ids([3,1,3]) using the lab contract: Return a sorted list of unique integer identifiers.",
+          "answer": [
+            1,
+            3
+          ],
+          "hint": "Trace the stated input and expected transformation. Lists preserve order, tuples are immutable, sets eliminate duplicates."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of unique_ids([]) using the lab contract: Return a sorted list of unique integer identifiers.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Lists preserve order, tuples are immutable, sets eliminate duplicates."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of unique_ids([2,2,2]) using the lab contract: Return a sorted list of unique integer identifiers.",
+          "answer": [
+            2
+          ],
+          "hint": "Trace the stated input and expected transformation. Lists preserve order, tuples are immutable, sets eliminate duplicates."
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "phase": 1,
+      "title": "Dictionaries and nested data",
+      "concept": "Dictionaries associate keys with values. get provides a default for absent keys.",
+      "example": "counts = {}\nfor team in ['Cloud', 'Cloud', 'Data']:\n    counts[team] = counts.get(team, 0) + 1\nprint(counts)",
+      "task": "Return counts by team from records containing a team field.",
+      "starter": "def count_teams(records):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "count_teams",
+          "args": [
+            [
+              {
+                "team": "Cloud"
+              },
+              {
+                "team": "Data"
+              },
+              {
+                "team": "Cloud"
+              }
+            ]
+          ],
+          "expected": {
+            "Cloud": 2,
+            "Data": 1
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "count_teams",
+          "args": [
+            []
+          ],
+          "expected": {}
+        },
+        {
+          "name": "Additional case",
+          "function": "count_teams",
+          "args": [
+            [
+              {
+                "team": "Data"
+              }
+            ]
+          ],
+          "expected": {
+            "Data": 1
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "How do you safely read a missing key with default zero?",
+          "answer": "d.get(key, 0)",
+          "choices": [
+            "d.get(key, 0)",
+            "d[key]",
+            "d.append(key)"
+          ],
+          "hint": "Dictionaries associate keys with values. get provides a default for absent keys."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What must dictionary keys be?",
+          "answer": "Hashable",
+          "choices": [
+            "Hashable",
+            "Always integers",
+            "Always lists"
+          ],
+          "hint": "Dictionaries associate keys with values. get provides a default for absent keys."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of count_teams([{\"team\":\"Cloud\"},{\"team\":\"Data\"},{\"team\":\"Cloud\"}]) using the lab contract: Return counts by team from records containing a team field.",
+          "answer": {
+            "Cloud": 2,
+            "Data": 1
+          },
+          "hint": "Trace the stated input and expected transformation. Dictionaries associate keys with values. get provides a default for absent keys."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of count_teams([]) using the lab contract: Return counts by team from records containing a team field.",
+          "answer": {},
+          "hint": "Trace the stated input and expected transformation. Dictionaries associate keys with values. get provides a default for absent keys."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of count_teams([{\"team\":\"Data\"}]) using the lab contract: Return counts by team from records containing a team field.",
+          "answer": {
+            "Data": 1
+          },
+          "hint": "Trace the stated input and expected transformation. Dictionaries associate keys with values. get provides a default for absent keys."
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "phase": 1,
+      "title": "Functions and exception handling",
+      "concept": "Functions return results for reuse. Validate inputs and handle predictable conversion errors.",
+      "example": "def parse(text):\n    try:\n        return int(text)\n    except ValueError:\n        return None\nprint(parse('x'))",
+      "task": "Convert a string to int; return None for an invalid integer string.",
+      "starter": "def parse_count(text):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "parse_count",
+          "args": [
+            "42"
+          ],
+          "expected": 42
+        },
+        {
+          "name": "Edge case",
+          "function": "parse_count",
+          "args": [
+            "invalid"
+          ],
+          "expected": null
+        },
+        {
+          "name": "Additional case",
+          "function": "parse_count",
+          "args": [
+            "-3"
+          ],
+          "expected": -3
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which exception occurs for int('x')?",
+          "answer": "ValueError",
+          "choices": [
+            "ValueError",
+            "IndexError",
+            "KeyError"
+          ],
+          "hint": "Functions return results for reuse. Validate inputs and handle predictable conversion errors."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which keyword sends a result to the caller?",
+          "answer": "return",
+          "choices": [
+            "return",
+            "print",
+            "except"
+          ],
+          "hint": "Functions return results for reuse. Validate inputs and handle predictable conversion errors."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of parse_count(\"42\") using the lab contract: Convert a string to int; return None for an invalid integer string.",
+          "answer": 42,
+          "hint": "Trace the stated input and expected transformation. Functions return results for reuse. Validate inputs and handle predictable conversion errors."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of parse_count(\"invalid\") using the lab contract: Convert a string to int; return None for an invalid integer string.",
+          "answer": null,
+          "hint": "Trace the stated input and expected transformation. Functions return results for reuse. Validate inputs and handle predictable conversion errors."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of parse_count(\"-3\") using the lab contract: Convert a string to int; return None for an invalid integer string.",
+          "answer": -3,
+          "hint": "Trace the stated input and expected transformation. Functions return results for reuse. Validate inputs and handle predictable conversion errors."
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "phase": 1,
+      "title": "Integrated programming challenge",
+      "concept": "Combine iteration, dictionaries, functions and conditional logic. Keep responsibilities separate.",
+      "example": "marks = [60, 70, 80]\nprint(len([m for m in marks if m >= 65]))",
+      "task": "Return count, mean rounded to two decimals (None if empty), and passes at 65 or above.",
+      "starter": "def summarize(marks):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "summarize",
+          "args": [
+            [
+              60,
+              70,
+              80
+            ]
+          ],
+          "expected": {
+            "count": 3,
+            "mean": 70,
+            "passes": 2
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "summarize",
+          "args": [
+            []
+          ],
+          "expected": {
+            "count": 0,
+            "mean": null,
+            "passes": 0
+          }
+        },
+        {
+          "name": "Additional case",
+          "function": "summarize",
+          "args": [
+            [
+              65
+            ]
+          ],
+          "expected": {
+            "count": 1,
+            "mean": 65,
+            "passes": 1
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "What must be checked before dividing by len(marks)?",
+          "answer": "Whether the list is empty",
+          "choices": [
+            "Whether the list is empty",
+            "Whether the list is sorted",
+            "Whether it contains strings"
+          ],
+          "hint": "Combine iteration, dictionaries, functions and conditional logic. Keep responsibilities separate."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which test checks a threshold boundary?",
+          "answer": "65",
+          "choices": [
+            "65",
+            "99",
+            "10"
+          ],
+          "hint": "Combine iteration, dictionaries, functions and conditional logic. Keep responsibilities separate."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of summarize([60,70,80]) using the lab contract: Return count, mean rounded to two decimals (None if empty), and passes at 65 or above.",
+          "answer": {
+            "count": 3,
+            "mean": 70,
+            "passes": 2
+          },
+          "hint": "Trace the stated input and expected transformation. Combine iteration, dictionaries, functions and conditional logic. Keep responsibilities separate."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of summarize([]) using the lab contract: Return count, mean rounded to two decimals (None if empty), and passes at 65 or above.",
+          "answer": {
+            "count": 0,
+            "mean": null,
+            "passes": 0
+          },
+          "hint": "Trace the stated input and expected transformation. Combine iteration, dictionaries, functions and conditional logic. Keep responsibilities separate."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of summarize([65]) using the lab contract: Return count, mean rounded to two decimals (None if empty), and passes at 65 or above.",
+          "answer": {
+            "count": 1,
+            "mean": 65,
+            "passes": 1
+          },
+          "hint": "Trace the stated input and expected transformation. Combine iteration, dictionaries, functions and conditional logic. Keep responsibilities separate."
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "phase": 2,
+      "title": "Creating NumPy arrays",
+      "concept": "An ndarray stores values with a shape and dtype. np.array converts nested lists.",
+      "example": "import numpy as np\nprint(np.array([[1,2],[3,4]]).shape)",
+      "task": "Use NumPy to return the shape of a rectangular two-dimensional list as a list.",
+      "starter": "def array_shape(rows):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "array_shape",
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "array_shape",
+          "args": [
+            [
+              [
+                1,
+                2,
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            3
+          ]
+        },
+        {
+          "name": "Additional case",
+          "function": "array_shape",
+          "args": [
+            [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            3,
+            1
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which attribute gives dimensions?",
+          "answer": "shape",
+          "choices": [
+            "shape",
+            "size()",
+            "columns"
+          ],
+          "hint": "An ndarray stores values with a shape and dtype. np.array converts nested lists."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What is the shape of [[1,2,3]]?",
+          "answer": "(1, 3)",
+          "choices": [
+            "(1, 3)",
+            "(3, 1)",
+            "(3,)"
+          ],
+          "hint": "An ndarray stores values with a shape and dtype. np.array converts nested lists."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of array_shape([[1,2],[3,4]]) using the lab contract: Use NumPy to return the shape of a rectangular two-dimensional list as a list.",
+          "answer": [
+            2,
+            2
+          ],
+          "hint": "Trace the stated input and expected transformation. An ndarray stores values with a shape and dtype. np.array converts nested lists."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of array_shape([[1,2,3]]) using the lab contract: Use NumPy to return the shape of a rectangular two-dimensional list as a list.",
+          "answer": [
+            1,
+            3
+          ],
+          "hint": "Trace the stated input and expected transformation. An ndarray stores values with a shape and dtype. np.array converts nested lists."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of array_shape([[1],[2],[3]]) using the lab contract: Use NumPy to return the shape of a rectangular two-dimensional list as a list.",
+          "answer": [
+            3,
+            1
+          ],
+          "hint": "Trace the stated input and expected transformation. An ndarray stores values with a shape and dtype. np.array converts nested lists."
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "phase": 2,
+      "title": "Indexing, slicing and filtering",
+      "concept": "Boolean masks select elements satisfying a condition. Slices exclude the stop index.",
+      "example": "import numpy as np\na = np.array([2,7,4,9])\nprint(a[a > 5])",
+      "task": "Return values strictly greater than threshold using a NumPy boolean mask, as a plain list.",
+      "starter": "def above(values, threshold):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "above",
+          "args": [
+            [
+              2,
+              7,
+              4,
+              9
+            ],
+            5
+          ],
+          "expected": [
+            7,
+            9
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "above",
+          "args": [
+            [
+              5,
+              6
+            ],
+            5
+          ],
+          "expected": [
+            6
+          ]
+        },
+        {
+          "name": "Additional case",
+          "function": "above",
+          "args": [
+            [],
+            0
+          ],
+          "expected": []
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which selects the first two elements?",
+          "answer": "a[:2]",
+          "choices": [
+            "a[:2]",
+            "a[2:]",
+            "a[2]"
+          ],
+          "hint": "Boolean masks select elements satisfying a condition. Slices exclude the stop index."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which mask selects values greater than 5?",
+          "answer": "a > 5",
+          "choices": [
+            "a > 5",
+            "a = 5",
+            "a < 5"
+          ],
+          "hint": "Boolean masks select elements satisfying a condition. Slices exclude the stop index."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of above([2,7,4,9], 5) using the lab contract: Return values strictly greater than threshold using a NumPy boolean mask, as a plain list.",
+          "answer": [
+            7,
+            9
+          ],
+          "hint": "Trace the stated input and expected transformation. Boolean masks select elements satisfying a condition. Slices exclude the stop index."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of above([5,6], 5) using the lab contract: Return values strictly greater than threshold using a NumPy boolean mask, as a plain list.",
+          "answer": [
+            6
+          ],
+          "hint": "Trace the stated input and expected transformation. Boolean masks select elements satisfying a condition. Slices exclude the stop index."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of above([], 0) using the lab contract: Return values strictly greater than threshold using a NumPy boolean mask, as a plain list.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Boolean masks select elements satisfying a condition. Slices exclude the stop index."
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "phase": 2,
+      "title": "Array operations and broadcasting",
+      "concept": "Broadcasting applies compatible shapes without explicit loops; scalar operations apply elementwise.",
+      "example": "import numpy as np\nprint(np.array([1,2,3]) * 2)",
+      "task": "Multiply every value by a scalar using NumPy and return a list.",
+      "starter": "def scale(values, factor):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "scale",
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            2
+          ],
+          "expected": [
+            2,
+            4,
+            6
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "scale",
+          "args": [
+            [
+              -2,
+              3
+            ],
+            -1
+          ],
+          "expected": [
+            2,
+            -3
+          ]
+        },
+        {
+          "name": "Additional case",
+          "function": "scale",
+          "args": [
+            [],
+            3
+          ],
+          "expected": []
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "What happens when a NumPy array is multiplied by 2?",
+          "answer": "Each element doubles",
+          "choices": [
+            "Each element doubles",
+            "The array repeats",
+            "Only the first value doubles"
+          ],
+          "hint": "Broadcasting applies compatible shapes without explicit loops; scalar operations apply elementwise."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which operation adds 3 to every element?",
+          "answer": "a + 3",
+          "choices": [
+            "a + 3",
+            "a.append(3)",
+            "a[3]"
+          ],
+          "hint": "Broadcasting applies compatible shapes without explicit loops; scalar operations apply elementwise."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of scale([1,2,3], 2) using the lab contract: Multiply every value by a scalar using NumPy and return a list.",
+          "answer": [
+            2,
+            4,
+            6
+          ],
+          "hint": "Trace the stated input and expected transformation. Broadcasting applies compatible shapes without explicit loops; scalar operations apply elementwise."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of scale([-2,3], -1) using the lab contract: Multiply every value by a scalar using NumPy and return a list.",
+          "answer": [
+            2,
+            -3
+          ],
+          "hint": "Trace the stated input and expected transformation. Broadcasting applies compatible shapes without explicit loops; scalar operations apply elementwise."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of scale([], 3) using the lab contract: Multiply every value by a scalar using NumPy and return a list.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Broadcasting applies compatible shapes without explicit loops; scalar operations apply elementwise."
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "phase": 2,
+      "title": "Numerical statistics",
+      "concept": "Mean describes central tendency; population standard deviation uses ddof=0. Round only final results.",
+      "example": "import numpy as np\nprint(np.mean([2,4,6]))",
+      "task": "Return mean and population standard deviation rounded to two decimals; empty returns both None.",
+      "starter": "def stats(values):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "stats",
+          "args": [
+            [
+              2,
+              4,
+              6
+            ]
+          ],
+          "expected": {
+            "mean": 4,
+            "std": 1.63
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "stats",
+          "args": [
+            [
+              5,
+              5
+            ]
+          ],
+          "expected": {
+            "mean": 5,
+            "std": 0
+          }
+        },
+        {
+          "name": "Additional case",
+          "function": "stats",
+          "args": [
+            []
+          ],
+          "expected": {
+            "mean": null,
+            "std": null
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which ddof gives population standard deviation?",
+          "answer": "0",
+          "choices": [
+            "0",
+            "1",
+            "2"
+          ],
+          "hint": "Mean describes central tendency; population standard deviation uses ddof=0. Round only final results."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What is the mean of 2,4,6?",
+          "answer": "4",
+          "choices": [
+            "4",
+            "6",
+            "12"
+          ],
+          "hint": "Mean describes central tendency; population standard deviation uses ddof=0. Round only final results."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of stats([2,4,6]) using the lab contract: Return mean and population standard deviation rounded to two decimals; empty returns both None.",
+          "answer": {
+            "mean": 4,
+            "std": 1.63
+          },
+          "hint": "Trace the stated input and expected transformation. Mean describes central tendency; population standard deviation uses ddof=0. Round only final results."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of stats([5,5]) using the lab contract: Return mean and population standard deviation rounded to two decimals; empty returns both None.",
+          "answer": {
+            "mean": 5,
+            "std": 0
+          },
+          "hint": "Trace the stated input and expected transformation. Mean describes central tendency; population standard deviation uses ddof=0. Round only final results."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of stats([]) using the lab contract: Return mean and population standard deviation rounded to two decimals; empty returns both None.",
+          "answer": {
+            "mean": null,
+            "std": null
+          },
+          "hint": "Trace the stated input and expected transformation. Mean describes central tendency; population standard deviation uses ddof=0. Round only final results."
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "phase": 2,
+      "title": "Project performance analysis",
+      "concept": "For a 2D score matrix, axis=1 aggregates each row. Convert results to Python lists.",
+      "example": "import numpy as np\nprint(np.array([[10,20],[30,40]]).mean(axis=1))",
+      "task": "Return row means rounded to two decimals, using NumPy.",
+      "starter": "def project_means(rows):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "project_means",
+          "args": [
+            [
+              [
+                10,
+                20
+              ],
+              [
+                30,
+                40
+              ]
+            ]
+          ],
+          "expected": [
+            15,
+            35
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "project_means",
+          "args": [
+            [
+              [
+                0,
+                100
+              ]
+            ]
+          ],
+          "expected": [
+            50
+          ]
+        },
+        {
+          "name": "Additional case",
+          "function": "project_means",
+          "args": [
+            [
+              [
+                1,
+                2,
+                2
+              ],
+              [
+                3,
+                3,
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            1.67,
+            3
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which axis produces row means?",
+          "answer": "1",
+          "choices": [
+            "1",
+            "0",
+            "None"
+          ],
+          "hint": "For a 2D score matrix, axis=1 aggregates each row. Convert results to Python lists."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which method returns a plain list?",
+          "answer": "tolist()",
+          "choices": [
+            "tolist()",
+            "shape",
+            "dtype"
+          ],
+          "hint": "For a 2D score matrix, axis=1 aggregates each row. Convert results to Python lists."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of project_means([[10,20],[30,40]]) using the lab contract: Return row means rounded to two decimals, using NumPy.",
+          "answer": [
+            15,
+            35
+          ],
+          "hint": "Trace the stated input and expected transformation. For a 2D score matrix, axis=1 aggregates each row. Convert results to Python lists."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of project_means([[0,100]]) using the lab contract: Return row means rounded to two decimals, using NumPy.",
+          "answer": [
+            50
+          ],
+          "hint": "Trace the stated input and expected transformation. For a 2D score matrix, axis=1 aggregates each row. Convert results to Python lists."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of project_means([[1,2,2],[3,3,3]]) using the lab contract: Return row means rounded to two decimals, using NumPy.",
+          "answer": [
+            1.67,
+            3
+          ],
+          "hint": "Trace the stated input and expected transformation. For a 2D score matrix, axis=1 aggregates each row. Convert results to Python lists."
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "phase": 3,
+      "title": "Series and DataFrames",
+      "concept": "Series represent one labelled column; DataFrames represent tables.",
+      "example": "import pandas as pd\ndf = pd.DataFrame({'name':['Ada','Sam'],'score':[82,65]})\nprint(df.shape)",
+      "task": "Create a DataFrame from records and return the requested column as a list; empty records return [].",
+      "starter": "def column_values(records, column):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "column_values",
+          "args": [
+            [
+              {
+                "name": "Ada"
+              },
+              {
+                "name": "Sam"
+              }
+            ],
+            "name"
+          ],
+          "expected": [
+            "Ada",
+            "Sam"
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "column_values",
+          "args": [
+            [
+              {
+                "score": 82
+              }
+            ],
+            "score"
+          ],
+          "expected": [
+            82
+          ]
+        },
+        {
+          "name": "Additional case",
+          "function": "column_values",
+          "args": [
+            [],
+            "name"
+          ],
+          "expected": []
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which object represents a table?",
+          "answer": "DataFrame",
+          "choices": [
+            "DataFrame",
+            "float",
+            "set"
+          ],
+          "hint": "Series represent one labelled column; DataFrames represent tables."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which selects a column named score?",
+          "answer": "df['score']",
+          "choices": [
+            "df['score']",
+            "df.score()",
+            "df[score]"
+          ],
+          "hint": "Series represent one labelled column; DataFrames represent tables."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of column_values([{\"name\":\"Ada\"},{\"name\":\"Sam\"}], \"name\") using the lab contract: Create a DataFrame from records and return the requested column as a list; empty records return [].",
+          "answer": [
+            "Ada",
+            "Sam"
+          ],
+          "hint": "Trace the stated input and expected transformation. Series represent one labelled column; DataFrames represent tables."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of column_values([{\"score\":82}], \"score\") using the lab contract: Create a DataFrame from records and return the requested column as a list; empty records return [].",
+          "answer": [
+            82
+          ],
+          "hint": "Trace the stated input and expected transformation. Series represent one labelled column; DataFrames represent tables."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of column_values([], \"name\") using the lab contract: Create a DataFrame from records and return the requested column as a list; empty records return [].",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Series represent one labelled column; DataFrames represent tables."
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "phase": 3,
+      "title": "Importing and exporting datasets",
+      "concept": "CSV is text with delimited fields; StringIO enables reproducible in-memory parsing.",
+      "example": "import pandas as pd\nfrom io import StringIO\nprint(pd.read_csv(StringIO('x\\n1\\n2')).shape)",
+      "task": "Read CSV text with pandas and return the row count.",
+      "starter": "def csv_rows(text):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "csv_rows",
+          "args": [
+            "x,y\n1,2\n3,4\n"
+          ],
+          "expected": 2
+        },
+        {
+          "name": "Edge case",
+          "function": "csv_rows",
+          "args": [
+            "x\n"
+          ],
+          "expected": 0
+        },
+        {
+          "name": "Additional case",
+          "function": "csv_rows",
+          "args": [
+            "x\n7\n"
+          ],
+          "expected": 1
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which function reads CSV?",
+          "answer": "pd.read_csv",
+          "choices": [
+            "pd.read_csv",
+            "pd.to_csv",
+            "pd.DataFrame.to_csv"
+          ],
+          "hint": "CSV is text with delimited fields; StringIO enables reproducible in-memory parsing."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What does StringIO provide?",
+          "answer": "An in-memory text stream",
+          "choices": [
+            "An in-memory text stream",
+            "A database",
+            "A plot"
+          ],
+          "hint": "CSV is text with delimited fields; StringIO enables reproducible in-memory parsing."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of csv_rows(\"x,y\\n1,2\\n3,4\\n\") using the lab contract: Read CSV text with pandas and return the row count.",
+          "answer": 2,
+          "hint": "Trace the stated input and expected transformation. CSV is text with delimited fields; StringIO enables reproducible in-memory parsing."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of csv_rows(\"x\\n\") using the lab contract: Read CSV text with pandas and return the row count.",
+          "answer": 0,
+          "hint": "Trace the stated input and expected transformation. CSV is text with delimited fields; StringIO enables reproducible in-memory parsing."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of csv_rows(\"x\\n7\\n\") using the lab contract: Read CSV text with pandas and return the row count.",
+          "answer": 1,
+          "hint": "Trace the stated input and expected transformation. CSV is text with delimited fields; StringIO enables reproducible in-memory parsing."
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "phase": 3,
+      "title": "Exploring and inspecting data",
+      "concept": "Inspect shape, missing values and duplicates before transformations.",
+      "example": "import pandas as pd\ndf = pd.DataFrame({'x':[1,None,1]})\nprint(df.isna().sum())",
+      "task": "Return rows and total missing cells from records using pandas; empty returns zeros.",
+      "starter": "def inspect(records):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "inspect",
+          "args": [
+            [
+              {
+                "x": 1
+              },
+              {
+                "x": null
+              },
+              {
+                "x": 2
+              }
+            ]
+          ],
+          "expected": {
+            "rows": 3,
+            "missing": 1
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "inspect",
+          "args": [
+            []
+          ],
+          "expected": {
+            "rows": 0,
+            "missing": 0
+          }
+        },
+        {
+          "name": "Additional case",
+          "function": "inspect",
+          "args": [
+            [
+              {
+                "x": null,
+                "y": null
+              }
+            ]
+          ],
+          "expected": {
+            "rows": 1,
+            "missing": 2
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which detects missing values?",
+          "answer": "df.isna()",
+          "choices": [
+            "df.isna()",
+            "df.sort_values()",
+            "df.head()"
+          ],
+          "hint": "Inspect shape, missing values and duplicates before transformations."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which gives row and column counts?",
+          "answer": "df.shape",
+          "choices": [
+            "df.shape",
+            "df.columns()",
+            "df.mean()"
+          ],
+          "hint": "Inspect shape, missing values and duplicates before transformations."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of inspect([{\"x\":1},{\"x\":null},{\"x\":2}]) using the lab contract: Return rows and total missing cells from records using pandas; empty returns zeros.",
+          "answer": {
+            "rows": 3,
+            "missing": 1
+          },
+          "hint": "Trace the stated input and expected transformation. Inspect shape, missing values and duplicates before transformations."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of inspect([]) using the lab contract: Return rows and total missing cells from records using pandas; empty returns zeros.",
+          "answer": {
+            "rows": 0,
+            "missing": 0
+          },
+          "hint": "Trace the stated input and expected transformation. Inspect shape, missing values and duplicates before transformations."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of inspect([{\"x\":null,\"y\":null}]) using the lab contract: Return rows and total missing cells from records using pandas; empty returns zeros.",
+          "answer": {
+            "rows": 1,
+            "missing": 2
+          },
+          "hint": "Trace the stated input and expected transformation. Inspect shape, missing values and duplicates before transformations."
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "phase": 3,
+      "title": "Selecting, filtering and sorting",
+      "concept": "Filter by a Boolean condition; sort explicitly before reporting ordered results.",
+      "example": "import pandas as pd\ndf = pd.DataFrame({'score':[80,60,90]})\nprint(df[df['score'] >= 65].sort_values('score'))",
+      "task": "Return qualifying scores at least minimum in ascending order using pandas.",
+      "starter": "def qualifying(scores, minimum):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "qualifying",
+          "args": [
+            [
+              80,
+              60,
+              90
+            ],
+            65
+          ],
+          "expected": [
+            80,
+            90
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "qualifying",
+          "args": [
+            [
+              65,
+              64
+            ],
+            65
+          ],
+          "expected": [
+            65
+          ]
+        },
+        {
+          "name": "Additional case",
+          "function": "qualifying",
+          "args": [
+            [],
+            0
+          ],
+          "expected": []
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which comparison includes the cutoff?",
+          "answer": " >=",
+          "choices": [
+            " >=",
+            ">",
+            "<"
+          ],
+          "hint": "Filter by a Boolean condition; sort explicitly before reporting ordered results."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which pandas method sorts rows by a column?",
+          "answer": "sort_values",
+          "choices": [
+            "sort_values",
+            "groupby",
+            "merge"
+          ],
+          "hint": "Filter by a Boolean condition; sort explicitly before reporting ordered results."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of qualifying([80,60,90], 65) using the lab contract: Return qualifying scores at least minimum in ascending order using pandas.",
+          "answer": [
+            80,
+            90
+          ],
+          "hint": "Trace the stated input and expected transformation. Filter by a Boolean condition; sort explicitly before reporting ordered results."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of qualifying([65,64], 65) using the lab contract: Return qualifying scores at least minimum in ascending order using pandas.",
+          "answer": [
+            65
+          ],
+          "hint": "Trace the stated input and expected transformation. Filter by a Boolean condition; sort explicitly before reporting ordered results."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of qualifying([], 0) using the lab contract: Return qualifying scores at least minimum in ascending order using pandas.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Filter by a Boolean condition; sort explicitly before reporting ordered results."
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "phase": 3,
+      "title": "Grouping and aggregation",
+      "concept": "groupby partitions records into groups; aggregation summarizes each group.",
+      "example": "import pandas as pd\ndf = pd.DataFrame({'team':['A','A','B'],'score':[10,20,30]})\nprint(df.groupby('team')['score'].mean())",
+      "task": "Return average score by team, rounded to two decimals; empty returns {}.",
+      "starter": "def team_means(records):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "team_means",
+          "args": [
+            [
+              {
+                "team": "A",
+                "score": 10
+              },
+              {
+                "team": "A",
+                "score": 20
+              },
+              {
+                "team": "B",
+                "score": 30
+              }
+            ]
+          ],
+          "expected": {
+            "A": 15,
+            "B": 30
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "team_means",
+          "args": [
+            []
+          ],
+          "expected": {}
+        },
+        {
+          "name": "Additional case",
+          "function": "team_means",
+          "args": [
+            [
+              {
+                "team": "A",
+                "score": 7
+              }
+            ]
+          ],
+          "expected": {
+            "A": 7
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which operation groups rows by a key?",
+          "answer": "groupby",
+          "choices": [
+            "groupby",
+            "dropna",
+            "concat"
+          ],
+          "hint": "groupby partitions records into groups; aggregation summarizes each group."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What is the average of 10 and 20?",
+          "answer": "15",
+          "choices": [
+            "15",
+            "30",
+            "10"
+          ],
+          "hint": "groupby partitions records into groups; aggregation summarizes each group."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of team_means([{\"team\":\"A\",\"score\":10},{\"team\":\"A\",\"score\":20},{\"team\":\"B\",\"score\":30}]) using the lab contract: Return average score by team, rounded to two decimals; empty returns {}.",
+          "answer": {
+            "A": 15,
+            "B": 30
+          },
+          "hint": "Trace the stated input and expected transformation. groupby partitions records into groups; aggregation summarizes each group."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of team_means([]) using the lab contract: Return average score by team, rounded to two decimals; empty returns {}.",
+          "answer": {},
+          "hint": "Trace the stated input and expected transformation. groupby partitions records into groups; aggregation summarizes each group."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of team_means([{\"team\":\"A\",\"score\":7}]) using the lab contract: Return average score by team, rounded to two decimals; empty returns {}.",
+          "answer": {
+            "A": 7
+          },
+          "hint": "Trace the stated input and expected transformation. groupby partitions records into groups; aggregation summarizes each group."
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "phase": 3,
+      "title": "Transforming columns",
+      "concept": "Create derived columns using vectorized arithmetic. Preserve original data when needed.",
+      "example": "import pandas as pd\ndf = pd.DataFrame({'price':[10,20]})\ndf['total'] = df['price'] * 2\nprint(df['total'])",
+      "task": "Return revenue per record from quantity times price, rounded to two decimals using pandas.",
+      "starter": "def revenue(records):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "revenue",
+          "args": [
+            [
+              {
+                "quantity": 2,
+                "price": 5
+              },
+              {
+                "quantity": 3,
+                "price": 4
+              }
+            ]
+          ],
+          "expected": [
+            10,
+            12
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "revenue",
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "name": "Additional case",
+          "function": "revenue",
+          "args": [
+            [
+              {
+                "quantity": 0,
+                "price": 99
+              }
+            ]
+          ],
+          "expected": [
+            0
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which creates a derived column?",
+          "answer": "df['total'] = df['qty'] * df['price']",
+          "choices": [
+            "df['total'] = df['qty'] * df['price']",
+            "df.drop('total')",
+            "df.head()"
+          ],
+          "hint": "Create derived columns using vectorized arithmetic. Preserve original data when needed."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Why retain raw columns?",
+          "answer": "Reproducibility and auditability",
+          "choices": [
+            "Reproducibility and auditability",
+            "To avoid all calculations",
+            "To remove data types"
+          ],
+          "hint": "Create derived columns using vectorized arithmetic. Preserve original data when needed."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of revenue([{\"quantity\":2,\"price\":5},{\"quantity\":3,\"price\":4}]) using the lab contract: Return revenue per record from quantity times price, rounded to two decimals using pandas.",
+          "answer": [
+            10,
+            12
+          ],
+          "hint": "Trace the stated input and expected transformation. Create derived columns using vectorized arithmetic. Preserve original data when needed."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of revenue([]) using the lab contract: Return revenue per record from quantity times price, rounded to two decimals using pandas.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Create derived columns using vectorized arithmetic. Preserve original data when needed."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of revenue([{\"quantity\":0,\"price\":99}]) using the lab contract: Return revenue per record from quantity times price, rounded to two decimals using pandas.",
+          "answer": [
+            0
+          ],
+          "hint": "Trace the stated input and expected transformation. Create derived columns using vectorized arithmetic. Preserve original data when needed."
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "phase": 4,
+      "title": "Detecting data-quality problems",
+      "concept": "Check validity against explicit rules, not merely whether a value exists.",
+      "example": "rates = [80, 105, -2, 0]\nprint([r for r in rates if not 0 <= r <= 100])",
+      "task": "Return invalid numeric attendance values outside 0–100 in original order.",
+      "starter": "def invalid_rates(values):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "invalid_rates",
+          "args": [
+            [
+              80,
+              105,
+              -2,
+              0
+            ]
+          ],
+          "expected": [
+            105,
+            -2
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "invalid_rates",
+          "args": [
+            [
+              0,
+              100
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "name": "Additional case",
+          "function": "invalid_rates",
+          "args": [
+            []
+          ],
+          "expected": []
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which attendance is invalid?",
+          "answer": "105",
+          "choices": [
+            "105",
+            "100",
+            "0"
+          ],
+          "hint": "Check validity against explicit rules, not merely whether a value exists."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Why record invalid values before correction?",
+          "answer": "Preserve evidence",
+          "choices": [
+            "Preserve evidence",
+            "Make missingness disappear",
+            "Increase sample size"
+          ],
+          "hint": "Check validity against explicit rules, not merely whether a value exists."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of invalid_rates([80,105,-2,0]) using the lab contract: Return invalid numeric attendance values outside 0–100 in original order.",
+          "answer": [
+            105,
+            -2
+          ],
+          "hint": "Trace the stated input and expected transformation. Check validity against explicit rules, not merely whether a value exists."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of invalid_rates([0,100]) using the lab contract: Return invalid numeric attendance values outside 0–100 in original order.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Check validity against explicit rules, not merely whether a value exists."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of invalid_rates([]) using the lab contract: Return invalid numeric attendance values outside 0–100 in original order.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Check validity against explicit rules, not merely whether a value exists."
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "phase": 4,
+      "title": "Handling missing values",
+      "concept": "Missing data are not automatically zero. Choose an explicit treatment based on context.",
+      "example": "import pandas as pd\ns = pd.Series([2,None,4])\nprint(s.dropna().mean())",
+      "task": "Return mean of non-None numeric values rounded to two decimals; None if no observations.",
+      "starter": "def valid_mean(values):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "valid_mean",
+          "args": [
+            [
+              2,
+              null,
+              4
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "name": "Edge case",
+          "function": "valid_mean",
+          "args": [
+            [
+              null
+            ]
+          ],
+          "expected": null
+        },
+        {
+          "name": "Additional case",
+          "function": "valid_mean",
+          "args": [
+            [
+              0,
+              2
+            ]
+          ],
+          "expected": 1
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Does missing always mean zero?",
+          "answer": "No",
+          "choices": [
+            "No",
+            "Yes",
+            "Only in pandas"
+          ],
+          "hint": "Missing data are not automatically zero. Choose an explicit treatment based on context."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which removes missing observations?",
+          "answer": "dropna()",
+          "choices": [
+            "dropna()",
+            "fillna(0)",
+            "sort_values()"
+          ],
+          "hint": "Missing data are not automatically zero. Choose an explicit treatment based on context."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of valid_mean([2,null,4]) using the lab contract: Return mean of non-None numeric values rounded to two decimals; None if no observations.",
+          "answer": 3,
+          "hint": "Trace the stated input and expected transformation. Missing data are not automatically zero. Choose an explicit treatment based on context."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of valid_mean([null]) using the lab contract: Return mean of non-None numeric values rounded to two decimals; None if no observations.",
+          "answer": null,
+          "hint": "Trace the stated input and expected transformation. Missing data are not automatically zero. Choose an explicit treatment based on context."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of valid_mean([0,2]) using the lab contract: Return mean of non-None numeric values rounded to two decimals; None if no observations.",
+          "answer": 1,
+          "hint": "Trace the stated input and expected transformation. Missing data are not automatically zero. Choose an explicit treatment based on context."
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "phase": 4,
+      "title": "Handling duplicates",
+      "concept": "Define a duplicate key and retention rule. Keep first occurrence in this lab.",
+      "example": "import pandas as pd\ndf = pd.DataFrame({'id':[1,1,2]})\nprint(df.drop_duplicates('id'))",
+      "task": "Return unique IDs preserving first occurrence order using pandas.",
+      "starter": "def deduplicate(ids):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "deduplicate",
+          "args": [
+            [
+              2,
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "deduplicate",
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "name": "Additional case",
+          "function": "deduplicate",
+          "args": [
+            [
+              1,
+              1
+            ]
+          ],
+          "expected": [
+            1
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which keep rule retains the first occurrence?",
+          "answer": "keep='first'",
+          "choices": [
+            "keep='first'",
+            "keep='last'",
+            "keep=False"
+          ],
+          "hint": "Define a duplicate key and retention rule. Keep first occurrence in this lab."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Should duplicate identity be defined before removal?",
+          "answer": "Yes",
+          "choices": [
+            "Yes",
+            "No",
+            "Only for Excel"
+          ],
+          "hint": "Define a duplicate key and retention rule. Keep first occurrence in this lab."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of deduplicate([2,1,2,3]) using the lab contract: Return unique IDs preserving first occurrence order using pandas.",
+          "answer": [
+            2,
+            1,
+            3
+          ],
+          "hint": "Trace the stated input and expected transformation. Define a duplicate key and retention rule. Keep first occurrence in this lab."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of deduplicate([]) using the lab contract: Return unique IDs preserving first occurrence order using pandas.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Define a duplicate key and retention rule. Keep first occurrence in this lab."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of deduplicate([1,1]) using the lab contract: Return unique IDs preserving first occurrence order using pandas.",
+          "answer": [
+            1
+          ],
+          "hint": "Trace the stated input and expected transformation. Define a duplicate key and retention rule. Keep first occurrence in this lab."
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "phase": 4,
+      "title": "Standardizing data and types",
+      "concept": "Normalize whitespace and case; do not invent unknown categories.",
+      "example": "print(' DataScience '.strip().lower())",
+      "task": "Return Data Science for data science or datascience, Cloud for cloud, Networking for networking; None otherwise.",
+      "starter": "def normalize_team(value):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "normalize_team",
+          "args": [
+            " DataScience "
+          ],
+          "expected": "Data Science"
+        },
+        {
+          "name": "Edge case",
+          "function": "normalize_team",
+          "args": [
+            "CLOUD"
+          ],
+          "expected": "Cloud"
+        },
+        {
+          "name": "Additional case",
+          "function": "normalize_team",
+          "args": [
+            null
+          ],
+          "expected": null
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which strips surrounding spaces?",
+          "answer": "strip()",
+          "choices": [
+            "strip()",
+            "split()",
+            "replace('a','b')"
+          ],
+          "hint": "Normalize whitespace and case; do not invent unknown categories."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What should unknown categories become here?",
+          "answer": "None",
+          "choices": [
+            "None",
+            "Cloud",
+            "Data Science"
+          ],
+          "hint": "Normalize whitespace and case; do not invent unknown categories."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of normalize_team(\" DataScience \") using the lab contract: Return Data Science for data science or datascience, Cloud for cloud, Networking for networking; None otherwise.",
+          "answer": "Data Science",
+          "hint": "Trace the stated input and expected transformation. Normalize whitespace and case; do not invent unknown categories."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of normalize_team(\"CLOUD\") using the lab contract: Return Data Science for data science or datascience, Cloud for cloud, Networking for networking; None otherwise.",
+          "answer": "Cloud",
+          "hint": "Trace the stated input and expected transformation. Normalize whitespace and case; do not invent unknown categories."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of normalize_team(null) using the lab contract: Return Data Science for data science or datascience, Cloud for cloud, Networking for networking; None otherwise.",
+          "answer": null,
+          "hint": "Trace the stated input and expected transformation. Normalize whitespace and case; do not invent unknown categories."
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "phase": 4,
+      "title": "Merging and joining tables",
+      "concept": "A left join preserves rows from the left table; validate lookup keys before merging.",
+      "example": "import pandas as pd\nleft = pd.DataFrame({'id':[1,2]})\nright = pd.DataFrame({'id':[1],'score':[80]})\nprint(left.merge(right,on='id',how='left'))",
+      "task": "Return scores in ID order from a unique lookup table of id and score records, using None for unmatched IDs.",
+      "starter": "def lookup_scores(ids, records):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "lookup_scores",
+          "args": [
+            [
+              1,
+              2
+            ],
+            [
+              {
+                "id": 1,
+                "score": 80
+              }
+            ]
+          ],
+          "expected": [
+            80,
+            null
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "lookup_scores",
+          "args": [
+            [
+              2,
+              1
+            ],
+            [
+              {
+                "id": 1,
+                "score": 5
+              },
+              {
+                "id": 2,
+                "score": 7
+              }
+            ]
+          ],
+          "expected": [
+            7,
+            5
+          ]
+        },
+        {
+          "name": "Additional case",
+          "function": "lookup_scores",
+          "args": [
+            [],
+            []
+          ],
+          "expected": []
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which join preserves all left rows?",
+          "answer": "left",
+          "choices": [
+            "left",
+            "inner",
+            "cross"
+          ],
+          "hint": "A left join preserves rows from the left table; validate lookup keys before merging."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What can duplicate lookup keys cause?",
+          "answer": "Unexpected row multiplication",
+          "choices": [
+            "Unexpected row multiplication",
+            "Automatic correction",
+            "Guaranteed one-to-one joins"
+          ],
+          "hint": "A left join preserves rows from the left table; validate lookup keys before merging."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of lookup_scores([1,2], [{\"id\":1,\"score\":80}]) using the lab contract: Return scores in ID order from a unique lookup table of id and score records, using None for unmatched IDs.",
+          "answer": [
+            80,
+            null
+          ],
+          "hint": "Trace the stated input and expected transformation. A left join preserves rows from the left table; validate lookup keys before merging."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of lookup_scores([2,1], [{\"id\":1,\"score\":5},{\"id\":2,\"score\":7}]) using the lab contract: Return scores in ID order from a unique lookup table of id and score records, using None for unmatched IDs.",
+          "answer": [
+            7,
+            5
+          ],
+          "hint": "Trace the stated input and expected transformation. A left join preserves rows from the left table; validate lookup keys before merging."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of lookup_scores([], []) using the lab contract: Return scores in ID order from a unique lookup table of id and score records, using None for unmatched IDs.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. A left join preserves rows from the left table; validate lookup keys before merging."
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "phase": 4,
+      "title": "Integrated data-cleaning pipeline",
+      "concept": "Combine normalization, validation and deduplication in a reproducible sequence.",
+      "example": "raw = [' Cloud ', 'cloud', 'Data']\nprint(list(dict.fromkeys(x.strip().lower() for x in raw)))",
+      "task": "Strip and lowercase strings, skip None and blanks, deduplicate preserving order.",
+      "starter": "def clean_categories(values):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "clean_categories",
+          "args": [
+            [
+              " Cloud ",
+              "cloud",
+              null,
+              "Data",
+              " "
+            ]
+          ],
+          "expected": [
+            "cloud",
+            "data"
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "clean_categories",
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "name": "Additional case",
+          "function": "clean_categories",
+          "args": [
+            [
+              "A",
+              "a",
+              "B"
+            ]
+          ],
+          "expected": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which should be preserved separately?",
+          "answer": "Raw input",
+          "choices": [
+            "Raw input",
+            "Only the cleaned output",
+            "Only chart images"
+          ],
+          "hint": "Combine normalization, validation and deduplication in a reproducible sequence."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Why validate after transforming?",
+          "answer": "Confirm rules still hold",
+          "choices": [
+            "Confirm rules still hold",
+            "Remove documentation",
+            "Hide errors"
+          ],
+          "hint": "Combine normalization, validation and deduplication in a reproducible sequence."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of clean_categories([\" Cloud \",\"cloud\",null,\"Data\",\" \"]) using the lab contract: Strip and lowercase strings, skip None and blanks, deduplicate preserving order.",
+          "answer": [
+            "cloud",
+            "data"
+          ],
+          "hint": "Trace the stated input and expected transformation. Combine normalization, validation and deduplication in a reproducible sequence."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of clean_categories([]) using the lab contract: Strip and lowercase strings, skip None and blanks, deduplicate preserving order.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Combine normalization, validation and deduplication in a reproducible sequence."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of clean_categories([\"A\",\"a\",\"B\"]) using the lab contract: Strip and lowercase strings, skip None and blanks, deduplicate preserving order.",
+          "answer": [
+            "a",
+            "b"
+          ],
+          "hint": "Trace the stated input and expected transformation. Combine normalization, validation and deduplication in a reproducible sequence."
+        }
+      ]
+    },
+    {
+      "id": "26",
+      "phase": 5,
+      "title": "Bar and line charts",
+      "concept": "Bars compare categories; lines show ordered changes over time. Label axes.",
+      "example": "import matplotlib.pyplot as plt\nplt.bar(['A','B'],[2,3])\nplt.xlabel('Team')\nplt.ylabel('Count')",
+      "task": "Return category counts excluding None. Also create a labelled bar chart from the result and submit figure evidence.",
+      "starter": "def bar_counts(values):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "bar_counts",
+          "args": [
+            [
+              "A",
+              "B",
+              "A",
+              null
+            ]
+          ],
+          "expected": {
+            "A": 2,
+            "B": 1
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "bar_counts",
+          "args": [
+            []
+          ],
+          "expected": {}
+        },
+        {
+          "name": "Additional case",
+          "function": "bar_counts",
+          "args": [
+            [
+              "C"
+            ]
+          ],
+          "expected": {
+            "C": 1
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which chart compares unordered categories?",
+          "answer": "Bar",
+          "choices": [
+            "Bar",
+            "Line",
+            "Scatter"
+          ],
+          "hint": "Bars compare categories; lines show ordered changes over time. Label axes."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What should a line chart's horizontal axis represent?",
+          "answer": "An ordered variable such as time",
+          "choices": [
+            "An ordered variable such as time",
+            "Random category order",
+            "Always percentages"
+          ],
+          "hint": "Bars compare categories; lines show ordered changes over time. Label axes."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of bar_counts([\"A\",\"B\",\"A\",null]) using the lab contract: Return category counts excluding None. Also create a labelled bar chart from the result and submit figure evidence.",
+          "answer": {
+            "A": 2,
+            "B": 1
+          },
+          "hint": "Trace the stated input and expected transformation. Bars compare categories; lines show ordered changes over time. Label axes."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of bar_counts([]) using the lab contract: Return category counts excluding None. Also create a labelled bar chart from the result and submit figure evidence.",
+          "answer": {},
+          "hint": "Trace the stated input and expected transformation. Bars compare categories; lines show ordered changes over time. Label axes."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of bar_counts([\"C\"]) using the lab contract: Return category counts excluding None. Also create a labelled bar chart from the result and submit figure evidence.",
+          "answer": {
+            "C": 1
+          },
+          "hint": "Trace the stated input and expected transformation. Bars compare categories; lines show ordered changes over time. Label axes."
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "phase": 5,
+      "title": "Histograms and distributions",
+      "concept": "Histograms bin numerical observations; boundaries must be explicit.",
+      "example": "import matplotlib.pyplot as plt\nplt.hist([1,2,2,3],bins=[0,2,4])",
+      "task": "Return counts below 50 and at least 50 as two integers; create a histogram with clear boundaries.",
+      "starter": "def bins(values):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "bins",
+          "args": [
+            [
+              20,
+              50,
+              90
+            ]
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "bins",
+          "args": [
+            []
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Additional case",
+          "function": "bins",
+          "args": [
+            [
+              49,
+              50
+            ]
+          ],
+          "expected": [
+            1,
+            1
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which chart shows numerical distributions?",
+          "answer": "Histogram",
+          "choices": [
+            "Histogram",
+            "Pie chart",
+            "Network diagram"
+          ],
+          "hint": "Histograms bin numerical observations; boundaries must be explicit."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Where does 50 belong under this rule?",
+          "answer": "At least 50",
+          "choices": [
+            "At least 50",
+            "Below 50",
+            "Both bins"
+          ],
+          "hint": "Histograms bin numerical observations; boundaries must be explicit."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of bins([20,50,90]) using the lab contract: Return counts below 50 and at least 50 as two integers; create a histogram with clear boundaries.",
+          "answer": [
+            1,
+            2
+          ],
+          "hint": "Trace the stated input and expected transformation. Histograms bin numerical observations; boundaries must be explicit."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of bins([]) using the lab contract: Return counts below 50 and at least 50 as two integers; create a histogram with clear boundaries.",
+          "answer": [
+            0,
+            0
+          ],
+          "hint": "Trace the stated input and expected transformation. Histograms bin numerical observations; boundaries must be explicit."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of bins([49,50]) using the lab contract: Return counts below 50 and at least 50 as two integers; create a histogram with clear boundaries.",
+          "answer": [
+            1,
+            1
+          ],
+          "hint": "Trace the stated input and expected transformation. Histograms bin numerical observations; boundaries must be explicit."
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "phase": 5,
+      "title": "Scatter plots and relationships",
+      "concept": "Scatter plots show paired observations. Correlation does not establish causation.",
+      "example": "import matplotlib.pyplot as plt\nplt.scatter([60,80,90],[1,2,3])",
+      "task": "Return paired observations as lists, excluding any pair with None; produce a labelled scatter plot.",
+      "starter": "def pairs(xs, ys):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "pairs",
+          "args": [
+            [
+              60,
+              null,
+              90
+            ],
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            [
+              60,
+              1
+            ],
+            [
+              90,
+              3
+            ]
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "pairs",
+          "args": [
+            [],
+            []
+          ],
+          "expected": []
+        },
+        {
+          "name": "Additional case",
+          "function": "pairs",
+          "args": [
+            [
+              5,
+              6
+            ],
+            [
+              null,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              6,
+              2
+            ]
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which chart shows relationships between two numeric variables?",
+          "answer": "Scatter",
+          "choices": [
+            "Scatter",
+            "Bar",
+            "Pie"
+          ],
+          "hint": "Scatter plots show paired observations. Correlation does not establish causation."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Does correlation prove causation?",
+          "answer": "No",
+          "choices": [
+            "No",
+            "Yes",
+            "Only for small samples"
+          ],
+          "hint": "Scatter plots show paired observations. Correlation does not establish causation."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of pairs([60,null,90], [1,2,3]) using the lab contract: Return paired observations as lists, excluding any pair with None; produce a labelled scatter plot.",
+          "answer": [
+            [
+              60,
+              1
+            ],
+            [
+              90,
+              3
+            ]
+          ],
+          "hint": "Trace the stated input and expected transformation. Scatter plots show paired observations. Correlation does not establish causation."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of pairs([], []) using the lab contract: Return paired observations as lists, excluding any pair with None; produce a labelled scatter plot.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Scatter plots show paired observations. Correlation does not establish causation."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of pairs([5,6], [null,2]) using the lab contract: Return paired observations as lists, excluding any pair with None; produce a labelled scatter plot.",
+          "answer": [
+            [
+              6,
+              2
+            ]
+          ],
+          "hint": "Trace the stated input and expected transformation. Scatter plots show paired observations. Correlation does not establish causation."
+        }
+      ]
+    },
+    {
+      "id": "29",
+      "phase": 5,
+      "title": "Exploratory data analysis",
+      "concept": "EDA compares summaries, checks anomalies and records limitations before interpreting findings.",
+      "example": "values = [60,80,90]\nprint(min(values),max(values),sum(values)/len(values))",
+      "task": "Return count, minimum and maximum for nonmissing values; None extrema for empty data. Explain two findings.",
+      "starter": "def describe(values):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "describe",
+          "args": [
+            [
+              60,
+              null,
+              90
+            ]
+          ],
+          "expected": {
+            "count": 2,
+            "min": 60,
+            "max": 90
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "describe",
+          "args": [
+            []
+          ],
+          "expected": {
+            "count": 0,
+            "min": null,
+            "max": null
+          }
+        },
+        {
+          "name": "Additional case",
+          "function": "describe",
+          "args": [
+            [
+              0
+            ]
+          ],
+          "expected": {
+            "count": 1,
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "What should precede causal claims?",
+          "answer": "Appropriate study design and evidence",
+          "choices": [
+            "Appropriate study design and evidence",
+            "A single scatter plot",
+            "A high mean"
+          ],
+          "hint": "EDA compares summaries, checks anomalies and records limitations before interpreting findings."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which value is an extreme in 2,3,90?",
+          "answer": "90",
+          "choices": [
+            "90",
+            "3",
+            "2"
+          ],
+          "hint": "EDA compares summaries, checks anomalies and records limitations before interpreting findings."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of describe([60,null,90]) using the lab contract: Return count, minimum and maximum for nonmissing values; None extrema for empty data. Explain two findings.",
+          "answer": {
+            "count": 2,
+            "min": 60,
+            "max": 90
+          },
+          "hint": "Trace the stated input and expected transformation. EDA compares summaries, checks anomalies and records limitations before interpreting findings."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of describe([]) using the lab contract: Return count, minimum and maximum for nonmissing values; None extrema for empty data. Explain two findings.",
+          "answer": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "hint": "Trace the stated input and expected transformation. EDA compares summaries, checks anomalies and records limitations before interpreting findings."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of describe([0]) using the lab contract: Return count, minimum and maximum for nonmissing values; None extrema for empty data. Explain two findings.",
+          "answer": {
+            "count": 1,
+            "min": 0,
+            "max": 0
+          },
+          "hint": "Trace the stated input and expected transformation. EDA compares summaries, checks anomalies and records limitations before interpreting findings."
+        }
+      ]
+    },
+    {
+      "id": "30",
+      "phase": 5,
+      "title": "Communicating analytical findings",
+      "concept": "Use an explicit denominator, clear rounding and evidence-based conclusions.",
+      "example": "print(round(100 * 3 / 5, 2))",
+      "task": "Return percentage meeting a cutoff among valid values, rounded to two decimals; None when no valid values. Write a short limitation.",
+      "starter": "def pass_rate(values, cutoff):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "pass_rate",
+          "args": [
+            [
+              65,
+              64,
+              null,
+              90
+            ],
+            65
+          ],
+          "expected": 66.67
+        },
+        {
+          "name": "Edge case",
+          "function": "pass_rate",
+          "args": [
+            [],
+            65
+          ],
+          "expected": null
+        },
+        {
+          "name": "Additional case",
+          "function": "pass_rate",
+          "args": [
+            [
+              0,
+              0
+            ],
+            0
+          ],
+          "expected": 100
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which denominator is used here?",
+          "answer": "Number of valid values",
+          "choices": [
+            "Number of valid values",
+            "Number of all missing values",
+            "Always 100"
+          ],
+          "hint": "Use an explicit denominator, clear rounding and evidence-based conclusions."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which report is more defensible?",
+          "answer": "State result, denominator and limitation",
+          "choices": [
+            "State result, denominator and limitation",
+            "State a conclusion without evidence",
+            "Claim causation from correlation"
+          ],
+          "hint": "Use an explicit denominator, clear rounding and evidence-based conclusions."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of pass_rate([65,64,null,90], 65) using the lab contract: Return percentage meeting a cutoff among valid values, rounded to two decimals; None when no valid values. Write a short limitation.",
+          "answer": 66.67,
+          "hint": "Trace the stated input and expected transformation. Use an explicit denominator, clear rounding and evidence-based conclusions."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of pass_rate([], 65) using the lab contract: Return percentage meeting a cutoff among valid values, rounded to two decimals; None when no valid values. Write a short limitation.",
+          "answer": null,
+          "hint": "Trace the stated input and expected transformation. Use an explicit denominator, clear rounding and evidence-based conclusions."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of pass_rate([0,0], 0) using the lab contract: Return percentage meeting a cutoff among valid values, rounded to two decimals; None when no valid values. Write a short limitation.",
+          "answer": 100,
+          "hint": "Trace the stated input and expected transformation. Use an explicit denominator, clear rounding and evidence-based conclusions."
+        }
+      ]
+    },
+    {
+      "id": "31",
+      "phase": 6,
+      "title": "Data validation",
+      "concept": "Check uniqueness and type explicitly; bool is a subclass of int in Python.",
+      "example": "print(type(True) is int)",
+      "task": "Return True only for unique positive integers; exclude booleans; empty list valid.",
+      "starter": "def validate_ids(ids):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "validate_ids",
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "name": "Edge case",
+          "function": "validate_ids",
+          "args": [
+            [
+              1,
+              1
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "name": "Additional case",
+          "function": "validate_ids",
+          "args": [
+            [
+              true
+            ]
+          ],
+          "expected": false
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which explicitly excludes bool?",
+          "answer": "type(x) is int",
+          "choices": [
+            "type(x) is int",
+            "isinstance(x, int)",
+            "bool(x)"
+          ],
+          "hint": "Check uniqueness and type explicitly; bool is a subclass of int in Python."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What is a primary key requirement?",
+          "answer": "Uniqueness",
+          "choices": [
+            "Uniqueness",
+            "Repeated values",
+            "Must be a float"
+          ],
+          "hint": "Check uniqueness and type explicitly; bool is a subclass of int in Python."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of validate_ids([1,2]) using the lab contract: Return True only for unique positive integers; exclude booleans; empty list valid.",
+          "answer": true,
+          "hint": "Trace the stated input and expected transformation. Check uniqueness and type explicitly; bool is a subclass of int in Python."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of validate_ids([1,1]) using the lab contract: Return True only for unique positive integers; exclude booleans; empty list valid.",
+          "answer": false,
+          "hint": "Trace the stated input and expected transformation. Check uniqueness and type explicitly; bool is a subclass of int in Python."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of validate_ids([true]) using the lab contract: Return True only for unique positive integers; exclude booleans; empty list valid.",
+          "answer": false,
+          "hint": "Trace the stated input and expected transformation. Check uniqueness and type explicitly; bool is a subclass of int in Python."
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "phase": 6,
+      "title": "Automated testing",
+      "concept": "Tests compare expected and actual behavior, including edge cases and boundaries.",
+      "example": "def double(x):\n    return 2*x\nassert double(0) == 0",
+      "task": "Implement a clamp to 0–100 for numeric values; write additional asserts for both boundaries.",
+      "starter": "def clamp(value):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "clamp",
+          "args": [
+            -1
+          ],
+          "expected": 0
+        },
+        {
+          "name": "Edge case",
+          "function": "clamp",
+          "args": [
+            101
+          ],
+          "expected": 100
+        },
+        {
+          "name": "Additional case",
+          "function": "clamp",
+          "args": [
+            65
+          ],
+          "expected": 65
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Which statement verifies a condition?",
+          "answer": "assert",
+          "choices": [
+            "assert",
+            "print",
+            "import"
+          ],
+          "hint": "Tests compare expected and actual behavior, including edge cases and boundaries."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which test covers the lower boundary?",
+          "answer": "0",
+          "choices": [
+            "0",
+            "50",
+            "99"
+          ],
+          "hint": "Tests compare expected and actual behavior, including edge cases and boundaries."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of clamp(-1) using the lab contract: Implement a clamp to 0–100 for numeric values; write additional asserts for both boundaries.",
+          "answer": 0,
+          "hint": "Trace the stated input and expected transformation. Tests compare expected and actual behavior, including edge cases and boundaries."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of clamp(101) using the lab contract: Implement a clamp to 0–100 for numeric values; write additional asserts for both boundaries.",
+          "answer": 100,
+          "hint": "Trace the stated input and expected transformation. Tests compare expected and actual behavior, including edge cases and boundaries."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of clamp(65) using the lab contract: Implement a clamp to 0–100 for numeric values; write additional asserts for both boundaries.",
+          "answer": 65,
+          "hint": "Trace the stated input and expected transformation. Tests compare expected and actual behavior, including edge cases and boundaries."
+        }
+      ]
+    },
+    {
+      "id": "33",
+      "phase": 6,
+      "title": "Modular and reproducible code",
+      "concept": "Use pure functions with explicit inputs and avoid mutating caller data.",
+      "example": "def squared(values):\n    return [x*x for x in values]\nprint(squared([2,3]))",
+      "task": "Return a new list of values with offset added; do not mutate input. Explain reproducibility.",
+      "starter": "def shift(values, offset):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "shift",
+          "args": [
+            [
+              1,
+              2
+            ],
+            3
+          ],
+          "expected": [
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "shift",
+          "args": [
+            [],
+            2
+          ],
+          "expected": []
+        },
+        {
+          "name": "Additional case",
+          "function": "shift",
+          "args": [
+            [
+              -1,
+              0
+            ],
+            -2
+          ],
+          "expected": [
+            -3,
+            -2
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "What improves reproducibility?",
+          "answer": "Explicit inputs and documented dependencies",
+          "choices": [
+            "Explicit inputs and documented dependencies",
+            "Hidden global state",
+            "Manual undocumented edits"
+          ],
+          "hint": "Use pure functions with explicit inputs and avoid mutating caller data."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "Which returns a new list?",
+          "answer": "[x+1 for x in values]",
+          "choices": [
+            "[x+1 for x in values]",
+            "values.append(1)",
+            "values.sort()"
+          ],
+          "hint": "Use pure functions with explicit inputs and avoid mutating caller data."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of shift([1,2], 3) using the lab contract: Return a new list of values with offset added; do not mutate input. Explain reproducibility.",
+          "answer": [
+            4,
+            5
+          ],
+          "hint": "Trace the stated input and expected transformation. Use pure functions with explicit inputs and avoid mutating caller data."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of shift([], 2) using the lab contract: Return a new list of values with offset added; do not mutate input. Explain reproducibility.",
+          "answer": [],
+          "hint": "Trace the stated input and expected transformation. Use pure functions with explicit inputs and avoid mutating caller data."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of shift([-1,0], -2) using the lab contract: Return a new list of values with offset added; do not mutate input. Explain reproducibility.",
+          "answer": [
+            -3,
+            -2
+          ],
+          "hint": "Trace the stated input and expected transformation. Use pure functions with explicit inputs and avoid mutating caller data."
+        }
+      ]
+    },
+    {
+      "id": "34",
+      "phase": 6,
+      "title": "Technical documentation",
+      "concept": "A docstring explains contracts and limitations. Examples should be reproducible.",
+      "example": "def area(w,h):\n    \"\"\"Return rectangle area for numeric dimensions.\"\"\"\n    return w*h",
+      "task": "Implement safe ratio rounded to two decimals, None for zero denominator. Include docstring, input assumptions and example.",
+      "starter": "def safe_ratio(numerator, denominator):\n    # Implement your solution\n    pass",
+      "tests": [
+        {
+          "name": "Typical input",
+          "function": "safe_ratio",
+          "args": [
+            3,
+            2
+          ],
+          "expected": 1.5
+        },
+        {
+          "name": "Edge case",
+          "function": "safe_ratio",
+          "args": [
+            1,
+            0
+          ],
+          "expected": null
+        },
+        {
+          "name": "Additional case",
+          "function": "safe_ratio",
+          "args": [
+            2,
+            3
+          ],
+          "expected": 0.67
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "kind": "choice",
+          "prompt": "Where does a function docstring go?",
+          "answer": "First statement in function body",
+          "choices": [
+            "First statement in function body",
+            "After return",
+            "Only in a filename"
+          ],
+          "hint": "A docstring explains contracts and limitations. Examples should be reproducible."
+        },
+        {
+          "id": "q2",
+          "kind": "choice",
+          "prompt": "What should a README include?",
+          "answer": "How to reproduce results and dependencies",
+          "choices": [
+            "How to reproduce results and dependencies",
+            "Passwords",
+            "Only project title"
+          ],
+          "hint": "A docstring explains contracts and limitations. Examples should be reproducible."
+        },
+        {
+          "id": "q3",
+          "kind": "output",
+          "prompt": "Predict the JSON result of safe_ratio(3, 2) using the lab contract: Implement safe ratio rounded to two decimals, None for zero denominator. Include docstring, input assumptions and example.",
+          "answer": 1.5,
+          "hint": "Trace the stated input and expected transformation. A docstring explains contracts and limitations. Examples should be reproducible."
+        },
+        {
+          "id": "q4",
+          "kind": "output",
+          "prompt": "Predict the JSON result of safe_ratio(1, 0) using the lab contract: Implement safe ratio rounded to two decimals, None for zero denominator. Include docstring, input assumptions and example.",
+          "answer": null,
+          "hint": "Trace the stated input and expected transformation. A docstring explains contracts and limitations. Examples should be reproducible."
+        },
+        {
+          "id": "q5",
+          "kind": "output",
+          "prompt": "Predict the JSON result of safe_ratio(2, 3) using the lab contract: Implement safe ratio rounded to two decimals, None for zero denominator. Include docstring, input assumptions and example.",
+          "answer": 0.67,
+          "hint": "Trace the stated input and expected transformation. A docstring explains contracts and limitations. Examples should be reproducible."
+        }
+      ]
+    }
+  ],
+  "phase_assessments": [
+    {
+      "title": "Python programming challenge",
+      "task": "Build a fictional participant registration and weighted scoring program with functions, validation, loops and boundary tests. Submit code and explanation."
+    },
+    {
+      "title": "Numerical computing challenge",
+      "task": "Analyze a 5×4 fictional project score matrix using NumPy, row and column aggregates, masks and population statistics. Explain axis selection and validate results."
+    },
+    {
+      "title": "Data manipulation challenge",
+      "task": "Construct a 30-row fictional participant CSV, inspect it, filter, group and derive columns using pandas. Submit reproducible analysis and evidence."
+    },
+    {
+      "title": "Data quality challenge",
+      "task": "Construct raw and cleaned fictional participant, project and membership tables. Document missingness, duplicates, normalization, join cardinality and validation."
+    },
+    {
+      "title": "Visualization challenge",
+      "task": "Produce four labelled charts (bar, histogram, scatter, line with a genuine ordered variable) from fictional data. Report findings, limitations and reproducible plotting code."
+    },
+    {
+      "title": "Reliability challenge",
+      "task": "Package a modular cleaning and analysis pipeline with assertions, independent validation, README and reproducible instructions. Demonstrate edge cases and a modification."
+    }
+  ],
+  "capstone": {
+    "title": "BIH Community Data Investigation",
+    "task": "Independently investigate fictional participant engagement and project activity. Preserve raw data; inspect, clean, integrate, analyze, visualize, validate and document at least five evidence-based findings. Submit repository evidence and defend decisions and a live modification."
+  }
+}
