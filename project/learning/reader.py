@@ -175,6 +175,16 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
                 activity_token.content = activity_card(activity)
                 expanded.append(activity_token)
         tokens = expanded
+    # Compact the exact V2 transition paragraph without changing source or activity keys.
+    if (item.get("path") == "DATA SCIENCE/Python For Data V2.md"
+            and item.get("source_revision") == "a38e075d8778f73842f261d4cfce0877743b5b22"):
+        transition = "After the common foundation and its competence assessment, proceed to the chosen specialist foundation:"
+        for token in tokens:
+            if token.type == "inline" and " ".join(token.content.split()) == transition:
+                token.content = "Next pathways"
+                label = Token("text", "", 0)
+                label.content = "Next pathways"
+                token.children = [label]
     rendered = md.renderer.render(tokens, md.options, env)
     return {"html": rendered, "videos": list(videos.values()),
             "remaining_videos": [video for key, video in videos.items() if key not in placed],
