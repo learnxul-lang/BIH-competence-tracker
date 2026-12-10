@@ -28,6 +28,11 @@ def content_view(request):
             parts = group["name"].split(" / ")
             label = " / ".join(parts[1:]) if len(parts) > 1 and parts[0] in {"DATA SCIENCE", "SOFTWARE DEVELOPMENT", "CYBERSECURITY"} else group["name"]
             groups.append({"name": group["name"], "label": label, "items": items})
+    # Keep the required foundation visible above all specialist resources.
+    if context.get("foundation_gate") and scope == "department":
+        for group in groups:
+            group["items"].sort(key=lambda item: item["key"] != context["foundation_gate"]["key"])
+        groups.sort(key=lambda group: not any(item["key"] == context["foundation_gate"]["key"] for item in group["items"]))
     context["groups"] = groups
     return render(request, "resource_library.html", context)
 

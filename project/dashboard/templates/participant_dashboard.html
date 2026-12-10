@@ -14,6 +14,7 @@
  <a href="{% url 'learning:saved_lessons' %}">{% include "dashboard_icon.html" with glyph="bookmark" %}<span>Saved <small>{{ bookmarked_count }}</small></span></a>
  <a href="{% url 'learning:my_submissions' %}">{% include "dashboard_icon.html" with glyph="upload" %}<span>Submissions</span></a>
 </nav>
+{% if foundation_gate %}{% include "foundation_gate.html" %}{% endif %}
 <section aria-label="My current learning metrics" class="hub-metrics">
  <article class="hub-metric">{% include "dashboard_icon.html" with glyph="book" %}<strong>{{ published_count }}</strong><span>Lessons</span></article>
  <article class="hub-metric">{% include "dashboard_icon.html" with glyph="check" %}<strong>{{ check_count }}</strong><span>Items ticked</span></article>
@@ -45,7 +46,7 @@
   <div class="hub-rubric-legend"><span>Practical 60</span><span>Defence 30</span><span>Documentation 10</span></div>
   {% if recent_grades %}<h3 class="hub-minor-heading">Recent marks</h3>{% for row in recent_grades %}<div class="hub-record"><div><a href="{% url 'learning:grade_results' row.pk %}">{{ row.activity_title }}</a></div><strong>{{ row.latest_score }}/100</strong></div>{% endfor %}{% endif %}
   </section>
-  <details class="hub-card hub-info"><summary>About your progress</summary><p>Current published lessons only. Lesson completion and checklist ticks are self-reported. The average uses the latest official grade per submission, not a competence score. Levels do not unlock automatically. Older records remain in Saved lessons and Submissions. Weekly assignments are not yet available.</p></details>
+  <details class="hub-card hub-info"><summary>About your progress</summary><p>Current published lessons only. Lesson completion and checklist ticks are self-reported. The average uses the latest official grade per submission, not a competence score. Data specialist access requires the common foundation assessment. Other levels do not unlock automatically. Older records remain in Saved lessons and Submissions. Weekly assignments are not yet available.</p></details>
  </aside>
 </div>
 </div>
