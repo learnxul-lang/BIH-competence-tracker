@@ -230,6 +230,20 @@ class HomepageDesignTests(TestCase):
             self.assertNotContains(other, "data-bih-particles")
             self.assertNotContains(other, "js/bih-particles.js")
 
+    def test_shared_tech_motion_is_separate_from_homepage_loop(self):
+        from django.contrib.staticfiles import finders
+        home = self.client.get(reverse("users:home"))
+        self.assertNotContains(home, "js/tech-motion.js")
+        self.assertNotContains(home, "data-tech-toggle")
+        for route in ("users:login", "users:register", "users:password_reset"):
+            response = self.client.get(reverse(route))
+            self.assertContains(response, "js/tech-motion.js")
+            self.assertContains(response, "css/tech-motion.css")
+            self.assertContains(response, 'data-tech-toggle aria-pressed="false"')
+            self.assertNotContains(response, "js/bih-particles.js")
+        for asset in ("js/tech-motion.js", "css/tech-motion.css"):
+            self.assertIsNotNone(finders.find(asset))
+
     def test_login_page_does_not_load_homepage_styles(self):
         response = self.client.get(reverse("users:login"))
         self.assertEqual(response.status_code, 200)

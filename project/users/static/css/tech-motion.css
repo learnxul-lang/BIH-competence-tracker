@@ -1,0 +1,19 @@
+/* One decorative canvas per page; never an overlay on forms, data, code or controls. */
+.bih-tech-controls[hidden],.bih-tech-canvas[hidden]{display:none!important}
+.bih-tech-controls{display:flex;justify-content:flex-end;margin:0 0 6px;min-width:0}
+.bih-tech-controls button{min-height:44px;padding:7px 10px;color:#4930aa;background:white;border:1px solid #dce1eb;border-radius:8px;font:600 .76rem Arial,sans-serif;cursor:pointer}
+.bih-tech-controls button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.bih-tech-host{position:relative;isolation:isolate}
+.bih-tech-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:-1;border-radius:inherit}
+.bih-tech-host[data-tech-tone="light"]>.bih-tech-canvas{opacity:.7}
+.bih-tech-host[data-tech-tone="dark"]>.bih-tech-canvas{opacity:.85}
+.bih-tech-title{padding:14px 16px;min-height:78px;margin:0 0 14px;border-radius:12px;background:linear-gradient(110deg,#fff,#f1edfc);border:1px solid #e2e1ed}
+.bih-tech-title>h1{margin:0}
+.bih-tech-auth{isolation:isolate}
+.bih-tech-auth>.bih-tech-canvas{position:fixed;inset:0;height:100%;width:100%;border-radius:0;opacity:.68}
+.bih-tech-auth main.container{position:relative}
+.bih-tech-auth :is(.bih-login-heading,.bih-reg-brand,.bih-status-brand){position:relative}
+.bih-tech-host.bih-tech-suspended>.bih-tech-canvas,.bih-tech-auth.bih-tech-suspended>.bih-tech-canvas{visibility:hidden}
+@media(max-width:600px){.bih-tech-controls button{font-size:.72rem}.bih-tech-title{min-height:66px;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.bih-tech-canvas,.bih-tech-controls{display:none!important}}
+@media print{.bih-tech-canvas,.bih-tech-controls{display:none!important}}
