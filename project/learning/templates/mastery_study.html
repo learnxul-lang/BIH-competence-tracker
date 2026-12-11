@@ -15,7 +15,7 @@
 {% if review %}
 <section class="reader-panel" role="status">
   <h2>{% if review.response.correct %}Correct ✓{% else %}Try the concept again{% endif %}</h2>
-  <p>Your response:</p><pre class="fv-example">{{ review.response.answer }}</pre>
+  <p>Your response:</p><pre class="fv-example">{{ review.response.display_answer|default:review.response.answer }}</pre>
   <p>Expected response:</p><pre class="fv-example">{% if review.question.code_after %}{{ review.question.code_after }}{% else %}{{ review.question.answer }}{% endif %}</pre>
   <p>{{ review.question.explanation }}</p><a class="reader-action" href="?level={{ level }}">Next recommended question →</a>
 </section>
