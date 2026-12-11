@@ -170,3 +170,22 @@ class MasteryContentReview(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["version", "unit"], name="unique_mastery_content_review")]
+
+
+class MasteryStudyAttempt(models.Model):
+    """Append-only formative event, including the original question and feedback."""
+    record = models.ForeignKey(MasteryStudyRecord, on_delete=models.CASCADE, related_name="attempt_history")
+    question = models.CharField(max_length=40)
+    concept = models.CharField(max_length=100)
+    prompt = models.TextField()
+    expected = models.TextField()
+    answer = models.TextField(max_length=1500)
+    explanation = models.TextField()
+    correct = models.BooleanField()
+    delayed = models.BooleanField(default=False)
+    next_due = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        indexes = [models.Index(fields=["record", "-id"], name="mastery_history_record_idx")]
