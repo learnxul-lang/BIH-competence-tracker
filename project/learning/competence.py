@@ -116,7 +116,7 @@ def competence_context(request, revision, current, gate):
         "level_name": dict(User_Registration_Form.LEVELS).get(profile.level, "Not assigned"),
         "active_view": tab, "status_filter": status, "query": query,
         "view_links": [{"key": key, "label": label, "url": "?view=" + key} for key, label in
-                       [("overview","Overview"),("skills","Skills"),("journey","Journey"),("evidence","Evidence")]],
+                       [("overview","Overview"),("skills","Assessment"),("journey","Progress"),("evidence","Submissions")]],
         "filters": [{"key": key, "label": label, "url": evidence_url(status=key)} for key, label in
                     [("all","All"),("draft","Drafts"),("pending","Awaiting assessment"),("assessed","Assessed")]],
         "counts": counts, "average": round(stats["average"], 1) if stats["average"] is not None else None,
