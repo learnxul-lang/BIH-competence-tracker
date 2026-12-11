@@ -3,6 +3,7 @@ import ast
 import hashlib
 import json
 import random
+import secrets
 from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -94,22 +95,30 @@ def public_question(question, *, user_id=None, unit=None):
         random.SystemRandom().shuffle(choices)
         public["options"] = [{"value": option_id(value), "label": labels.get(value,value)} for value in choices]
     if question["kind"] == "order":
-        lines = list(question["lines"])
-        random.SystemRandom().shuffle(lines)
-        # Reject the two simplest patterns, without making a fixed permutation.
-        ids = [i for i,_ in lines]
-        if ids == sorted(ids) or ids == sorted(ids, reverse=True):
-            lines[0], lines[1] = lines[1], lines[0]
-        public["lines"] = list(enumerate([line for _,line in lines],1))
-        public["layout"] = signing.dumps({"user":str(user_id),"unit":unit,"version":VERSION,
-            "question":question["id"],"ids":[i for i,_ in lines]}, salt="mastery-order")
+        payload={"user":str(user_id),"unit":unit,"version":VERSION,
+                 "question":question["id"],"nonce":secrets.token_hex(16)}
+        ids=order_layout(question,payload)
+        public["lines"] = list(enumerate([question["lines"][i-1][1] for i in ids],1))
+        public["layout"] = signing.dumps(payload, salt="mastery-order")
     return public
+
+
+def order_layout(question,payload):
+    # Secret-key derived permutation: signed token does not expose source positions.
+    seed=signing.Signer(salt="mastery-layout").signature(json.dumps(payload,sort_keys=True))
+    ids=list(range(1,len(question["lines"])+1))
+    random.Random(seed).shuffle(ids)
+    if ids==sorted(ids) or ids==sorted(ids,reverse=True):
+        ids[0],ids[1]=ids[1],ids[0]
+    return ids
 
 
 def decode_order(question, answer, token, user_id, unit):
     try:
         payload = signing.loads(token, salt="mastery-order", max_age=86400)
-        ids = payload["ids"]
+        if len(answer)>1500 or len(token)>2000:
+            return None
+        ids = order_layout(question,payload)
         numbers = [int(part.strip()) for part in answer.split(",")]
         if (payload["user"] != str(user_id) or payload["unit"] != unit or
             payload["version"] != VERSION or payload["question"] != question["id"] or
@@ -153,6 +162,8 @@ def check(question, answer):
     if question["kind"] == "order":
         answer = ",".join(part.strip() for part in answer.split(","))
     expected = question["answer"]
+    if question["kind"] == "repair" and len(answer)>1500:
+        return False
     if answer.strip() == expected.strip():
         return True
     if question["kind"] == "text":
@@ -211,10 +222,16 @@ def apply_response(record, question, answer, now=None):
     else:
         next_due = previous_due
     delayed = bool(previous_due and eligible and correct)
+    display_answer=answer
+    if question["kind"]=="order":
+        try:
+            display_answer="\n".join(question["lines"][int(i)-1][1] for i in answer.split(","))
+        except (ValueError,IndexError):
+            display_answer=answer
     record.responses[question["id"]] = {
         "correct": correct, "streak": streak, "attempts": int(old.get("attempts",0))+1,
         "due": next_due.isoformat(), "answer": answer, "reviewed": now.isoformat(),
-        "delayed":delayed,"eligible":eligible,
+        "delayed":delayed,"eligible":eligible,"display_answer":display_answer,
     }
     record.last_question = ""
     return correct
