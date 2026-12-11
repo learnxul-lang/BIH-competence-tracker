@@ -27,7 +27,8 @@
     "debug": {
       "code": "selected = a[a >= 5]",
       "fix": "selected = a[a > 5]",
-      "reason": "The requirement says strictly greater, not greater or equal."
+      "reason": "The requirement says strictly greater, not greater or equal.",
+      "goal": "Select only values strictly greater than 5."
     },
     "challenge": "Filter measurements below a chosen threshold and test equality.",
     "readiness": {
@@ -64,7 +65,8 @@
     "debug": {
       "code": "result = [2, 5] * 3",
       "fix": "result = (np.array([2, 5]) * 3).tolist()",
-      "reason": "List repetition is not numerical scaling."
+      "reason": "List repetition is not numerical scaling.",
+      "goal": "Scale every number by 3 using a NumPy array and return a plain list."
     },
     "challenge": "Convert a list of distances from metres to centimetres with NumPy.",
     "readiness": {
@@ -101,7 +103,8 @@
     "debug": {
       "code": "spread = np.std(values, ddof=1)",
       "fix": "spread = np.std(values, ddof=0)",
-      "reason": "The contract calls for the population statistic."
+      "reason": "The contract calls for the population statistic.",
+      "goal": "Calculate population standard deviation."
     },
     "challenge": "Compare the spread of two groups with the same average.",
     "readiness": {
@@ -138,7 +141,8 @@
     "debug": {
       "code": "means = a.mean(axis=0)",
       "fix": "means = a.mean(axis=1)",
-      "reason": "For project rows, aggregate within each row."
+      "reason": "For project rows, aggregate within each row.",
+      "goal": "Calculate a separate mean for each row."
     },
     "challenge": "Build a project score matrix and compare row and column averages.",
     "readiness": {
@@ -175,7 +179,8 @@
     "debug": {
       "code": "names = df[0]",
       "fix": "names = df['name']",
-      "reason": "The DataFrame uses the column label name."
+      "reason": "The DataFrame uses the column label name.",
+      "goal": "Select the column named name."
     },
     "challenge": "Build a table of devices and extract the status column.",
     "readiness": {
@@ -212,7 +217,8 @@
     "debug": {
       "code": "rows = len(csv_text.splitlines())",
       "fix": "rows = len(pd.read_csv(StringIO(csv_text)))",
-      "reason": "Counting raw lines includes the header and may mishandle CSV quoting."
+      "reason": "Counting raw lines includes the header and may mishandle CSV quoting.",
+      "goal": "Parse the CSV with pandas and StringIO and count data rows."
     },
     "challenge": "Read a three-record CSV and export it without a generated index.",
     "readiness": {
@@ -249,7 +255,8 @@
     "debug": {
       "code": "missing = len(df)",
       "fix": "missing = int(df['x'].isna().sum())",
-      "reason": "A row count is not a missing-value count."
+      "reason": "A row count is not a missing-value count.",
+      "goal": "Count missing entries in column x as a Python integer."
     },
     "challenge": "Create a table with missing measurements and report its shape and missing counts.",
     "readiness": {
@@ -286,7 +293,8 @@
     "debug": {
       "code": "result = df.sort_values('x')",
       "fix": "result = df[df['x'] > 5]",
-      "reason": "Sorting does not remove values below a cutoff."
+      "reason": "Sorting does not remove values below a cutoff.",
+      "goal": "Select only rows where x exceeds 5."
     },
     "challenge": "Filter active device records and sort the remaining devices by name.",
     "readiness": {
@@ -323,7 +331,8 @@
     "debug": {
       "code": "result = df['n'].sum()",
       "fix": "result = df.groupby('team')['n'].sum()",
-      "reason": "A global sum loses the team breakdown."
+      "reason": "A global sum loses the team breakdown.",
+      "goal": "Sum n separately for each team."
     },
     "challenge": "Report count and mean response time per team.",
     "readiness": {
@@ -360,7 +369,8 @@
     "debug": {
       "code": "df['hours'] = df['hours'] * 60",
       "fix": "df['minutes'] = df['hours'] * 60",
-      "reason": "Keep raw hours if downstream code needs them."
+      "reason": "Keep raw hours if downstream code needs them.",
+      "goal": "Create a minutes column while retaining hours."
     },
     "challenge": "Derive a cost column from quantity and unit price.",
     "readiness": {
@@ -397,7 +407,8 @@
     "debug": {
       "code": "invalid = s.isna().sum()",
       "fix": "invalid = (s < 0).sum()",
-      "reason": "Missingness and a negative-value rule detect different problems."
+      "reason": "Missingness and a negative-value rule detect different problems.",
+      "goal": "Count negative values in s."
     },
     "challenge": "Audit missing IDs, duplicate IDs and negative counts in a synthetic dataset.",
     "readiness": {
@@ -434,7 +445,8 @@
     "debug": {
       "code": "average = s.fillna(0).mean()",
       "fix": "average = s.dropna().mean()",
-      "reason": "Zero imputation changes the result when unknowns are not zero."
+      "reason": "Zero imputation changes the result when unknowns are not zero.",
+      "goal": "Calculate the mean from known observations only."
     },
     "challenge": "Compare the mean with and without zero imputation and explain the assumption.",
     "readiness": {
@@ -471,7 +483,8 @@
     "debug": {
       "code": "ids = sorted(set(ids))",
       "fix": "ids = list(dict.fromkeys(ids))",
-      "reason": "Sorting changes first-occurrence order."
+      "reason": "Sorting changes first-occurrence order.",
+      "goal": "Remove repeated IDs while preserving first occurrence, using dict.fromkeys."
     },
     "challenge": "Deduplicate records by ID and explain when keeping the last record would be better.",
     "readiness": {
@@ -508,7 +521,8 @@
     "debug": {
       "code": "category = aliases.get(value, 'Cloud')",
       "fix": "category = aliases.get(value)",
-      "reason": "An unknown label must not silently become a known category."
+      "reason": "An unknown label must not silently become a known category.",
+      "goal": "Map unknown values to None rather than a default department."
     },
     "challenge": "Normalize device statuses from known aliases and report unrecognized values.",
     "readiness": {
@@ -545,7 +559,8 @@
     "debug": {
       "code": "joined = left.merge(right, on='id', how='inner')",
       "fix": "joined = left.merge(right, on='id', how='left', validate='many_to_one')",
-      "reason": "An inner join drops unmatched left records."
+      "reason": "An inner join drops unmatched left records.",
+      "goal": "Preserve every left row and validate the right lookup as many-to-one."
     },
     "challenge": "Join projects to departments; test a missing department and duplicate lookup key.",
     "readiness": {
@@ -582,7 +597,8 @@
     "debug": {
       "code": "clean = [x.strip() for x in raw]",
       "fix": "clean = [x.strip() for x in raw if x is not None]",
-      "reason": "None has no string strip method."
+      "reason": "None has no string strip method.",
+      "goal": "Strip strings while ignoring None."
     },
     "challenge": "Build an import cleaning pipeline and log rejected records separately.",
     "readiness": {
@@ -619,7 +635,8 @@
     "debug": {
       "code": "plt.plot(['Cloud', 'Data'], [2, 4])",
       "fix": "plt.bar(['Cloud', 'Data'], [2, 4])",
-      "reason": "Unordered team labels should not suggest a continuous trend."
+      "reason": "Unordered team labels should not suggest a continuous trend.",
+      "goal": "Compare unordered team categories using a bar chart."
     },
     "challenge": "Plot a labelled category bar chart and a weekly line chart from synthetic counts.",
     "readiness": {
@@ -656,7 +673,8 @@
     "debug": {
       "code": "lower = sum(x <= 50 for x in values)",
       "fix": "lower = sum(x < 50 for x in values)",
-      "reason": "50 belongs to the upper interval under this rule."
+      "reason": "50 belongs to the upper interval under this rule.",
+      "goal": "Count values strictly below 50."
     },
     "challenge": "Plot response-time histogram with documented edges and test values exactly on an edge.",
     "readiness": {
@@ -693,7 +711,8 @@
     "debug": {
       "code": "pairs = list(zip([x for x in xs if x is not None], ys))",
       "fix": "pairs = [(x,y) for x,y in zip(xs,ys) if x is not None and y is not None]",
-      "reason": "Filter whole pairs to preserve correspondence."
+      "reason": "Filter whole pairs to preserve correspondence.",
+      "goal": "Keep only complete aligned pairs using zip."
     },
     "challenge": "Make a labelled scatter plot of paired synthetic observations and state a limitation.",
     "readiness": {
@@ -730,7 +749,8 @@
     "debug": {
       "code": "highest = max(valid)",
       "fix": "highest = max(valid) if valid else None",
-      "reason": "Guard empty input before calculating extrema."
+      "reason": "Guard empty input before calculating extrema.",
+      "goal": "Return the maximum valid value or None if empty."
     },
     "challenge": "Summarize a small dataset with missing and extreme observations and suggest follow-up checks.",
     "readiness": {
@@ -767,7 +787,8 @@
     "debug": {
       "code": "rate = 100 * passed / len(all_rows)",
       "fix": "rate = 100 * passed / valid_count if valid_count else None",
-      "reason": "The declared denominator is valid observations."
+      "reason": "The declared denominator is valid observations.",
+      "goal": "Calculate the percentage using valid_count; return None if zero."
     },
     "challenge": "Write a short report including numerator, denominator, percentage and missing-data caveat.",
     "readiness": {
@@ -804,7 +825,8 @@
     "debug": {
       "code": "valid = isinstance(x, int) and x > 0",
       "fix": "valid = type(x) is int and x > 0",
-      "reason": "Explicit type comparison excludes booleans."
+      "reason": "Explicit type comparison excludes booleans.",
+      "goal": "Check for a positive actual integer, excluding booleans."
     },
     "challenge": "Write a validator for unique positive integer device IDs and test True, zero and repeats.",
     "readiness": {
@@ -841,7 +863,8 @@
     "debug": {
       "code": "assert bound(11) == 11",
       "fix": "assert bound(11) == 10",
-      "reason": "The function clamps values above the upper bound."
+      "reason": "The function clamps values above the upper bound.",
+      "goal": "Assert the clamped result at the upper boundary of 10."
     },
     "challenge": "Write normal and boundary assertions for a function clamping a value to 0–20.",
     "readiness": {
@@ -878,7 +901,8 @@
     "debug": {
       "code": "values.append(3)\nresult = values",
       "fix": "result = values + [3]",
-      "reason": "Appending mutates the caller's list."
+      "reason": "Appending mutates the caller's list.",
+      "goal": "Create a new list with 3 appended without modifying values."
     },
     "challenge": "Write a transformation returning a new list and assert the original stays unchanged.",
     "readiness": {
@@ -915,7 +939,8 @@
     "debug": {
       "code": "def area(w,h):\n    return w*h\n    \"\"\"Return area.\"\"\"",
       "fix": "def area(w,h):\n    \"\"\"Return area.\"\"\"\n    return w*h",
-      "reason": "The docstring must be the first statement."
+      "reason": "The docstring must be the first statement.",
+      "goal": "Put the provided docstring at the beginning of the function body."
     },
     "challenge": "Write a documented reusable function, include input assumptions and two examples.",
     "readiness": {
@@ -952,7 +977,8 @@
     "debug": {
       "code": "print('8' + 2)",
       "fix": "print(int('8') + 2)",
-      "reason": "Convert the text before adding."
+      "reason": "Convert the text before adding.",
+      "goal": "Print the integer 10 by converting the text before adding 2."
     },
     "challenge": "Build a product record with a numeric stock count, decimal price and text description.",
     "readiness": {
@@ -989,7 +1015,8 @@
     "debug": {
       "code": "print(100 - 100 * 20)",
       "fix": "print(100 - 100 * 20 / 100)",
-      "reason": "A percentage must be divided by 100."
+      "reason": "A percentage must be divided by 100.",
+      "goal": "Apply a 20% discount to 100 using percentage arithmetic."
     },
     "challenge": "Write a price calculator with a 15% discount and test zero discount.",
     "readiness": {
@@ -1026,7 +1053,8 @@
     "debug": {
       "code": "if score > 70:\n    print('ready')",
       "fix": "if score >= 70:\n    print('ready')",
-      "reason": "The stated rule includes the threshold."
+      "reason": "The stated rule includes the threshold.",
+      "goal": "Print ready when score is at least 70."
     },
     "challenge": "Write a function that flags a temperature at or above 40.",
     "readiness": {
@@ -1063,7 +1091,8 @@
     "debug": {
       "code": "for x in [3, 4]:\n    total = 0\n    total += x",
       "fix": "total = 0\nfor x in [3, 4]:\n    total += x",
-      "reason": "Resetting inside the loop loses previous values."
+      "reason": "Resetting inside the loop loses previous values.",
+      "goal": "Initialize total once, then accumulate 3 and 4 in the loop."
     },
     "challenge": "Write a loop counting positive readings, including an empty list test.",
     "readiness": {
@@ -1100,7 +1129,8 @@
     "debug": {
       "code": "ids = (1, 2)\nids.append(3)",
       "fix": "ids = [1, 2]\nids.append(3)",
-      "reason": "A tuple cannot be appended to."
+      "reason": "A tuple cannot be appended to.",
+      "goal": "Use an appendable sequence to hold 1, 2 and 3."
     },
     "challenge": "Choose suitable collections for ordered tasks, fixed coordinates and unique device IDs.",
     "readiness": {
@@ -1137,7 +1167,8 @@
     "debug": {
       "code": "counts = {}\ncounts['A'] += 1",
       "fix": "counts = {}\ncounts['A'] = counts.get('A', 0) + 1",
-      "reason": "Initialize a missing count through get()."
+      "reason": "Initialize a missing count through get().",
+      "goal": "Increase the count of A from an initially empty dictionary using get."
     },
     "challenge": "Count devices by location from a list of dictionary records.",
     "readiness": {
@@ -1174,7 +1205,8 @@
     "debug": {
       "code": "def twice(x):\n    print(x * 2)",
       "fix": "def twice(x):\n    return x * 2",
-      "reason": "Printing alone does not return the result to the caller."
+      "reason": "Printing alone does not return the result to the caller.",
+      "goal": "Return twice the input from the function, rather than printing it."
     },
     "challenge": "Write a safe conversion function for decimal text and test valid and invalid text.",
     "readiness": {
@@ -1211,7 +1243,8 @@
     "debug": {
       "code": "average = sum(times) / len(times)",
       "fix": "average = sum(times) / len(times) if times else None",
-      "reason": "Empty data have no arithmetic mean."
+      "reason": "Empty data have no arithmetic mean.",
+      "goal": "Calculate the mean or return None for an empty list."
     },
     "challenge": "Build a summary with count, mean and number of readings above a chosen limit.",
     "readiness": {
@@ -1248,7 +1281,8 @@
     "debug": {
       "code": "print(a.size)",
       "fix": "print(a.shape)",
-      "reason": "Use shape when asked for dimensions, not total elements."
+      "reason": "Use shape when asked for dimensions, not total elements.",
+      "goal": "Print the dimensions of the array a, not its element count."
     },
     "challenge": "Create a 3 by 4 matrix and compare shape, size and dtype.",
     "readiness": {
