@@ -55,7 +55,9 @@
   }
   function resize() {
     if (!ready) return;
-    const rect=hero.getBoundingClientRect();
+    let rect=hero.getBoundingClientRect();
+    hero.classList.toggle('bih-particles-wide', rect.width>=700 && !motion.matches);
+    rect=hero.getBoundingClientRect();
     width=Math.max(1,rect.width); height=Math.max(1,rect.height);
     const ratio=Math.min(devicePixelRatio||1,1.75);
     canvas.width=Math.round(width*ratio); canvas.height=Math.round(height*ratio);
@@ -213,7 +215,7 @@
     stop();
     if (!ready) return;
     if (motion.matches) {
-      canvas.hidden=true; toggle.hidden=true; hero.classList.remove("bih-particles-ready");
+      canvas.hidden=true; toggle.hidden=true; hero.classList.remove("bih-particles-ready","bih-particles-wide");
       return;
     }
     hero.classList.add("bih-particles-ready");
