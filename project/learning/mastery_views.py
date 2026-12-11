@@ -57,13 +57,16 @@ def study(request, key):
             answer = decode_choice(question, answer)
             if answer is None:
                 return HttpResponseBadRequest("Unknown answer option.")
+        challenge_code = request.POST.get("challenge_code", "")
         reflection = request.POST.get("reflection", "")
         feedback = request.POST.get("feedback", "")
         if action == "answer" and (not answer.strip() or len(answer) > 1500):
             return HttpResponseBadRequest("Enter an answer (maximum 1,500 characters).")
+        if action == "code" and len(challenge_code)>16000:
+            return HttpResponseBadRequest("Code is too long.")
         if action == "notes" and (len(reflection) > 2000 or len(feedback) > 1000):
             return HttpResponseBadRequest("Notes or feedback are too long.")
-        if action not in {"answer", "position", "notes"}:
+        if action not in {"answer", "position", "notes", "code"}:
             return HttpResponseBadRequest("Unknown study action.")
         with transaction.atomic():
             get_user_model().objects.select_for_update().get(pk=request.user.pk)
@@ -72,6 +75,8 @@ def study(request, key):
                 apply_response(record, question, answer)
             elif action == "position":
                 record.last_question = question["id"]
+            elif action == "code":
+                record.challenge_code = challenge_code
             else:
                 record.reflection, record.feedback = reflection, feedback
             record.save()
@@ -109,7 +114,8 @@ def study(request, key):
                            "attempted":q["id"] in responses,
                            "correct":responses.get(q["id"],{}).get("correct",False)}
                           for q in questions],
-        "review":review, "total":len(questions), "attempted":len(responses),
+        "review":review, "total":len(questions), "cases":[],
+        "studio_id":"mastery-studio","studio_cases_id":"mastery-cases","python_target":"mastery-code", "attempted":len(responses),
         "correct":sum(bool(item.get("correct")) for item in responses.values()),
         "due_count":sum(item.get("due","") <= now for item in responses.values()),
         "revision_topics":topics, "content_review":status,
