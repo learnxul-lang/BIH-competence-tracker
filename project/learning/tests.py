@@ -816,7 +816,8 @@ class CompactLessonReaderTests(LearningCentreTests):
             self.assertNotContains(response, wording)
         self.assertContains(response, "Load YouTube video")
         self.assertContains(response, 'id="learning-record"')
-        self.assertContains(response, "My submissions")
+        self.assertContains(response, "My results")
+        self.assertContains(response, reverse("learning:my_submissions"))
 
     @patch("learning.centre.lesson_markdown", return_value=SAMPLE)
     def test_admin_details_are_collapsed_and_review_still_works(self, source):
@@ -1267,7 +1268,7 @@ class FoundationInlineVideoTests(TestCase):
         self.assertNotContains(demo,"data-fv-video-play")
         self.assertNotContains(demo,"Understanding the concept")
         self.assertNotContains(demo,"data-fv-demo-code")
-        self.assertContains(demo,"Review the lesson and videos")
+        self.assertContains(demo,'href="?stage=learn">Review lesson</a>')
         self.assertEqual(self.client.post(url,{"version":VERSION,"action":"demo"}).status_code,302)
         practice=self.client.get(url,{"stage":"practice"})
         self.assertNotIn("i.ytimg.com",practice["Content-Security-Policy"])
