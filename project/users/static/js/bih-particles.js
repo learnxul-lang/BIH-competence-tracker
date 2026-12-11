@@ -1,5 +1,5 @@
 "use strict";
-// Decorative 3D particle projection, sampled directly from the existing BIH SVG.
+// Alternating innovation loop: six projected 3D styles sampled from the existing BIH SVG.
 // No network dependencies or GPU-specific APIs.
 (() => {
   const hero = document.querySelector("[data-bih-particle-hero]");
@@ -11,7 +11,7 @@
   const ctx = canvas.getContext("2d", {alpha: true});
   if (!ctx || !logo || !toggle) return;
   const TAU = 2 * Math.PI;
-  const DURATION = 12000;
+  const DURATION = 30000;
   const ease = t => t * t * (3 - 2 * t);
   let particles = [], width = 0, height = 0, scale = 1, cx = 0, cy = 0;
   let raf = 0, elapsed = 0, last = null, lastPaint = -Infinity;
@@ -55,7 +55,9 @@
   }
   function resize() {
     if (!ready) return;
-    const rect=hero.getBoundingClientRect();
+    let rect=hero.getBoundingClientRect();
+    hero.classList.toggle('bih-particles-wide', rect.width>=700 && !motion.matches);
+    rect=hero.getBoundingClientRect();
     width=Math.max(1,rect.width); height=Math.max(1,rect.height);
     const ratio=Math.min(devicePixelRatio||1,1.75);
     canvas.width=Math.round(width*ratio); canvas.height=Math.round(height*ratio);
@@ -69,35 +71,132 @@
       const mark=logo.getBoundingClientRect();
       cy=mark.top-rect.top+mark.height/2;
     }
-    draw(paused || motion.matches ? 5500 : elapsed);
+    draw(elapsed);
+  }
+  // Six five-second modes. Adjacent styles crossfade in the same particle field.
+  // The last hologram releases its particles back into the orbital cloud.
+  const MODES = ["orbital", "network", "voxel", "scan", "liquid", "wireframe"];
+  const clamp = x => Math.max(0,Math.min(1,x));
+  function phaseWeights(t) {
+    const phase=t/5;
+    const current=Math.floor(phase)%MODES.length;
+    const local=phase-Math.floor(phase);
+    const weights=Array(MODES.length).fill(0);
+    // Blend for the last second of each phase; wrap seamlessly at 30 seconds.
+    const blend=ease(clamp((local-.8)/.2));
+    weights[current]=1-blend;
+    weights[(current+1)%MODES.length]=blend;
+    return weights;
+  }
+  function assembly(t) {
+    if(t<5) return .10+.30*ease(t/5);
+    if(t<10) return .40+.60*ease((t-5)/5);
+    if(t<20) return 1;
+    if(t<25) return 1-.20*Math.sin(Math.PI*(t-20)/5)**2;
+    if(t<27) return 1;
+    return 1-.90*ease((t-27)/3);
   }
   function draw(ms) {
     if (!ready) return;
     ctx.clearRect(0,0,width,height);
-    const t=(ms%DURATION)/1000;
-    const joined=t<4 ? ease(t/4) : t<8 ? 1 : t<11 ? 1-ease((t-8)/3) : 0;
-    const angle=(1-joined)*.55*Math.sin(t/12*TAU)+joined*.10*Math.sin(t/12*TAU);
+    const t=((ms%DURATION)+DURATION)%DURATION/1000;
+    const [orbital,network,voxel,scan,liquid,wireframe]=phaseWeights(t);
+    const joined=assembly(t), cycle=t/30*TAU;
+    const angle=.15*Math.sin(cycle)+.50*wireframe*Math.sin(cycle*3);
     const cs=Math.cos(angle), sn=Math.sin(angle);
-    const count=Math.min(particles.length,width<700?650:1350);
-    const grain=Math.max(.8,scale/(width<700?150:195));
+    const wide=width>=700;
+    const count=Math.min(particles.length,wide?1200:550);
+    const grain=Math.max(.8,scale/(wide?195:150));
+    const positions=[];
+    const maskAt=(px,py)=>wide ? clamp((px-width*.52)/(width*.10)) :
+      clamp((cy+scale*.69-py)/(scale*.19));
+    const orbitAngle=cycle*2, oc=Math.cos(orbitAngle), os=Math.sin(orbitAngle);
+    const scanY=-.60+1.20*ease(clamp((t-15)/5));
     for (let i=0;i<count;i++) {
       const p=particles[i];
-      const drift=.085*Math.sin(t/12*TAU+p.phase)*(1-joined);
-      const x=p.cloudX*(1-joined)+p.x*joined+drift;
-      const y=p.cloudY*(1-joined)+p.y*joined+drift*.5;
-      const z=p.cloudZ*(1-joined)+p.z*joined;
+      const drift=.075*Math.sin(cycle+p.phase)*(1-joined);
+      const flow=liquid*.065*Math.sin(p.y*19+cycle*4+p.phase);
+      const cloudX=p.cloudX*oc-p.cloudZ*os, cloudZ=p.cloudX*os+p.cloudZ*oc;
+      const x=cloudX*(1-joined)+p.x*joined+drift+flow;
+      const y=p.cloudY*(1-joined)+p.y*joined+drift*.5+
+        liquid*.045*Math.cos(p.x*18+cycle*4);
+      const z=cloudZ*(1-joined)+p.z*joined+liquid*.09*Math.sin(p.phase+cycle*3);
       const rx=x*cs+z*sn, rz=-x*sn+z*cs;
-      const perspective=3.8/(3.8-rz);
-      const px=cx+rx*scale*perspective, py=cy+y*scale*perspective;
-      // Keep the content column and text area clear.
-      const mask=width>=700 ? Math.max(0,Math.min(1,(px-width*.52)/(width*.10))) :
-        Math.max(0,Math.min(1,(cy+scale*.69-py)/(scale*.19)));
-      if (mask<=0) continue;
-      ctx.globalAlpha=mask*(.22+.68*joined)*Math.min(1,.82+.18*perspective);
-      ctx.fillStyle=p.color;
-      ctx.beginPath();
-      ctx.arc(px,py,grain*p.size*perspective,0,TAU);
-      ctx.fill();
+      const k=3.8/(3.8-rz);
+      const px=cx+rx*scale*k, py=cy+y*scale*k;
+      positions.push({p,x:px,y:py,k,mask:maskAt(px,py)});
+    }
+    // Bounded spatial grid: at most two nearby links per sampled point.
+    // No all-pairs searches; mobile uses fewer nodes and a fixed edge budget.
+    function links(weight,mesh) {
+      if(weight<=.001) return;
+      const distance=mesh?Math.max(7,scale*.065):Math.max(12,scale*.13);
+      const cells=new Map(), stride=wide?2:3;
+      let remaining=wide?420:150;
+      ctx.lineWidth=mesh?.8:.65;
+      ctx.strokeStyle=mesh?"#5530cb":"#7356bc";
+      for(let i=0;i<positions.length && remaining>0;i+=stride) {
+        const a=positions[i];
+        if(a.mask<=.06) continue;
+        const ix=Math.floor(a.x/distance), iy=Math.floor(a.y/distance);
+        let added=0;
+        for(let dx=-1;dx<=1&&added<2;dx++) for(let dy=-1;dy<=1&&added<2;dy++){
+          const neighbors=cells.get((ix+dx)+":"+(iy+dy))||[];
+          for(const b of neighbors){
+            if(added>=2||remaining<=0) break;
+            const d=Math.hypot(a.x-b.x,a.y-b.y);
+            if(d>distance||d<1) continue;
+            ctx.globalAlpha=weight*Math.min(a.mask,b.mask)*(mesh?.48:.34)*(1-d/distance*.65);
+            ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+            added++;remaining--;
+          }
+        }
+        const key=ix+":"+iy, bucket=cells.get(key)||[];
+        if(bucket.length<8){bucket.push(a);cells.set(key,bucket);}
+      }
+    }
+    links(network,false);links(wireframe,true);
+    for(const a of positions) {
+      if(a.mask<=0) continue;
+      const {p,x,y,k,mask}=a, radius=grain*p.size*k;
+      const base=mask*(.28+.62*joined)*Math.min(1,.82+.18*k);
+      const dot=orbital+network+scan+wireframe;
+      if(dot>.001){
+        const scanGlow=clamp(1-Math.abs(p.y-scanY)/.08);
+        ctx.globalAlpha=base*dot*(1-scan*.72*(p.y>scanY?1:0));
+        ctx.fillStyle=scan*scanGlow>.3?"#9a6aff":wireframe>.5?"#6332cc":p.color;
+        ctx.beginPath();
+        ctx.arc(x,y,radius*(1-.35*wireframe+.35*scan*scanGlow),0,TAU);
+        ctx.fill();
+      }
+      if(voxel>.001){
+        const q=radius*1.45, h=q*.42;
+        ctx.globalAlpha=base*voxel;
+        ctx.fillStyle=p.color;ctx.fillRect(x-q/2,y-q/2,q,q);
+        ctx.fillStyle="#bfb1ed";ctx.beginPath();
+        ctx.moveTo(x-q/2,y-q/2);ctx.lineTo(x-q/2+h,y-q/2-h);
+        ctx.lineTo(x+q/2+h,y-q/2-h);ctx.lineTo(x+q/2,y-q/2);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#382569";ctx.beginPath();
+        ctx.moveTo(x+q/2,y-q/2);ctx.lineTo(x+q/2+h,y-q/2-h);
+        ctx.lineTo(x+q/2+h,y+q/2-h);ctx.lineTo(x+q/2,y+q/2);ctx.closePath();ctx.fill();
+      }
+      if(liquid>.001){
+        // Overlapping translucent droplets approximate fluid merging without a solver.
+        ctx.globalAlpha=base*liquid*.52;ctx.fillStyle=p.color;
+        ctx.beginPath();ctx.arc(x,y,radius*(2.15+.38*Math.sin(cycle*4+p.phase)),0,TAU);ctx.fill();
+      }
+    }
+    if(scan>.001){
+      const sy=cy+scanY*scale;
+      const x0=Math.max(wide?width*.62:0,cx-scale*.55), x1=Math.min(width,cx+scale*.55);
+      const mask=maskAt(cx,sy);
+      if(x1>x0&&mask>0){
+        ctx.globalAlpha=scan*mask*.65;
+        const glow=ctx.createLinearGradient(0,sy-7,0,sy+7);
+        glow.addColorStop(0,"#9467ff00");glow.addColorStop(.5,"#9467ff66");glow.addColorStop(1,"#9467ff00");
+        ctx.fillStyle=glow;ctx.fillRect(x0,sy-7,x1-x0,14);
+        ctx.fillStyle="#9467ff";ctx.fillRect(x0,sy,x1-x0,1);
+      }
     }
     ctx.globalAlpha=1;
   }
@@ -116,7 +215,7 @@
     stop();
     if (!ready) return;
     if (motion.matches) {
-      canvas.hidden=true; toggle.hidden=true; hero.classList.remove("bih-particles-ready");
+      canvas.hidden=true; toggle.hidden=true; hero.classList.remove("bih-particles-ready","bih-particles-wide");
       return;
     }
     hero.classList.add("bih-particles-ready");

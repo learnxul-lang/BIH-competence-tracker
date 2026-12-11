@@ -59,12 +59,10 @@
 .bih-particles-ready .bih-circuit{opacity:.08}
 .bih-homepage .bih-particles-ready .bih-hero-logo{width:112px;height:123px;object-fit:contain;opacity:0}
 .bih-motion-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;margin-top:10px;border:0;border-radius:7px;background:rgba(255,255,255,.92);color:#4930aa;font:inherit;font-size:.76rem;font-weight:600;cursor:pointer}
-@media(min-width:700px){
- .bih-particles-ready .bih-hero-content{text-align:left;width:54%;margin-left:12px}
- .bih-homepage .bih-particles-ready .bih-hero-logo{width:70px;height:auto;opacity:1;margin-left:0}
- .bih-particles-ready .bih-actions{margin-left:0}
- .bih-particles-ready .bih-motion-toggle{display:flex;margin:14px 0 0 auto}
-}
+.bih-particles-ready.bih-particles-wide .bih-hero-content{text-align:left;width:54%;margin-left:12px}
+ .bih-homepage .bih-particles-ready.bih-particles-wide .bih-hero-logo{width:70px;height:auto;opacity:1;margin-left:0}
+ .bih-particles-ready.bih-particles-wide .bih-actions{margin-left:0}
+ .bih-particles-ready.bih-particles-wide .bih-motion-toggle{display:flex;margin:14px 0 0 auto}
 @media(prefers-reduced-motion:reduce){
  .bih-particle-background,.bih-motion-toggle{display:none!important}
  .bih-homepage .bih-particles-ready .bih-hero-logo{opacity:1;width:70px;height:auto}
