@@ -140,3 +140,31 @@ class FoundationPracticeAttempt(models.Model):
     class Meta:
         ordering = ["-id"]
         indexes = [models.Index(fields=["user","version","unit","-id"], name="foundation_v3_attempt_idx")]
+
+
+class MasteryStudyRecord(models.Model):
+    """Optional formative study. Never used for official grades or progression."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    version = models.CharField(max_length=40)
+    unit = models.CharField(max_length=16)
+    responses = models.JSONField(default=dict)
+    last_question = models.CharField(max_length=40, blank=True)
+    reflection = models.TextField(blank=True, max_length=2000)
+    feedback = models.TextField(blank=True, max_length=1000)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "version", "unit"], name="unique_mastery_study_unit")]
+
+
+class MasteryContentReview(models.Model):
+    """Human quality review of a pinned supplement, separate from assessment."""
+    version = models.CharField(max_length=40)
+    unit = models.CharField(max_length=16)
+    approved = models.BooleanField(default=False)
+    notes = models.TextField(blank=True, max_length=2000)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    reviewed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["version", "unit"], name="unique_mastery_content_review")]
