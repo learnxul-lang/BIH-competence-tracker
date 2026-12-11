@@ -34,6 +34,10 @@ def bank(unit):
     def add(key, level, kind, prompt, answer, explanation, **extra):
         result.append(dict(id=key, level=level, kind=kind, prompt=prompt,
                            answer=answer, explanation=explanation, **extra))
+    readiness = note["readiness"]
+    add("readiness", "beginner", "choice", readiness["prompt"], readiness["answer"],
+        "Prerequisite check: "+note["prerequisite"], choices=[readiness["answer"],readiness["distractor"]],
+        hint=note["prerequisite"])
     glossary = note["glossary"]
     for i, term in enumerate(glossary):
         add("term-" + str(i+1), "beginner", "choice",
