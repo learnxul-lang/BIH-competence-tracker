@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block content %}<section class="card"><h2>Learning content governance</h2><p>Review the official resource material before making native lessons and videos available.</p><a class="btn btn-primary" href="{% url 'learning:reviews' %}">Learning content reviews</a></section>
-<h1>Participant administration</h1><p>{{ pending_count }} pending · {{ total_count }} total</p>
-<p><a href="{% url 'dashboard:audit' %}">Authentication audit trail</a>{% if user.is_superuser %} · <a href="{% url 'dashboard:accounts' %}">Manage roles and accounts</a>{% endif %}</p>
+{% block content %}
+<h1 class="site-page-title">Participant administration</h1><p>{{ pending_count }} pending · {{ total_count }} total</p>
+
 <section class="card"><div class="table-wrapper"><table><thead><tr><th>Participant</th><th>Path</th><th>Status</th><th>Review</th></tr></thead><tbody>
 {% for profile in profiles %}<tr><td>{{ profile.full_name }}</td><td>{{ profile.study_path }}</td><td>{{ profile.get_active_status_display }}</td><td><a href="{% url 'dashboard:admin_participant_detail' profile.pk %}">Review</a></td></tr>
 {% empty %}<tr><td colspan="4">No participants yet.</td></tr>{% endfor %}

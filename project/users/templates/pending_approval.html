@@ -46,7 +46,7 @@
   <section class="bih-status-card" aria-labelledby="journey-title">
     <h2 id="journey-title">Application journey</h2>
     <ol class="bih-status-journey">
-      <li><span class="bih-status-step bih-status-step--complete" aria-hidden="true">✓</span><div><strong>Registration received</strong><p>Your participant account exists.</p></div></li>
+      <li><span class="bih-status-step bih-status-step--complete" aria-hidden="true">✓</span><div><strong>Registration received</strong></div></li>
       <li aria-current="step"><span class="bih-status-step bih-status-step--{{ status_key }}" aria-hidden="true">2</span><div><strong>{{ review_label }}</strong><p>{% if status_key == "pending" %}An administrator must approve your application.{% elif status_key == "approved" %}Your profile has been approved.{% else %}Participant access is not currently available.{% endif %}</p></div></li>
       <li><span class="bih-status-step" aria-hidden="true">3</span><div><strong>Workspace access</strong><p>{{ access_label }} — sign-in and permission checks still apply.</p></div></li>
     </ol>
@@ -67,6 +67,6 @@
     <a class="bih-status-secondary" href="{% url 'users:login' %}">Return to sign in</a>
     {% endif %}
   </div>
-  <p class="bih-status-note">Learn. Practise. Prove competence.</p>
+  
 </section>
 {% endblock %}

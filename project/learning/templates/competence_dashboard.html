@@ -4,14 +4,14 @@
 {% block body_attributes %} class="bih-competence-page"{% endblock %}
 {% block content %}
 <div class="cp-shell">
-{% include "competence_sidebar.html" %}
+
 <div class="cp-content">
-{% include "competence_header.html" %}
-<header class="cp-hero"><p>YOUR DEVELOPMENT PROFILE</p><h1>My competence</h1><div>{{ display_name }} · {{ department_name }} · {{ level_name }}</div><p>Learning progress, practical evidence and official assessment.</p></header>
+
+<header class="cp-hero"><h1>My competence</h1><div>{{ display_name }} · {{ department_name }} · {{ level_name }}</div></header>
 <nav class="cp-tabs" aria-label="Competence views">{% for tab in view_links %}<a href="{{ tab.url }}" {% if active_view == tab.key %}aria-current="page"{% endif %}>{{ tab.label }}</a>{% endfor %}</nav>
 {% if active_view == "overview" %}
 <section class="cp-card" aria-labelledby="official-heading"><h2 id="official-heading">Official assessment performance</h2>
-{% if average is not None %}<div class="cp-average"><div class="cp-ring" style="--cp-score:{{ average|stringformat:'f' }}" role="img" aria-label="Average official mark {{ average }} percent"><div><strong>{{ average }}%</strong><small>Average mark</small></div></div><div><p>Assessment threshold <strong>{{ pass_mark }}%</strong></p><p>{% if average >= pass_mark %}Average at or above threshold{% else %}Average below threshold{% endif %}</p><p class="cp-muted">Latest official grade per assessed submission, including historical attempts and source versions. An average is not a course pass or promotion.</p><progress value="{{ average|stringformat:'f' }}" max="100" aria-label="Official assessment average"></progress></div></div>
+{% if average is not None %}<div class="cp-average"><div class="cp-ring" style="--cp-score:{{ average|stringformat:'f' }}" role="img" aria-label="Average official mark {{ average }} percent"><div><strong>{{ average }}%</strong><small>Average mark</small></div></div><div><p>Assessment threshold <strong>{{ pass_mark }}%</strong></p><p>{% if average >= pass_mark %}Average at or above threshold{% else %}Average below threshold{% endif %}</p><p class="cp-muted">Latest grade per assessed submission, including historical attempts. Not a course pass.</p><progress value="{{ average|stringformat:'f' }}" max="100" aria-label="Official assessment average"></progress></div></div>
 {% else %}<p class="cp-empty">No official assessment yet. Submit practical work and receive assessor feedback to see an average.</p>{% endif %}
 <p class="cp-muted">{{ counts.assessed }} assessed submission{{ counts.assessed|pluralize }} · {{ counts.pending }} awaiting assessment · {{ counts.draft }} draft{{ counts.draft|pluralize }}</p>
 </section>
@@ -22,9 +22,9 @@
 <div class="cp-card"><strong>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</strong><span>Labs submitted</span></div>
 <div class="cp-card"><strong>{{ foundation_gate.phases_passed }}/{{ foundation_gate.phases_total }}</strong><span>Phases passed</span></div>
 {% endif %}</div><p class="cp-muted">Lesson completion is self-reported; mastery and lab submission are not official assessment marks.</p></section>
-<section class="cp-card"><h2>Assessment history</h2><p class="cp-muted">Up to 12 most recently graded submissions, oldest to newest. Latest published grade per submission; activities may differ.</p>
+<section class="cp-card"><h2>Assessment history</h2><p class="cp-muted">Latest 12 assessed submissions · oldest first.</p>
 {% for grade in trend %}<div class="cp-trend"><div><a href="{% url 'learning:grade_results' grade.submission_id %}">{{ grade.submission.activity_title }}</a><strong>{{ grade.total }}/100</strong></div><div class="cp-trend-bar"><progress max="100" value="{{ grade.total }}" aria-label="{{ grade.submission.activity_title }}: {{ grade.total }} out of 100"></progress><span aria-hidden="true" class="cp-threshold"></span></div><small>{{ grade.created_at|date:"j M Y, H:i" }}</small></div>{% empty %}<p class="cp-empty">Official results will appear here when available.</p>{% endfor %}
-{% if trend %}<p class="cp-muted">Vertical marker: {{ pass_mark }}% threshold. Comparing different assessments does not establish skill improvement by itself.</p>{% endif %}</section>
+{% if trend %}<p class="cp-muted">Marker: {{ pass_mark }}%. Different assessments are not directly comparable.</p>{% endif %}</section>
 {% if resume_url %}<section class="cp-card cp-resume"><div><h2>Continue unfinished work</h2><p>{{ resume_record.activity_title }}</p></div><a class="cp-primary" href="{{ resume_url }}">Resume draft →</a></section>{% else %}<a class="cp-primary" href="{% url 'learning:content_list' %}">Continue learning →</a>{% endif %}
 {% elif active_view == "skills" %}
 <section class="cp-card"><h2>Assessment dimensions</h2>
@@ -37,7 +37,7 @@
 <div class="cp-metrics"><div><strong>{{ foundation_gate.mastered }}/{{ foundation_gate.labs_total }}</strong><span>Practice mastery</span></div><div><strong>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</strong><span>Labs submitted</span></div><div><strong>{{ foundation_gate.phases_passed }}/{{ foundation_gate.phases_total }}</strong><span>Phases passed</span></div><div><strong>{% if foundation_gate.mark is not None %}{{ foundation_gate.mark }}/100{% elif foundation_gate.capstone_submitted %}Pending{% else %}Not submitted{% endif %}</strong><span>Final capstone</span></div></div>
 <ol class="cp-timeline">{% for milestone in milestones %}<li><span class="cp-step">{{ forloop.counter }}</span><div><h3>{{ milestone.title }}</h3><p>{{ milestone.state }}{% if milestone.mark is not None %} · {{ milestone.mark }}/100{% endif %}</p>{% if milestone.url %}<a href="{{ milestone.url }}">Open activity →</a>{% endif %}</div></li>{% endfor %}</ol>
 <p class="cp-muted">{{ practice_threshold }}% practice mastery required before laboratories; {{ pass_mark }}% official phase and capstone pass threshold. Submission alone does not establish competence.</p><a class="cp-primary" href="{% url 'learning:foundation_v3_home' %}">Open foundation course →</a>
-{% else %}<p class="cp-empty">Your pathway currently uses published lesson resources rather than the structured foundation milestones. No additional prerequisites or competence levels have been invented.</p><p>{{ completed_count }}/{{ published_count }} eligible published lessons marked complete.</p>{% endif %}
+{% else %}<p class="cp-empty">No structured milestones for this pathway yet.</p><p>{{ completed_count }}/{{ published_count }} eligible published lessons marked complete.</p>{% endif %}
 <a class="cp-secondary" href="{% url 'learning:content_list' %}">Learning pathways</a></section>
 {% endif %}
 <section class="cp-card cp-evidence" aria-labelledby="evidence-heading" {% if active_view != "evidence" %}hidden{% endif %}>
@@ -57,5 +57,5 @@
 </section>
 {% if active_view != "evidence" %}<p><a class="cp-secondary" href="?view=evidence">My submissions and assessment evidence →</a></p>{% endif %}
 </div></div>
-{% include "competence_mobile_nav.html" %}
+
 {% endblock %}

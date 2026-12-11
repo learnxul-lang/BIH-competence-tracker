@@ -445,3 +445,69 @@ class ParticipantStatusDashboardTests(TestCase):
         for route in ("users:home", "users:login", "users:register"):
             response = self.client.get(reverse(route))
             self.assertNotContains(response, "css/account-status.css")
+
+
+class UnifiedWebsiteShellTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="website-shell-participant")
+        self.profile = User_Registration_Table.objects.create(
+            user=self.user, active_status="approved", study_path="FRT_DEV", level="BGR")
+        self.client.force_login(self.user)
+
+    def test_all_participant_workspaces_share_side_navigation(self):
+        from django.contrib.staticfiles import finders
+        for route in ("users:workspace", "dashboard:participant", "learning:content_list",
+                      "learning:engineering_studio", "learning:python_studio",
+                      "learning:saved_lessons", "learning:my_submissions"):
+            with self.subTest(route=route):
+                response = self.client.get(reverse(route))
+                self.assertContains(response, 'class="site-sidebar"', count=1)
+                self.assertContains(response, 'class="site-menu-panel"', count=1)
+                self.assertContains(response, 'class="site-mobile-header"', count=1)
+                self.assertContains(response, "css/site-shell.css")
+                for old in ("journey-mobile-nav", "roadmap-mobile-nav", "cp-mobile-nav",
+                            'class="journey-sidebar"', 'class="roadmap-sidebar"', 'class="cp-sidebar"',
+                            'class="main-header"'):
+                    self.assertNotContains(response, old)
+                self.assertNotContains(response, reverse("learning:grading_inbox"))
+                self.assertNotContains(response, reverse("dashboard:admin_dashboard"))
+                self.assertContains(response, reverse("learning:my_submissions"))
+                self.assertContains(response, 'name="csrfmiddlewaretoken"')
+        self.assertIsNotNone(finders.find("css/site-shell.css"))
+
+    def test_staff_navigation_respects_role_and_participant_access(self):
+        from users.models import RoleGrant
+        RoleGrant.objects.create(user=self.user, role="assessor")
+        response = self.client.get(reverse("learning:grading_inbox"))
+        self.assertContains(response, "No eligible submissions.")
+        self.assertContains(response, 'class="site-menu-panel"')
+        self.assertNotContains(response, reverse("dashboard:admin_dashboard"))
+        self.profile.active_status = "suspended"
+        self.profile.save(update_fields=["active_status"])
+        response = self.client.get(reverse("users:workspace"))
+        self.assertNotContains(response, reverse("learning:grading_inbox"))
+        self.assertNotContains(response, reverse("dashboard:participant"))
+        self.assertContains(response, reverse("dashboard:assessor"))
+        self.assertEqual(self.client.get(reverse("learning:grading_inbox")).status_code, 403)
+
+    def test_admin_without_participant_role_has_only_authorized_links(self):
+        admin = User.objects.create_superuser(username="website-shell-admin")
+        self.client.force_login(admin)
+        for route in ("users:workspace", "dashboard:admin_dashboard", "learning:grading_inbox"):
+            response = self.client.get(reverse(route))
+            self.assertContains(response, 'class="site-sidebar"')
+            self.assertContains(response, reverse("dashboard:accounts"))
+            self.assertContains(response, reverse("learning:grading_inbox"))
+            self.assertNotContains(response, reverse("dashboard:participant"))
+            self.assertNotContains(response, reverse("learning:my_submissions") + '"')
+        self.assertEqual(self.client.get(reverse("dashboard:participant")).status_code, 403)
+
+    def test_public_home_is_concise_and_remains_public(self):
+        self.client.logout()
+        response = self.client.get(reverse("users:home"))
+        self.assertContains(response, "Your competence journey")
+        self.assertContains(response, "Sign in")
+        self.assertContains(response, "Register")
+        self.assertNotContains(response, 'class="site-sidebar"')
+        self.assertNotContains(response, 'class="bih-section-intro"')
+        self.assertNotContains(response, 'class="bih-intro"')

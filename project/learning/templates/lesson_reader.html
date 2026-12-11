@@ -4,7 +4,7 @@
 {% block body_attributes %} class="bih-classroom-page"{% endblock %}
 {% block content %}
 <div class="academic-reader classroom-general-reader" data-academic-reader data-classroom>
-<div class="classroom-top"><a class="classroom-brand" href="{% url 'users:workspace' %}"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="32" height="36"><span>BIH <small>Classroom</small></span></a><button type="button" class="classroom-focus" data-classroom-focus aria-pressed="false" hidden>Focus mode</button></div>
+<div class="classroom-top"><button type="button" class="classroom-focus" data-classroom-focus aria-pressed="false" hidden>Focus mode</button></div>
 <nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'users:workspace' %}">Workspace</a><span aria-hidden="true">›</span><a href="{% if preview %}{% url 'learning:reviews' %}{% else %}{% url 'learning:content_list' %}{% endif %}">{% if preview %}Content reviews{% else %}Learning library{% endif %}</a><span aria-hidden="true">›</span><span aria-current="page">{{ lesson.title }}</span></nav>
 <header class="reader-heading">
   <span class="reader-kicker">BIH · Study notes</span>
