@@ -8,7 +8,7 @@ function node() {
     replaceChildren(...children){this.children=children;},
     addEventListener(name, fn){this.events[name]=fn;},
     focus(){this.focused=true;},
-    click(){this.events.click?.();}};
+    click(){this.events.click?.({preventDefault(){},button:0});}};
 }
 function card(id) {
   const elements = Object.fromEntries(['[data-fv-player]','[data-fv-video-play]','[data-fv-video-close]','[data-fv-video-title]'].map(k=>[k,node()]));

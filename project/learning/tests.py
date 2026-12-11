@@ -1159,8 +1159,8 @@ class FoundationTeachingTests(TestCase):
         url=reverse("learning:foundation_v3",args=["lab-01"])
         response=self.client.get(url)
         for wording in ("What you will learn","Think of it like this","Understanding the concept",
-                        "How to read the code","Worked example","See it happen","Common mistakes and how to fix them",
-                        "Where you will use this","data-fv-trace","Continue to demonstration"):
+                        "How to read the code","Worked example","Common mistakes and how to fix them",
+                        "Where you will use this","Continue to demonstration"):
             self.assertContains(response,wording)
         self.assertContains(response,"labelled containers")
         self.assertNotContains(response,"Open laboratory")
@@ -1202,8 +1202,7 @@ class FoundationAlignedTeachingTests(TestCase):
         response=self.client.get(url)
         for wording in ("Before your first lab","A function is a small reusable program",
                         "A dictionary groups named fields","How to enter practice answers",
-                        "Video companion","wUSDVGivd-8","b093aqAZiPU","def make_book",
-                        "Try it yourself"):
+                        "Video companion","wUSDVGivd-8","b093aqAZiPU"):
             self.assertContains(response,wording)
         self.assertEqual(self.client.post(url,{"version":VERSION,"action":"learn"}).status_code,302)
         response=self.client.get(url,{"stage":"demo"})
@@ -1232,11 +1231,45 @@ class FoundationInlineVideoTests(TestCase):
         self.assertEqual(response["Referrer-Policy"],"strict-origin")
         self.assertEqual(self.client.post(url,{"version":VERSION,"action":"learn"}).status_code,302)
         demo=self.client.get(url,{"stage":"demo"})
-        self.assertContains(demo,"data-fv-video-play",count=2)
-        self.assertIn("https://www.youtube-nocookie.com",demo["Content-Security-Policy"])
+        self.assertNotContains(demo,"data-fv-video-play")
+        self.assertNotIn("https://www.youtube-nocookie.com",demo["Content-Security-Policy"])
+        self.assertNotIn("https://i.ytimg.com",demo["Content-Security-Policy"])
+        self.assertEqual(demo["Referrer-Policy"],"same-origin")
         self.assertEqual(self.client.post(url,{"version":VERSION,"action":"demo"}).status_code,302)
         practice=self.client.get(url,{"stage":"practice"})
         self.assertNotContains(practice,"data-fv-video-play")
         self.assertNotIn("youtube-nocookie.com",practice["Content-Security-Policy"])
         self.assertEqual(practice["Referrer-Policy"],"same-origin")
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"submit","attempt":"1","answer":"bypass"}).status_code,403)
+
+
+    def test_thumbnails_and_distinct_stage_content(self):
+        from learning.foundation_v3 import VERSION
+        user=User.objects.create_user(username="distinct-foundation-stages")
+        User_Registration_Table.objects.create(user=user,active_status="approved",study_path="DS")
+        self.client.force_login(user)
+        url=reverse("learning:foundation_v3",args=["lab-01"])
+        learn=self.client.get(url)
+        self.assertContains(learn,'https://i.ytimg.com/vi/wUSDVGivd-8/hqdefault.jpg')
+        self.assertContains(learn,'https://i.ytimg.com/vi/b093aqAZiPU/hqdefault.jpg')
+        self.assertIn("img-src 'self' https://i.ytimg.com;",learn["Content-Security-Policy"])
+        self.assertContains(learn,"Understanding the concept")
+        self.assertNotContains(learn,"data-fv-trace")
+        self.assertNotContains(learn,"def make_book")
+        self.assertNotContains(learn,"data-python-studio")
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"learn"}).status_code,302)
+        demo=self.client.get(url,{"stage":"demo"})
+        self.assertContains(demo,"data-fv-trace")
+        self.assertContains(demo,"Editable guided example")
+        self.assertContains(demo,"def make_book",count=1)
+        self.assertContains(demo,"data-python-studio",count=1)
+        self.assertContains(demo,"Try it yourself")
+        self.assertNotContains(demo,"data-fv-video-play")
+        self.assertNotContains(demo,"Understanding the concept")
+        self.assertNotContains(demo,"data-fv-demo-code")
+        self.assertContains(demo,"Review the lesson and videos")
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"demo"}).status_code,302)
+        practice=self.client.get(url,{"stage":"practice"})
+        self.assertNotIn("i.ytimg.com",practice["Content-Security-Policy"])
+        self.assertNotContains(practice,"data-fv-video-play")
         self.assertEqual(self.client.post(url,{"version":VERSION,"action":"submit","attempt":"1","answer":"bypass"}).status_code,403)
