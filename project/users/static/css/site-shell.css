@@ -67,3 +67,14 @@ body{background:var(--site-bg);color:var(--site-ink)}
 }
 @media(max-width:360px){.site-mobile-header{gap:8px;padding:8px 12px}.site-brand small{font-size:.65rem}.site-frame .site-main-column>main.container{width:calc(100% - 24px)}}
 @media print{.site-sidebar,.site-mobile-header,.site-public-header,.main-footer{display:none!important}.site-frame{display:block}}
+
+/* Narrow content columns still get full-width course and code panels. */
+.site-frame .site-main-column>main.container{container-type:inline-size}
+@container (max-width:850px){
+ .site-frame .fv-layout{display:block}
+ .site-frame .fv-sidebar{position:static;max-height:none;margin-bottom:12px}
+ .site-frame .lab-layout{grid-template-columns:minmax(0,1fr)}
+ .site-frame .lab-task{position:static;max-height:none}
+ .site-frame .hub-layout{grid-template-columns:minmax(0,1fr)}
+ .site-frame .hub-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
