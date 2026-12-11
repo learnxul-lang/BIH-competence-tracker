@@ -50,7 +50,7 @@ jobs:
         run: |
           python -m pip install numpy==2.2.6 pandas==2.2.3
           python scripts/check_mastery_examples.py
-      - run: node --check project/learning/static/learning/mastery.js && node --test tests/mastery-demo.test.cjs
+      - run: node --check project/learning/static/learning/mastery.js && node --check project/learning/static/learning/mastery_trace.js && node --check project/learning/static/learning/python_studio.js && node --test tests/mastery-demo.test.cjs tests/mastery-trace.test.cjs
       - run: node --check project/learning/python_bridge.js && node --check project/learning/static/learning/python_studio.js && node --test tests/python-bridge.test.cjs
       - run: node --check project/learning/engineering_bridge.js && node --check project/learning/engineering_worker.js && node --check project/learning/static/learning/engineering_studio.js && node --check project/learning/static/learning/engineering_sql.js && node --test tests/engineering-worker.test.cjs
       - run: node --check project/learning/static/learning/bilm.js && node --check project/learning/static/learning/foundation_v3.js && node --check project/learning/static/learning/foundation_video.js && node --test tests/foundation-video.test.cjs
