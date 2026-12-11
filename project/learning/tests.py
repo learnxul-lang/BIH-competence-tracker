@@ -1672,6 +1672,8 @@ class MasteryExperienceTests(TestCase):
         self.url=reverse("learning:mastery_study",args=["lab-01"])
         from .mastery import VERSION
         self.version=VERSION
+        from .models import MasteryContentReview
+        MasteryContentReview.objects.create(version=VERSION,unit="lab-01",approved=True,notes="Test fixture only")
 
     def post_action(self, action, **fields):
         return self.client.post(self.url, {"action":action,"version":self.version,**fields})
@@ -1796,3 +1798,127 @@ class MasteryExperienceTests(TestCase):
         self.assertEqual(self.client.post(url,{"version":VERSION,"action":"demo"}).status_code,302)
         self.assertContains(self.client.get(url,{"stage":"practice"}),"Extra practice and revision")
         self.assertEqual(self.client.post(url,{"version":VERSION,"action":"submit","attempt":"1","answer":"bypass"}).status_code,403)
+
+
+    def test_delayed_recall_cannot_be_accelerated_by_early_correct_answers(self):
+        from datetime import timedelta
+        from types import SimpleNamespace
+        from django.utils import timezone
+        from .mastery import apply_response, bank
+        from .foundation_v3 import units
+        question=next(q for q in bank(units()[0]) if q["id"]=="predict-1")
+        record=SimpleNamespace(responses={},last_question="")
+        now=timezone.now()
+        apply_response(record,question,"10",now)
+        first=record.responses["predict-1"].copy()
+        for i in range(1,20):
+            apply_response(record,question,"10",now+timedelta(minutes=i))
+        last=record.responses["predict-1"]
+        self.assertEqual(last["streak"],1)
+        self.assertEqual(last["due"],first["due"])
+        self.assertFalse(last["delayed"])
+        apply_response(record,question,"10",now+timedelta(days=1))
+        last=record.responses["predict-1"]
+        self.assertEqual(last["streak"],2)
+        self.assertTrue(last["delayed"])
+        self.assertEqual(last["due"],(now+timedelta(days=4)).isoformat())
+        apply_response(record,question,"wrong",now+timedelta(days=1,minutes=1))
+        apply_response(record,question,"10",now+timedelta(days=1,minutes=2))
+        self.assertEqual(record.responses["predict-1"]["streak"],0)
+
+    def test_equivalent_literals_and_nonexecuting_repairs(self):
+        from .mastery import check, bank
+        from .foundation_v3 import units
+        for expected,answer in [("[2, 3]","[2,3]"),("{'a':1,'b':2}",'{"b":2,"a":1}'),("5.0","5"),("(1,2)","(1, 2)")]:
+            self.assertTrue(check({"kind":"text","answer":expected},answer))
+        self.assertFalse(check({"kind":"text","answer":"True"},"1"))
+        self.assertFalse(check({"kind":"text","answer":"[1,2]"},"(1,2)"))
+        self.assertFalse(check({"kind":"text","answer":"5"},"__import__('os').system('echo bad')"))
+        q=next(q for q in bank(units()[0]) if q["id"]=="debug")
+        self.assertEqual(q["kind"],"repair")
+        self.assertTrue(check(q,'print(int("8") + 2) # repaired'))
+        self.assertFalse(check(q,q["code"]))
+        self.assertFalse(check(q,q["answer"]+"\nprint(123)"))
+
+    def test_shuffled_order_is_bound_to_user_and_unit(self):
+        from .mastery import public_question, decode_order, bank, check
+        from .foundation_v3 import units
+        unit=next(u for u in units() if u["key"]=="lab-04")
+        question=next(q for q in bank(unit) if q["kind"]=="order")
+        original=[line for _,line in question["lines"]]
+        layouts=set()
+        for _ in range(40):
+            public=public_question(question,user_id=self.user.pk,unit=unit["key"])
+            presented=[line for _,line in public["lines"]]
+            layouts.add(tuple(presented))
+            self.assertNotEqual(presented,original)
+            self.assertNotEqual(presented,list(reversed(original)))
+            answer=",".join(str(presented.index(line)+1) for line in original)
+            normalized=decode_order(question,answer,public["layout"],self.user.pk,unit["key"])
+            self.assertTrue(check(question,normalized))
+            self.assertIsNone(decode_order(question,answer,public["layout"],self.user.pk+1,unit["key"]))
+            self.assertIsNone(decode_order(question,answer,public["layout"],self.user.pk,"lab-03"))
+            self.assertIsNone(decode_order(question,"1,1",public["layout"],self.user.pk,unit["key"]))
+            self.assertIsNone(decode_order(question,answer,public["layout"]+"x",self.user.pk,unit["key"]))
+        self.assertGreater(len(layouts),1)
+
+    def test_history_is_append_only_and_old_versions_are_readable(self):
+        from .models import MasteryStudyRecord, MasteryStudyAttempt
+        self.post_action("answer",question="predict-1",answer="10")
+        self.post_action("answer",question="predict-1",answer="wrong")
+        self.assertEqual(MasteryStudyAttempt.objects.filter(record__user=self.user).count(),2)
+        self.assertEqual(list(MasteryStudyAttempt.objects.filter(record__user=self.user).values_list("correct",flat=True)),[False,True])
+        old=MasteryStudyRecord.objects.create(user=self.user,version="legacy-test-version",unit="lab-01",
+            reflection="OLD PRIVATE REFLECTION",responses={"q":{"correct":True,"answer":"old answer"}})
+        history=reverse("learning:mastery_history",args=["lab-01"])
+        self.assertContains(self.client.get(history),"OLD PRIVATE REFLECTION")
+        self.assertContains(self.client.get(history,{"version":old.version}),"Archived version")
+        self.assertContains(self.client.get(self.url),"Concept-level learning gaps")
+        other=User.objects.create_user(username="history-other")
+        User_Registration_Table.objects.create(user=other,active_status="approved",study_path="DE")
+        self.client.force_login(other)
+        self.assertNotContains(self.client.get(history),"OLD PRIVATE REFLECTION")
+        self.assertEqual(self.client.get(history,{"version":old.version}).status_code,404)
+
+    def test_unapproved_supplement_is_withheld_without_blocking_original_course(self):
+        from .models import MasteryContentReview, MasteryStudyRecord
+        from .foundation_v3 import VERSION
+        MasteryContentReview.objects.filter(version=self.version,unit="lab-01").update(approved=False)
+        self.assertContains(self.client.get(self.url),"Supplement awaiting instructor review",status_code=403)
+        self.assertEqual(self.post_action("answer",question="predict-1",answer="10").status_code,403)
+        self.assertFalse(MasteryStudyRecord.objects.filter(user=self.user).exists())
+        url=reverse("learning:foundation_v3",args=["lab-01"])
+        page=self.client.get(url)
+        self.assertContains(page,"Understanding the concept")
+        self.assertNotContains(page,"Additional worked examples")
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"learn"}).status_code,302)
+        demo=self.client.get(url,{"stage":"demo"})
+        self.assertContains(demo,"Editable guided example")
+        self.assertNotContains(demo,"data-python-trace")
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"demo"}).status_code,302)
+        self.assertContains(self.client.get(url,{"stage":"practice"}),"80%")
+        self.assertEqual(self.client.get(reverse("learning:mastery_history",args=["lab-01"])).status_code,200)
+
+    def test_multiple_video_segments_and_real_trace_controls(self):
+        from .models import MasteryContentReview
+        from .foundation_v3 import VERSION
+        admin=User.objects.create_user(username="multi-video-admin",is_superuser=True,is_staff=True)
+        self.client.force_login(admin)
+        url=reverse("learning:mastery_review")
+        base={"version":self.version,"unit":"lab-01","approved":"yes","notes":"Test segments only",
+            "video_id":["wUSDVGivd-8","wUSDVGivd-8","b093aqAZiPU"],"video_start":["0","20","5"],"video_end":["10","30","15"]}
+        self.assertEqual(self.client.post(url,base).status_code,302)
+        review=MasteryContentReview.objects.get(version=self.version,unit="lab-01")
+        self.assertEqual(len(review.video_segments["wUSDVGivd-8"]),2)
+        self.assertEqual(self.client.post(url,{**base,"video_start":["0","5","5"]}).status_code,400)
+        self.client.force_login(self.user)
+        lesson=reverse("learning:foundation_v3",args=["lab-01"])
+        page=self.client.get(lesson)
+        self.assertContains(page,'data-video-start="0" data-video-end="10"')
+        self.assertContains(page,'data-video-start="20" data-video-end="30"')
+        self.assertContains(page,'data-video-start="5" data-video-end="15"')
+        self.client.post(lesson,{"version":VERSION,"action":"learn"})
+        page=self.client.get(lesson,{"stage":"demo"})
+        self.assertContains(page,"data-python-trace")
+        self.assertContains(page,"mastery_trace.js")
+        self.assertIn("script-src 'self';",page["Content-Security-Policy"])
