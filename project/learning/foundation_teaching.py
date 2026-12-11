@@ -1,5 +1,6 @@
 """Teaching-only material. Assessment contracts and immutable activity keys stay unchanged."""
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -33,7 +34,7 @@ def companion_videos(unit):
     if unit["id"] in {"20","23","25","29","30","31","32","33","34"}:
         names=tuple(dict.fromkeys((*names,"python")))
     return [{**video,"url":"https://www.youtube.com/watch?v="+video["id"]}
-            for name in names for video in groups[name]]
+            for name in names for video in groups[name] if re.fullmatch(r"[A-Za-z0-9_-]{11}", video["id"])]
 
 def guided_for_unit(unit):
     if unit["kind"] != "lab":

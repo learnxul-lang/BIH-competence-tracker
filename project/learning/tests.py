@@ -1211,3 +1211,32 @@ class FoundationAlignedTeachingTests(TestCase):
         self.assertContains(response,"def make_book")
         self.assertContains(response,"data-python-studio")
         self.assertEqual(self.client.post(url,{"version":VERSION,"action":"submit","attempt":"1","answer":"bypass"}).status_code,403)
+
+
+class FoundationInlineVideoTests(TestCase):
+    def test_curated_players_and_scoped_csp(self):
+        from learning.foundation_v3 import VERSION
+        user=User.objects.create_user(username="inline-foundation-video")
+        User_Registration_Table.objects.create(user=user,active_status="approved",study_path="DS")
+        self.client.force_login(user)
+        url=reverse("learning:foundation_v3",args=["lab-01"])
+        response=self.client.get(url)
+        self.assertContains(response,'data-fv-video data-video-id="wUSDVGivd-8"')
+        self.assertContains(response,'data-fv-video-play',count=2)
+        self.assertContains(response,'foundation_video.js')
+        self.assertContains(response,'Watch on YouTube')
+        self.assertNotContains(response,'<iframe')
+        self.assertIn("frame-src 'self' https://www.youtube-nocookie.com;",response["Content-Security-Policy"])
+        self.assertIn("script-src 'self';",response["Content-Security-Policy"])
+        self.assertIn("connect-src 'self';",response["Content-Security-Policy"])
+        self.assertEqual(response["Referrer-Policy"],"strict-origin")
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"learn"}).status_code,302)
+        demo=self.client.get(url,{"stage":"demo"})
+        self.assertContains(demo,"data-fv-video-play",count=2)
+        self.assertIn("https://www.youtube-nocookie.com",demo["Content-Security-Policy"])
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"demo"}).status_code,302)
+        practice=self.client.get(url,{"stage":"practice"})
+        self.assertNotContains(practice,"data-fv-video-play")
+        self.assertNotIn("youtube-nocookie.com",practice["Content-Security-Policy"])
+        self.assertEqual(practice["Referrer-Policy"],"same-origin")
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"submit","attempt":"1","answer":"bypass"}).status_code,403)

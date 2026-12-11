@@ -191,7 +191,16 @@ def foundation_workspace(request,key):
         "capstone_passed":rows[-1]["complete"],"record":record,"grade":grade,"next_unit":next_unit,"previous":previous,
         "teaching":teaching,"guided":guided,"videos":videos,"visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
         "studio_cases_id":"foundation-cases","python_target":"foundation-code"}
-    return studio_response(request,"foundation_v3_workspace.html",context)
+    response = studio_response(request,"foundation_v3_workspace.html",context)
+    # The official player is permitted only on teaching pages with curated videos.
+    # Do not relax the Python runtime or any other page's content security policy.
+    if videos and stage in {"learn", "demo"}:
+        response["Content-Security-Policy"] = response["Content-Security-Policy"].replace(
+            "frame-src 'self';", "frame-src 'self' https://www.youtube-nocookie.com;")
+        # YouTube requires an identifying origin referrer for embedded playback.
+        # Only the origin is disclosed, never the learner's lesson path or query.
+        response["Referrer-Policy"] = "strict-origin"
+    return response
 
 
 @administrator_required
