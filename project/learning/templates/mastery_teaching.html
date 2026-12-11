@@ -1,4 +1,4 @@
-{% if mastery_pending %}<p><small>Additional mastery materials are awaiting instructor review. The existing lesson and required practice remain available.</small></p>{% endif %}
+{% if mastery_pending %}<p><small>Additional mastery materials are awaiting instructor review. The existing lesson and required practice remain available. <a href="{% url 'learning:mastery_history' unit.key %}">View your study history</a>.</small></p>{% endif %}
 {% if mastery_note %}
 <section class="fv-mastery" aria-label="Topic-specific learning">
   <details><summary>Before you begin</summary><p>{{ mastery_note.prerequisite }}</p><p>Can you explain this prerequisite without notes? If not, review the previous lesson before continuing.</p><p><strong>{{ mastery_note.readiness.prompt }}</strong></p><details><summary>Reveal prerequisite answer</summary><p>{{ mastery_note.readiness.answer }}</p></details><a href="{% url 'learning:mastery_study' unit.key %}?level=beginner&amp;q=readiness">Try the readiness question →</a></details>
