@@ -193,14 +193,19 @@ def foundation_workspace(request,key):
     teaching=for_unit(unit)
     guided=guided_for_unit(unit)
     videos=companion_videos(unit) if stage=="learn" else []
-    if videos:
-        reviewed=MasteryContentReview.objects.filter(version=MASTERY_VERSION,unit=key,approved=True).first()
-        if reviewed:
-            for video in videos:
-                segment=reviewed.video_segments.get(video["id"])
-                if segment:
-                    video["segment"]=segment
-                    video["url"]+="&t="+str(segment["start"])+"s"
+    reviewed=MasteryContentReview.objects.filter(version=MASTERY_VERSION,unit=key,approved=True).first() if unit["kind"]=="lab" else None
+    if videos and reviewed:
+        expanded=[]
+        for video in videos:
+            ranges=reviewed.video_segments.get(video["id"],[])
+            if isinstance(ranges,dict):
+                ranges=[ranges]
+            if ranges:
+                for segment in ranges:
+                    expanded.append({**video,"segment":segment,"url":video["url"]+"&t="+str(segment["start"])+"s"})
+            else:
+                expanded.append(video)
+        videos=expanded
     visual=render_bilm(VISUALS[key]) if stage=="demo" and key in VISUALS else ""
     context={"unit":unit,"groups":groups,"stage":stage,"tabs":[{"name":s,"allowed":s in allowed} for s in STAGES if unit["kind"]=="lab" or s in {"lab","results"}],
         "version":VERSION,"questions":questions,"history":history,"feedback":feedback,
@@ -211,7 +216,7 @@ def foundation_workspace(request,key):
         "mastered":sum(r["kind"]=="lab" and r["mastered"] for r in rows),
         "phases_passed":sum(r["kind"]=="phase" and r["complete"] for r in rows),
         "capstone_passed":rows[-1]["complete"],"record":record,"grade":grade,"next_unit":next_unit,"previous":previous,
-        "teaching":teaching,"mastery_note":supplement(unit),"guided":guided,"videos":videos,"visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
+        "teaching":teaching,"mastery_note":supplement(unit) if reviewed else None, "mastery_pending":unit["kind"]=="lab" and not reviewed,"guided":guided,"videos":videos,"visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
         "studio_cases_id":"foundation-cases","python_target":"foundation-code"}
     response = studio_response(request,"foundation_v3_workspace.html",context)
     # The official player is permitted only on teaching pages with curated videos.
