@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib.auth.forms import PasswordResetForm
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.password_validation import validate_password, password_validators_help_text_html
 from django.core.exceptions import ValidationError
 
 User = get_user_model()
@@ -18,14 +18,18 @@ class User_Registration_Form(forms.Form):
         ("CLOUD", "Cloud & DevOps"), ("RESEARCH", "Research"),
     ]
     LEVELS = [("BGR", "Beginner"), ("JNR", "Junior")]
-    full_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={"autocomplete": "name"}))
-    email = forms.EmailField(max_length=150, widget=forms.EmailInput(attrs={"autocomplete": "email"}))
-    cellphone = forms.CharField(max_length=30, widget=forms.TextInput(attrs={"autocomplete": "tel", "type": "tel"}))
-    study_path = forms.ChoiceField(choices=STUDY_CHOICES)
-    level = forms.ChoiceField(choices=LEVELS)
-    github_url = forms.URLField(max_length=200, label="GitHub profile URL")
-    password1 = forms.CharField(max_length=128, strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
-    password2 = forms.CharField(max_length=128, strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
+    full_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={"autocomplete": "name", "enterkeyhint": "next", "placeholder": "Your full name"}))
+    email = forms.EmailField(max_length=150, widget=forms.EmailInput(attrs={"autocomplete": "email", "autocapitalize": "none", "spellcheck": "false", "enterkeyhint": "next", "placeholder": "name@example.com"}))
+    cellphone = forms.CharField(max_length=30, widget=forms.TextInput(attrs={"autocomplete": "tel", "type": "tel", "inputmode": "tel", "enterkeyhint": "next", "placeholder": "+27"}))
+    study_path = forms.ChoiceField(choices=STUDY_CHOICES, widget=forms.RadioSelect)
+    level = forms.ChoiceField(choices=LEVELS, widget=forms.RadioSelect)
+    github_url = forms.URLField(max_length=200, label="GitHub profile URL", widget=forms.URLInput(attrs={"autocomplete": "url", "autocapitalize": "none", "spellcheck": "false", "enterkeyhint": "next", "placeholder": "https://github.com/username"}), help_text="Use the HTTPS link to your GitHub profile, not a repository. BIH uses it to connect learning with practical contributions.")
+    password1 = forms.CharField(max_length=128, strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "new-password", "enterkeyhint": "next"}))
+    password2 = forms.CharField(max_length=128, strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "new-password", "enterkeyhint": "go"}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["password1"].help_text = password_validators_help_text_html()
 
     def clean_email(self):
         return self.cleaned_data["email"].strip().lower()
