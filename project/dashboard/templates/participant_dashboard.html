@@ -1,95 +1,24 @@
 {% extends "base.html" %}{% load static %}
-{% block title %}My dashboard | BIH Competence Tracker{% endblock %}
-{% block extra_styles %}<link rel="stylesheet" href="{% static 'dashboard/participant.css' %}"><link rel="stylesheet" href="{% static 'dashboard/journey.css' %}">{% endblock %}
+{% block title %}My learning | BIH{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'dashboard/participant.css' %}"><link rel="stylesheet" href="{% static 'dashboard/journey.css' %}"><link rel="stylesheet" href="{% static 'css/learner-ux.css' %}">{% endblock %}
 {% block body_attributes %} class="bih-journey-page"{% endblock %}
 {% block content %}
-<div class="participant-hub compact-hub">
- <div class="journey-shell">
-  
-  <div class="journey-content">
-   
-   <section class="journey-welcome">
-    <div><h1>Welcome, {{ display_name }}</h1><div class="journey-identity"><span>{{ department_name }}</span><span>{{ level_name }}</span></div></div>
-    {% if can_grade or can_admin %}<nav class="journey-role-actions" aria-label="Additional roles">{% if can_grade %}<a href="{% url 'learning:grading_inbox' %}">Grade</a>{% endif %}{% if can_admin %}<a href="{% url 'dashboard:admin_dashboard' %}">Admin</a>{% endif %}</nav>{% endif %}
-   </section>
-   <section class="journey-priority" aria-labelledby="continue-heading">
-    <h2 id="continue-heading">Continue learning</h2>
-    {% if foundation_gate and not foundation_gate.passed %}
-    <h3>Common Data Foundations</h3><p class="journey-muted">Required before specialist access.</p>
-    <p class="journey-unit">{{ journey.unit_title }}</p>
-    <dl class="journey-foundation-metrics">
-     <div><dt>Practice mastery</dt><dd>{{ foundation_gate.mastered }}/{{ foundation_gate.labs_total }}</dd></div>
-     <div><dt>Labs submitted</dt><dd>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</dd></div>
-     <div><dt>Phases passed</dt><dd>{{ foundation_gate.phases_passed }}/{{ foundation_gate.phases_total }}</dd></div>
-     <div><dt>Final project</dt><dd>{% if foundation_gate.mark is not None %}{{ foundation_gate.mark }}/100{% elif foundation_gate.capstone_submitted %}Awaiting grade{% else %}Not submitted{% endif %}</dd></div>
-    </dl>
-    {% if foundation_gate.labs_total %}<div class="hub-progress"><div><span>Foundation labs submitted</span><strong>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</strong></div><progress value="{{ foundation_gate.labs_done }}" max="{{ foundation_gate.labs_total }}" aria-label="Foundation lab submissions, not verified competence"></progress></div>{% endif %}
-    <a class="hub-button hub-button-primary journey-continue" href="{{ journey.continue_url }}">Resume foundation →</a>
-    {% elif resume %}
-    <h3>{{ resume.title }}</h3>
-    <a class="hub-button hub-button-primary journey-continue" href="{{ journey.continue_url }}">{% if resume_existing %}Resume{% else %}Start{% endif %} learning →</a>
-    {% else %}
-    <p class="hub-empty">{% if published_count %}All published lessons complete{% else %}No published lessons yet{% endif %}</p>
-    <a class="hub-button hub-button-primary journey-continue" href="{% url 'learning:content_list' %}">Browse learning library →</a>
-    {% endif %}
-    {% if foundation_gate.passed %}<p class="journey-foundation-passed">Common Data Foundations passed · Specialist access unlocked{% if foundation_gate.previous_credit %} (recognised prior credit){% endif %}. <a href="{% url 'learning:foundation_v3_home' %}">Open course</a></p>{% endif %}
-   </section>
-   <section class="journey-stages hub-card" aria-labelledby="journey-heading">
-    <div class="hub-heading"><h2 id="journey-heading">Your learning journey</h2></div>
-    <p class="journey-muted">{% if journey.foundation %}Complete prerequisites to unlock stages.{% else %}Activity shortcuts, not completion records.{% endif %}</p>
-    <ol class="journey-steps">
-    {% for step in journey.steps %}
-     <li class="journey-step" {% if step.current %}aria-current="step"{% endif %}>
-      <span class="journey-number" aria-hidden="true">{{ forloop.counter }}</span>
-      {% if step.url %}<a class="journey-step-card" href="{{ step.url }}">{% else %}<div class="journey-step-card journey-locked">{% endif %}
-       <span class="journey-step-content"><strong>{{ step.title }}</strong><small>{{ step.description }}</small></span>
-       {% if step.state %}<span class="journey-state{% if step.current %} journey-state-current{% endif %}">{{ step.state }}</span>{% endif %}
-       {% if step.url %}<span aria-hidden="true" class="journey-chevron">›</span></a>{% else %}</div>{% endif %}
-     </li>
-    {% empty %}<li class="hub-empty">Open the course to check your next available activity.</li>{% endfor %}
-    </ol>
-   </section>
-   <h2 class="journey-section-title">Quick access</h2>
-<nav class="hub-tools" aria-label="Quick access">
- <a href="{% url 'learning:content_list' %}">{% include "dashboard_icon.html" with glyph="book" %}<span>Library</span></a>
- <a href="{% url 'learning:engineering_studio' %}">{% include "dashboard_icon.html" with glyph="code" %}<span>Engineering Studio</span></a>
- <a href="{% url 'learning:saved_lessons' %}">{% include "dashboard_icon.html" with glyph="bookmark" %}<span>Saved <small>{{ bookmarked_count }}</small></span></a>
- <a href="{% url 'learning:my_submissions' %}">{% include "dashboard_icon.html" with glyph="upload" %}<span>Submissions</span></a>
-</nav>
-<h2 class="journey-section-title">Your progress</h2>
-<section aria-label="My current learning metrics" class="hub-metrics">
- <article class="hub-metric">{% include "dashboard_icon.html" with glyph="book" %}<strong>{{ published_count }}</strong><span>Lessons</span></article>
- <article class="hub-metric">{% include "dashboard_icon.html" with glyph="check" %}<strong>{{ check_count }}</strong><span>Items ticked</span></article>
- <article class="hub-metric">{% include "dashboard_icon.html" with glyph="upload" %}<strong>{{ submitted_count }}</strong><span>Submitted</span></article>
- <article class="hub-metric">{% include "dashboard_icon.html" with glyph="chart" %}<strong>{% if average_score is not None %}{{ average_score|floatformat:1 }}%{% else %}—{% endif %}</strong><span>Average mark</span>{% if average_score is None %}<small>No published marks yet</small>{% endif %}</article>
+<div class="ux-launchpad participant-hub compact-hub">
+<header class="ux-heading"><h1>Welcome, {{ display_name }}</h1><p>{{ department_name }} · {{ level_name }}</p></header>
+<section class="ux-next-card" aria-labelledby="continue-heading">
+ <p class="ux-eyebrow">YOUR NEXT STEP</p><h2 id="continue-heading">{% if foundation_gate and not foundation_gate.passed %}Common Data Foundations{% elif resume %}{{ resume.title }}{% else %}My learning{% endif %}</h2>
+ {% if foundation_gate and not foundation_gate.passed %}
+ <p>{{ journey.unit_title }}</p><p class="ux-subtle">Required before specialist access</p>
+ {% if journey.next_label %}<p>Next activity: <strong>{{ journey.next_label }}</strong></p>{% endif %}
+ <a class="ux-main-action" href="{{ journey.continue_url }}">{{ journey.action_label|default:"Continue learning" }} →</a>
+ {% elif resume %}<a class="ux-main-action" href="{{ journey.continue_url }}">{% if resume_existing %}Resume lesson{% else %}Start lesson{% endif %} →</a>
+ {% else %}<p>{% if published_count %}All published lessons complete{% else %}No published lessons yet{% endif %}</p><a class="ux-main-action" href="{% url 'learning:content_list' %}">Browse learning materials →</a>{% endif %}
 </section>
-<div class="hub-layout">
- <div class="hub-main">
-  <section class="hub-card" aria-labelledby="lesson-progress-heading"><div class="hub-heading"><h2 id="lesson-progress-heading">Lesson completion</h2><a href="{% url 'learning:content_list' %}">All lessons</a></div><div class="hub-progress"><div><span>Lessons complete</span><strong>{{ completed_count }}/{{ published_count }}{% if completion_percent is not None %} · {{ completion_percent }}%{% endif %}</strong></div>{% if completion_percent is not None %}<progress value="{{ completed_count }}" max="{{ published_count }}" aria-label="Self-reported lesson completion">{{ completion_percent }}%</progress>{% else %}<p class="hub-empty">No published lessons yet</p>{% endif %}<p class="hub-muted">Self-reported progress is not a competence score.</p></div></section>
-  <section class="hub-card"><div class="hub-heading"><h2>Submissions</h2><a href="{% url 'learning:my_submissions' %}">View all</a></div>
-  <div class="hub-submission-counts"><span><strong>{{ draft_count }}</strong> Drafts</span><span><strong>{{ awaiting_count }}</strong> Pending</span><span><strong>{{ assessed_count }}</strong> Graded</span></div>
-  {% for row in drafts %}<div class="hub-record"><div><strong>{{ row.activity_title }}</strong></div><a href="{{ row.resume_url }}">Resume</a></div>{% endfor %}
-  {% for row in recent_submissions %}<div class="hub-record"><div><strong>{{ row.activity_title }}</strong></div><a class="hub-status {% if row.latest_score is not None %}hub-assessed{% endif %}" href="{% url 'learning:grade_results' row.pk %}">{% if row.latest_score is not None %}{{ row.latest_score }}/100{% else %}Pending{% endif %}</a></div>{% empty %}{% if not drafts %}<p class="hub-empty">No submissions</p>{% endif %}{% endfor %}</section>
-  <section class="hub-card"><div class="hub-heading"><h2>My lessons</h2><a href="{% url 'learning:content_list' %}">View all</a></div>
-  {% for row in resources %}<div class="hub-record"><div><a href="{% url 'learning:lesson' row.item.key %}">{{ row.item.title }}</a></div><span class="hub-status">{% if row.personal.progress == "completed" %}Complete{% elif row.personal.progress == "in_progress" %}In progress{% else %}New{% endif %}</span></div>{% empty %}<p class="hub-empty">No published lessons</p>{% endfor %}
-  </section>
- </div>
- <aside class="hub-side" aria-label="Assessment overview">
-  <section class="hub-card"><div class="hub-heading"><h2>Assessment</h2></div>
-  <div class="hub-score-ring" aria-label="{% if average_score is not None %}Average assessment mark {{ average_score|floatformat:1 }} percent{% else %}Not assessed{% endif %}">
-    <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="hub-ring-track"/>{% if average_score is not None %}<circle cx="60" cy="60" r="50" class="hub-ring-value" pathLength="100" stroke-dasharray="{{ average_score|floatformat:'1u' }} 100" transform="rotate(-90 60 60)"/>{% endif %}</svg>
-    <div><strong>{% if average_score is not None %}{{ average_score|floatformat:1 }}%{% else %}—{% endif %}</strong><span>Average</span></div>
-  </div>
-  <div class="hub-target"><span>Threshold</span><strong>65%</strong></div>
-  <div class="hub-rubric" role="img" aria-label="Practical 60, defence 30, documentation and modification 10"><span></span><span></span><span></span></div>
-  <div class="hub-rubric-legend"><span>Practical 60</span><span>Defence 30</span><span>Documentation 10</span></div>
-  {% if recent_grades %}<h3 class="hub-minor-heading">Recent marks</h3>{% for row in recent_grades %}<div class="hub-record"><div><a href="{% url 'learning:grade_results' row.pk %}">{{ row.activity_title }}</a></div><strong>{{ row.latest_score }}/100</strong></div>{% endfor %}{% endif %}
-  </section>
-  <details class="hub-card hub-info"><summary>About your progress</summary><p>Current published lessons only. Lesson completion and checklist ticks are self-reported. The average uses the latest official grade per submission, not a competence score. Data specialist access requires the common foundation assessment. Other levels do not unlock automatically. Older records remain in Saved lessons and Submissions. Weekly assignments are not yet available.</p></details>
- </aside>
+<div class="ux-summary-grid">
+ <section class="ux-panel"><h2>Course progress</h2>{% if foundation_gate %}<strong class="ux-number">{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</strong><p>Foundation labs submitted</p><progress value="{{ foundation_gate.labs_done }}" max="{{ foundation_gate.labs_total }}" aria-label="Foundation labs submitted"></progress>{% else %}<strong class="ux-number">{{ completed_count }}/{{ published_count }}</strong><p>Lessons marked complete</p>{% if published_count %}<progress value="{{ completed_count }}" max="{{ published_count }}" aria-label="Self-reported lesson completion"></progress>{% endif %}{% endif %}<a href="{% url 'learning:content_list' %}">My courses →</a></section>
+ <section class="ux-panel"><h2>My results</h2><strong class="ux-number">{% if average_score is not None %}{{ average_score|floatformat:1 }}%{% else %}—{% endif %}</strong><p>{% if average_score is None %}No published marks yet{% else %}Current published lesson average{% endif %}</p><a href="{% url 'learning:my_submissions' %}">View results →</a></section>
 </div>
-  </div>
- </div>
- 
-</div>
-{% endblock %}
+{% if drafts %}<section class="ux-panel"><h2>Unfinished work</h2>{% for row in drafts %}<div class="hub-record"><strong>{{ row.activity_title }}</strong><a href="{{ row.resume_url }}">Resume draft →</a></div>{% endfor %}</section>{% endif %}
+{% if recent_submissions %}<section class="ux-panel"><h2>Recent submissions</h2>{% for row in recent_submissions|slice:":3" %}<div class="hub-record"><strong>{{ row.activity_title }}</strong><a href="{% url 'learning:grade_results' row.pk %}">{% if row.latest_score is not None %}{{ row.latest_score }}/100{% else %}Awaiting assessment{% endif %}</a></div>{% endfor %}<a href="{% url 'learning:my_submissions' %}?view=evidence">All submissions →</a></section>{% endif %}
+<details class="ux-panel ux-disclosure"><summary>Your learning journey</summary><ol class="journey-steps">{% for step in journey.steps %}<li class="journey-step" {% if step.current %}aria-current="step"{% endif %}><span class="journey-number" aria-hidden="true">{{ forloop.counter }}</span>{% if step.url %}<a class="journey-step-card" href="{{ step.url }}">{% else %}<div class="journey-step-card journey-locked">{% endif %}<strong>{{ step.title }}</strong>{% if step.state %}<span class="journey-state">{{ step.state }}</span>{% endif %}{% if step.url %}</a>{% else %}</div>{% endif %}</li>{% endfor %}</ol></details>
+</div>{% endblock %}
