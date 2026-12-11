@@ -266,3 +266,74 @@ class MinimalistLoginTests(TestCase):
         self.assertNotContains(response, "css/login.css")
         self.assertNotContains(response, "js/login.js")
         self.assertNotContains(response, 'class="bih-login-page"')
+
+
+class CareerFirstRegistrationTests(TestCase):
+    def test_registration_renders_four_stages_and_all_existing_choices(self):
+        from django.contrib.staticfiles import finders
+        from .forms import User_Registration_Form
+        response = self.client.get(reverse("users:register"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="bih-registration-page"')
+        self.assertContains(response, 'data-step="0"')
+        self.assertContains(response, "Choose your path")
+        for i in range(1, 4):
+            self.assertContains(response, 'data-step="%s"' % i)
+        for code, label in User_Registration_Form.STUDY_CHOICES + User_Registration_Form.LEVELS:
+            self.assertContains(response, 'value="%s"' % code)
+            self.assertContains(response, label.replace("&", "&amp;"))
+        for field in ("full_name", "email", "cellphone", "study_path", "level",
+                      "github_url", "password1", "password2"):
+            self.assertContains(response, 'name="%s"' % field)
+        self.assertContains(response, 'name="csrfmiddlewaretoken"')
+        self.assertContains(response, 'autocomplete="new-password"', count=2)
+        self.assertContains(response, 'id="reg-submit"')
+        self.assertContains(response, "Administrator approval")
+        for asset in ("images/bih-logo.svg", "css/registration.css", "js/registration.js"):
+            self.assertIsNotNone(finders.find(asset))
+            self.assertContains(response, asset)
+
+    def registration_data(self):
+        return {
+            "full_name": "Career Member", "email": "career@example.org",
+            "cellphone": "+27821234567", "study_path": "CLOUD", "level": "BGR",
+            "github_url": "https://github.com/example",
+            "password1": "Ridge!7-Cobalt-Tree-92", "password2": "Ridge!7-Cobalt-Tree-92",
+        }
+
+    def test_native_registration_post_still_creates_pending_participant(self):
+        data = self.registration_data()
+        data.update({"active_status": "approved", "role": "administrator"})
+        response = self.client.post(reverse("users:register"), data)
+        self.assertEqual(response.status_code, 201)
+        member = User.objects.get(username=data["email"])
+        self.assertEqual(member.user_registration_table.active_status, "pending")
+        self.assertFalse(member.bih_roles.exists())
+        self.assertTrue(member.check_password(data["password1"]))
+
+    def test_invalid_post_retains_nonsecret_fields_and_marks_error_stages(self):
+        data = self.registration_data()
+        data.update({"github_url": "https://github.com/example/repository",
+                     "password2": "Mismatched-Secret!123"})
+        response = self.client.post(reverse("users:register"), data)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-step="2" data-has-errors="true"')
+        self.assertContains(response, 'data-step="3" data-has-errors="true"')
+        self.assertContains(response, 'value="Career Member"')
+        self.assertContains(response, 'value="career@example.org"')
+        self.assertContains(response, "Passwords do not match.")
+        self.assertNotContains(response, data["password1"])
+        self.assertNotContains(response, data["password2"])
+        self.assertFalse(User.objects.filter(username=data["email"]).exists())
+
+    def test_registration_does_not_bypass_csrf(self):
+        from django.test import Client
+        response = Client(enforce_csrf_checks=True).post(
+            reverse("users:register"), self.registration_data())
+        self.assertEqual(response.status_code, 403)
+
+    def test_registration_assets_are_isolated(self):
+        for route in ("users:home", "users:login"):
+            response = self.client.get(reverse(route))
+            self.assertNotContains(response, "css/registration.css")
+            self.assertNotContains(response, "js/registration.js")
