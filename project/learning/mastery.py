@@ -55,7 +55,7 @@ def bank(unit):
             example["output"], note["explanation"], code=example["code"],
             hint="Trace each operation using the topic explanation.", concept="execution and results")
     debug = note["debug"]
-    add("debug", "advanced", "repair", "Rewrite the faulty snippet to repair the stated mistake. Match the taught approach; other valid algorithms can be explored in Python Studio.",
+    add("debug", "advanced", "repair", "Repair the snippet: "+debug["goal"]+" Match the taught approach; other valid algorithms can be explored in Python Studio.",
         debug["fix"], debug["reason"], code=debug["code"],
         hint="Compare the requirement with the operation and its edge cases.", concept="debugging and edge cases")
     # Reconstruct the *shown* program, not the only possible valid solution.
