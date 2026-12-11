@@ -22,6 +22,7 @@ class Migration(migrations.Migration):
             ("version", models.CharField(max_length=40)),
             ("unit", models.CharField(max_length=16)),
             ("approved", models.BooleanField(default=False)),
+            ("video_segments", models.JSONField(default=dict, blank=True)),
             ("notes", models.TextField(blank=True, max_length=2000)),
             ("reviewed_at", models.DateTimeField(auto_now=True)),
             ("reviewed_by", models.ForeignKey(null=True, on_delete=django.db.models.deletion.SET_NULL, to=settings.AUTH_USER_MODEL)),
