@@ -1,4 +1,4 @@
-<details class="python-studio reader-panel" id="{{ studio_id }}" data-python-studio data-target="{{ python_target }}" data-cases="{{ studio_cases_id }}" data-frame="{% url 'learning:python_frame' %}">
+<details {% if classroom_open %}open{% endif %} class="python-studio reader-panel" id="{{ studio_id }}" data-python-studio data-target="{{ python_target }}" data-cases="{{ studio_cases_id }}" data-frame="{% url 'learning:python_frame' %}">
 <summary><strong>Python Studio</strong> · browser-based practice and testing</summary>
 {{ cases|json_script:studio_cases_id }}
 <p class="activity-help">Runs on this device in an isolated WebAssembly frame. Never enter secrets. Results are advisory, not official grades. Initial interpreter and packages download from the approved runtime CDN.</p>
