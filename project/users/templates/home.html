@@ -5,7 +5,8 @@
 {% block body_attributes %} class="bih-homepage"{% endblock %}
 {% block content %}
 <div class="bih-home">
-  <section class="bih-hero" aria-labelledby="bih-home-title">
+  <section class="bih-hero" aria-labelledby="bih-home-title" data-bih-particle-hero>
+    <canvas class="bih-particle-background" data-bih-particles aria-hidden="true" hidden></canvas>
     <svg class="bih-circuit bih-circuit--left" viewBox="0 0 160 100" aria-hidden="true" focusable="false">
       <g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 18H86L105 0M0 44H58L80 22H130M0 70H40L66 96H108"/></g>
       <g fill="currentColor"><circle cx="86" cy="18" r="4"/><circle cx="130" cy="22" r="4"/><circle cx="108" cy="96" r="4"/></g>
@@ -14,6 +15,7 @@
       <g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 18H86L105 0M0 44H58L80 22H130M0 70H40L66 96H108"/></g>
       <g fill="currentColor"><circle cx="86" cy="18" r="4"/><circle cx="130" cy="22" r="4"/><circle cx="108" cy="96" r="4"/></g>
     </svg>
+    <div class="bih-hero-content">
     <img class="bih-hero-logo" src="{% static 'images/bih-logo.svg' %}" alt="" width="90" height="99" />
     <p class="bih-wordmark">Beacon <span>Innovation Hub</span></p>
     <h1 id="bih-home-title">BIH Competence Tracker</h1>
@@ -27,6 +29,8 @@
       <a class="bih-action bih-action--secondary" href="{% url 'users:register' %}">Register</a>
       {% endif %}
     </div>
+    </div>
+    <button class="bih-motion-toggle" type="button" data-bih-motion hidden>Pause animation</button>
   </section>
   <section class="bih-section" aria-labelledby="bih-journey-title">
     <h2 id="bih-journey-title">Your competence journey</h2>
@@ -49,3 +53,5 @@
   </section>
 </div>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/bih-particles.js' %}" defer></script>{% endblock %}
