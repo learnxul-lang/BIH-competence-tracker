@@ -1,20 +1,23 @@
 {% if videos %}
 <section class="fv-video-resources" aria-label="Video companion" data-fv-videos>
   <h4>Video companion</h4>
-  <p>Watch the relevant section, pause to take notes, then try the guided code.</p>
+  <p>Watch the relevant section, then continue to the guided demonstration.</p>
   <div class="fv-video-grid">
   {% for video in videos %}
     <article class="fv-video-card" data-fv-video data-video-id="{{ video.id }}">
       <div class="fv-video-info"><strong data-fv-video-title>{{ video.title }}</strong><p>{{ video.focus }}</p></div>
+      <a class="fv-video-thumbnail" data-fv-video-play href="{{ video.url }}" target="_blank" rel="noopener noreferrer" aria-label="Play {{ video.title }}">
+        <img src="https://i.ytimg.com/vi/{{ video.id }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        <span class="fv-video-overlay" aria-hidden="true">▶</span>
+      </a>
       <div class="fv-video-player" data-fv-player hidden></div>
       <div class="fv-video-actions">
-        <button type="button" class="fv-video-play" data-fv-video-play hidden aria-label="Play {{ video.title }}">▶ Play video</button>
         <button type="button" data-fv-video-close hidden>Close player</button>
         <a href="{{ video.url }}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
       </div>
     </article>
   {% endfor %}
   </div>
-  <small>Playing loads YouTube's privacy-enhanced player. If playback is unavailable, use the original video link.</small>
+  <small>Thumbnails are provided by YouTube; the player loads when selected.</small>
 </section>
 {% endif %}

@@ -22,7 +22,9 @@
     const slot = card.querySelector("[data-fv-player]");
     if (!play || !closeButton || !slot) continue;
     play.hidden = false;
-    play.addEventListener("click", () => {
+    play.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+      event.preventDefault();
       if (active === card) return;
       if (active) close(active);
       const frame = document.createElement("iframe");

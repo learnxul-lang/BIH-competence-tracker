@@ -180,8 +180,8 @@ def foundation_workspace(request,key):
     from .foundation_teaching import for_unit, guided_for_unit, companion_videos
     teaching=for_unit(unit)
     guided=guided_for_unit(unit)
-    videos=companion_videos(unit)
-    visual=render_bilm(VISUALS[key]) if key in VISUALS else ""
+    videos=companion_videos(unit) if stage=="learn" else []
+    visual=render_bilm(VISUALS[key]) if stage=="demo" and key in VISUALS else ""
     context={"unit":unit,"groups":groups,"stage":stage,"tabs":[{"name":s,"allowed":s in allowed} for s in STAGES if unit["kind"]=="lab" or s in {"lab","results"}],
         "version":VERSION,"questions":questions,"history":history,"feedback":feedback,
         "practice_threshold":THRESHOLD,"pass_mark":PASS_MARK,
@@ -194,9 +194,10 @@ def foundation_workspace(request,key):
     response = studio_response(request,"foundation_v3_workspace.html",context)
     # The official player is permitted only on teaching pages with curated videos.
     # Do not relax the Python runtime or any other page's content security policy.
-    if videos and stage in {"learn", "demo"}:
+    if videos and stage == "learn":
         response["Content-Security-Policy"] = response["Content-Security-Policy"].replace(
-            "frame-src 'self';", "frame-src 'self' https://www.youtube-nocookie.com;")
+            "frame-src 'self';", "frame-src 'self' https://www.youtube-nocookie.com;").replace(
+            "img-src 'self';", "img-src 'self' https://i.ytimg.com;")
         # YouTube requires an identifying origin referrer for embedded playback.
         # Only the origin is disclosed, never the learner's lesson path or query.
         response["Referrer-Policy"] = "strict-origin"
