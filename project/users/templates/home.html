@@ -1,6 +1,51 @@
 {% extends "base.html" %}
+{% load static %}
+{% block title %}BIH Competence Tracker | Beacon Innovation Hub{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'css/homepage.css' %}" />{% endblock %}
+{% block body_attributes %} class="bih-homepage"{% endblock %}
 {% block content %}
-<section class="card"><h1>BIH Competence Tracker</h1><p class="muted">Learn, demonstrate competence and prepare for real projects.</p>
-{% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'users:workspace' %}">Open workspace</a>
-{% else %}<a class="btn btn-primary" href="{% url 'users:login' %}">Sign in</a> <a class="btn btn-light" href="{% url 'users:register' %}">Register</a>{% endif %}
-</section>{% endblock %}
+<div class="bih-home">
+  <section class="bih-hero" aria-labelledby="bih-home-title">
+    <svg class="bih-circuit bih-circuit--left" viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 18H86L105 0M0 44H58L80 22H130M0 70H40L66 96H108"/></g>
+      <g fill="currentColor"><circle cx="86" cy="18" r="4"/><circle cx="130" cy="22" r="4"/><circle cx="108" cy="96" r="4"/></g>
+    </svg>
+    <svg class="bih-circuit bih-circuit--right" viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 18H86L105 0M0 44H58L80 22H130M0 70H40L66 96H108"/></g>
+      <g fill="currentColor"><circle cx="86" cy="18" r="4"/><circle cx="130" cy="22" r="4"/><circle cx="108" cy="96" r="4"/></g>
+    </svg>
+    <img class="bih-hero-logo" src="{% static 'images/bih-logo.svg' %}" alt="" width="90" height="99" />
+    <p class="bih-wordmark">Beacon <span>Innovation Hub</span></p>
+    <h1 id="bih-home-title">BIH Competence Tracker</h1>
+    <p class="bih-tagline">Practical learning. Verifiable growth. Industry readiness.</p>
+    <p class="bih-intro">Build skills through lessons, demonstrations, practice labs and assessed competence — all within the BIH ecosystem.</p>
+    <div class="bih-actions">
+      {% if user.is_authenticated %}
+      <a class="bih-action bih-action--primary" href="{% url 'users:workspace' %}">Open workspace</a>
+      {% else %}
+      <a class="bih-action bih-action--primary" href="{% url 'users:login' %}">Sign in</a>
+      <a class="bih-action bih-action--secondary" href="{% url 'users:register' %}">Register</a>
+      {% endif %}
+    </div>
+  </section>
+  <section class="bih-section" aria-labelledby="bih-journey-title">
+    <h2 id="bih-journey-title">Your competence journey</h2>
+    <p class="bih-section-intro">From understanding a concept to demonstrating what you can do.</p>
+    <ol class="bih-journey">
+      <li class="bih-stage"><span class="bih-step" aria-hidden="true">01</span><div><h3>Learn</h3><p>Understand the concepts through clear lessons and visual explanations.</p></div></li>
+      <li class="bih-stage"><span class="bih-step" aria-hidden="true">02</span><div><h3>Demonstration</h3><p>See how concepts and tools are applied in real examples.</p></div></li>
+      <li class="bih-stage"><span class="bih-step" aria-hidden="true">03</span><div><h3>Practice</h3><p>Apply your knowledge independently through practical labs and exercises.</p></div></li>
+      <li class="bih-stage"><span class="bih-step" aria-hidden="true">04</span><div><h3>Competence</h3><p>Demonstrate what you have learned and build evidence of your skills.</p></div></li>
+    </ol>
+  </section>
+  <section class="bih-section" aria-labelledby="bih-values-title">
+    <h2 id="bih-values-title">Why BIH?</h2>
+    <p class="bih-section-intro">Develop practical skills for real-world impact.</p>
+    <ul class="bih-values">
+      <li class="bih-value"><svg class="bih-value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg><div><h3>Real-world software</h3><p>Build practical solutions to local, national and industry problems.</p></div></li>
+      <li class="bih-value"><svg class="bih-value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 16v-4m7 4V8m7 8V4M3 8l7-5 4 2 6-3"/></svg><div><h3>Experience over theory</h3><p>Grow through practice, verifiable GitHub contributions and applied problem-solving.</p></div></li>
+      <li class="bih-value"><svg class="bih-value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10.5 8l-4 7m7-7 4 7M8 18h8"/></svg><div><h3>Ecosystem access</h3><p>Connect with collaborators and pursue exposure to mentors and industry stakeholders.</p></div></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}
