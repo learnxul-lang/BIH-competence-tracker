@@ -12,6 +12,7 @@ class Migration(migrations.Migration):
             ("unit", models.CharField(max_length=16)),
             ("responses", models.JSONField(default=dict)),
             ("last_question", models.CharField(blank=True, max_length=40)),
+            ("challenge_code", models.TextField(blank=True, max_length=16000)),
             ("reflection", models.TextField(blank=True, max_length=2000)),
             ("feedback", models.TextField(blank=True, max_length=1000)),
             ("updated_at", models.DateTimeField(auto_now=True)),
