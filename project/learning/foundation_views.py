@@ -188,10 +188,19 @@ def foundation_workspace(request,key):
         groups.append({"name":name,"items":items,"done":sum(r["complete"] for r in items),"total":len(items)})
     from .bilm import render_bilm
     from .foundation_teaching import for_unit, guided_for_unit, companion_videos
-    from .mastery import supplement
+    from .mastery import supplement, VERSION as MASTERY_VERSION
+    from .models import MasteryContentReview
     teaching=for_unit(unit)
     guided=guided_for_unit(unit)
     videos=companion_videos(unit) if stage=="learn" else []
+    if videos:
+        reviewed=MasteryContentReview.objects.filter(version=MASTERY_VERSION,unit=key,approved=True).first()
+        if reviewed:
+            for video in videos:
+                segment=reviewed.video_segments.get(video["id"])
+                if segment:
+                    video["segment"]=segment
+                    video["url"]+="&t="+str(segment["start"])+"s"
     visual=render_bilm(VISUALS[key]) if stage=="demo" and key in VISUALS else ""
     context={"unit":unit,"groups":groups,"stage":stage,"tabs":[{"name":s,"allowed":s in allowed} for s in STAGES if unit["kind"]=="lab" or s in {"lab","results"}],
         "version":VERSION,"questions":questions,"history":history,"feedback":feedback,
