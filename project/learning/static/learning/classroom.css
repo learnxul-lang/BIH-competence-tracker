@@ -1,0 +1,84 @@
+/* Option F: scoped, stage-adaptive classroom. Existing learning and runtime assets are retained. */
+.bih-classroom-page{background:#f6f7fb;color:#182139}
+.bih-classroom-page main.container{width:min(calc(100% - 28px),1440px);padding:16px 0 36px}
+.bih-classroom-page .academic-reader{--note-ink:#182139;--note-muted:#505b70;--note-border:#dce1eb;--note-accent:#5530cb}
+.classroom-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.classroom-brand{display:flex;align-items:center;gap:8px;color:#182139;font-weight:800;text-decoration:none;line-height:1.2}
+.classroom-brand img{object-fit:contain;flex-shrink:0}
+.classroom-brand small{display:block;color:#5530cb;font-size:.72rem;font-weight:700}
+.classroom-focus{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#fff;border:1px solid #cfc6ea;border-radius:9px;padding:9px 12px;color:#4930aa;font:600 .85rem Arial,sans-serif;cursor:pointer}
+.classroom-focus[aria-pressed="true"]{background:#eeeaff;border-color:#6534ce}
+.bih-classroom-page .fv-header{margin:0 0 16px;gap:12px}
+.bih-classroom-page .fv-header h1{font-size:clamp(1.25rem,3vw,1.9rem);letter-spacing:-.025em}
+.bih-classroom-page .fv-header a{color:#4930aa;font-size:.85rem;font-weight:600}
+.bih-classroom-page .fv-metrics{gap:10px}
+.bih-classroom-page .fv-metrics>span{padding:8px 12px;background:white;border:1px solid #dce1eb;border-radius:9px;color:#505b70}
+.bih-classroom-page .fv-metrics strong{color:#5530cb}
+.bih-classroom-page .fv-main{min-width:0}
+.bih-classroom-page .fv-sidebar,.bih-classroom-page .fv-unit,.bih-classroom-page .fv-panel{border-color:#dce1eb;border-radius:14px}
+.bih-classroom-page .fv-unit{background:linear-gradient(110deg,#5620c5,#174ca5);color:white;padding:clamp(16px,3vw,24px)}
+.bih-classroom-page .fv-unit small{color:#f0eaff;font-size:.75rem;letter-spacing:.06em}
+.bih-classroom-page .fv-unit h2{font-size:clamp(1.4rem,3.8vw,2rem);line-height:1.2;overflow-wrap:anywhere;color:white}
+.bih-classroom-page .fv-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}
+.bih-classroom-page .fv-tabs>*{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;min-height:44px;text-align:center;background:white;border:1px solid #dce1eb;color:#4930aa;font-weight:600}
+.bih-classroom-page .fv-tabs [aria-current]{background:#5530cb;color:white;border-color:#5530cb}
+.bih-classroom-page .fv-tabs [aria-disabled]{background:#edf0f4;color:#505b70}
+.classroom-lock{font-size:.68rem;font-weight:400}
+.bih-classroom-page .fv-sidebar nav a,.bih-classroom-page .fv-sidebar nav span{min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+.bih-classroom-page .fv-sidebar nav [aria-current]{background:#eeeaff;color:#4930aa}
+.bih-classroom-page .fv-sidebar summary{min-height:44px}
+.classroom-stage-heading{margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid #dce1eb}
+.classroom-stage-heading>span{font-size:.72rem;font-weight:800;letter-spacing:.07em;color:#4930aa}
+.classroom-stage-heading h3{font-size:1.5rem;margin:7px 0 0}
+.bih-classroom-page .fv-panel{padding:clamp(14px,3vw,28px)}
+.bih-classroom-page .fv-teaching article{max-width:780px;margin:0 auto;font-size:1rem;line-height:1.7;overflow-wrap:anywhere}
+.bih-classroom-page .fv-teaching h4{font-size:1.15rem;margin:1.6rem 0 .65rem}
+.bih-classroom-page .fv-objectives{background:#f3efff;border-left-color:#6534ce;padding:14px}
+.bih-classroom-page .fv-objectives h4{margin:0 0 8px}
+.bih-classroom-page .fv-analogy{background:#f3efff;border-color:#ded3f8}
+.bih-classroom-page .fv-eyebrow{color:#4930aa}
+.bih-classroom-page .fv-syntax>div{border-color:#dce1eb;background:#faf9ff}
+.bih-classroom-page .fv-syntax dt code{color:#4930aa;background:#eeeaff}
+.bih-classroom-page .fv-example{background:#182139;color:#e7edf5;padding:16px}
+.classroom-reading{font-size:.8rem;color:#505b70;margin:0 0 18px}
+.classroom-reading progress,.classroom-question-progress progress{width:100%;height:8px;accent-color:#5530cb;display:block;margin:8px 0}
+.bih-classroom-page .fv-trace{background:#f8f5ff;border-color:#d7c9fa}
+.bih-classroom-page .fv-trace-state{background:#eeeaff;color:#4930aa}
+.bih-classroom-page .fv-guided,.bih-classroom-page .fv-video-resources{border-color:#dce1eb}
+.bih-classroom-page .fv-try{border-left-color:#6534ce;background:#f3efff}
+.bih-classroom-page .python-editor{font-size:16px!important}
+.bih-classroom-page .python-console{padding:14px;border-radius:9px}
+.bih-classroom-page .fv-panel .btn-primary{background:#5530cb;border-color:#5530cb;color:white;min-height:44px}
+.bih-classroom-page .fv-panel button:not(.btn){color:#4930aa;border-color:#cfc6ea;min-height:44px}
+.bih-classroom-page .fv-panel button:disabled{opacity:.55;cursor:not-allowed}
+.bih-classroom-page .fv-practice fieldset{padding:clamp(12px,3vw,22px);border-radius:12px}
+.bih-classroom-page .fv-practice legend{font-size:1.1rem;line-height:1.5;padding:0 4px}
+.bih-classroom-page .fv-practice .fv-choice{min-height:48px;padding:10px;border:1px solid #dce1eb;border-radius:9px;margin:8px 0;cursor:pointer;overflow-wrap:anywhere}
+.bih-classroom-page .fv-choice input{width:18px;height:18px;flex-shrink:0;accent-color:#5530cb}
+.bih-classroom-page .fv-practice input:not([type=radio]):not([type=hidden]){min-height:48px;font-size:16px}
+.bih-classroom-page .fv-practice details{margin:10px 0}
+.bih-classroom-page .fv-practice summary{cursor:pointer;color:#4930aa;padding:8px 0;min-height:44px}
+.classroom-question-progress{margin-top:18px;color:#4930aa;font-size:.82rem}
+.classroom-question-progress>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.classroom-question-progress span{color:#505b70}
+.classroom-practice-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.classroom-practice-actions .btn-primary{flex:1}
+.classroom-answer-review{background:#f8f5ff;border:1px solid #ded3f8;border-radius:12px;padding:14px}
+.classroom-answer-review h4{margin:0 0 10px}
+.classroom-answer-review ol{padding-left:20px}
+.classroom-answer-review li{padding:12px 0;border-bottom:1px solid #dce1eb;overflow-wrap:anywhere}
+.classroom-answer-review li p{white-space:pre-wrap;font-family:ui-monospace,monospace;background:white;border-radius:8px;padding:10px}
+.classroom-error{color:#991b1b;font-size:.9rem}
+.bih-classroom-page .fv-feedback{background:#f3efff;color:#182139}
+.bih-classroom-page .fv-next a{display:inline-flex;align-items:center;min-height:44px}
+.bih-classroom-page :is(a,button,summary,input,textarea,legend):focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+.classroom-focused .fv-layout{grid-template-columns:minmax(0,1fr)}
+.classroom-focused .fv-sidebar,.classroom-focused .fv-metrics{display:none}
+.classroom-focused .fv-main{width:100%;max-width:980px;margin:auto}
+.classroom-general-reader.classroom-focused .reader-breadcrumbs,.classroom-general-reader.classroom-focused .reader-heading .reader-actions{display:none}
+.classroom-general-reader .reader-heading{background:linear-gradient(145deg,#fff,#f8f5ff);border-radius:16px}
+.classroom-general-reader .reader-kicker{background:#eeeaff;color:#4930aa;border-color:#ded3f8}
+.classroom-general-reader .reader-track{accent-color:#5530cb}
+@media(min-width:900px){.bih-classroom-page .fv-sidebar{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.bih-classroom-page .fv-layout{grid-template-columns:minmax(205px,255px) minmax(0,1fr)}.bih-classroom-page .classroom-focused .fv-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.bih-classroom-page .fv-metrics{font-size:.72rem;gap:5px}.bih-classroom-page .fv-metrics>span{padding:7px 9px}.bih-classroom-page .fv-tabs{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}.bih-classroom-page .fv-tabs>*{font-size:.76rem;padding:7px 4px}.bih-classroom-page .fv-layout{display:block}.bih-classroom-page .fv-sidebar{margin-bottom:12px}.bih-classroom-page .fv-panel .fv-video-player{min-height:0}.bih-classroom-page .fv-practice legend{font-size:1rem}}
+@media print{.classroom-top,.fv-sidebar,.fv-tabs,.fv-next,.classroom-reading,.classroom-practice-actions{display:none!important}}
