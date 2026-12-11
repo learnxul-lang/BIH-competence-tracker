@@ -4,6 +4,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import redirect
+from django.core.paginator import Paginator
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -209,3 +210,21 @@ def review_content(request):
                     .order_by("-updated_at").values_list("feedback",flat=True)[:20]) if selected in keys else []
     return studio_response(request,"mastery_review.html",{"rows":rows,"version":VERSION,
                             "feedback":feedback,"selected":selected})
+
+
+@approved_participant
+@never_cache
+@require_http_methods(["GET"])
+def history(request,key):
+    scoped(request)
+    unit=get_lab(units(),key)
+    records=MasteryStudyRecord.objects.filter(user=request.user,unit=key).order_by("-updated_at")
+    attempts=MasteryStudyAttempt.objects.filter(record__user=request.user,record__unit=key).select_related("record").order_by("-id")
+    selected=request.GET.get("version","")
+    if selected:
+        if not records.filter(version=selected).exists():
+            raise Http404
+        attempts=attempts.filter(record__version=selected)
+    page=Paginator(attempts,25).get_page(request.GET.get("page"))
+    return studio_response(request,"mastery_history.html",{"unit":unit,"records":records,"page":page,
+        "selected":selected,"current_version":VERSION})
