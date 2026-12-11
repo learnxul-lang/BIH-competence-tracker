@@ -1,7 +1,7 @@
 <div class="fv-objectives"><h4>What you will learn</h4><ul><li>Explain {{ unit.title|lower }} in your own words.</li><li>Read and trace the code in the example below.</li><li>Apply the syntax and avoid the common mistakes before starting practice.</li></ul></div>
-<div class="fv-analogy"><span class="fv-eyebrow">Think of it like this</span><p>{{ teaching.analogy }}</p></div>
 <h4>Understanding the concept</h4>
 {% for paragraph in teaching.explanation %}<p>{{ paragraph }}</p>{% endfor %}
+<div class="fv-analogy"><span class="fv-eyebrow">Think of it like this</span><p>{{ teaching.analogy }}</p></div>
 {% include "foundation_video_resources.html" %}
 {% if unit.id == '01' %}{% include "foundation_beginner_primer.html" %}{% endif %}
 <h4>How to read the code</h4>

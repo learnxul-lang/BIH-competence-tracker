@@ -1,9 +1,10 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}{{ lesson.title }} | BIH Learning Centre{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/bilm.css' %}"><link rel="stylesheet" href="{% static 'learning/classroom.css' %}">{% endblock %}
+{% block body_attributes %} class="bih-classroom-page"{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{% static 'learning/reader.css' %}">
-<link rel="stylesheet" href="{% static 'learning/bilm.css' %}">
-<div class="academic-reader" data-academic-reader>
+<div class="academic-reader classroom-general-reader" data-academic-reader data-classroom>
+<div class="classroom-top"><a class="classroom-brand" href="{% url 'users:workspace' %}"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="32" height="36"><span>BIH <small>Classroom</small></span></a><button type="button" class="classroom-focus" data-classroom-focus aria-pressed="false" hidden>Focus mode</button></div>
 <nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'users:workspace' %}">Workspace</a><span aria-hidden="true">›</span><a href="{% if preview %}{% url 'learning:reviews' %}{% else %}{% url 'learning:content_list' %}{% endif %}">{% if preview %}Content reviews{% else %}Learning library{% endif %}</a><span aria-hidden="true">›</span><span aria-current="page">{{ lesson.title }}</span></nav>
 <header class="reader-heading">
   <span class="reader-kicker">BIH · Study notes</span>
@@ -60,7 +61,7 @@
 {% if can_review %}<details class="reader-panel reader-source"><summary>Source details</summary><p>BIH LEARNING-RESOURCES · {{ lesson.source_revision|default:revision }}</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">View original GitHub document</a>{% if allow_video %}<p>Original video thumbnails load from YouTube. Playback starts on selection; BIH does not track watch time.</p>{% endif %}</details>{% endif %}
 </div>
 <script src="{% static 'learning/video.js' %}" defer></script>
-<script src="{% static 'learning/reader.js' %}" defer></script>
+<script src="{% static 'learning/reader.js' %}" defer></script><script src="{% static 'learning/classroom.js' %}" defer></script>
 <script src="{% static 'learning/activities.js' %}" defer></script>
 <script src="{% static 'learning/python_studio.js' %}" defer></script><script src="{% static 'learning/engineering_sql.js' %}" defer></script><script src="{% static 'learning/engineering_studio.js' %}" defer></script>
 <script src="{% static 'learning/bilm.js' %}" defer></script>

@@ -1,0 +1,154 @@
+"use strict";
+(() => {
+  const root = document.querySelector("[data-classroom]");
+  if (!root) return;
+  const focus = root.querySelector("[data-classroom-focus]");
+  if (focus) {
+    focus.hidden = false;
+    focus.addEventListener("click", () => {
+      const active = root.classList.toggle("classroom-focused");
+      focus.setAttribute("aria-pressed", String(active));
+      focus.textContent = active ? "Exit focus mode" : "Focus mode";
+    });
+  }
+  const split = root.querySelector("[data-fv-split]");
+  if (split) split.addEventListener("click", () => {
+    const reference = root.querySelector("[data-fv-reference]");
+    split.setAttribute("aria-expanded", String(!reference.hidden));
+  });
+  const note = root.querySelector("[data-classroom-note]");
+  const reading = root.querySelector("[data-classroom-reading]");
+  if (note && reading) {
+    const bar = reading.querySelector("[data-classroom-reading-progress]");
+    const label = reading.querySelector("[data-classroom-reading-label]");
+    reading.hidden = false;
+    let pending = false;
+    const measure = () => {
+      pending = false;
+      const rect = note.getBoundingClientRect();
+      const value = Math.round(100 * Math.max(0, Math.min(1, (window.innerHeight - rect.top) / Math.max(1, rect.height))));
+      bar.value = value;
+      label.textContent = value + "%";
+    };
+    const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(measure); } };
+    window.addEventListener("scroll", schedule, {passive: true});
+    window.addEventListener("resize", schedule);
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(schedule).observe(note);
+    measure();
+  }
+
+  const form = root.querySelector("[data-classroom-practice]");
+  if (!form) return;
+  const questions = Array.from(form.querySelectorAll("[data-practice-question]"));
+  const progress = form.querySelector("[data-practice-progress]");
+  const position = form.querySelector("[data-practice-position]");
+  const count = form.querySelector("[data-practice-count]");
+  const bar = form.querySelector("[data-practice-bar]");
+  const review = form.querySelector("[data-practice-review]");
+  const list = form.querySelector("[data-practice-review-list]");
+  const error = form.querySelector("[data-practice-error]");
+  const back = form.querySelector("[data-practice-back]");
+  const next = form.querySelector("[data-practice-next]");
+  const submit = form.querySelector("[data-practice-submit]");
+  if (!questions.length || ![progress,position,count,bar,review,list,error,back,next,submit].every(Boolean)) return;
+  let index = 0;
+  let reviewing = false;
+  let sending = false;
+
+  function response(question) {
+    const radio = question.querySelector('input[type="radio"]');
+    const field = radio ? question.querySelector('input[type="radio"]:checked') : question.querySelector("input");
+    return field ? field.value : "";
+  }
+  function valid(question) {
+    return Boolean(response(question).trim()) &&
+      Array.from(question.querySelectorAll("input")).every(field => field.validity.valid);
+  }
+  function updateCount() {
+    count.textContent = questions.filter(valid).length + " of " + questions.length + " answered";
+  }
+  function clearError() {
+    error.hidden = true;
+    error.textContent = "";
+  }
+  function showQuestion(i, moveFocus = true) {
+    index = i;
+    reviewing = false;
+    clearError();
+    review.hidden = true;
+    questions.forEach((question, n) => { question.hidden = n !== i; });
+    position.textContent = "Question " + (i + 1) + " of " + questions.length;
+    bar.value = i + 1;
+    back.hidden = i === 0;
+    next.hidden = false;
+    next.textContent = i === questions.length - 1 ? "Review answers" : "Next question →";
+    submit.hidden = true;
+    updateCount();
+    if (moveFocus) questions[i].querySelector("legend").focus();
+  }
+  function showError(i) {
+    showQuestion(i, false);
+    error.textContent = "Answer this question before continuing.";
+    error.hidden = false;
+    const field = questions[i].querySelector("input");
+    if (field) field.focus();
+  }
+  function showReview() {
+    const missing = questions.findIndex(question => !valid(question));
+    if (missing !== -1) { showError(missing); return; }
+    reviewing = true;
+    clearError();
+    questions.forEach(question => { question.hidden = true; });
+    list.replaceChildren();
+    questions.forEach((question, i) => {
+      const item = document.createElement("li");
+      const prompt = document.createElement("strong");
+      prompt.textContent = question.querySelector("legend").textContent;
+      const answer = document.createElement("p");
+      answer.textContent = response(question);
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "Edit answer " + (i + 1);
+      edit.addEventListener("click", () => showQuestion(i));
+      item.append(prompt, answer, edit);
+      list.append(item);
+    });
+    review.hidden = false;
+    position.textContent = "Final answer review";
+    bar.value = questions.length;
+    back.hidden = false;
+    next.hidden = true;
+    submit.hidden = false;
+    updateCount();
+    review.querySelector("h4").focus();
+  }
+  function advance() {
+    if (!valid(questions[index])) { showError(index); return; }
+    if (index === questions.length - 1) showReview();
+    else showQuestion(index + 1);
+  }
+  back.addEventListener("click", () => showQuestion(reviewing ? questions.length - 1 : Math.max(0, index - 1)));
+  next.addEventListener("click", advance);
+  form.addEventListener("input", () => { clearError(); updateCount(); });
+  form.addEventListener("change", updateCount);
+  form.addEventListener("submit", event => {
+    if (sending) { event.preventDefault(); return; }
+    if (!reviewing) { event.preventDefault(); advance(); return; }
+    const missing = questions.findIndex(question => !valid(question));
+    if (missing !== -1) { event.preventDefault(); showError(missing); return; }
+    sending = true;
+    submit.disabled = true;
+    submit.textContent = "Checking practice…";
+  });
+  window.addEventListener("pageshow", () => {
+    sending = false;
+    submit.disabled = false;
+    submit.textContent = "Check practice";
+  });
+  // Keep the native inputs enabled and in the same CSRF-protected form.
+  // No answer keys or marking logic in the client, no persistent storage.
+  // Without JavaScript the complete question form is usable.
+  form.noValidate = true;
+  progress.hidden = false;
+  showQuestion(0, false);
+})();

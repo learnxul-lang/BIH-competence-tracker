@@ -1364,3 +1364,81 @@ class AdaptiveCareerRoadmapTests(TestCase):
         self.profile.active_status = "suspended"
         self.profile.save(update_fields=["active_status"])
         self.assertEqual(self.client.get(self.url).status_code, 403)
+
+
+class ImmersiveClassroomTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="immersive-learner")
+        User_Registration_Table.objects.create(user=self.user, active_status="approved", study_path="DS")
+        self.client.force_login(self.user)
+        self.url = reverse("learning:foundation_v3", args=["lab-01"])
+        from learning.foundation_v3 import VERSION, curriculum
+        self.version = VERSION
+        self.questions = curriculum()["labs"][0]["questions"]
+
+    def post_stage(self, action, **answers):
+        return self.client.post(self.url, {"version": self.version, "action": action, **answers})
+
+    def test_academic_reader_and_actual_stage_locks(self):
+        from django.contrib.staticfiles import finders
+        response = self.client.get(self.url)
+        self.assertContains(response, "Understanding the concept")
+        self.assertContains(response, "What you will learn")
+        self.assertContains(response, "Think of it like this")
+        self.assertContains(response, "Common mistakes")
+        self.assertContains(response, "Where you will use this")
+        self.assertContains(response, "data-classroom-reading-progress")
+        self.assertContains(response, "data-classroom-focus")
+        self.assertContains(response, "images/bih-logo.svg")
+        for asset in ("learning/classroom.css", "learning/classroom.js"):
+            self.assertIsNotNone(finders.find(asset))
+            self.assertContains(response, asset)
+        self.assertNotContains(response, 'href="?stage=practice"')
+        self.assertEqual(self.post_stage("demo").status_code, 403)
+
+    def test_guided_demo_keeps_existing_executable_sandbox(self):
+        self.assertEqual(self.post_stage("learn").status_code, 302)
+        response = self.client.get(self.url, {"stage": "demo"})
+        self.assertContains(response, "data-fv-trace")
+        self.assertContains(response, "data-python-studio")
+        self.assertContains(response, "data-python-output")
+        self.assertContains(response, "Editable guided example")
+        self.assertContains(response, "learning/python_studio.js")
+        self.assertContains(response, "Start practice")
+
+    def test_practice_keeps_native_fields_review_and_server_marking(self):
+        import json
+        from learning.models import FoundationPracticeAttempt
+        self.post_stage("learn")
+        self.post_stage("demo")
+        response = self.client.get(self.url, {"stage": "practice"})
+        self.assertContains(response, "data-practice-question", count=len(self.questions))
+        self.assertContains(response, "data-practice-review-list")
+        self.assertContains(response, "data-practice-next")
+        self.assertContains(response, "data-practice-back")
+        self.assertContains(response, "data-practice-submit")
+        self.assertContains(response, 'name="csrfmiddlewaretoken"')
+        for question in self.questions:
+            self.assertContains(response, 'name="%s"' % question["id"])
+        self.assertEqual(self.post_stage("practice").status_code, 400)
+        self.assertFalse(FoundationPracticeAttempt.objects.filter(user=self.user).exists())
+        answers = {q["id"]: json.dumps(q["answer"]) if q["kind"] == "output" else q["answer"]
+                   for q in self.questions}
+        self.assertEqual(self.post_stage("practice", **answers).status_code, 302)
+        attempt = FoundationPracticeAttempt.objects.get(user=self.user)
+        self.assertEqual(attempt.correct, len(self.questions))
+        self.assertEqual(attempt.total, len(self.questions))
+        response = self.client.get(self.url, {"stage": "practice"})
+        self.assertContains(response, "Review feedback")
+        self.assertContains(response, "Recent attempts")
+        self.assertContains(response, "Open laboratory")
+        response = self.client.get(self.url, {"stage": "lab"})
+        self.assertContains(response, "data-fv-draft")
+        self.assertContains(response, "data-fv-reference")
+        self.assertContains(response, "Save draft")
+
+    def test_practice_still_requires_csrf(self):
+        from django.test import Client
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.post(self.url, {"version": self.version, "action": "learn"}).status_code, 403)
