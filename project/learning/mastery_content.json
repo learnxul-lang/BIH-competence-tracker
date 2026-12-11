@@ -29,7 +29,12 @@
       "fix": "selected = a[a > 5]",
       "reason": "The requirement says strictly greater, not greater or equal."
     },
-    "challenge": "Filter measurements below a chosen threshold and test equality."
+    "challenge": "Filter measurements below a chosen threshold and test equality.",
+    "readiness": {
+      "prompt": "Which index retrieves the first item of a Python sequence?",
+      "answer": "0",
+      "distractor": "1"
+    }
   },
   "11": {
     "objective": "Apply elementwise operations and reason about compatible shapes.",
@@ -61,7 +66,12 @@
       "fix": "result = (np.array([2, 5]) * 3).tolist()",
       "reason": "List repetition is not numerical scaling."
     },
-    "challenge": "Convert a list of distances from metres to centimetres with NumPy."
+    "challenge": "Convert a list of distances from metres to centimetres with NumPy.",
+    "readiness": {
+      "prompt": "What is a scalar?",
+      "answer": "A single numerical value.",
+      "distractor": "A list of many values."
+    }
   },
   "12": {
     "objective": "Calculate a mean and population spread and handle empty input.",
@@ -93,7 +103,12 @@
       "fix": "spread = np.std(values, ddof=0)",
       "reason": "The contract calls for the population statistic."
     },
-    "challenge": "Compare the spread of two groups with the same average."
+    "challenge": "Compare the spread of two groups with the same average.",
+    "readiness": {
+      "prompt": "What is the arithmetic mean of 2, 4 and 6?",
+      "answer": "4",
+      "distractor": "12"
+    }
   },
   "13": {
     "objective": "Aggregate a matrix along the intended axis.",
@@ -125,7 +140,12 @@
       "fix": "means = a.mean(axis=1)",
       "reason": "For project rows, aggregate within each row."
     },
-    "challenge": "Build a project score matrix and compare row and column averages."
+    "challenge": "Build a project score matrix and compare row and column averages.",
+    "readiness": {
+      "prompt": "How many rows are in [[1, 2, 3], [4, 5, 6]]?",
+      "answer": "2",
+      "distractor": "3"
+    }
   },
   "14": {
     "objective": "Construct a DataFrame and select a named Series.",
@@ -157,7 +177,12 @@
       "fix": "names = df['name']",
       "reason": "The DataFrame uses the column label name."
     },
-    "challenge": "Build a table of devices and extract the status column."
+    "challenge": "Build a table of devices and extract the status column.",
+    "readiness": {
+      "prompt": "What are the keys in {'name': 'Ada', 'score': 80}?",
+      "answer": "name and score",
+      "distractor": "Ada and 80"
+    }
   },
   "15": {
     "objective": "Read a CSV from text and distinguish header from data rows.",
@@ -189,7 +214,12 @@
       "fix": "rows = len(pd.read_csv(StringIO(csv_text)))",
       "reason": "Counting raw lines includes the header and may mishandle CSV quoting."
     },
-    "challenge": "Read a three-record CSV and export it without a generated index."
+    "challenge": "Read a three-record CSV and export it without a generated index.",
+    "readiness": {
+      "prompt": "Which line of a typical CSV names the fields?",
+      "answer": "The header line.",
+      "distractor": "The final data line."
+    }
   },
   "16": {
     "objective": "Inspect row count, column names and missing values before analysis.",
@@ -221,7 +251,12 @@
       "fix": "missing = int(df['x'].isna().sum())",
       "reason": "A row count is not a missing-value count."
     },
-    "challenge": "Create a table with missing measurements and report its shape and missing counts."
+    "challenge": "Create a table with missing measurements and report its shape and missing counts.",
+    "readiness": {
+      "prompt": "Which information describes the size of a table?",
+      "answer": "Its row and column counts.",
+      "distractor": "Only its first value."
+    }
   },
   "17": {
     "objective": "Filter rows, select named columns and sort explicitly.",
@@ -253,7 +288,12 @@
       "fix": "result = df[df['x'] > 5]",
       "reason": "Sorting does not remove values below a cutoff."
     },
-    "challenge": "Filter active device records and sort the remaining devices by name."
+    "challenge": "Filter active device records and sort the remaining devices by name.",
+    "readiness": {
+      "prompt": "Which comparison is true for 9 and false for 2?",
+      "answer": "x > 5",
+      "distractor": "x < 5"
+    }
   },
   "18": {
     "objective": "Group records and aggregate values with an appropriate statistic.",
@@ -285,7 +325,12 @@
       "fix": "result = df.groupby('team')['n'].sum()",
       "reason": "A global sum loses the team breakdown."
     },
-    "challenge": "Report count and mean response time per team."
+    "challenge": "Report count and mean response time per team.",
+    "readiness": {
+      "prompt": "What does it mean to total values by team?",
+      "answer": "Add separately for each team.",
+      "distractor": "Add every value into one total."
+    }
   },
   "19": {
     "objective": "Transform a column without confusing a new value with its source.",
@@ -317,7 +362,12 @@
       "fix": "df['minutes'] = df['hours'] * 60",
       "reason": "Keep raw hours if downstream code needs them."
     },
-    "challenge": "Derive a cost column from quantity and unit price."
+    "challenge": "Derive a cost column from quantity and unit price.",
+    "readiness": {
+      "prompt": "What is the result of 2 * 60?",
+      "answer": "120",
+      "distractor": "62"
+    }
   },
   "20": {
     "objective": "Detect invalid, missing and duplicate values using explicit rules.",
@@ -349,7 +399,12 @@
       "fix": "invalid = (s < 0).sum()",
       "reason": "Missingness and a negative-value rule detect different problems."
     },
-    "challenge": "Audit missing IDs, duplicate IDs and negative counts in a synthetic dataset."
+    "challenge": "Audit missing IDs, duplicate IDs and negative counts in a synthetic dataset.",
+    "readiness": {
+      "prompt": "Which value violates a nonnegative count rule?",
+      "answer": "-1",
+      "distractor": "0"
+    }
   },
   "21": {
     "objective": "Distinguish missing observations from zero and choose a treatment.",
@@ -381,7 +436,12 @@
       "fix": "average = s.dropna().mean()",
       "reason": "Zero imputation changes the result when unknowns are not zero."
     },
-    "challenge": "Compare the mean with and without zero imputation and explain the assumption."
+    "challenge": "Compare the mean with and without zero imputation and explain the assumption.",
+    "readiness": {
+      "prompt": "Does a missing measurement prove the measured value was zero?",
+      "answer": "No.",
+      "distractor": "Yes."
+    }
   },
   "22": {
     "objective": "Remove duplicates according to an explicit key and retention rule.",
@@ -413,7 +473,12 @@
       "fix": "ids = list(dict.fromkeys(ids))",
       "reason": "Sorting changes first-occurrence order."
     },
-    "challenge": "Deduplicate records by ID and explain when keeping the last record would be better."
+    "challenge": "Deduplicate records by ID and explain when keeping the last record would be better.",
+    "readiness": {
+      "prompt": "Which list repeats an identifier?",
+      "answer": "[3, 1, 3]",
+      "distractor": "[3, 1, 2]"
+    }
   },
   "23": {
     "objective": "Normalize text and map known aliases without inventing data.",
@@ -445,7 +510,12 @@
       "fix": "category = aliases.get(value)",
       "reason": "An unknown label must not silently become a known category."
     },
-    "challenge": "Normalize device statuses from known aliases and report unrecognized values."
+    "challenge": "Normalize device statuses from known aliases and report unrecognized values.",
+    "readiness": {
+      "prompt": "What does ' A '.strip() return?",
+      "answer": "'A'",
+      "distractor": "' A '"
+    }
   },
   "24": {
     "objective": "Choose a left join and detect nonunique lookup keys.",
@@ -477,7 +547,12 @@
       "fix": "joined = left.merge(right, on='id', how='left', validate='many_to_one')",
       "reason": "An inner join drops unmatched left records."
     },
-    "challenge": "Join projects to departments; test a missing department and duplicate lookup key."
+    "challenge": "Join projects to departments; test a missing department and duplicate lookup key.",
+    "readiness": {
+      "prompt": "What makes a useful lookup key?",
+      "answer": "It identifies the intended record.",
+      "distractor": "It is always the row number."
+    }
   },
   "25": {
     "objective": "Build an ordered cleaning pipeline while retaining raw data.",
@@ -509,7 +584,12 @@
       "fix": "clean = [x.strip() for x in raw if x is not None]",
       "reason": "None has no string strip method."
     },
-    "challenge": "Build an import cleaning pipeline and log rejected records separately."
+    "challenge": "Build an import cleaning pipeline and log rejected records separately.",
+    "readiness": {
+      "prompt": "Why normalize 'Cloud' and ' cloud ' before comparing them?",
+      "answer": "Their representations differ despite the intended same label.",
+      "distractor": "They must be different departments."
+    }
   },
   "26": {
     "objective": "Select bars for categories and lines for ordered time data.",
@@ -541,7 +621,12 @@
       "fix": "plt.bar(['Cloud', 'Data'], [2, 4])",
       "reason": "Unordered team labels should not suggest a continuous trend."
     },
-    "challenge": "Plot a labelled category bar chart and a weekly line chart from synthetic counts."
+    "challenge": "Plot a labelled category bar chart and a weekly line chart from synthetic counts.",
+    "readiness": {
+      "prompt": "Which information belongs on a labelled measurement axis?",
+      "answer": "The quantity and units where applicable.",
+      "distractor": "A random category name."
+    }
   },
   "27": {
     "objective": "Interpret numeric intervals and count observations at boundaries.",
@@ -573,7 +658,12 @@
       "fix": "lower = sum(x < 50 for x in values)",
       "reason": "50 belongs to the upper interval under this rule."
     },
-    "challenge": "Plot response-time histogram with documented edges and test values exactly on an edge."
+    "challenge": "Plot response-time histogram with documented edges and test values exactly on an edge.",
+    "readiness": {
+      "prompt": "Which value satisfies x >= 50?",
+      "answer": "50",
+      "distractor": "49"
+    }
   },
   "28": {
     "objective": "Preserve aligned pairs and interpret association without claiming cause.",
@@ -605,7 +695,12 @@
       "fix": "pairs = [(x,y) for x,y in zip(xs,ys) if x is not None and y is not None]",
       "reason": "Filter whole pairs to preserve correspondence."
     },
-    "challenge": "Make a labelled scatter plot of paired synthetic observations and state a limitation."
+    "challenge": "Make a labelled scatter plot of paired synthetic observations and state a limitation.",
+    "readiness": {
+      "prompt": "What must paired observations share?",
+      "answer": "The same underlying record or observation.",
+      "distractor": "The same numerical value."
+    }
   },
   "29": {
     "objective": "Summarize valid observations and investigate anomalies before interpretation.",
@@ -637,7 +732,12 @@
       "fix": "highest = max(valid) if valid else None",
       "reason": "Guard empty input before calculating extrema."
     },
-    "challenge": "Summarize a small dataset with missing and extreme observations and suggest follow-up checks."
+    "challenge": "Summarize a small dataset with missing and extreme observations and suggest follow-up checks.",
+    "readiness": {
+      "prompt": "Which is the maximum of [2, 5, 30]?",
+      "answer": "30",
+      "distractor": "5"
+    }
   },
   "30": {
     "objective": "Report a percentage with its denominator and evidence limitations.",
@@ -669,7 +769,12 @@
       "fix": "rate = 100 * passed / valid_count if valid_count else None",
       "reason": "The declared denominator is valid observations."
     },
-    "challenge": "Write a short report including numerator, denominator, percentage and missing-data caveat."
+    "challenge": "Write a short report including numerator, denominator, percentage and missing-data caveat.",
+    "readiness": {
+      "prompt": "What percentage is 3 out of 8?",
+      "answer": "37.5%",
+      "distractor": "3%"
+    }
   },
   "31": {
     "objective": "Validate type, positivity and uniqueness without treating bool as int.",
@@ -701,7 +806,12 @@
       "fix": "valid = type(x) is int and x > 0",
       "reason": "Explicit type comparison excludes booleans."
     },
-    "challenge": "Write a validator for unique positive integer device IDs and test True, zero and repeats."
+    "challenge": "Write a validator for unique positive integer device IDs and test True, zero and repeats.",
+    "readiness": {
+      "prompt": "Which collection removes repeated hashable values?",
+      "answer": "A set.",
+      "distractor": "A tuple."
+    }
   },
   "32": {
     "objective": "Test normal, boundary and invalid cases against a contract.",
@@ -733,7 +843,12 @@
       "fix": "assert bound(11) == 10",
       "reason": "The function clamps values above the upper bound."
     },
-    "challenge": "Write normal and boundary assertions for a function clamping a value to 0–20."
+    "challenge": "Write normal and boundary assertions for a function clamping a value to 0–20.",
+    "readiness": {
+      "prompt": "What does an assertion check?",
+      "answer": "Whether a condition holds.",
+      "distractor": "Whether code has a comment."
+    }
   },
   "33": {
     "objective": "Build reusable transformations without modifying caller input.",
@@ -765,7 +880,12 @@
       "fix": "result = values + [3]",
       "reason": "Appending mutates the caller's list."
     },
-    "challenge": "Write a transformation returning a new list and assert the original stays unchanged."
+    "challenge": "Write a transformation returning a new list and assert the original stays unchanged.",
+    "readiness": {
+      "prompt": "What is a function parameter?",
+      "answer": "A name receiving an input argument.",
+      "distractor": "A printed output."
+    }
   },
   "34": {
     "objective": "Document a function's contract, assumptions, examples and edge cases.",
@@ -797,7 +917,12 @@
       "fix": "def area(w,h):\n    \"\"\"Return area.\"\"\"\n    return w*h",
       "reason": "The docstring must be the first statement."
     },
-    "challenge": "Write a documented reusable function, include input assumptions and two examples."
+    "challenge": "Write a documented reusable function, include input assumptions and two examples.",
+    "readiness": {
+      "prompt": "What should an example in a function's documentation show?",
+      "answer": "How to call it and what result to expect.",
+      "distractor": "Only its filename."
+    }
   },
   "01": {
     "objective": "Convert text into typed values and explain why type matters.",
@@ -829,7 +954,12 @@
       "fix": "print(int('8') + 2)",
       "reason": "Convert the text before adding."
     },
-    "challenge": "Build a product record with a numeric stock count, decimal price and text description."
+    "challenge": "Build a product record with a numeric stock count, decimal price and text description.",
+    "readiness": {
+      "prompt": "What is the difference between 7 and '7'?",
+      "answer": "7 is an integer; '7' is text.",
+      "distractor": "Both are integers."
+    }
   },
   "02": {
     "objective": "Calculate amounts using precedence, parentheses and rounding.",
@@ -861,7 +991,12 @@
       "fix": "print(100 - 100 * 20 / 100)",
       "reason": "A percentage must be divided by 100."
     },
-    "challenge": "Write a price calculator with a 15% discount and test zero discount."
+    "challenge": "Write a price calculator with a 15% discount and test zero discount.",
+    "readiness": {
+      "prompt": "What is the result of int('4') + 2?",
+      "answer": "6",
+      "distractor": "42"
+    }
   },
   "03": {
     "objective": "Choose the correct branch and test an inclusive boundary.",
@@ -893,7 +1028,12 @@
       "fix": "if score >= 70:\n    print('ready')",
       "reason": "The stated rule includes the threshold."
     },
-    "challenge": "Write a function that flags a temperature at or above 40."
+    "challenge": "Write a function that flags a temperature at or above 40.",
+    "readiness": {
+      "prompt": "Does 5 >= 5 evaluate to True?",
+      "answer": "Yes, equality is included.",
+      "distractor": "No, only greater values pass."
+    }
   },
   "04": {
     "objective": "Trace an accumulator and distinguish loop body from final result.",
@@ -925,7 +1065,12 @@
       "fix": "total = 0\nfor x in [3, 4]:\n    total += x",
       "reason": "Resetting inside the loop loses previous values."
     },
-    "challenge": "Write a loop counting positive readings, including an empty list test."
+    "challenge": "Write a loop counting positive readings, including an empty list test.",
+    "readiness": {
+      "prompt": "What does x = x + 1 do when x is 4?",
+      "answer": "Stores 5 in x.",
+      "distractor": "Stores 4 again."
+    }
   },
   "05": {
     "objective": "Select a collection according to order, mutability and uniqueness.",
@@ -957,7 +1102,12 @@
       "fix": "ids = [1, 2]\nids.append(3)",
       "reason": "A tuple cannot be appended to."
     },
-    "challenge": "Choose suitable collections for ordered tasks, fixed coordinates and unique device IDs."
+    "challenge": "Choose suitable collections for ordered tasks, fixed coordinates and unique device IDs.",
+    "readiness": {
+      "prompt": "What is the first element of [8, 3, 5]?",
+      "answer": "8",
+      "distractor": "3"
+    }
   },
   "06": {
     "objective": "Read dictionary fields and safely accumulate counts.",
@@ -989,7 +1139,12 @@
       "fix": "counts = {}\ncounts['A'] = counts.get('A', 0) + 1",
       "reason": "Initialize a missing count through get()."
     },
-    "challenge": "Count devices by location from a list of dictionary records."
+    "challenge": "Count devices by location from a list of dictionary records.",
+    "readiness": {
+      "prompt": "Which loop visits the values in a list named values?",
+      "answer": "for value in values:",
+      "distractor": "if value in values:"
+    }
   },
   "07": {
     "objective": "Return reusable results and handle a specific conversion error.",
@@ -1021,7 +1176,12 @@
       "fix": "def twice(x):\n    return x * 2",
       "reason": "Printing alone does not return the result to the caller."
     },
-    "challenge": "Write a safe conversion function for decimal text and test valid and invalid text."
+    "challenge": "Write a safe conversion function for decimal text and test valid and invalid text.",
+    "readiness": {
+      "prompt": "What does return do inside a function?",
+      "answer": "Sends a result to the caller.",
+      "distractor": "Always prints the result."
+    }
   },
   "08": {
     "objective": "Combine counts, filtering and arithmetic while handling empty data.",
@@ -1053,7 +1213,12 @@
       "fix": "average = sum(times) / len(times) if times else None",
       "reason": "Empty data have no arithmetic mean."
     },
-    "challenge": "Build a summary with count, mean and number of readings above a chosen limit."
+    "challenge": "Build a summary with count, mean and number of readings above a chosen limit.",
+    "readiness": {
+      "prompt": "Why check whether a list is empty before dividing by its length?",
+      "answer": "The divisor would be zero.",
+      "distractor": "An empty list always has length one."
+    }
   },
   "09": {
     "objective": "Interpret array dimensions, element count and rectangular shape.",
@@ -1085,6 +1250,11 @@
       "fix": "print(a.shape)",
       "reason": "Use shape when asked for dimensions, not total elements."
     },
-    "challenge": "Create a 3 by 4 matrix and compare shape, size and dtype."
+    "challenge": "Create a 3 by 4 matrix and compare shape, size and dtype.",
+    "readiness": {
+      "prompt": "How many inner lists are in [[1, 2], [3, 4]]?",
+      "answer": "2",
+      "distractor": "4"
+    }
   }
 }
