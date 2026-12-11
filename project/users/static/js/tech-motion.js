@@ -8,8 +8,30 @@
   if(!main||!toggle||!route||route==="home")return;
   const body=document.body, classroom=main.querySelector("[data-classroom]");
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
-  const KEY="bih-tech-paused", TAU=2*Math.PI, PHASE=6000, PERIOD=42000, COVERAGE=.75;
+  const KEY="bih-tech-paused", TAU=2*Math.PI, PERIOD=42000, COVERAGE=.75;
   const MODES=["digital-globe","infinity-loop","geometric-core","quantum-orbitals","neural-network-3d","liquid-wave","galaxy-vortex"];
+  // Select once per page load. Stages rendered by the same foundation route
+  // are distinct interfaces; no time-driven switching or crossfade.
+  const has=name=>body.classList.contains(name);
+  const routeModes={
+    login:0,register:4,workspace:3,
+    participant:1,content_list:6,foundation_v3_home:6,
+    foundation_v3:5,lesson:5,engineering_studio:2,python_studio:2,
+    my_submissions:3,grade_results:3,saved_lessons:6,
+    admin_dashboard:2,admin_participant_detail:2,accounts:2,audit:2,
+    assessor:4,grading_inbox:4,grade_submission:4,submission_inbox:4,
+    reviews:4,review_lesson:4,foundation_v3_bank:4,python_configure:2,
+    task_list:1
+  };
+  const modeIndex=has("bih-status-page")?3:
+    has("bih-registration-page")?4:
+    has("bih-login-page")||route.startsWith("password_reset")?0:
+    has("bih-competence-page")?3:
+    classroom? (classroom.dataset.classroomStage==="lab"?2:5):
+    has("bih-engineering-page")?2:
+    has("bih-roadmap-page")?6:
+    has("bih-journey-page")?1:
+    Object.hasOwn(routeModes,route)?routeModes[route]:4;
   const canvas=document.createElement("canvas");
   const ctx=canvas.getContext("2d",{alpha:true});
   if(!ctx)return;
@@ -19,7 +41,7 @@
   canvas.dataset.techCoverage="75";
   body.prepend(canvas);
   body.classList.add("bih-immersive-motion");
-  const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
+  body.dataset.techMode=MODES[modeIndex];
   const purple="#6534ce",blue="#397bc7",violet="#9472dc",ink="#49475f";
   let paused=false,visible=true,raf=0,last=null,elapsed=0,lastDraw=-Infinity,w=1,h=1,left=0,top=0,mobile=false;
   try{paused=localStorage.getItem(KEY)==="1";}catch(_){}
@@ -38,8 +60,7 @@
     const v=y*Math.cos(b)-r*Math.sin(b),d=y*Math.sin(b)+r*Math.cos(b);
     return [q*Math.cos(c)-v*Math.sin(c),q*Math.sin(c)+v*Math.cos(c),d];
   }
-  function renderer(index,t,weight){
-    if(weight<=.001)return;
+  function renderer(index,t){
     const phase=t/PERIOD*TAU;
     // Reserve 75% of available viewport area for the decorative layer.
     // Desktop: right-hand 75% of width; mobile: upper 75% of height.
@@ -47,7 +68,7 @@
     const cx=mobile?w*.5:w*.625,cy=mobile?sh*.5:h*.48;
     const size=Math.min(sw,sh)*.42;
     const a=phase*3,b=.36*Math.sin(phase*2)+.22;
-    const intensity=weight*(mobile?.58:.82);
+    const intensity=mobile?.58:.82;
     ctx.save();ctx.beginPath();ctx.rect(mobile?0:w*(1-COVERAGE),0,sw,sh);ctx.clip();
     const project=p=>{
       const [x,y,z]=rotate(p,a,b,.18*Math.sin(phase*2));
@@ -158,12 +179,7 @@
   }
   function draw(t){
     ctx.clearRect(0,0,w,h);
-    const phase=t/PHASE,index=Math.floor(phase)%MODES.length;
-    const blend=ease((phase-Math.floor(phase)-5/6)*6);
-    body.dataset.techMode=MODES[index];
-    canvas.dataset.techNext=MODES[(index+1)%MODES.length];
-    renderer(index,t,1-blend);
-    renderer((index+1)%MODES.length,t,blend);
+    renderer(modeIndex,t);
   }
   function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=null;lastDraw=-Infinity;}
   function busy(){
