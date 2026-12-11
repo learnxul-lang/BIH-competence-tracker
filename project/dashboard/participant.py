@@ -8,6 +8,62 @@ from users.forms import User_Registration_Form
 from users.access import is_administrator, is_assessor
 
 
+def learning_journey(user, gate, resume):
+    """Link only to real course stages; never infer competence from lesson ticks."""
+    library = reverse("learning:content_list")
+    studio = reverse("learning:engineering_studio")
+    results = reverse("learning:my_submissions")
+    if gate and not gate["passed"]:
+        from learning.foundation_v3 import snapshot
+        rows = snapshot(user)
+        opened = [row for row in rows if row["unlocked"]]
+        unit = next((row for row in opened if not row["complete"]), None)
+        unit = unit or (opened[-1] if opened else None)
+        if unit:
+            progress = unit["progress"]
+            is_lab = unit["kind"] == "lab"
+            learned = bool(progress and progress.learned)
+            demonstrated = bool(progress and progress.demonstrated)
+            mastered = unit["mastered"]
+            lab_open = unit["lab_open"]
+            record = unit["record"]
+            submitted = bool(record and record.status == "submitted")
+            base = reverse("learning:foundation_v3", args=[unit["key"]])
+            stages = [
+                ("Learn", "Understand the concept before attempting activities.", "learn", is_lab, learned),
+                ("Demonstration", "See how the concept works in an example.", "demo", is_lab and learned, demonstrated),
+                ("Practice", "Answer practice questions and build mastery.", "practice", is_lab and demonstrated, mastered),
+                ("Assessment", "Complete the lab, phase assessment or capstone.", "lab", lab_open, submitted),
+            ]
+            if not is_lab:
+                stages = [("Assessment", "Complete the current phase assessment or capstone.", "lab", lab_open, submitted)]
+            # A submitted lab is not an official pass; keep completion language specific.
+            current = next((stage[2] for stage in stages if stage[3] and not stage[4]), None)
+            if submitted and lab_open and current is None:
+                current = "results"
+            links = [{"title": title, "description": description,
+                      "url": base + "?stage=" + key if allowed else None,
+                      "state": ("Done" if done else "Current" if key == current else "Available" if allowed else "Locked"),
+                      "current": key == current, "key": key}
+                     for title, description, key, allowed, done in stages]
+            if lab_open and submitted:
+                links.append({"title": "Results", "description": "View submitted work and official feedback when available.",
+                              "url": base + "?stage=results", "state": "Current" if current == "results" else "Available",
+                              "current": current == "results", "key": "results"})
+            return {"foundation": True, "unit_title": unit["title"], "steps": links,
+                    "continue_url": base + "?stage=" + (current or ("learn" if is_lab else "lab"))}
+        return {"foundation": True, "unit_title": "Common Data Foundations", "steps": [],
+                "continue_url": reverse("learning:foundation_v3_home")}
+    lesson = reverse("learning:lesson", args=[resume["key"]]) if resume else library
+    return {"foundation": False, "unit_title": resume["title"] if resume else None,
+            "continue_url": lesson, "steps": [
+                {"title": "Learn", "description": "Study the published explanations and concepts.", "url": lesson, "key": "learn", "state": ""},
+                {"title": "Demonstration", "description": "Open the lesson for examples and approved videos, where available.", "url": lesson, "key": "demo", "state": ""},
+                {"title": "Practice", "description": "Apply what you learned in lesson activities or Engineering Studio.", "url": studio, "key": "practice", "state": ""},
+                {"title": "Assessment", "description": "Review submitted evidence and official assessment results.", "url": results, "key": "lab", "state": ""},
+            ]}
+
+
 def participant_context(user, profile):
     revision, items = available_items(profile.study_path)
     reviews = dict(LessonReview.objects.filter(revision=revision).values_list("lesson_key", "status"))
@@ -53,7 +109,7 @@ def participant_context(user, profile):
     recent_grades = list(assessed.order_by("-latest_grade_at", "-pk")[:5])
     resources = list(published.values())[:5]
     return {
-        "foundation_gate": gate, "profile": profile, "display_name": (profile.full_name or user.get_full_name() or "Participant").strip(),
+        "foundation_gate": gate, "journey": learning_journey(user, gate, resume), "profile": profile, "display_name": (profile.full_name or user.get_full_name() or "Participant").strip(),
         "department_name": DEPARTMENTS.get(profile.study_path, "Unassigned study path"),
         "level_name": dict(User_Registration_Form.LEVELS).get(profile.level, "Not assigned"),
         "published_count": len(published), "indexed_count": len(visible),
