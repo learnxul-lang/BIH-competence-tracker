@@ -1527,3 +1527,119 @@ class AdaptiveLaboratoryWorkspaceTests(TestCase):
         response = self.client.get(reverse("learning:python_studio"))
         self.assertContains(response, "data-python-run")
         self.assertContains(response, "Independent browser-based Python workspace")
+
+
+class IntegratedCompetenceDashboardTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="competence-learner")
+        self.profile = User_Registration_Table.objects.create(
+            user=self.user, active_status="approved", study_path="FRT_DEV", level="BGR")
+        self.other = User.objects.create_user(username="competence-other")
+        User_Registration_Table.objects.create(user=self.other, active_status="approved", study_path="FRT_DEV")
+        self.admin = User.objects.create_superuser(username="competence-assessor")
+        self.client.force_login(self.user)
+        self.url = reverse("learning:my_submissions")
+
+    def record(self, title, status="submitted", owner=None, **kwargs):
+        from learning.models import LessonSubmission
+        fields = {"lesson_key": "historical-lesson", "revision": "historical-revision",
+                  "activity_key": title.lower().replace(" ", "-"), "activity_title": title,
+                  "lesson_title": "Historical lesson", "answer": "Private solution " + title,
+                  "status": status}
+        fields.update(kwargs)
+        return LessonSubmission.objects.create(user=owner or self.user, **fields)
+
+    def grade(self, record, practical, defence, documentation):
+        from learning.models import SubmissionGrade
+        return SubmissionGrade.objects.create(submission=record, grader=self.admin, practical=practical,
+                                              defence=defence, documentation=documentation, feedback="Assessor feedback")
+
+    def test_averages_use_latest_grade_per_submitted_attempt_including_zero(self):
+        first = self.record("First assessment")
+        self.grade(first, 10, 10, 5)
+        latest = self.grade(first, 48, 22, 8)
+        zero = self.record("Zero assessment")
+        self.grade(zero, 0, 0, 0)
+        self.record("Pending assessment")
+        draft = self.record("Unfinished draft", status="draft")
+        self.grade(draft, 60, 30, 10)  # defensive: grades on drafts must not count
+        other = self.record("Other learner secret", owner=self.other)
+        self.grade(other, 60, 30, 10)
+        response = self.client.get(self.url)
+        self.assertEqual(response.context["average"], 39.0)
+        self.assertEqual(response.context["counts"], {"draft": 1, "pending": 1, "assessed": 2})
+        self.assertEqual([g.total for g in response.context["trend"]], [78, 0])
+        self.assertNotContains(response, "Other learner secret")
+        self.assertContains(response, "Official assessment performance")
+        self.assertContains(response, "Mobile workspace navigation")
+        self.assertContains(response, "Desktop workspace navigation")
+        self.assertContains(response, "learning/competence.css")
+        self.assertIn("no-store", response["Cache-Control"])
+        result = self.client.get(reverse("learning:grade_results", args=[first.pk]))
+        self.assertEqual(result.context["latest"].pk, latest.pk)
+        self.assertContains(result, "78/100")
+        self.assertContains(result, "25/100")
+        self.assertContains(result, "Assessor feedback")
+        self.assertEqual(self.client.get(reverse("learning:grade_results", args=[other.pk])).status_code, 404)
+
+    def test_filters_search_and_private_evidence(self):
+        self.record("Draft task", status="draft", answer="<script>private content</script>",
+                    evidence_url="https://github.com/example/repo")
+        pending = self.record("Pending task")
+        assessed = self.record("Graded task")
+        self.grade(assessed, 40, 20, 5)
+        self.record("Other task", owner=self.other, status="draft")
+        for key, title in (("draft", "Draft task"), ("pending", "Pending task"), ("assessed", "Graded task")):
+            response = self.client.get(self.url, {"view": "evidence", "status": key})
+            self.assertEqual([r.activity_title for r in response.context["records"]], [title])
+            self.assertContains(response, title)
+            self.assertNotContains(response, "Other task")
+        response = self.client.get(self.url, {"view": "evidence", "q": "draft"})
+        self.assertContains(response, "&lt;script&gt;private content&lt;/script&gt;")
+        self.assertContains(response, "https://github.com/example/repo")
+        self.assertContains(response, "Historical source version")
+        self.assertIsNone(response.context["records"][0].resume_url)
+        self.assertEqual(self.client.get(reverse("learning:grade_results", args=[pending.pk])).status_code, 200)
+        self.client.force_login(self.admin)
+        inbox = self.client.get(reverse("learning:submission_inbox"))
+        self.assertNotContains(inbox, "private content")
+        self.assertNotContains(inbox, "Draft task")
+
+    def test_empty_states_and_real_foundation_milestones(self):
+        response = self.client.get(self.url)
+        self.assertIsNone(response.context["average"])
+        self.assertContains(response, "No official assessment yet")
+        self.assertEqual(response.context["milestones"], [])
+        self.assertContains(self.client.get(self.url, {"view": "skills"}), "No assessed evidence yet")
+        self.profile.study_path = "DS"
+        self.profile.save(update_fields=["study_path"])
+        response = self.client.get(self.url, {"view": "journey"})
+        self.assertContains(response, "Common Data Foundations")
+        self.assertEqual(len(response.context["milestones"]), 7)
+        self.assertEqual(response.context["milestones"][0]["state"], "Available")
+        self.assertIsNotNone(response.context["milestones"][0]["url"])
+        self.assertTrue(all(row["state"] == "Locked" and row["url"] is None
+                            for row in response.context["milestones"][1:]))
+        self.assertFalse(response.context["foundation_gate"]["passed"])
+        self.assertIsNone(response.context["average"])
+        self.profile.active_status = "suspended"
+        self.profile.save(update_fields=["active_status"])
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+
+    def test_evidence_pagination_and_rubric_observations(self):
+        from learning.competence import rubric_dimensions
+        for index in range(21):
+            self.record("Evidence %02d" % index, status="draft")
+        response = self.client.get(self.url, {"view": "evidence", "status": "draft"})
+        self.assertEqual(response.context["result_count"], 21)
+        self.assertEqual(len(response.context["records"]), 20)
+        self.assertIn("page=2", response.context["next_url"])
+        response = self.client.get(self.url, {"view": "evidence", "status": "draft", "page": 2})
+        self.assertEqual(len(response.context["records"]), 1)
+        record = self.record("Rubric result")
+        grade = self.grade(record, 48, 15, 8)
+        rows = rubric_dimensions(grade)
+        self.assertEqual([row["percent"] for row in rows], [80, 50, 80])
+        self.assertEqual(rows[1]["observation"], "Review priority")
+        self.assertEqual(rows[0]["observation"], "Highest relative score")
+        self.assertContains(self.client.get(self.url, {"view": "skills"}), "Review priority")
