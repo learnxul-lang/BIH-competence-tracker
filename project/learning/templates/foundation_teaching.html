@@ -2,10 +2,14 @@
 <div class="fv-analogy"><span class="fv-eyebrow">Think of it like this</span><p>{{ teaching.analogy }}</p></div>
 <h4>Understanding the concept</h4>
 {% for paragraph in teaching.explanation %}<p>{{ paragraph }}</p>{% endfor %}
+{% include "foundation_video_resources.html" %}
+{% if unit.id == '01' %}{% include "foundation_beginner_primer.html" %}{% endif %}
 <h4>How to read the code</h4>
 <dl class="fv-syntax">{% for row in teaching.syntax %}<div><dt><code>{{ row.code }}</code></dt><dd>{{ row.meaning }}</dd></div>{% endfor %}</dl>
 <h4>Worked example</h4><pre class="fv-example"><code>{{ unit.example }}</code></pre>
 {% include "foundation_trace.html" %}
 {% if visual %}<div class="lesson-body">{{ visual|safe }}</div>{% endif %}
+{% include "foundation_guided_example.html" %}
+{% include "foundation_answer_format.html" %}
 <h4>Common mistakes and how to fix them</h4><div class="fv-mistakes">{% for row in teaching.mistakes %}<div><strong>{{ row.mistake }}</strong><p>{{ row.fix }}</p></div>{% endfor %}</div>
 <h4>Where you will use this</h4><p>{{ teaching.career }}</p>

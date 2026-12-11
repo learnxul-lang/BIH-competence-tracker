@@ -177,8 +177,10 @@ def foundation_workspace(request,key):
         items=[row for row in rows if row["phase"]==i]
         groups.append({"name":name,"items":items,"done":sum(r["complete"] for r in items),"total":len(items)})
     from .bilm import render_bilm
-    from .foundation_teaching import for_unit
+    from .foundation_teaching import for_unit, guided_for_unit, companion_videos
     teaching=for_unit(unit)
+    guided=guided_for_unit(unit)
+    videos=companion_videos(unit)
     visual=render_bilm(VISUALS[key]) if key in VISUALS else ""
     context={"unit":unit,"groups":groups,"stage":stage,"tabs":[{"name":s,"allowed":s in allowed} for s in STAGES if unit["kind"]=="lab" or s in {"lab","results"}],
         "version":VERSION,"questions":questions,"history":history,"feedback":feedback,
@@ -187,7 +189,7 @@ def foundation_workspace(request,key):
         "mastered":sum(r["kind"]=="lab" and r["mastered"] for r in rows),
         "phases_passed":sum(r["kind"]=="phase" and r["complete"] for r in rows),
         "capstone_passed":rows[-1]["complete"],"record":record,"grade":grade,"next_unit":next_unit,"previous":previous,
-        "teaching":teaching,"visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
+        "teaching":teaching,"guided":guided,"videos":videos,"visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
         "studio_cases_id":"foundation-cases","python_target":"foundation-code"}
     return studio_response(request,"foundation_v3_workspace.html",context)
 
