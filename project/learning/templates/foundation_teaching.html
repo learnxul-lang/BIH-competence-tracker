@@ -6,7 +6,7 @@
 {% if unit.id == '01' %}{% include "foundation_beginner_primer.html" %}{% endif %}
 <h4>How to read the code</h4>
 <dl class="fv-syntax">{% for row in teaching.syntax %}<div><dt><code>{{ row.code }}</code></dt><dd>{{ row.meaning }}</dd></div>{% endfor %}</dl>
-<h4>Read the worked example</h4><pre class="fv-example"><code>{{ unit.example }}</code></pre>
+<h4>Worked example</h4><pre class="fv-example"><code>{{ unit.example }}</code></pre>
 <p>In the next stage, you will see an animated walkthrough and run a guided example yourself.</p>
 {% include "foundation_answer_format.html" %}
 <h4>Common mistakes and how to fix them</h4><div class="fv-mistakes">{% for row in teaching.mistakes %}<div><strong>{{ row.mistake }}</strong><p>{{ row.fix }}</p></div>{% endfor %}</div>
