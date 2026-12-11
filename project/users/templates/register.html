@@ -11,7 +11,7 @@
     <p>Beacon <span>Innovation Hub</span></p>
   </header>
   <h1 id="registration-title">Create your account</h1>
-  <p class="bih-reg-intro">Start your competence journey. Administrator approval is required before you can access the learning platform.</p>
+  <p class="bih-reg-intro">Administrator approval is required before access.</p>
   <div class="bih-reg-progress" id="reg-progress" hidden>
     <progress id="reg-progress-bar" max="4" value="1" aria-label="Registration progress"></progress>
     <ol class="bih-reg-step-labels">
@@ -30,7 +30,7 @@
     {% endif %}
     <section class="bih-reg-stage" data-step="0" {% if form.study_path.errors %}data-has-errors="true"{% endif %}>
       <h2 tabindex="-1">Choose your path</h2>
-      <p>What would you like to specialise in?</p>
+      
       <fieldset class="bih-reg-fieldset" {% if form.study_path.errors %}aria-describedby="id_study_path_error"{% endif %}>
         <legend>Study pathway</legend>
         <div class="bih-reg-choices bih-reg-pathways">
