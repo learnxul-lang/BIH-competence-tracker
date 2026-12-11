@@ -1,1 +1,7 @@
-{% extends "base.html" %}{% load static %}{% block title %}Grading workspace | BIH{% endblock %}{% block content %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><div class="academic-reader"><header class="reader-heading"><h1>Grading workspace</h1><p>Submitted work you are authorized to grade. Private drafts and your own submissions are excluded. Latest 200.</p></header>{% for record in records %}<section class="reader-panel"><h2>{{ record.activity_title }}</h2><p>{{ record.lesson_title }} · {{ record.user.get_username }}</p><a href="{% url 'learning:grade_submission' record.pk %}">Inspect and grade</a></section>{% empty %}<p>No eligible submissions.</p>{% endfor %}</div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Grading workspace | BIH{% endblock %}
+{% block content %}
+<h1 class="site-page-title">Grading workspace</h1>
+<p class="muted">Eligible submissions · latest 200</p>
+<div class="site-grade-list">{% for record in records %}<article class="site-grade-row"><div><h2>{{ record.activity_title }}</h2><p>{{ record.lesson_title }} · {{ record.user.get_username }}</p></div><a class="btn btn-primary" href="{% url 'learning:grade_submission' record.pk %}">Inspect and grade</a></article>{% empty %}<section class="site-empty"><strong>No eligible submissions.</strong></section>{% endfor %}</div>
+{% endblock %}
