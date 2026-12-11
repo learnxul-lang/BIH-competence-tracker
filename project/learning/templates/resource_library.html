@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}Learning pathways | BIH{% endblock %}
-{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/library.css' %}"><link rel="stylesheet" href="{% static 'learning/roadmap.css' %}"><link rel="stylesheet" href="{% static 'css/learner-ux.css' %}">{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/library.css' %}"><link rel="stylesheet" href="{% static 'learning/roadmap.css' %}">{% endblock %}
 {% block body_attributes %} class="bih-roadmap-page"{% endblock %}
 {% block content %}
 <div class="learning-library">
@@ -29,8 +29,8 @@
 <section class="ux-courses" aria-labelledby="roadmap-heading">
 <h2 id="roadmap-heading">Your learning roadmap</h2>
 {% if foundation_gate and scope == 'department' and not query %}
-<article class="ux-panel ux-course-card"><div><h3>Common Data Foundations</h3><p>{% if foundation_gate.passed %}Foundation requirements met{% else %}Required for specialist access{% endif %}</p><p>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }} labs submitted · {{ foundation_gate.phases_passed }}/{{ foundation_gate.phases_total }} phases passed</p></div><a class="library-primary" href="{{ foundation_url }}">{% if foundation_gate.passed %}Open course{% else %}Continue course{% endif %} →</a>
-<details class="ux-disclosure"><summary>Course contents and progress</summary><p>Practice mastery: {{ foundation_gate.mastered }}/{{ foundation_gate.labs_total }}</p>{% for phase in foundation_modules %}<details class="roadmap-phase"><summary><span>{{ phase.title }}</span><small>{{ phase.done }}/{{ phase.total }}</small></summary><ul>{% for unit in phase.units %}<li><div>{% if unit.url %}<a href="{{ unit.url }}">{{ unit.title }}</a>{% else %}{{ unit.title }}{% endif %}</div><span class="library-status">{{ unit.status }}</span></li>{% endfor %}</ul></details>{% endfor %}</details></article>
+<article class="ux-panel ux-course-card"><div><h3>Common Data Foundations</h3><p>{% if foundation_gate.passed %}Foundation requirements met{% else %}Required for specialist access{% endif %}</p><p>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }} Labs submitted · {{ foundation_gate.phases_passed }}/{{ foundation_gate.phases_total }} Phases passed</p></div><a class="library-primary" href="{{ foundation_url }}">{% if foundation_gate.passed %}Open course{% else %}Continue course{% endif %} →</a>
+<details class="ux-disclosure"><summary>Course contents and progress</summary><p>Practice mastery: {{ foundation_gate.mastered }}/{{ foundation_gate.labs_total }} · Final capstone: {% if foundation_gate.mark is not None %}{{ foundation_gate.mark }}/100{% elif foundation_gate.capstone_submitted %}Awaiting grade{% else %}Not submitted{% endif %}</p>{% for phase in foundation_modules %}<details class="roadmap-phase"><summary><span>{{ phase.title }}</span><small>{{ phase.done }}/{{ phase.total }}</small></summary><ul>{% for unit in phase.units %}<li><div>{% if unit.url %}<a href="{{ unit.url }}">{{ unit.title }}</a>{% else %}{{ unit.title }}{% endif %}</div><span class="library-status">{{ unit.status }}</span></li>{% endfor %}</ul></details>{% endfor %}</details></article>
 {% endif %}
 {% if roadmap_resume and not query %}<article class="ux-panel ux-course-card"><div><h3>{{ roadmap_resume.title }}</h3><p>Published lesson</p></div><a class="library-primary" href="{% url 'learning:lesson' roadmap_resume.key %}">{% if roadmap_resume.personal.progress == 'in_progress' %}Resume{% else %}Start{% endif %} lesson →</a></article>{% endif %}
 {% if scope == 'department' %}<p class="ux-subtle"><a href="?scope=shared">Optional career development and collaboration resources →</a></p>{% endif %}
@@ -46,7 +46,7 @@
 {% for resource in group.items %}
 <article class="library-tile">
 <div class="library-tile-head"><span class="library-book" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v15"/></svg></span>
-{% if resource.foundation_locked %}<span class="library-status">Locked</span>{% elif resource.review_status == 'published' %}<span class="library-status library-published">Lesson</span>{% if resource.personal.progress == 'completed' %}<span class="library-status library-done">Complete</span>{% elif resource.personal.progress == 'in_progress' %}<span class="library-status">In progress</span>{% endif %}
+{% if resource.foundation_locked %}<span class="library-status">Locked</span>{% elif resource.review_status == 'published' %}<span class="library-status library-published">Published lesson</span>{% if resource.personal.progress == 'completed' %}<span class="library-status library-done">Complete</span>{% elif resource.personal.progress == 'in_progress' %}<span class="library-status">In progress</span>{% endif %}
 {% elif resource.review_status == 'blocked' %}<span class="library-status">Withheld</span>{% elif resource.review_status == 'link_only' %}<span class="library-status">Resource</span>{% else %}<span class="library-status">Pending review</span>{% endif %}</div>
 <h3>{{ resource.title }}</h3>
 <div class="library-tile-actions">
