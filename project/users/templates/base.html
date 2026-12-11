@@ -9,6 +9,7 @@
 {% block extra_styles %}{% endblock %}
 <link rel="stylesheet" href="{% static 'css/site-shell.css' %}">
 <link rel="stylesheet" href="{% static 'css/learner-ux.css' %}">
+{% if request.resolver_match.url_name != "home" %}<link rel="stylesheet" href="{% static 'css/tech-motion.css' %}">{% endif %}
 </head>
 <body{% block body_attributes %}{% endblock %}>
 <a class="ux-skip" href="#site-content">Skip to content</a>
@@ -35,6 +36,7 @@
  </header>
 {% endif %}
 <main class="container" id="site-content">
+ {% if request.resolver_match.url_name != "home" %}<div class="bih-tech-controls" hidden data-tech-controls><button type="button" data-tech-toggle aria-pressed="false">Pause background</button></div>{% endif %}
  {% if messages %}<div class="messages">{% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
  {% block content %}{% endblock %}
 </main>
@@ -42,5 +44,6 @@
 {% if user.is_authenticated %}</div></div>{% endif %}
 {% block scripts %}{% endblock %}
 <script src="{% static 'js/site-ux.js' %}" defer></script>
+{% if request.resolver_match.url_name != "home" %}<script src="{% static 'js/tech-motion.js' %}" data-tech-route="{{ request.resolver_match.url_name }}" defer></script>{% endif %}
 </body>
 </html>
