@@ -162,6 +162,7 @@ class MasteryContentReview(models.Model):
     version = models.CharField(max_length=40)
     unit = models.CharField(max_length=16)
     approved = models.BooleanField(default=False)
+    video_segments = models.JSONField(default=dict, blank=True)
     notes = models.TextField(blank=True, max_length=2000)
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     reviewed_at = models.DateTimeField(auto_now=True)
