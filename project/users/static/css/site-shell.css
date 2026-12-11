@@ -1,0 +1,69 @@
+/* Shared website shell. The mobile menu opens from the left, never from the bottom. */
+:root{--site-accent:#5530cb;--site-ink:#182139;--site-muted:#505b70;--site-border:#dce1eb;--site-bg:#f6f7fb}
+body{background:var(--site-bg);color:var(--site-ink)}
+.site-frame{min-height:100vh}
+.site-main-column{min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.site-frame .site-main-column>main.container{width:min(calc(100% - 32px),1320px);padding:20px 0 32px;flex:1}
+.site-frame .site-main-column>.main-footer{padding:12px 0;text-align:center;background:transparent;font-size:.8rem}
+.site-frame .main-footer p{margin:4px 0}
+.site-brand{display:flex;align-items:center;gap:9px;color:var(--site-ink);font-weight:800;text-decoration:none;line-height:1.2}
+.site-brand img{object-fit:contain;flex:none}
+.site-brand small{display:block;font-size:.72rem;color:var(--site-accent);font-weight:600}
+.site-sidebar{display:none}
+.site-mobile-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 16px;border-bottom:1px solid var(--site-border);background:white}
+.site-menu{flex:none}
+.site-menu>summary{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px;border:1px solid var(--site-border);border-radius:8px;cursor:pointer;color:var(--site-accent);font-size:.85rem;font-weight:600;list-style:none}
+.site-menu>summary::-webkit-details-marker{display:none}
+.site-menu-panel{position:fixed;top:64px;bottom:0;left:0;width:min(290px,88vw);overflow:auto;overscroll-behavior:contain;background:white;border-right:1px solid var(--site-border);box-shadow:8px 0 24px #18213920;padding:12px 12px 24px}
+.site-links{display:grid;gap:4px}
+.site-links a,.site-links button{display:flex;align-items:center;gap:9px;min-height:44px;padding:10px 12px;border-radius:8px;color:var(--site-ink);font-size:.86rem;font-weight:600;line-height:1.3;text-decoration:none;overflow-wrap:anywhere}
+.site-links a:hover,.site-links button:hover{background:#f3efff;color:var(--site-accent)}
+.site-links a[aria-current]{background:#eeeaff;color:#4930aa}
+.site-links .hub-icon{width:20px;height:20px;flex-shrink:0;color:inherit}
+.site-nav-label{padding:12px 12px 3px;color:var(--site-muted);font-size:.72rem;text-transform:uppercase;font-weight:700;letter-spacing:.05em}
+.site-logout{border-top:1px solid var(--site-border);margin:8px 0 0;padding-top:8px}
+.site-logout button{border:0;background:transparent;cursor:pointer;width:100%;font-family:inherit;text-align:left}
+.site-frame .journey-shell,.site-frame .roadmap-shell,.site-frame .cp-shell{display:block}
+.site-frame .journey-content,.site-frame .roadmap-content,.site-frame .cp-content{width:100%;min-width:0}
+/* Course contents are local navigation, distinct from the website sidebar. */
+.site-frame .classroom-top{justify-content:flex-end}
+.site-frame .classroom-top .classroom-brand{display:none}
+.site-frame .lab-tool-brand{display:none}
+.site-frame .btn-primary{background:var(--site-accent);color:white}
+.site-frame .card,.site-frame .stat-card{border-color:var(--site-border)}
+.site-frame .card{padding:clamp(14px,2vw,22px);margin-bottom:14px}
+.site-frame .page-header{margin:0 0 18px}
+.site-frame .page-header h1{font-size:clamp(1.45rem,3vw,2rem);margin:0}
+.site-frame :is(a,button,summary):focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+.site-public-header{background:white;border-bottom:1px solid var(--site-border)}
+.site-public-header .navbar{min-height:64px;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;flex-wrap:wrap}
+.site-public-header .navbar nav{gap:8px}
+.site-public-header .navbar nav a{color:#4930aa;font-size:.85rem;font-weight:600;display:flex;align-items:center;min-height:44px;padding:0 6px}
+.site-public-header .site-brand{font-size:.95rem}
+.bih-homepage .bih-hero{padding:clamp(22px,4vw,42px) 16px}
+.bih-homepage .bih-section{margin-top:20px}
+.bih-homepage .bih-stage,.bih-homepage .bih-value{padding:12px;align-items:center}
+.bih-homepage .bih-stage h3,.bih-homepage .bih-value h3{margin:0}
+.bih-homepage .bih-hero-logo{width:70px;margin-bottom:8px}
+.site-role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.site-role-card{background:white;border:1px solid var(--site-border);border-radius:12px;padding:16px;min-width:0}
+.site-role-card h2{font-size:1.05rem;margin:0 0 12px}
+.site-role-card nav{display:grid;gap:6px}
+.site-role-card a{display:flex;align-items:center;min-height:44px;padding:9px 11px;background:#f6f4ff;color:#4930aa;font-weight:600;font-size:.88rem;border-radius:7px}
+.site-page-title{font-size:clamp(1.45rem,3vw,2rem);margin:0 0 18px;letter-spacing:-.025em}
+.site-empty{border:1px dashed var(--site-border);border-radius:12px;padding:22px;text-align:center;background:white;color:var(--site-muted)}
+.site-empty p{margin:8px 0 0;font-size:.85rem}
+.site-grade-list{display:grid;gap:10px}
+.site-grade-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:white;border:1px solid var(--site-border);border-radius:10px;padding:14px}
+.site-grade-row h2{font-size:1rem;margin:0 0 6px}
+.site-grade-row p{font-size:.8rem;color:var(--site-muted);margin:0}
+.site-grade-row a{display:inline-flex;min-height:44px;align-items:center}
+@media(min-width:1050px){
+ .site-frame{display:grid;grid-template-columns:232px minmax(0,1fr)}
+ .site-sidebar{display:flex;flex-direction:column;gap:18px;position:sticky;top:0;align-self:start;height:100vh;overflow:auto;border-right:1px solid var(--site-border);background:white;padding:22px 12px}
+ .site-sidebar>.site-brand{padding:0 6px}
+ .site-mobile-header{display:none}
+ .site-frame .site-main-column>main.container{width:min(calc(100% - 48px),1320px);padding:24px 0 40px}
+}
+@media(max-width:360px){.site-mobile-header{gap:8px;padding:8px 12px}.site-brand small{font-size:.65rem}.site-frame .site-main-column>main.container{width:calc(100% - 24px)}}
+@media print{.site-sidebar,.site-mobile-header,.site-public-header,.main-footer{display:none!important}.site-frame{display:block}}
