@@ -8,6 +8,7 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.debug import sensitive_post_parameters
+from django.utils.cache import add_never_cache_headers
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from .access import is_administrator, is_assessor, is_participant
 from .forms import User_Registration_Form, Login_Form, RecoveryForm
@@ -23,8 +24,34 @@ def home(request):
     return render(request, "home.html")
 
 
-def status_page(request, profile):
-    return render(request, "pending_approval.html", {"profile": profile}, status=403)
+def status_page(request, profile, *, registration_created=False):
+    """Render only the profile already established by registration or authentication."""
+    states = {
+        "pending": ("Pending approval", "Administrator approval is required before you can access learning content, weekly tasks and participant progress.",
+                    "Awaiting approval", "Locked", "Return to sign in"),
+        "approved": ("Account approved", "Your participant profile is approved. Sign in again to check your workspace access.",
+                     "Approved", "Sign-in required", "Return to sign in"),
+        "rejected": ("Application not approved", "Your application was not approved. Contact a BIH administrator for further guidance.",
+                     "Not approved", "Locked", "Return home"),
+        "suspended": ("Account suspended", "Your participant access is currently suspended. Contact a BIH administrator for assistance.",
+                      "Suspended", "Locked", "Return home"),
+    }
+    state = profile.active_status if profile.active_status in states else "unknown"
+    title, description, review, access, action = states.get(state, (
+        "Account unavailable", "Contact a BIH administrator for assistance.",
+        "Unavailable", "Locked", "Return home"))
+    response = render(request, "pending_approval.html", {
+        "status_key": state, "status_title": title, "status_description": description,
+        "review_label": review, "access_label": access, "action_label": action,
+        "primary_signin": state in ("pending", "approved"),
+        "participant_name": profile.full_name or "Participant",
+        "study_path_label": dict(User_Registration_Form.STUDY_CHOICES).get(profile.study_path, "Not specified"),
+        "level_label": dict(User_Registration_Form.LEVELS).get(profile.level, "Not specified"),
+        "registration_created": registration_created,
+    }, status=201 if registration_created else 403)
+    # Personal details must not be retained in intermediary or browser HTTP caches.
+    add_never_cache_headers(response)
+    return response
 
 
 @sensitive_post_parameters("password1", "password2")
@@ -50,7 +77,7 @@ def register_view(request):
             form.add_error("email", "Registration could not be completed with these details.")
         else:
             logger.info("Participant registration created (user_id=%s)", user.pk)
-            return render(request, "pending_approval.html", {"profile": profile}, status=201)
+            return status_page(request, profile, registration_created=True)
     return render(request, "register.html", {"form": form})
 
 

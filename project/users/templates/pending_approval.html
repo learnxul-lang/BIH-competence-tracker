@@ -1,37 +1,72 @@
-{% extends "base.html" %} {% block title %} Pending Approval | BIH Competence
-Tracker {% endblock %} {% block content %}
-
-<section class="status-section">
-  <div class="status-card">
-    <div class="status-icon">⏳</div>
-
-    <h1>Account Status</h1>
-
-    <p>Your BIH participant account is currently not approved for access.</p>
-
-    <p class="muted">
-      An administrator must approve your account before you can access learning
-      content, weekly tasks and participant progress features.
-    </p>
-
-    <div class="status-details">
-      <p>
-        <strong>Name:</strong>
-        {{ profile.full_name }}
-      </p>
-
-      <p>
-        <strong>Email:</strong>
-        {{ profile.user.email|default:profile.user.username }}
-      </p>
-
-      <p>
-        <strong>Status:</strong>
-
-        <span class="badge badge-warning">{{ profile.get_active_status_display }} </span>
-      </p>
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Account status | BIH Competence Tracker{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'css/account-status.css' %}" />{% endblock %}
+{% block body_attributes %} class="bih-status-page"{% endblock %}
+{% block content %}
+<section class="bih-status" aria-labelledby="account-status-title">
+  <a class="bih-status-home" href="{% url 'users:home' %}">← Home</a>
+  <header class="bih-status-brand">
+    <img src="{% static 'images/bih-logo.svg' %}" width="44" height="49" alt="" />
+    <p>Beacon <span>Innovation Hub</span></p>
+  </header>
+  <h1 id="account-status-title">Account status</h1>
+  {% if registration_created %}
+  <div class="bih-status-confirmation"><strong>Registration received</strong><p>Your participant account has been created successfully.</p></div>
+  {% endif %}
+  <section class="bih-status-card bih-participant-summary" aria-label="Participant information">
+    <div class="bih-status-person">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+      <div><h2>{{ participant_name }}</h2><p>Participant account</p></div>
     </div>
+    <div class="bih-status-current">
+      <span>Account status</span>
+      <strong class="bih-status-pill bih-status-pill--{{ status_key }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        {% if status_key == "pending" %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>
+        {% elif status_key == "approved" %}<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+        {% elif status_key == "rejected" %}<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>
+        {% else %}<path d="M12 3 4 6v6c0 4 4 8 8 9 4-1 8-5 8-9V6zM12 8v5m0 3h.01"/>{% endif %}
+        </svg>{{ status_title }}
+      </strong>
+    </div>
+    <p class="bih-status-explanation">{{ status_description }}</p>
+  </section>
+  <dl class="bih-status-profile">
+    <div class="bih-status-card"><dt>Study pathway</dt><dd>{{ study_path_label }}</dd></div>
+    <div class="bih-status-card"><dt>Experience level</dt><dd>{{ level_label }}</dd></div>
+  </dl>
+  <section class="bih-status-card" aria-labelledby="workspace-access-title">
+    <h2 id="workspace-access-title">Workspace access</h2>
+    <div class="bih-status-access">
+      <span class="bih-status-access-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>{{ access_label }}</span>
+      <p>{% if status_key == "pending" %}Until administrator approval{% elif status_key == "approved" %}Access is checked when you sign in.{% else %}Participant features are unavailable.{% endif %}</p>
+    </div>
+  </section>
+  <section class="bih-status-card" aria-labelledby="journey-title">
+    <h2 id="journey-title">Application journey</h2>
+    <ol class="bih-status-journey">
+      <li><span class="bih-status-step bih-status-step--complete" aria-hidden="true">✓</span><div><strong>Registration received</strong><p>Your participant account exists.</p></div></li>
+      <li aria-current="step"><span class="bih-status-step bih-status-step--{{ status_key }}" aria-hidden="true">2</span><div><strong>{{ review_label }}</strong><p>{% if status_key == "pending" %}An administrator must approve your application.{% elif status_key == "approved" %}Your profile has been approved.{% else %}Participant access is not currently available.{% endif %}</p></div></li>
+      <li><span class="bih-status-step" aria-hidden="true">3</span><div><strong>Workspace access</strong><p>{{ access_label }} — sign-in and permission checks still apply.</p></div></li>
+    </ol>
+  </section>
+  {% if status_key == "pending" %}
+  <section class="bih-status-card bih-status-preparation" aria-labelledby="prepare-title">
+    <h2 id="prepare-title">While you wait</h2>
+    <ul><li>Prepare your GitHub profile.</li><li>Review your chosen study pathway.</li><li>Get familiar with BIH's practical learning approach.</li></ul>
+    <p>No learning platform access is granted until approval.</p>
+  </section>
+  {% endif %}
+  <div class="bih-status-actions">
+    {% if primary_signin %}
+    <a class="bih-status-primary" href="{% url 'users:login' %}">{{ action_label }}</a>
+    <a class="bih-status-secondary" href="{% url 'users:home' %}">Return home</a>
+    {% else %}
+    <a class="bih-status-primary" href="{% url 'users:home' %}">{{ action_label }}</a>
+    <a class="bih-status-secondary" href="{% url 'users:login' %}">Return to sign in</a>
+    {% endif %}
   </div>
+  <p class="bih-status-note">Learn. Practise. Prove competence.</p>
 </section>
-
 {% endblock %}

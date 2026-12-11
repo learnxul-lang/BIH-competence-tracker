@@ -337,3 +337,111 @@ class CareerFirstRegistrationTests(TestCase):
             response = self.client.get(reverse(route))
             self.assertNotContains(response, "css/registration.css")
             self.assertNotContains(response, "js/registration.js")
+
+
+class ParticipantStatusDashboardTests(TestCase):
+    password = "Status!7-Cobalt-Tree-92"
+
+    def setUp(self):
+        self.member = User.objects.create_user(username="status@example.org",
+                                               email="status@example.org",
+                                               password=self.password)
+        self.profile = User_Registration_Table.objects.create(
+            user=self.member, full_name="Status Member", cellphone="+27821234567",
+            study_path="CLOUD", level="BGR", github_url="https://github.com/statusmember")
+
+    def sign_in(self, password=None):
+        return self.client.post(reverse("users:login"), {
+            "email": self.member.username, "password": password or self.password})
+
+    def test_denied_login_shows_only_own_profile_and_correct_status(self):
+        other = User.objects.create_user(username="other-status@example.org")
+        User_Registration_Table.objects.create(user=other, full_name="Unrelated Participant")
+        for state, title in (("pending", "Pending approval"),
+                             ("rejected", "Application not approved"),
+                             ("suspended", "Account suspended")):
+            with self.subTest(state=state):
+                self.profile.active_status = state
+                self.profile.save(update_fields=["active_status"])
+                response = self.sign_in()
+                self.assertContains(response, title, status_code=403)
+                self.assertContains(response, "Status Member", status_code=403)
+                self.assertContains(response, "Cloud &amp; DevOps", status_code=403)
+                self.assertContains(response, "Beginner", status_code=403)
+                self.assertContains(response, "Locked", status_code=403)
+                self.assertContains(response, "Application journey", status_code=403)
+                self.assertContains(response, "bih-status-pill--" + state, status_code=403)
+                self.assertContains(response, "css/account-status.css", status_code=403)
+                self.assertContains(response, "images/bih-logo.svg", status_code=403)
+                self.assertNotContains(response, self.member.email, status_code=403)
+                self.assertNotContains(response, self.profile.cellphone, status_code=403)
+                self.assertNotContains(response, "Unrelated Participant", status_code=403)
+                self.assertNotContains(response, "Your participant account has been created successfully.", status_code=403)
+                self.assertNotIn("_auth_user_id", self.client.session)
+                self.assertIn("no-store", response.headers["Cache-Control"])
+                self.assertIn("private", response.headers["Cache-Control"])
+                if state == "pending":
+                    self.assertContains(response, "While you wait", status_code=403)
+                else:
+                    self.assertNotContains(response, "While you wait", status_code=403)
+        self.assertEqual(self.client.get(reverse("dashboard:participant")).status_code, 302)
+
+    def test_approved_member_signs_in_through_existing_workspace_redirect(self):
+        self.profile.active_status = "approved"
+        self.profile.save(update_fields=["active_status"])
+        response = self.sign_in()
+        self.assertRedirects(response, reverse("users:workspace"), fetch_redirect_response=False)
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_wrong_password_does_not_expose_status_or_profile(self):
+        response = self.sign_in("WrongPassword!123")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Status Member")
+        self.assertNotContains(response, "bih-status-pill--pending")
+        self.assertNotContains(response, "css/account-status.css")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_registration_confirmation_is_distinct_and_not_cached(self):
+        response = self.client.post(reverse("users:register"), {
+            "full_name": "New Status Member", "email": "new-status@example.org",
+            "cellphone": "+27821234567", "study_path": "DS", "level": "JNR",
+            "github_url": "https://github.com/example",
+            "password1": self.password, "password2": self.password,
+        })
+        self.assertContains(response, "Your participant account has been created successfully.", status_code=201)
+        self.assertContains(response, "Data Science", status_code=201)
+        self.assertContains(response, "Junior", status_code=201)
+        self.assertContains(response, "Pending approval", status_code=201)
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_unknown_legacy_status_fails_closed_without_raw_profile_codes(self):
+        self.profile.active_status = "legacy"
+        self.profile.study_path = "UNKNOWN_CODE"
+        self.profile.level = None
+        self.profile.save()
+        response = self.sign_in()
+        self.assertContains(response, "Account unavailable", status_code=403)
+        self.assertContains(response, "Locked", status_code=403)
+        self.assertContains(response, "Not specified", status_code=403)
+        self.assertNotContains(response, "UNKNOWN_CODE", status_code=403)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_approved_status_template_does_not_claim_session_access(self):
+        from django.contrib.auth.models import AnonymousUser
+        from django.test import RequestFactory
+        from .views import status_page
+        self.profile.active_status = "approved"
+        request = RequestFactory().get("/")
+        request.user = AnonymousUser()
+        response = status_page(request, self.profile)
+        self.assertContains(response, "Account approved", status_code=403)
+        self.assertContains(response, "Sign-in required", status_code=403)
+        self.assertNotContains(response, "While you wait", status_code=403)
+
+    def test_status_styles_are_isolated(self):
+        from django.contrib.staticfiles import finders
+        self.assertIsNotNone(finders.find("css/account-status.css"))
+        for route in ("users:home", "users:login", "users:register"):
+            response = self.client.get(reverse(route))
+            self.assertNotContains(response, "css/account-status.css")

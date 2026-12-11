@@ -1,0 +1,53 @@
+/* Option D — participant status dashboard. No styling changes outside this page. */
+.bih-status-page { background: #f6f7fb; color: #182139; }
+.bih-status-page .main-header { display: none; }
+.bih-status-page main.container { width: min(calc(100% - 32px), 660px); padding: 20px 0 36px; }
+.bih-status-page .main-footer { text-align: center; background: transparent; font-size: .82rem; }
+.bih-status { max-width: 620px; margin: auto; }
+.bih-status-home { display: inline-flex; align-items: center; min-height: 44px; color: #505b70; font-weight: 600; font-size: .9rem; }
+.bih-status-brand { display: flex; align-items: center; gap: 12px; margin: 10px 0 22px; }
+.bih-status-brand img { flex-shrink: 0; object-fit: contain; }
+.bih-status-brand p { margin: 0; font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; }
+.bih-status-brand span { color: #5432c7; }
+.bih-status h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0 0 18px; letter-spacing: -.04em; }
+.bih-status-card { padding: clamp(14px,4vw,22px); border: 1px solid #dce1eb; border-radius: 14px; background: #fff; margin: 0 0 14px; min-width: 0; }
+.bih-status-card h2 { font-size: 1.1rem; line-height: 1.35; margin: 0 0 12px; overflow-wrap: anywhere; }
+.bih-status-card p { margin: 0; color: #505b70; font-size: .9rem; line-height: 1.55; }
+.bih-status-confirmation { border: 1px solid #b9e3c9; background: #edf9f0; color: #166534; padding: 14px; border-radius: 12px; margin-bottom: 14px; }
+.bih-status-confirmation p { margin: 5px 0 0; line-height: 1.5; font-size: .9rem; }
+.bih-status-person { display: flex; gap: 12px; align-items: center; }
+.bih-status-person > svg { width: 44px; height: 44px; flex: 0 0 44px; padding: 10px; border-radius: 13px; color: #5530cb; background: #eeeaff; }
+.bih-status-person > div { min-width: 0; }
+.bih-status-person h2 { margin: 0 0 3px; }
+.bih-status-current { border-top: 1px solid #e1e4ec; padding-top: 14px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.bih-status-current > span { color: #505b70; font-size: .85rem; }
+.bih-status-pill { display: inline-flex; gap: 5px; align-items: center; border-radius: 20px; font-size: .8rem; padding: 6px 9px; line-height: 1.4; background: #edf0f4; color: #404a60; }
+.bih-status-pill svg, .bih-status-access-label svg { width: 17px; height: 17px; flex: 0 0 17px; }
+.bih-status-pill--pending { background: #fff3d8; color: #795010; }
+.bih-status-pill--approved { background: #e7f6ed; color: #166534; }
+.bih-status-pill--rejected, .bih-status-pill--suspended { background: #fce8e8; color: #991b1b; }
+.bih-status-card .bih-status-explanation { margin-top: 12px; }
+.bih-status-profile { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 0 0 14px; }
+.bih-status-profile .bih-status-card { margin: 0; }
+.bih-status-profile dt { font-size: .74rem; font-weight: 600; color: #505b70; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+.bih-status-profile dd { font-size: 1rem; font-weight: 700; margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.bih-status-access { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bih-status-access-label { display: inline-flex; align-items: center; gap: 5px; border-radius: 6px; background: #edf0f4; color: #404a60; padding: 7px 10px; font-size: .84rem; font-weight: 700; }
+.bih-status-journey { list-style: none; margin: 0; padding: 0; }
+.bih-status-journey li { display: flex; align-items: flex-start; gap: 12px; position: relative; padding: 8px 0 16px; }
+.bih-status-journey li:last-child { padding-bottom: 0; }
+.bih-status-journey li:not(:last-child)::before { content: ""; position: absolute; left: 15px; top: 38px; bottom: -8px; width: 2px; background: #dce1eb; }
+.bih-status-step { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: #edf0f4; color: #404a60; font-size: .85rem; font-weight: 700; z-index: 1; }
+.bih-status-step--complete, .bih-status-step--approved { background: #e7f6ed; color: #166534; }
+.bih-status-step--pending { background: #fff3d8; color: #795010; }
+.bih-status-step--rejected, .bih-status-step--suspended { background: #fce8e8; color: #991b1b; }
+.bih-status-journey strong { display: block; margin-bottom: 4px; line-height: 1.4; font-size: .94rem; }
+.bih-status-preparation ul { margin: 0 0 10px; padding-left: 20px; font-size: .9rem; line-height: 1.65; color: #303a50; }
+.bih-status-actions { display: grid; gap: 10px; }
+.bih-status-actions a { display: flex; justify-content: center; align-items: center; min-height: 48px; padding: 12px; border-radius: 10px; font-weight: 700; text-decoration: none; text-align: center; }
+.bih-status-primary { background: linear-gradient(110deg,#5620c5,#174ca5); color: #fff; }
+.bih-status-secondary { background: #fff; border: 1px solid #bcb6d8; color: #4930aa; }
+.bih-status-page a:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.bih-status-note { text-align: center; color: #505b70; font-size: .84rem; margin: 18px 0 0; }
+@media (max-width: 340px) { .bih-status-profile { grid-template-columns: 1fr; } }
+@media (min-width: 680px) { .bih-status-page main.container { padding-top: 36px; } .bih-status-actions { grid-template-columns: 1fr 1fr; } }
