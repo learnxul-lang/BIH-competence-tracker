@@ -30,6 +30,7 @@
       const kind = panel.dataset.labPanel;
       panel.hidden = mobile.matches && kind !== name && !(kind === "runtime" && (name === "editor" || name === "tests"));
     }
+    for (const link of form.querySelectorAll("[data-lab-go]")) link.hidden = !mobile.matches || (link.dataset.labGo === "editor" ? name !== "task" : name !== "editor");
     if (focus) {
       const target = buttons.find(button => button.dataset.labTab === name);
       target?.focus();
@@ -37,13 +38,14 @@
   }
   tabs.hidden = false;
   buttons.forEach(button => button.addEventListener("click", () => select(button.dataset.labTab)));
+  form.querySelectorAll("[data-lab-go]").forEach(button => button.addEventListener("click", () => { select(button.dataset.labGo, true); const target = form.querySelector("[data-lab-panel='" + button.dataset.labGo + "']"); target?.scrollIntoView({block:"start"}); }));
   mobile.addEventListener("change", () => select(active));
   // A request for terminal input must reveal the running console, even if the learner switched panels.
   const terminalInput = form.querySelector("[data-python-input-row]");
   if (terminalInput && typeof MutationObserver !== "undefined") {
     new MutationObserver(() => {
       if (!terminalInput.hidden && mobile.matches && !["editor","tests"].includes(active)) {
-        select("tests");
+        select("editor");
         terminalInput.querySelector("input")?.focus();
       }
     }).observe(terminalInput, {attributes: true, attributeFilter: ["hidden"]});
