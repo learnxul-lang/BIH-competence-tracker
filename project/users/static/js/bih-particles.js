@@ -16,6 +16,9 @@
   let particles = [], width = 0, height = 0, scale = 1, cx = 0, cy = 0;
   let raf = 0, elapsed = 0, last = null, lastPaint = -Infinity;
   let paused = false, visible = true, ready = false;
+  const MOTION_KEY = "bih-tech-paused";
+  try { paused = localStorage.getItem(MOTION_KEY) === "1"; } catch (_) {}
+  if (paused) elapsed = 12000;
   let seed = 5621;
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -229,7 +232,14 @@
     try { particles=sampleLogo(); } catch (_) { return; }
     if (!particles.length) return;
     ready=true;
-    toggle.addEventListener("click",()=>{paused=!paused;sync();});
+    toggle.addEventListener("click",()=>{
+      paused=!paused;
+      try { localStorage.setItem(MOTION_KEY,paused?"1":"0"); } catch (_) {}
+      sync();
+    });
+    window.addEventListener("storage",event=>{
+      if(event.key===MOTION_KEY){paused=event.newValue==="1";sync();}
+    });
     motion.addEventListener("change",sync);
     document.addEventListener("visibilitychange",sync);
     window.addEventListener("resize",resize,{passive:true});
