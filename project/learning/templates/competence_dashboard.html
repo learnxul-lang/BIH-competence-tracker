@@ -12,7 +12,7 @@
 {% if active_view == "overview" %}
 <section class="cp-card" aria-labelledby="official-heading"><h2 id="official-heading">Official assessment performance</h2>
 {% if average is not None %}<div class="cp-average"><div class="cp-ring" style="--cp-score:{{ average|stringformat:'f' }}" role="img" aria-label="Average official mark {{ average }} percent"><div><strong>{{ average }}%</strong><small>Average mark</small></div></div><div><p>Assessment threshold <strong>{{ pass_mark }}%</strong></p><p>{% if average >= pass_mark %}Average at or above threshold{% else %}Average below threshold{% endif %}</p><p class="cp-muted">Latest grade per assessed submission, including historical attempts. Not a course pass.</p><progress value="{{ average|stringformat:'f' }}" max="100" aria-label="Official assessment average"></progress></div></div>
-{% else %}<p class="cp-empty">No official assessment yet. Submit practical work and receive assessor feedback to see an average.</p>{% endif %}
+{% else %}<p class="cp-empty">No official assessment yet. <a href="{% url 'learning:content_list' %}">Continue learning →</a></p>{% endif %}
 <p class="cp-muted">{{ counts.assessed }} assessed submission{{ counts.assessed|pluralize }} · {{ counts.pending }} awaiting assessment · {{ counts.draft }} draft{{ counts.draft|pluralize }}</p>
 </section>
 <section aria-labelledby="learning-heading"><h2 id="learning-heading" class="cp-section-title">Learning progress</h2>
@@ -28,7 +28,7 @@
 {% if resume_url %}<section class="cp-card cp-resume"><div><h2>Continue unfinished work</h2><p>{{ resume_record.activity_title }}</p></div><a class="cp-primary" href="{{ resume_url }}">Resume draft →</a></section>{% else %}<a class="cp-primary" href="{% url 'learning:content_list' %}">Continue learning →</a>{% endif %}
 {% elif active_view == "skills" %}
 <section class="cp-card"><h2>Assessment dimensions</h2>
-{% if latest %}<p>{{ latest.submission.activity_title }} · {{ latest.created_at|date:"j M Y" }}</p><p class="cp-muted">Latest official assessment, not a certified skill profile.</p>{% include "competence_rubric.html" %}<p class="cp-muted">Observations compare the proportion of available marks earned in each dimension. They do not replace assessor feedback or certify a skill.</p><div class="cp-total"><span>Official total</span><strong>{{ latest.total }}/100</strong></div><a class="cp-primary" href="{% url 'learning:grade_results' latest.submission_id %}">View complete assessment →</a><h3>Assessor feedback</h3><p class="cp-preserve">{{ latest.feedback }}</p>{% else %}<p class="cp-empty">No assessed evidence yet. Rubric scores will appear once your work has been independently assessed.</p>{% endif %}</section>
+{% if latest %}<p>{{ latest.submission.activity_title }} · {{ latest.created_at|date:"j M Y" }}</p><p class="cp-muted">Latest official assessment, not a certified skill profile.</p>{% include "competence_rubric.html" %}<p class="cp-muted">Relative rubric scores, not skill certification.</p><div class="cp-total"><span>Official total</span><strong>{{ latest.total }}/100</strong></div><a class="cp-primary" href="{% url 'learning:grade_results' latest.submission_id %}">View complete assessment →</a><h3>Assessor feedback</h3><p class="cp-preserve">{{ latest.feedback }}</p>{% else %}<p class="cp-empty">No assessed evidence yet. <a href="{% url 'learning:content_list' %}">Continue learning →</a></p>{% endif %}</section>
 {% elif active_view == "journey" %}
 <section class="cp-card"><h2>Development milestones</h2>
 {% if foundation_gate %}

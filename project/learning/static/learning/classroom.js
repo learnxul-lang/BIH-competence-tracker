@@ -51,6 +51,36 @@
   const next = form.querySelector("[data-practice-next]");
   const submit = form.querySelector("[data-practice-submit]");
   if (!questions.length || ![progress,position,count,bar,review,list,error,back,next,submit].every(Boolean)) return;
+  const draftKey = form.dataset.draftKey;
+  const readDraft = () => {
+    if (!draftKey) return;
+    try {
+      const data = JSON.parse(sessionStorage.getItem(draftKey) || "{}");
+      for (const question of questions) for (const field of question.querySelectorAll("input")) {
+        if (typeof data[field.name] !== "string") continue;
+        if (field.type === "radio") field.checked = field.value === data[field.name];
+        else field.value = data[field.name].slice(0, 1500);
+      }
+      // Remove older attempt drafts for this same account/course/unit.
+      const prefix = draftKey.slice(0, draftKey.lastIndexOf(":")+1);
+      for (let i=sessionStorage.length-1;i>=0;i--) {
+        const key=sessionStorage.key(i);
+        if (key && key.startsWith(prefix) && key!==draftKey) sessionStorage.removeItem(key);
+      }
+    } catch (_) { /* Private browsing/storage unavailable: native form remains usable. */ }
+  };
+  const saveDraft = () => {
+    if (!draftKey) return;
+    try {
+      const data = {};
+      for (const question of questions) {
+        const field = question.querySelector("input");
+        if (field) data[field.name] = response(question);
+      }
+      sessionStorage.setItem(draftKey, JSON.stringify(data));
+    } catch (_) {}
+  };
+  readDraft();
   let index = 0;
   let reviewing = false;
   let sending = false;
@@ -129,8 +159,8 @@
   }
   back.addEventListener("click", () => showQuestion(reviewing ? questions.length - 1 : Math.max(0, index - 1)));
   next.addEventListener("click", advance);
-  form.addEventListener("input", () => { clearError(); updateCount(); });
-  form.addEventListener("change", updateCount);
+  form.addEventListener("input", () => { clearError(); updateCount(); saveDraft(); });
+  form.addEventListener("change", () => { updateCount(); saveDraft(); });
   form.addEventListener("submit", event => {
     if (sending) { event.preventDefault(); return; }
     if (!reviewing) { event.preventDefault(); advance(); return; }
@@ -150,5 +180,5 @@
   // Without JavaScript the complete question form is usable.
   form.noValidate = true;
   progress.hidden = false;
-  showQuestion(0, false);
+  showQuestion(Math.max(0, questions.findIndex(question => !valid(question))), false);
 })();

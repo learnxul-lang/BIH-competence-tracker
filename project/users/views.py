@@ -14,6 +14,7 @@ from .access import is_administrator, is_assessor, is_participant
 from .forms import User_Registration_Form, Login_Form, RecoveryForm
 from .models import User_Registration_Table
 from .services import audit, throttle
+from .navigation import available_roles, preferred_route, ROLE_ROUTES
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -85,7 +86,7 @@ def register_view(request):
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect("users:workspace")
+        return redirect(preferred_route(request))
     form = Login_Form(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         identifier = form.cleaned_data["email"]
@@ -102,7 +103,7 @@ def login_view(request):
             if is_administrator(user) or is_assessor(user) or is_participant(user):
                 login(request, user)
                 audit("login_success", actor=user, subject=user)
-                return redirect("users:workspace")
+                return redirect(preferred_route(request))
             profile = User_Registration_Table.objects.filter(user=user).first()
             if profile:
                 audit("login_denied", subject=user, detail="participant_not_approved")
@@ -118,6 +119,19 @@ def workspace(request):
     return render(request, "workspace.html", {
         "participant": is_participant(request.user), "administrator": is_administrator(request.user),
         "assessor": is_assessor(request.user)})
+
+
+@login_required
+@require_POST
+def switch_workspace(request):
+    role = request.POST.get("role")
+    if role not in available_roles(request.user):
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
+    request.session["bih_workspace"] = role
+    response = redirect(ROLE_ROUTES[role])
+    response.set_signed_cookie("bih_preferred_workspace", f"{request.user.pk}:{role}", max_age=60*60*24*90, httponly=True, samesite="Lax", secure=not settings.DEBUG)
+    return response
 
 
 @require_POST

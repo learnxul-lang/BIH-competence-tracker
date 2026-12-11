@@ -259,7 +259,7 @@ class MinimalistLoginTests(TestCase):
         response = self.client.post(reverse("users:login"), {
             "email": "local-admin", "password": "Strong-local-test!123",
         })
-        self.assertRedirects(response, reverse("users:workspace"), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse("dashboard:admin_dashboard"), fetch_redirect_response=False)
 
     def test_login_assets_are_not_loaded_on_homepage(self):
         response = self.client.get(reverse("users:home"))
@@ -386,11 +386,11 @@ class ParticipantStatusDashboardTests(TestCase):
                     self.assertNotContains(response, "While you wait", status_code=403)
         self.assertEqual(self.client.get(reverse("dashboard:participant")).status_code, 302)
 
-    def test_approved_member_signs_in_through_existing_workspace_redirect(self):
+    def test_approved_member_signs_in_directly_to_learning(self):
         self.profile.active_status = "approved"
         self.profile.save(update_fields=["active_status"])
         response = self.sign_in()
-        self.assertRedirects(response, reverse("users:workspace"), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse("dashboard:participant"), fetch_redirect_response=False)
         self.assertIn("_auth_user_id", self.client.session)
 
     def test_wrong_password_does_not_expose_status_or_profile(self):
@@ -511,3 +511,39 @@ class UnifiedWebsiteShellTests(TestCase):
         self.assertNotContains(response, 'class="site-sidebar"')
         self.assertNotContains(response, 'class="bih-section-intro"')
         self.assertNotContains(response, 'class="bih-intro"')
+
+
+class LearnerFirstNavigationTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="ux-learner", password="Strong-local-test!123")
+        self.profile = User_Registration_Table.objects.create(user=self.user, active_status="approved", study_path="DS")
+        self.client.force_login(self.user)
+
+    def test_single_role_cannot_switch_to_admin(self):
+        url = reverse("users:switch_workspace")
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertEqual(self.client.post(url, {"role":"admin"}).status_code, 403)
+        self.assertEqual(self.client.get(reverse("dashboard:admin_dashboard")).status_code, 403)
+        self.assertRedirects(self.client.get(reverse("users:login")), reverse("dashboard:participant"), fetch_redirect_response=False)
+
+    def test_role_switch_remembers_preference_and_rechecks_revocation(self):
+        RoleGrant.objects.create(user=self.user, role="administrator")
+        learner = self.client.get(reverse("dashboard:participant"))
+        self.assertContains(learner, "Switch workspace")
+        self.assertNotContains(learner, reverse("dashboard:admin_dashboard"))
+        response = self.client.post(reverse("users:switch_workspace"), {"role":"admin"})
+        self.assertRedirects(response, reverse("dashboard:admin_dashboard"), fetch_redirect_response=False)
+        self.assertIn("bih_preferred_workspace", response.cookies)
+        self.assertRedirects(self.client.get(reverse("users:login")), reverse("dashboard:admin_dashboard"), fetch_redirect_response=False)
+        self.client.post(reverse("users:logout"))
+        response = self.client.post(reverse("users:login"), {"email":"ux-learner","password":"Strong-local-test!123"})
+        self.assertRedirects(response, reverse("dashboard:admin_dashboard"), fetch_redirect_response=False)
+        RoleGrant.objects.filter(user=self.user, role="administrator").delete()
+        self.assertRedirects(self.client.get(reverse("users:login")), reverse("dashboard:participant"), fetch_redirect_response=False)
+        self.assertEqual(self.client.post(reverse("users:switch_workspace"), {"role":"admin"}).status_code, 403)
+
+    def test_switch_requires_csrf(self):
+        from django.test import Client
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.post(reverse("users:switch_workspace"), {"role":"learner"}).status_code, 403)

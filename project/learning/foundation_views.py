@@ -48,7 +48,17 @@ def foundation_home(request):
         return error("Use the unit workspace.",405)
     rows=snapshot(request.user)
     unit=resume(rows)
-    stage=unit["progress"].last_stage if unit["progress"] else ("learn" if unit["kind"]=="lab" else "lab")
+    progress=unit["progress"]
+    if unit["record"] and unit["record"].status=="submitted":
+        stage="results"
+    elif unit["lab_open"]:
+        stage="lab"
+    elif progress and progress.demonstrated:
+        stage="practice"
+    elif progress and progress.learned:
+        stage="demo"
+    else:
+        stage="learn"
     return redirect(route(unit["key"],stage))
 
 @approved_participant
@@ -184,6 +194,8 @@ def foundation_workspace(request,key):
     visual=render_bilm(VISUALS[key]) if stage=="demo" and key in VISUALS else ""
     context={"unit":unit,"groups":groups,"stage":stage,"tabs":[{"name":s,"allowed":s in allowed} for s in STAGES if unit["kind"]=="lab" or s in {"lab","results"}],
         "version":VERSION,"questions":questions,"history":history,"feedback":feedback,
+        "practice_draft_key":f"bih-practice:{request.user.pk}:{VERSION}:{key}:{history[0].pk if history else 0}",
+        "next_label": {"learn":"Finish learning","demo":"Complete demonstration","practice":"Reach practice mastery","lab":"Submit your solution","results":"Submit work first"},
         "practice_threshold":THRESHOLD,"pass_mark":PASS_MARK,
         "completed":sum(r["kind"]=="lab" and r["complete"] for r in rows),
         "mastered":sum(r["kind"]=="lab" and r["mastered"] for r in rows),

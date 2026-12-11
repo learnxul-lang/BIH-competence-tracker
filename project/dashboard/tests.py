@@ -96,23 +96,27 @@ class ParticipantDashboardTests(TestCase):
         self.assertContains(response,"Resume")
         self.assertNotContains(response, reverse("learning:grading_inbox"))
         RoleGrant.objects.create(user=self.user, role="assessor")
-        self.assertContains(self.client.get(self.url),reverse("learning:grading_inbox"))
+        self.assertContains(self.client.get(self.url), "Switch workspace")
+        self.assertNotContains(self.client.get(self.url), reverse("learning:grading_inbox"))
+        self.assertRedirects(self.client.post(reverse("users:switch_workspace"), {"role":"assessor"}), reverse("dashboard:assessor"), fetch_redirect_response=False)
+        self.assertContains(self.client.get(reverse("dashboard:assessor")), reverse("learning:grading_inbox"))
         self.profile.active_status="suspended"
         self.profile.save(update_fields=["active_status"])
         self.assertEqual(self.client.get(self.url).status_code,403)
 
     def test_compact_dashboard_keeps_explanations_collapsed_and_quick_links(self):
         response = self.client.get(self.url)
-        self.assertContains(response, 'class="participant-hub compact-hub"')
-        self.assertContains(response, 'class="hub-tools"')
+        self.assertContains(response, 'class="ux-launchpad participant-hub compact-hub"')
+        self.assertContains(response, 'class="ux-main-action"', count=1)
+        self.assertNotContains(response, 'class="hub-tools"')
         self.assertContains(response, reverse("learning:engineering_studio"))
         self.assertContains(response, reverse("learning:saved_lessons"))
         self.assertContains(response, reverse("learning:my_submissions"))
-        self.assertContains(response, '<details class="hub-card hub-info">')
-        self.assertNotContains(response, '<details class="hub-card hub-info" open')
+        self.assertContains(response, '<details class="ux-panel ux-disclosure">')
+        self.assertNotContains(response, '<details class="ux-panel ux-disclosure" open')
         self.assertNotContains(response, "Learn. Practise. Demonstrate competence.")
-        self.assertContains(response, "not a competence score")
-        self.assertContains(response, 'aria-label="Not assessed"')
+        self.assertContains(response, "Lessons marked complete")
+        self.assertContains(response, "No published marks yet")
 
 
     def test_journey_navigation_and_general_pathways_do_not_invent_stage_completion(self):
