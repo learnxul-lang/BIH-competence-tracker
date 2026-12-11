@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Workspace | BIH{% endblock %}
-{% block content %}{% if administrator or assessor and participant %}<p><a class="btn btn-primary" href="{% url 'learning:grading_inbox' %}">Grading workspace</a></p>{% endif %}
-<h1>Your workspace</h1><p class="muted">Choose an available role. Access is checked on every request.</p>
-{% if participant %}<section class="card"><h2>Participant</h2><a class="btn btn-primary" href="{% url 'dashboard:participant' %}">Participant dashboard</a></section>{% endif %}
-{% if administrator %}<section class="card"><h2>Administrator</h2><a class="btn btn-primary" href="{% url 'dashboard:admin_dashboard' %}">Manage participants</a> <a href="{% url 'dashboard:audit' %}">Audit trail</a>{% if user.is_superuser %} · <a href="{% url 'dashboard:accounts' %}">Manage accounts and roles</a>{% endif %}</section>{% endif %}
-{% if assessor %}<section class="card"><h2>Assessor</h2><a class="btn btn-primary" href="{% url 'dashboard:assessor' %}">Assessor workspace</a></section>{% endif %}
-{% if not participant and not administrator and not assessor %}<section class="card">No active BIH role. Contact an administrator.</section>{% endif %}
-{% endblock %}
+{% block content %}
+<h1 class="site-page-title">Your workspace</h1>
+<div class="site-role-grid">
+{% if participant %}<section class="site-role-card"><h2>Participant</h2><nav aria-label="Participant tools"><a href="{% url 'dashboard:participant' %}">Participant dashboard →</a><a href="{% url 'learning:content_list' %}">Learning pathways →</a></nav></section>{% endif %}
+{% if administrator %}<section class="site-role-card"><h2>Administrator</h2><nav aria-label="Administrator tools"><a href="{% url 'dashboard:admin_dashboard' %}">Manage participants →</a><a href="{% url 'learning:reviews' %}">Content reviews →</a><a href="{% url 'dashboard:audit' %}">Audit trail →</a>{% if user.is_superuser %}<a href="{% url 'dashboard:accounts' %}">Manage accounts and roles →</a>{% endif %}</nav></section>{% endif %}
+{% if assessor or site_can_grade %}<section class="site-role-card"><h2>Assessment</h2><nav aria-label="Assessment tools">{% if site_can_grade %}<a href="{% url 'learning:grading_inbox' %}">Grading workspace →</a>{% endif %}{% if assessor %}<a href="{% url 'dashboard:assessor' %}">Assessor workspace →</a>{% endif %}</nav></section>{% endif %}
+{% if not participant and not administrator and not assessor %}<section class="site-empty">No active BIH role. Contact an administrator.</section>{% endif %}
+</div>{% endblock %}
