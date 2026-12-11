@@ -16,6 +16,7 @@
   // Fixed viewport layer outside the main column, behind all foreground elements.
   canvas.className="bih-tech-canvas";
   canvas.setAttribute("aria-hidden","true");canvas.hidden=true;
+  canvas.dataset.techCoverage="75";
   body.prepend(canvas);
   body.classList.add("bih-immersive-motion");
   const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
@@ -40,14 +41,14 @@
   function renderer(index,t,weight){
     if(weight<=.001)return;
     const phase=t/PERIOD*TAU;
-    // Large motifs occupy a 75%-width by 75%-height decorative region. The
-    // region is not a claim about the number of colored pixels.
-    const sw=w*COVERAGE,sh=h*COVERAGE;
-    const cx=mobile?w*.5:w*.625,cy=h*.47;
-    const size=Math.min(sw,sh)*.355;
+    // Reserve 75% of available viewport area for the decorative layer.
+    // Desktop: right-hand 75% of width; mobile: upper 75% of height.
+    const sw=mobile?w:w*COVERAGE,sh=mobile?h*COVERAGE:h;
+    const cx=mobile?w*.5:w*.625,cy=mobile?sh*.5:h*.48;
+    const size=Math.min(sw,sh)*.42;
     const a=phase*3,b=.36*Math.sin(phase*2)+.22;
-    const intensity=weight*(mobile?.50:.72);
-    ctx.save();ctx.beginPath();ctx.rect(cx-sw/2,cy-sh/2,sw,sh);ctx.clip();
+    const intensity=weight*(mobile?.58:.82);
+    ctx.save();ctx.beginPath();ctx.rect(mobile?0:w*(1-COVERAGE),0,sw,sh);ctx.clip();
     const project=p=>{
       const [x,y,z]=rotate(p,a,b,.18*Math.sin(phase*2));
       const k=4.4/(4.4-z);
