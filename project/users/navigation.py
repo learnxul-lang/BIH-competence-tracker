@@ -11,6 +11,11 @@ def available_roles(user):
 def preferred_route(request):
     roles = available_roles(request.user)
     preferred = request.session.get("bih_workspace")
+    if preferred not in roles:
+        saved = request.get_signed_cookie("bih_preferred_workspace", default="", max_age=60*60*24*90)
+        owner, _, role = saved.partition(":")
+        if owner == str(request.user.pk) and role in roles:
+            preferred = role
     return ROLE_ROUTES[preferred if preferred in roles else roles[0]] if roles else "users:workspace"
 
 def site_navigation(request):
