@@ -1273,3 +1273,94 @@ class FoundationInlineVideoTests(TestCase):
         self.assertNotIn("i.ytimg.com",practice["Content-Security-Policy"])
         self.assertNotContains(practice,"data-fv-video-play")
         self.assertEqual(self.client.post(url,{"version":VERSION,"action":"submit","attempt":"1","answer":"bypass"}).status_code,403)
+
+
+class AdaptiveCareerRoadmapTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="roadmap-participant")
+        self.profile = User_Registration_Table.objects.create(
+            user=self.user, active_status="approved", study_path="FRT_DEV", level="BGR")
+        self.client.force_login(self.user)
+        self.url = reverse("learning:content_list")
+
+    def test_roadmap_uses_catalogue_without_invented_foundation_requirements(self):
+        from django.contrib.staticfiles import finders
+        response = self.client.get(self.url)
+        self.assertContains(response, "Your learning roadmap")
+        self.assertContains(response, "Front-End Development")
+        self.assertContains(response, "Beginner")
+        self.assertContains(response, "Optional career development and collaboration resources")
+        self.assertContains(response, "Department learning")
+        self.assertContains(response, "Desktop workspace navigation")
+        self.assertContains(response, "Mobile workspace navigation")
+        self.assertContains(response, 'name="csrfmiddlewaretoken"')
+        self.assertContains(response, "learning/roadmap.css")
+        self.assertIsNotNone(finders.find("learning/roadmap.css"))
+        self.assertIsNone(response.context["foundation_gate"])
+        self.assertEqual(response.context["foundation_modules"], [])
+        self.assertEqual(response.context["roadmap_published"], 0)
+        self.assertEqual(response.context["roadmap_completed"], 0)
+        self.assertIsNone(response.context["roadmap_resume"])
+        self.assertNotContains(response, reverse("learning:foundation_v3_home"))
+        self.assertIn("no-store", response["Cache-Control"])
+
+    def test_group_counts_and_resume_are_scoped_to_eligible_published_resources(self):
+        revision, items = load_catalog()
+        html = next(item for item in items if item["available"] and "HTML Foundations" in item["title"])
+        js = next(item for item in items if item["available"] and "JavaScript Foundations" in item["title"])
+        for item in (html, js):
+            LessonReview.objects.create(lesson_key=item["key"], revision=revision, status="published")
+        PersonalLesson.objects.create(user=self.user, lesson_key=html["key"], revision=revision,
+                                      progress="completed", bookmarked=True)
+        PersonalLesson.objects.create(user=self.user, lesson_key=js["key"], revision=revision,
+                                      progress="in_progress")
+        response = self.client.get(self.url)
+        self.assertEqual(response.context["roadmap_published"], 2)
+        self.assertEqual(response.context["roadmap_completed"], 1)
+        self.assertEqual(response.context["roadmap_resume"]["key"], js["key"])
+        self.assertContains(response, 'aria-label="Bookmarked"')
+        self.assertContains(response, "Published")
+        response = self.client.get(self.url, {"q": "JavaScript Foundations"})
+        self.assertEqual(response.context["roadmap_published"], 1)
+        self.assertEqual(response.context["roadmap_completed"], 0)
+        self.assertNotContains(response, "HTML Foundations")
+        self.assertNotContains(response, reverse("learning:reviews"))
+
+    def test_foundation_modules_expose_only_allowed_activity_links(self):
+        from learning.foundation_v3 import VERSION, units
+        from learning.models import FoundationUnitProgress, FoundationPracticeAttempt
+        self.profile.study_path = "DS"
+        self.profile.save(update_fields=["study_path"])
+        response = self.client.get(self.url)
+        self.assertContains(response, "Common Data Foundations")
+        self.assertContains(response, "Practice mastery")
+        self.assertContains(response, "Labs submitted")
+        self.assertContains(response, "Phases passed")
+        self.assertContains(response, "Final capstone")
+        modules = response.context["foundation_modules"]
+        self.assertEqual(len(modules), 7)
+        activities = [unit for module in modules for unit in module["units"]]
+        self.assertEqual(len(activities), len(units()))
+        self.assertTrue(activities[0]["current"])
+        self.assertIsNotNone(activities[0]["url"])
+        self.assertTrue(all(unit["url"] is None and unit["status"] == "Locked" for unit in activities[1:]))
+        self.assertNotContains(response, reverse("learning:foundation_v3", args=[activities[1]["key"]]))
+        key = activities[0]["key"]
+        FoundationUnitProgress.objects.create(user=self.user, version=VERSION, unit=key,
+                                              learned=True, demonstrated=True)
+        FoundationPracticeAttempt.objects.create(user=self.user, version=VERSION, unit=key,
+                                                  answers={}, correct=5, total=5)
+        response = self.client.get(self.url)
+        first = response.context["foundation_modules"][0]["units"][0]
+        self.assertTrue(first["mastered"])
+        self.assertEqual(first["status"], "In progress")
+        self.assertEqual(response.context["foundation_gate"]["mastered"], 1)
+        self.assertFalse(response.context["foundation_gate"]["passed"])
+
+    def test_role_visibility_and_access_remain_enforced(self):
+        self.assertNotContains(self.client.get(self.url), reverse("learning:reviews"))
+        RoleGrant.objects.create(user=self.user, role="administrator")
+        self.assertContains(self.client.get(self.url), reverse("learning:reviews"))
+        self.profile.active_status = "suspended"
+        self.profile.save(update_fields=["active_status"])
+        self.assertEqual(self.client.get(self.url).status_code, 403)
