@@ -1,0 +1,34 @@
+/* Page 08 — adaptive independent laboratory. No changes to runtime isolation. */
+.adaptive-lab{--lab-purple:#5530cb;--lab-ink:#182139;--lab-muted:#505b70;--lab-border:#dce1eb}
+.bih-classroom-page .adaptive-lab{padding:clamp(12px,2vw,22px)}
+.lab-heading,.lab-editor-heading,.lab-savebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lab-heading{margin-bottom:16px}.lab-heading h3{margin:4px 0 0;font-size:1.35rem}.lab-kicker{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:#4930aa;margin:0}.lab-badge{background:#eeeaff;color:#4930aa;padding:6px 10px;border-radius:8px;font-size:.78rem;font-weight:600}
+.lab-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.lab-tabs button{flex:1;min-height:44px;font-size:.8rem}.adaptive-lab .lab-tabs [aria-current]{background:#5530cb;color:white;border-color:#5530cb}
+.lab-layout,.lab-work{display:grid;gap:14px;min-width:0}.lab-card{border:1px solid var(--lab-border);border-radius:12px;padding:clamp(12px,2vw,18px);background:#fff;min-width:0;overflow-wrap:anywhere}.lab-card h4{font-size:1.08rem;margin:0 0 12px}.lab-card p{line-height:1.6}.lab-task-text{white-space:pre-wrap}.lab-card summary{cursor:pointer;font-weight:600;padding:10px 0;color:#4930aa;min-height:44px}.lab-reference,.lab-rubric{border-top:1px solid var(--lab-border);margin-top:12px}.lab-reference pre{font-size:.82rem;background:#f3efff;border-radius:7px;padding:10px}.lab-rubric dl{display:grid;gap:6px;margin:4px 0 12px}.lab-rubric dl div{display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid #e5e7eb;padding:6px 0}.lab-rubric dd{margin:0;font-weight:700;color:#4930aa}.lab-rubric dt{font-size:.85rem}.lab-help,.lab-rubric p{font-size:.84rem;color:var(--lab-muted)}
+.lab-editor-heading{margin-bottom:10px}.lab-editor-heading label{font-weight:700;margin:0!important}.lab-editor-heading span{font: .8rem ui-monospace,monospace;color:#505b70}.lab-editor-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.lab-editor-shell{display:grid;min-width:0;border:1px solid #34415a;border-radius:9px;background:#182139;overflow:hidden}.lab-code-shell:has(.lab-line-numbers:not([hidden])){grid-template-columns:3.2rem minmax(0,1fr)}
+.bih-classroom-page .lab-editor-shell textarea{display:block;margin:0;border:0;border-radius:0;width:100%;min-height:0;padding:12px;resize:none;box-sizing:border-box;background:#182139!important;color:#e2e8f0!important;line-height:1.55;font:16px/1.55 Consolas,"Liberation Mono",monospace!important;tab-size:4}
+.lab-code-shell textarea{white-space:pre;overflow:auto;overflow-wrap:normal}
+.bih-classroom-page .lab-line-numbers{margin:0;padding:12px 8px 12px 0;text-align:right;overflow:hidden;white-space:pre;color:#a9b8ce;background:#111827;border:0;border-radius:0;font:16px/1.55 Consolas,"Liberation Mono",monospace;min-height:0;height:0;align-self:stretch;height:auto;max-height:100%;contain:size}
+.lab-editor-shell textarea:focus-visible{outline-offset:-3px}
+.lab-runtime .python-studio{margin:0;padding:12px;border-color:#dce1eb;border-radius:9px}
+.lab-runtime .python-console{background:#111827;color:#d6e5fa;max-height:320px}
+.lab-runtime .python-package-row{min-width:0}.lab-runtime .python-package-row select{max-width:100%}
+.lab-evidence input[type=url]{min-height:44px;font-size:16px}.lab-confirm{display:flex!important;gap:9px;align-items:flex-start;font-size:.9rem}.lab-confirm input[type=checkbox]{width:20px!important;height:20px;flex-shrink:0;accent-color:#5530cb}
+.lab-review{padding:14px;margin-top:12px;background:#f8f5ff;border:1px solid #ded3f8;border-radius:10px}.lab-review pre,.lab-readonly{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#182139;color:#e2e8f0;padding:12px;border-radius:7px}.lab-review h5{margin:12px 0 6px}.lab-submit{margin-top:12px}.lab-submit button{width:100%}.lab-savebar{margin-top:16px;padding:12px;border:1px solid var(--lab-border);background:#f8f7ff;border-radius:10px}.lab-savebar span{font-size:.83rem;color:#505b70}.lab-locked{background:#e7f6ed;color:#166534;border:1px solid #b9dfc5;border-radius:10px;padding:14px;margin-bottom:14px}.lab-locked p{margin:5px 0 0}.lab-locked+.lab-card{margin-bottom:14px}.lab-evidence [role=alert]{color:#991b1b}
+@media(min-width:1101px){.lab-tabs{display:none!important}.lab-layout{grid-template-columns:minmax(180px,.8fr) minmax(0,1.8fr);align-items:start}.lab-task{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.classroom-focused .lab-layout{grid-template-columns:minmax(0,1fr)}.classroom-focused .lab-task{position:static;max-height:none}.lab-savebar{position:sticky;bottom:0;z-index:2}}
+@media(max-width:1100px){.lab-layout{grid-template-columns:minmax(0,1fr)}.lab-work:empty{display:none}.lab-tabs button{padding:7px 8px}.lab-savebar{position:static}}
+@media print{.lab-tabs,.lab-savebar,.lab-editor-tools,.lab-submit{display:none!important}}
+
+/* Standalone tools share visual language; no assessment submission form. */
+.bih-engineering-page{background:#f6f7fb;color:#182139}
+.bih-engineering-page .academic-reader{--note-accent:#5530cb;--note-border:#dce1eb}
+.bih-engineering-page .lab-editor-shell textarea{display:block;width:100%;border:0;border-radius:0;padding:14px;background:#182139!important;color:#e2e8f0!important;font-size:16px;line-height:1.55;resize:vertical}
+.lab-tool-brand{display:flex;align-items:center;gap:10px;color:#4930aa;font-weight:700;font-size:.86rem;margin-bottom:10px}
+.lab-tool-brand img{object-fit:contain}
+.lab-tool-state{display:block;font-size:.8rem;font-weight:600;color:#4930aa;margin:6px 0}
+.laboratory-tool-hub .eng-tile{min-height:110px;overflow-wrap:anywhere}
+.laboratory-tool-hub .eng-tile small{line-height:1.5;color:#505b70}
+.lab-tool-panel .python-console{background:#111827;color:#d6e5fa}
+.bih-engineering-page :is(a,button,summary,textarea,input,select):focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+.bih-classroom-page .adaptive-lab .lab-tabs button[aria-current]{background:#5530cb;color:white;border-color:#5530cb}
