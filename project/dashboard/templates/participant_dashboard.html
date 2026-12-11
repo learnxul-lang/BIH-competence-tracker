@@ -1,20 +1,75 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}My dashboard | BIH Competence Tracker{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'dashboard/participant.css' %}"><link rel="stylesheet" href="{% static 'dashboard/journey.css' %}">{% endblock %}
+{% block body_attributes %} class="bih-journey-page"{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{% static 'dashboard/participant.css' %}">
 <div class="participant-hub compact-hub">
-<header class="hub-hero">
- <div class="hub-hero-copy"><h1>Welcome, {{ display_name }}</h1><div class="hub-identity"><span>{{ department_name }}</span><span>{{ level_name }}</span></div></div>
- <div class="hub-hero-actions"><a class="hub-button hub-button-white" href="{% url 'learning:content_list' %}">Learn</a>
- {% if can_grade %}<a class="hub-button hub-button-ghost" href="{% url 'learning:grading_inbox' %}">Grade</a>{% endif %}{% if can_admin %}<a class="hub-button hub-button-ghost" href="{% url 'dashboard:admin_dashboard' %}">Admin</a>{% endif %}</div>
-</header>
+ <div class="journey-shell">
+  <aside class="journey-sidebar" aria-label="Desktop workspace navigation">
+   <a class="journey-brand" href="{% url 'dashboard:participant' %}"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="36" height="40"><span>BIH <small>Competence Tracker</small></span></a>
+   <nav aria-label="Workspace">
+    <a aria-current="page" href="{% url 'dashboard:participant' %}">{% include "dashboard_icon.html" with glyph="home" %} Dashboard</a>
+    <a href="{% url 'learning:content_list' %}">{% include "dashboard_icon.html" with glyph="book" %} Learning Library</a>
+    <a href="{% url 'learning:engineering_studio' %}">{% include "dashboard_icon.html" with glyph="code" %} Engineering Studio</a>
+    <a href="{% url 'learning:saved_lessons' %}">{% include "dashboard_icon.html" with glyph="bookmark" %} Saved lessons</a>
+    <a href="{% url 'learning:my_submissions' %}">{% include "dashboard_icon.html" with glyph="chart" %} Submissions &amp; results</a>
+   </nav>
+   <a class="journey-role-link" href="{% url 'users:workspace' %}">Switch workspace</a>
+  </aside>
+  <div class="journey-content">
+   <header class="journey-header">
+    <a class="journey-brand" href="{% url 'dashboard:participant' %}"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="32" height="36"><span>BIH <small>Learning</small></span></a>
+    <div class="journey-account"><a href="{% url 'users:workspace' %}">Workspace</a><form action="{% url 'users:logout' %}" method="post">{% csrf_token %}<button type="submit">Sign out</button></form></div>
+   </header>
+   <section class="journey-welcome">
+    <div><p class="journey-kicker">YOUR LEARNING WORKSPACE</p><h1>Welcome, {{ display_name }}</h1><div class="journey-identity"><span>{{ department_name }}</span><span>{{ level_name }}</span></div></div>
+    {% if can_grade or can_admin %}<nav class="journey-role-actions" aria-label="Additional roles">{% if can_grade %}<a href="{% url 'learning:grading_inbox' %}">Grade</a>{% endif %}{% if can_admin %}<a href="{% url 'dashboard:admin_dashboard' %}">Admin</a>{% endif %}</nav>{% endif %}
+   </section>
+   <section class="journey-priority" aria-labelledby="continue-heading">
+    <p class="journey-kicker">CURRENT LEARNING PRIORITY</p><h2 id="continue-heading">Continue learning</h2>
+    {% if foundation_gate and not foundation_gate.passed %}
+    <h3>Common Data Foundations</h3><p class="journey-muted">Required before specialist access.</p>
+    <p class="journey-unit">{{ journey.unit_title }}</p>
+    <dl class="journey-foundation-metrics">
+     <div><dt>Practice mastery</dt><dd>{{ foundation_gate.mastered }}/{{ foundation_gate.labs_total }}</dd></div>
+     <div><dt>Labs submitted</dt><dd>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</dd></div>
+     <div><dt>Phases passed</dt><dd>{{ foundation_gate.phases_passed }}/{{ foundation_gate.phases_total }}</dd></div>
+     <div><dt>Final project</dt><dd>{% if foundation_gate.mark is not None %}{{ foundation_gate.mark }}/100{% elif foundation_gate.capstone_submitted %}Awaiting grade{% else %}Not submitted{% endif %}</dd></div>
+    </dl>
+    {% if foundation_gate.labs_total %}<div class="hub-progress"><div><span>Foundation labs submitted</span><strong>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</strong></div><progress value="{{ foundation_gate.labs_done }}" max="{{ foundation_gate.labs_total }}" aria-label="Foundation lab submissions, not verified competence"></progress></div>{% endif %}
+    <a class="hub-button hub-button-primary journey-continue" href="{{ journey.continue_url }}">Resume foundation →</a>
+    {% elif resume %}
+    <h3>{{ resume.title }}</h3><p class="journey-muted">Pick up your current published lesson.</p>
+    <a class="hub-button hub-button-primary journey-continue" href="{{ journey.continue_url }}">{% if resume_existing %}Resume{% else %}Start{% endif %} learning →</a>
+    {% else %}
+    <p class="hub-empty">{% if published_count %}All published lessons complete{% else %}No published lessons yet{% endif %}</p>
+    <a class="hub-button hub-button-primary journey-continue" href="{% url 'learning:content_list' %}">Browse learning library →</a>
+    {% endif %}
+    {% if foundation_gate.passed %}<p class="journey-foundation-passed">Common Data Foundations passed · Specialist access unlocked{% if foundation_gate.previous_credit %} (recognised prior credit){% endif %}. <a href="{% url 'learning:foundation_v3_home' %}">Open course</a></p>{% endif %}
+   </section>
+   <section class="journey-stages hub-card" aria-labelledby="journey-heading">
+    <div class="hub-heading"><h2 id="journey-heading">Your learning journey</h2></div>
+    <p class="journey-muted">{% if journey.foundation %}Follow the current course requirements. Unavailable stages unlock only when prerequisites are met.{% else %}Learn the concept, see it in action, practise and submit evidence. These are learning activities, not measured stage completion.{% endif %}</p>
+    <ol class="journey-steps">
+    {% for step in journey.steps %}
+     <li class="journey-step" {% if step.current %}aria-current="step"{% endif %}>
+      <span class="journey-number" aria-hidden="true">{{ forloop.counter }}</span>
+      {% if step.url %}<a class="journey-step-card" href="{{ step.url }}">{% else %}<div class="journey-step-card journey-locked">{% endif %}
+       <span class="journey-step-content"><strong>{{ step.title }}</strong><small>{{ step.description }}</small></span>
+       {% if step.state %}<span class="journey-state{% if step.current %} journey-state-current{% endif %}">{{ step.state }}</span>{% endif %}
+       {% if step.url %}<span aria-hidden="true" class="journey-chevron">›</span></a>{% else %}</div>{% endif %}
+     </li>
+    {% empty %}<li class="hub-empty">Open the course to check your next available activity.</li>{% endfor %}
+    </ol>
+   </section>
+   <h2 class="journey-section-title">Quick access</h2>
 <nav class="hub-tools" aria-label="Quick access">
  <a href="{% url 'learning:content_list' %}">{% include "dashboard_icon.html" with glyph="book" %}<span>Library</span></a>
  <a href="{% url 'learning:engineering_studio' %}">{% include "dashboard_icon.html" with glyph="code" %}<span>Engineering Studio</span></a>
  <a href="{% url 'learning:saved_lessons' %}">{% include "dashboard_icon.html" with glyph="bookmark" %}<span>Saved <small>{{ bookmarked_count }}</small></span></a>
  <a href="{% url 'learning:my_submissions' %}">{% include "dashboard_icon.html" with glyph="upload" %}<span>Submissions</span></a>
 </nav>
-{% if foundation_gate %}{% include "foundation_gate.html" %}{% endif %}
+<h2 class="journey-section-title">Your progress</h2>
 <section aria-label="My current learning metrics" class="hub-metrics">
  <article class="hub-metric">{% include "dashboard_icon.html" with glyph="book" %}<strong>{{ published_count }}</strong><span>Lessons</span></article>
  <article class="hub-metric">{% include "dashboard_icon.html" with glyph="check" %}<strong>{{ check_count }}</strong><span>Items ticked</span></article>
@@ -23,10 +78,7 @@
 </section>
 <div class="hub-layout">
  <div class="hub-main">
-  <section class="hub-card" aria-labelledby="continue-heading"><div class="hub-heading"><h2 id="continue-heading">Continue learning</h2><a href="{% url 'learning:content_list' %}">All lessons</a></div>
-  {% if foundation_gate and not foundation_gate.passed %}<div class="hub-resume"><h3>Common Data Foundations</h3><a class="hub-button hub-button-primary" href="{% url 'learning:foundation_v3_home' %}">Resume foundation</a></div>{% elif resume %}<div class="hub-resume"><h3>{{ resume.title }}</h3><a class="hub-button hub-button-primary" href="{% url 'learning:lesson' resume.key %}">{% if resume_existing %}Resume{% else %}Start{% endif %}</a></div>
-  {% else %}<p class="hub-empty">{% if published_count %}All published lessons complete{% else %}No published lessons yet{% endif %}</p>{% endif %}
-  <div class="hub-progress"><div><span>Lessons complete</span><strong>{{ completed_count }}/{{ published_count }}{% if completion_percent is not None %} · {{ completion_percent }}%{% endif %}</strong></div>{% if completion_percent is not None %}<progress value="{{ completed_count }}" max="{{ published_count }}" aria-label="Self-reported lesson completion">{{ completion_percent }}%</progress>{% endif %}</div></section>
+  <section class="hub-card" aria-labelledby="lesson-progress-heading"><div class="hub-heading"><h2 id="lesson-progress-heading">Lesson completion</h2><a href="{% url 'learning:content_list' %}">All lessons</a></div><div class="hub-progress"><div><span>Lessons complete</span><strong>{{ completed_count }}/{{ published_count }}{% if completion_percent is not None %} · {{ completion_percent }}%{% endif %}</strong></div>{% if completion_percent is not None %}<progress value="{{ completed_count }}" max="{{ published_count }}" aria-label="Self-reported lesson completion">{{ completion_percent }}%</progress>{% else %}<p class="hub-empty">No published lessons yet</p>{% endif %}<p class="hub-muted">Self-reported progress is not a competence score.</p></div></section>
   <section class="hub-card"><div class="hub-heading"><h2>Submissions</h2><a href="{% url 'learning:my_submissions' %}">View all</a></div>
   <div class="hub-submission-counts"><span><strong>{{ draft_count }}</strong> Drafts</span><span><strong>{{ awaiting_count }}</strong> Pending</span><span><strong>{{ assessed_count }}</strong> Graded</span></div>
   {% for row in drafts %}<div class="hub-record"><div><strong>{{ row.activity_title }}</strong></div><a href="{{ row.resume_url }}">Resume</a></div>{% endfor %}
@@ -49,5 +101,13 @@
   <details class="hub-card hub-info"><summary>About your progress</summary><p>Current published lessons only. Lesson completion and checklist ticks are self-reported. The average uses the latest official grade per submission, not a competence score. Data specialist access requires the common foundation assessment. Other levels do not unlock automatically. Older records remain in Saved lessons and Submissions. Weekly assignments are not yet available.</p></details>
  </aside>
 </div>
+  </div>
+ </div>
+ <nav class="journey-mobile-nav" aria-label="Mobile workspace navigation">
+  <a href="{% url 'dashboard:participant' %}" aria-current="page">{% include "dashboard_icon.html" with glyph="home" %}<span>Home</span></a>
+  <a href="{% url 'learning:content_list' %}">{% include "dashboard_icon.html" with glyph="book" %}<span>Learn</span></a>
+  <a href="{% url 'learning:engineering_studio' %}">{% include "dashboard_icon.html" with glyph="code" %}<span>Studio</span></a>
+  <a href="{% url 'learning:my_submissions' %}">{% include "dashboard_icon.html" with glyph="chart" %}<span>Results</span></a>
+ </nav>
 </div>
 {% endblock %}
