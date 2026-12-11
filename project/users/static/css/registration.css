@@ -65,3 +65,5 @@
 .bih-registration [hidden] { display: none !important; }
 @media (max-width: 340px) { .bih-reg-levels { grid-template-columns: 1fr; } .bih-reg-pathways { gap: 6px; } .bih-reg-choice-content { padding: 9px; font-size: .8rem; } }
 @media (min-width: 680px) { .bih-registration-page main.container { padding-top: 36px; } .bih-reg-pathways { grid-template-columns: repeat(3,minmax(0,1fr)); } .bih-reg-choice-content { min-height: 112px; padding: 16px; } }
+
+.bih-invalid-group .bih-reg-choice-content { border-color: #b91c1c; }
