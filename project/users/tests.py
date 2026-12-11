@@ -221,3 +221,48 @@ class HomepageDesignTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "css/homepage.css")
         self.assertNotContains(response, 'class="bih-homepage"')
+
+
+class MinimalistLoginTests(TestCase):
+    def test_login_brand_assets_navigation_and_accessible_controls(self):
+        from django.contrib.staticfiles import finders
+        response = self.client.get(reverse("users:login"))
+        self.assertEqual(response.status_code, 200)
+        for text in ("Welcome back", "Email or username", "Forgot password?",
+                     "Create an account", "bih-login-page", "bih-password-toggle",
+                     'aria-label="Show password"', 'aria-controls="id_password"',
+                     'autocomplete="username"', 'autocomplete="current-password"',
+                     'name="csrfmiddlewaretoken"', 'type="password"'):
+            self.assertContains(response, text)
+        for route in ("users:home", "users:register", "users:password_reset"):
+            self.assertContains(response, 'href="%s"' % reverse(route))
+        for asset in ("images/bih-logo.svg", "css/login.css", "js/login.js"):
+            self.assertIsNotNone(finders.find(asset))
+            self.assertContains(response, asset)
+
+    def test_empty_fields_report_validation_errors(self):
+        response = self.client.post(reverse("users:login"), {})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "This field is required.", count=2)
+        self.assertContains(response, 'aria-invalid="true"', count=2)
+
+    def test_login_preserves_csrf_enforcement(self):
+        from django.test import Client
+        response = Client(enforce_csrf_checks=True).post(reverse("users:login"), {
+            "email": "example", "password": "invalid",
+        })
+        self.assertEqual(response.status_code, 403)
+
+    def test_username_login_remains_supported(self):
+        User.objects.create_superuser(username="local-admin", email="admin@example.org",
+                                      password="Strong-local-test!123")
+        response = self.client.post(reverse("users:login"), {
+            "email": "local-admin", "password": "Strong-local-test!123",
+        })
+        self.assertRedirects(response, reverse("users:workspace"), fetch_redirect_response=False)
+
+    def test_login_assets_are_not_loaded_on_homepage(self):
+        response = self.client.get(reverse("users:home"))
+        self.assertNotContains(response, "css/login.css")
+        self.assertNotContains(response, "js/login.js")
+        self.assertNotContains(response, 'class="bih-login-page"')
