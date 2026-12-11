@@ -113,3 +113,55 @@ class ParticipantDashboardTests(TestCase):
         self.assertNotContains(response, "Learn. Practise. Demonstrate competence.")
         self.assertContains(response, "not a competence score")
         self.assertContains(response, 'aria-label="Not assessed"')
+
+
+    def test_journey_navigation_and_general_pathways_do_not_invent_stage_completion(self):
+        from django.contrib.staticfiles import finders
+        self.publish(self.item)
+        response = self.client.get(self.url)
+        self.assertContains(response, "Your learning journey")
+        self.assertContains(response, "Desktop workspace navigation")
+        self.assertContains(response, "Mobile workspace navigation")
+        self.assertContains(response, "images/bih-logo.svg")
+        self.assertContains(response, "dashboard/journey.css")
+        self.assertIsNotNone(finders.find("dashboard/journey.css"))
+        self.assertContains(response, 'aria-current="page"')
+        self.assertContains(response, 'name="csrfmiddlewaretoken"')
+        journey = response.context["journey"]
+        self.assertFalse(journey["foundation"])
+        self.assertEqual([s["title"] for s in journey["steps"]],
+                         ["Learn", "Demonstration", "Practice", "Assessment"])
+        self.assertTrue(all(not s["state"] for s in journey["steps"]))
+        self.assertEqual(journey["continue_url"], reverse("learning:lesson", args=[self.key]))
+        self.assertEqual(journey["steps"][2]["url"], reverse("learning:engineering_studio"))
+
+    def test_foundation_journey_only_links_to_unlocked_stages(self):
+        from learning.foundation_v3 import VERSION, units
+        from learning.models import FoundationUnitProgress, FoundationPracticeAttempt
+        self.profile.study_path = "DS"
+        self.profile.save(update_fields=["study_path"])
+        key = units()[0]["key"]
+        base = reverse("learning:foundation_v3", args=[key])
+        response = self.client.get(self.url)
+        self.assertContains(response, "Common Data Foundations")
+        self.assertContains(response, "Required before specialist access")
+        journey = response.context["journey"]
+        self.assertTrue(journey["foundation"])
+        self.assertEqual(journey["continue_url"], base + "?stage=learn")
+        self.assertEqual([s["url"] for s in journey["steps"]], [base + "?stage=learn", None, None, None, None])
+        progress = FoundationUnitProgress.objects.create(user=self.user, version=VERSION, unit=key, learned=True)
+        journey = self.client.get(self.url).context["journey"]
+        self.assertEqual(journey["continue_url"], base + "?stage=demo")
+        self.assertIsNone(journey["steps"][2]["url"])
+        progress.demonstrated = True
+        progress.save()
+        journey = self.client.get(self.url).context["journey"]
+        self.assertEqual(journey["continue_url"], base + "?stage=practice")
+        self.assertIsNone(journey["steps"][3]["url"])
+        FoundationPracticeAttempt.objects.create(user=self.user, version=VERSION, unit=key,
+                                                answers={}, correct=5, total=5)
+        journey = self.client.get(self.url).context["journey"]
+        self.assertEqual(journey["continue_url"], base + "?stage=lab")
+        self.assertEqual(journey["steps"][3]["url"], base + "?stage=lab")
+        self.assertIsNone(journey["steps"][4]["url"])
+        self.assertFalse(self.client.get(self.url).context["foundation_gate"]["passed"])
