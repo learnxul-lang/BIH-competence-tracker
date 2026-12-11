@@ -40,6 +40,8 @@
       "    print(type(_bih_error).__name__ + ': ' + str(_bih_error))",
       "finally:",
       "    _bih_sys.settrace(_bih_previous)",
+      "while len(_bih_json.dumps(_bih_rows, ensure_ascii=True)) > 12000:",
+      "    _bih_rows.pop()",
       "print("+JSON.stringify(MARKER)+" + _bih_json.dumps(_bih_rows, ensure_ascii=True))"
     ]).join("\n");
   }
