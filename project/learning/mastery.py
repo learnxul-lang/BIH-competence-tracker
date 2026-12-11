@@ -12,7 +12,7 @@ from .foundation_teaching import for_unit
 # Change the schema revision when question construction or marking changes.
 SCHEMA = "mastery-1"
 SOURCE = Path(__file__).with_name("mastery_content.json")
-VERSION = hashlib.sha1(SCHEMA.encode() + SOURCE.read_bytes(), usedforsecurity=False).hexdigest()
+VERSION = hashlib.sha1(SCHEMA.encode() + SOURCE.read_bytes() + SOURCE.with_name("foundation_teaching.json").read_bytes(), usedforsecurity=False).hexdigest()
 INTERVALS = (1, 3, 7, 14, 30)
 
 
@@ -47,8 +47,8 @@ def bank(unit):
             hint="Trace each operation using the topic explanation.")
     debug = note["debug"]
     add("debug", "advanced", "choice", "Which version fixes the mistake?",
-        "correct", debug["reason"], code=debug["code"],
-        choices=["incorrect", "correct"], labels={"incorrect": debug["code"], "correct": debug["fix"]},
+        debug["fix"], debug["reason"], code=debug["code"],
+        choices=[debug["code"], debug["fix"]],
         hint="Compare the requirement with the operation and its edge cases.")
     # Reconstruct the *shown* program, not the only possible valid solution.
     example = next((e for e in note["examples"] if len(e["code"].splitlines()) >= 3), None)
