@@ -149,6 +149,7 @@ class MasteryStudyRecord(models.Model):
     unit = models.CharField(max_length=16)
     responses = models.JSONField(default=dict)
     last_question = models.CharField(max_length=40, blank=True)
+    challenge_code = models.TextField(blank=True, max_length=16000)
     reflection = models.TextField(blank=True, max_length=2000)
     feedback = models.TextField(blank=True, max_length=1000)
     updated_at = models.DateTimeField(auto_now=True)
