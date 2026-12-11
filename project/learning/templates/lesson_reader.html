@@ -40,7 +40,7 @@
 {% else %}<p>{{ check_total }} checklist items · {{ task_total }} submissions. Preview only.</p>{% endif %}
 </section>{% endif %}
 {% if foundation_gate and not foundation_gate.passed %}{% include "foundation_gate.html" %}{% endif %}
-<article class="lesson-body academic-note" id="study-note" aria-label="Study notes">{{ body }}</article>
+{% if not preview %}{% include "mastery_reader_guide.html" %}{% endif %}<article class="lesson-body academic-note" id="study-note" aria-label="Study notes">{{ body }}</article>
 {% if videos %}<section class="reader-panel reader-video-resources"><h2>Additional video resources</h2>{% for video in videos %}{% include "lesson_video.html" %}{% endfor %}</section>{% endif %}
 
 {% endif %}
