@@ -3,11 +3,12 @@
 {% block body_attributes %} class="bih-classroom-page"{% endblock %}
 {% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}"><link rel="stylesheet" href="{% static 'learning/mastery.css' %}">{% endblock %}
 {% block content %}
-<div class="academic-reader classroom-general-reader" data-classroom>
+<div class="academic-reader classroom-general-reader" data-classroom data-classroom-stage="practice">
 <header class="reader-heading"><a href="{% url 'learning:foundation_v3' unit.key %}">← Back to {{ unit.title }}</a><h1>Study and revision</h1><p>{{ unit.title }} · Optional formative practice</p></header>
 <section class="reader-panel mastery-summary">
   <p><strong>{{ attempted }}/{{ total }}</strong> attempted · <strong>{{ correct }}</strong> currently correct · <strong>{{ due_count }}</strong> due for review</p>
   <progress max="{{ total }}" value="{{ attempted }}" aria-label="Supplemental questions attempted"></progress>
+  {% if record.last_question %}<p><a href="?q={{ record.last_question }}">Resume saved question →</a></p>{% endif %}
   <p>These activities do not award marks, replace required practice or unlock laboratories.</p>
   {% if content_review.approved %}<small>Instructor-reviewed supplement</small>{% else %}<small>Supplement awaiting recorded instructor review</small>{% endif %}
 </section>
