@@ -1,185 +1,207 @@
 "use strict";
-// Decorative, synthetic geometry only: no participant data or actual status/progress is read.
+// Immersive decorative geometry, never participant data or live metrics.
 (() => {
   const route=document.currentScript?.dataset.techRoute||"";
   const main=document.getElementById("site-content");
   const controls=document.querySelector("[data-tech-controls]");
   const toggle=controls?.querySelector("[data-tech-toggle]");
-  if(!main||!toggle||route==="home"||!route)return;
-  const body=document.body;
+  if(!main||!toggle||!route||route==="home")return;
+  const body=document.body, classroom=main.querySelector("[data-classroom]");
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
-  const KEY="bih-tech-paused";
-  const TAU=Math.PI*2, PERIOD=16000;
-  const has=name=>body.classList.contains(name);
-  const auth=has("bih-login-page")||has("bih-registration-page")||has("bih-status-page")||route.startsWith("password_reset");
-  const classroom=main.querySelector("[data-classroom]");
-  const stage=classroom?.dataset.classroomStage;
-  const staff=["admin_dashboard","admin_participant_detail","assessor","accounts","audit","reviews","review_lesson","submission_inbox","grading_inbox","grade_submission","foundation_v3_bank","python_configure"].includes(route);
-  let mode="mesh",selector=".reader-heading,.page-header,.site-page-title,h1",tone="light";
-  if(has("bih-status-page"))mode="signal";
-  else if(has("bih-registration-page"))mode="branch";
-  else if(auth)mode="shield";
-  else if(has("bih-journey-page")){mode="stream";selector=".ux-next-card";tone="dark";}
-  else if(has("bih-roadmap-page")){mode="branch";selector=".roadmap-hero";tone="dark";}
-  else if(has("bih-competence-page")){mode="analytics";selector=".cp-hero";tone="dark";}
-  else if(staff)mode="mesh";
-  else if(classroom){mode=stage==="lab"?"circuit":"wave";selector=".fv-header,.reader-heading";}
-  else if(has("bih-engineering-page")){mode="circuit";selector=".eng-header,.reader-heading";}
-  else if(route==="saved_lessons")mode="constellation";
-  else if(route==="workspace")mode="orbit";
-  let host=auth?body:main.querySelector(selector);
-  if(!host)return;
+  const KEY="bih-tech-paused", TAU=2*Math.PI, PHASE=6000, PERIOD=42000, COVERAGE=.75;
+  const MODES=["digital-globe","infinity-loop","geometric-core","quantum-orbitals","neural-network-3d","liquid-wave","galaxy-vortex"];
   const canvas=document.createElement("canvas");
   const ctx=canvas.getContext("2d",{alpha:true});
   if(!ctx)return;
-  // Heading-only staff pages get a small header, not an animation over their table.
-  if(!auth&&host.tagName==="H1"){
-    const wrapper=document.createElement("header");
-    wrapper.className="bih-tech-title";
-    host.before(wrapper);wrapper.append(host);host=wrapper;
-  }
+  // Fixed viewport layer outside the main column, behind all foreground elements.
   canvas.className="bih-tech-canvas";
   canvas.setAttribute("aria-hidden","true");canvas.hidden=true;
-  host.prepend(canvas);
-  host.classList.add(auth?"bih-tech-auth":"bih-tech-host");
-  host.dataset.techTone=tone;host.dataset.techMode=mode;
-  let paused=false,visible=true,raf=0,last=null,elapsed=0,lastDraw=-Infinity,w=1,h=1;
+  canvas.dataset.techCoverage="75";
+  body.prepend(canvas);
+  body.classList.add("bih-immersive-motion");
+  const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
+  const purple="#6534ce",blue="#397bc7",violet="#9472dc",ink="#49475f";
+  let paused=false,visible=true,raf=0,last=null,elapsed=0,lastDraw=-Infinity,w=1,h=1,left=0,top=0,mobile=false;
   try{paused=localStorage.getItem(KEY)==="1";}catch(_){}
-  const color=tone==="dark"?"#eee5ff":"#6534ce",accent=tone==="dark"?"#b9dcff":"#397bc7";
-  const nodes=Array.from({length:20},(_,i)=>({
-    x:.12+((i*37)%79)/100,y:.15+((i*23)%70)/100,phase:i*1.7
-  }));
-  const clamp=v=>Math.max(0,Math.min(1,v));
-  function line(points,alpha=.55,ink=color,width=1){
-    ctx.globalAlpha=alpha;ctx.strokeStyle=ink;ctx.lineWidth=width;
-    ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+  const sphere=Array.from({length:104},(_,i)=>{
+    const y=1-2*(i+.5)/104,r=Math.sqrt(1-y*y),a=i*2.399963;
+    return [r*Math.cos(a),y,r*Math.sin(a)];
+  });
+  const galaxy=Array.from({length:720},(_,i)=>{
+    const r=Math.sqrt((i+.5)/720)*1.35, arm=i%4;
+    return [r,arm*TAU/4+r*3.1+.55*Math.sin(i*2.399963),.13*Math.sin(i*3.17)*(1-r/1.6)];
+  });
+  const ring=(radius,segments=64)=>Array.from({length:segments+1},(_,i)=>[radius*Math.cos(i/segments*TAU),radius*Math.sin(i/segments*TAU),0]);
+  const unitRing=ring(1);
+  function rotate([x,y,z],a,b,c=0){
+    const q=x*Math.cos(a)+z*Math.sin(a),r=-x*Math.sin(a)+z*Math.cos(a);
+    const v=y*Math.cos(b)-r*Math.sin(b),d=y*Math.sin(b)+r*Math.cos(b);
+    return [q*Math.cos(c)-v*Math.sin(c),q*Math.sin(c)+v*Math.cos(c),d];
   }
-  function dot(x,y,r=2,alpha=.8,ink=color){
-    ctx.globalAlpha=alpha;ctx.fillStyle=ink;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
-  }
-  function ring(x,y,rx,ry,rotation,alpha=.5,ink=color){
-    ctx.globalAlpha=alpha;ctx.strokeStyle=ink;ctx.lineWidth=1;
-    ctx.beginPath();ctx.ellipse(x,y,rx,ry,rotation,0,TAU);ctx.stroke();
-  }
-  function motif(x,y,width,height,t,opacity){
-    if(width<8||height<8)return;
-    ctx.save();ctx.translate(x,y);
-    // All geometry is clipped to its own decorative slot; no overlap with page controls.
-    ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();
-    const px=v=>width*v, py=v=>height*v;
-    const phase=t/PERIOD*TAU, cx=width*.55,cy=height*.5;
-    const u=Math.min(width,height);
-    const path=(pts,a,ink=color,thick=1)=>line(pts.map(([x,y])=>[px(x),py(y)]),a*opacity,ink,thick);
-    const point=(x,y,r=2,a=.8,ink=color)=>dot(px(x),py(y),r,a*opacity,ink);
-    if(mode==="shield"||mode==="signal"||mode==="orbit"){
-      const base=u*.35;
-      for(let i=0;i<3;i++){
-        const a=phase+i*TAU/3;
-        const radius=base*(.56+i*.21);
-        ring(cx,cy,radius,radius*(mode==="orbit"?.48:.83),mode==="orbit"?a*.5:0,opacity*.5);
-        dot(cx+Math.cos(a)*radius,cy+Math.sin(a)*radius*.75,2.4,opacity*.9,accent);
+  function renderer(index,t,weight){
+    if(weight<=.001)return;
+    const phase=t/PERIOD*TAU;
+    // Reserve 75% of available viewport area for the decorative layer.
+    // Desktop: right-hand 75% of width; mobile: upper 75% of height.
+    const sw=mobile?w:w*COVERAGE,sh=mobile?h*COVERAGE:h;
+    const cx=mobile?w*.5:w*.625,cy=mobile?sh*.5:h*.48;
+    const size=Math.min(sw,sh)*.42;
+    const a=phase*3,b=.36*Math.sin(phase*2)+.22;
+    const intensity=weight*(mobile?.58:.82);
+    ctx.save();ctx.beginPath();ctx.rect(mobile?0:w*(1-COVERAGE),0,sw,sh);ctx.clip();
+    const project=p=>{
+      const [x,y,z]=rotate(p,a,b,.18*Math.sin(phase*2));
+      const k=4.4/(4.4-z);
+      return [cx+x*size*k,cy+y*size*k,k];
+    };
+    function line(points,color=purple,alpha=.55,width=1.3){
+      ctx.strokeStyle=color;ctx.globalAlpha=intensity*alpha;ctx.lineWidth=width;
+      ctx.beginPath();
+      points.forEach((p,i)=>{const [x,y]=project(p);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+      ctx.stroke();
+    }
+    function dot(p,r=2.5,color=purple,alpha=.85){
+      const [x,y,k]=project(p);
+      ctx.fillStyle=color;ctx.globalAlpha=intensity*alpha;ctx.beginPath();ctx.arc(x,y,r*k,0,TAU);ctx.fill();
+    }
+    const steps=mobile?36:64;
+    const curve=fn=>Array.from({length:steps+1},(_,i)=>fn(i/steps*TAU));
+    if(index===0){
+      // Rotating digital globe: latitude and longitude mesh with orbiting nodes.
+      for(let i=1;i<10;i++){
+        const p=i*Math.PI/10;
+        line(curve(q=>[Math.sin(p)*Math.cos(q),Math.cos(p),Math.sin(p)*Math.sin(q)]),purple,.58,1.4);
       }
-      if(mode==="shield"){
-        path([[.55,.23],[.72,.32],[.70,.60],[.55,.78],[.40,.60],[.38,.32],[.55,.23]],.85);
-        ring(cx,cy-u*.055,u*.07,u*.075,0,opacity*.7);
-      }else if(mode==="signal"){
-        for(let i=0;i<3;i++)ring(cx,cy,base*(.3+i*.24),base*(.3+i*.24),0,opacity*(.18+.3*(1+Math.sin(phase-i))/2),accent);
+      for(let i=0;i<(mobile?6:10);i++){
+        const q=i*Math.PI/(mobile?6:10);
+        line(curve(p=>[Math.sin(p)*Math.cos(q),Math.cos(p),Math.sin(p)*Math.sin(q)]),blue,.52,1.3);
       }
-    }else if(mode==="branch"){
-      const tree=[[[.08,.5],[.32,.5],[.48,.22],[.72,.22],[.9,.12]],[[.32,.5],[.48,.5],[.72,.5],[.9,.5]],[[.32,.5],[.48,.78],[.72,.78],[.9,.88]]];
-      for(let i=0;i<tree.length;i++){
-        const branch=tree[i];path(branch,.65);
-        branch.forEach(([x,y],j)=>point(x,y,2+(1+Math.sin(phase+j+i))*.6,.75,j===branch.length-1?accent:color));
+      sphere.forEach((p,i)=>{if(!mobile||i%2===0)dot(p,2.7,i%4?purple:blue);});
+    }else if(index===1){
+      // A multi-strand infinity ribbon twists about its own centerline.
+      for(let i=0;i<(mobile?7:13);i++){
+        const n=i/(mobile?6:12)-.5;
+        line(curve(q=>{
+          const twist=q*2+phase*3;
+          return [1.18*Math.sin(q)+n*.16*Math.cos(twist),.51*Math.sin(2*q)+n*.30*Math.cos(twist),.45*Math.cos(q)+n*.32*Math.sin(twist)];
+        }),i%3?purple:blue,.36+i*.035,1.7);
       }
-    }else if(mode==="circuit"){
+      for(let i=0;i<8;i++){const q=phase*4+i*TAU/8;dot([1.18*Math.sin(q),.51*Math.sin(2*q),.45*Math.cos(q)],3.5,blue);}
+    }else if(index===2){
+      // Morph a cube's vertex positions continuously toward an octahedral core.
+      const m=.5+.5*Math.sin(phase*5);
+      const vertices=[];
+      for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){
+        const k=.65+.10*Math.sin(phase*4);
+        vertices.push(rotate([x*k*(1-.55*m),y*k*(1+.22*m),z*k*(1-.55*m)],phase*2,.3*m*y));
+      }
+      for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
+        const bits=i^j;if(bits===1||bits===2||bits===4)line([vertices[i],vertices[j]],purple,.88,2.7);
+      }
+      const core=[[0,-1,0],[.9,0,0],[0,0,.9],[-.9,0,0],[0,0,-.9],[0,1,0]];
+      const inner=core.map(p=>rotate(p,phase*-4,phase*2));
+      for(let i=1;i<=4;i++){
+        line([inner[0],inner[i],inner[5]],blue,.75,2.1);
+        line([inner[i],inner[i===4?1:i+1]],blue,.75,2.1);
+      }
+      vertices.forEach(p=>dot(p,4.3,purple));inner.forEach(p=>dot(p,3.5,blue));
+    }else if(index===3){
+      // Independently tilted quantum orbital rings and moving energy grains.
       for(let i=0;i<5;i++){
-        const row=.12+i*.18, elbow=.24+(i%3)*.12, end=.90-(i%2)*.12;
-        path([[.05,row],[elbow,row],[elbow+.13,row+.06],[end,row+.06]],.6);
-        point(end,row+.06,2,.8);
-        const f=(t/PERIOD+i*.2)%1;
-        const x=.05+(end-.05)*f;
-        const y=x<=elbow?row:x>=elbow+.13?row+.06:row+.06*(x-elbow)/.13;
-        point(x,y,2.8,.9,accent);
+        const tilt=i*.68+phase*(i%2?2:-2),turn=i*.91+phase*3;
+        const r=.91+i*.045;
+        line(unitRing.map(p=>rotate(p.map(v=>v*r),turn,tilt)),i%2?blue:purple,.68,2.2);
+        for(let j=0;j<2;j++){const q=phase*(4+i)+j*Math.PI+i;dot(rotate([r*Math.cos(q),r*Math.sin(q),0],turn,tilt),4.8,i%2?blue:purple);}
       }
-      ring(cx,cy,u*.17,u*.17,0,opacity*.18);
-    }else if(mode==="wave"||mode==="stream"||mode==="analytics"){
-      // Abstract waves, not charts or numerical assessment results.
-      for(let i=0;i<4;i++){
-        const points=[];
-        for(let j=0;j<=26;j++){
-          const x=j/26, y=.22+i*.17+.07*Math.sin(x*TAU*(mode==="wave"?1.4:1)+phase+i*.65);
-          points.push([x,y]);
-        }
-        path(points,.45+i*.07,i%2?accent:color);
-        const q=points[Math.floor(((t/PERIOD+i*.23)%1)*26)];
-        point(q[0],q[1],2.5,.85,accent);
-      }
-      if(mode==="analytics")for(let i=0;i<4;i++)ring(cx,cy,u*(.13+i*.055),u*(.10+i*.044),phase*.2,opacity*.14);
-      if(mode==="stream")for(let i=0;i<5;i++)point(.1+i*.19,.89,2,.48,accent);
-    }else{
-      const p=nodes.map(n=>[n.x+.035*Math.sin(phase+n.phase),n.y+.045*Math.cos(phase+n.phase)]);
-      const limit=mode==="constellation"?.25:.32;
-      for(let i=0;i<p.length;i++){
+      dot([0,0,0],9,violet,.35);dot([0,0,0],5.5,purple,.95);
+    }else if(index===4){
+      // Sparse 3D network, bounded to two outgoing local edges per node.
+      const n=mobile?52:104, stride=mobile?2:1;
+      const points=Array.from({length:n},(_,i)=>{
+        const p=sphere[i*stride],r=.83+.15*Math.sin(phase*3+i*1.7);
+        return p.map(v=>v*r);
+      });
+      for(let i=0;i<n;i++){
         let linked=0;
-        for(let j=i+1;j<p.length&&linked<2;j++){
-          if(Math.hypot(p[i][0]-p[j][0],p[i][1]-p[j][1])<limit){path([p[i],p[j]],.42);linked++;}
+        for(let j=i+1;j<n&&linked<2;j++){
+          const p=points[i],q=points[j];
+          if(Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<.49){line([p,q],violet,.65,1.5);linked++;}
         }
-        point(p[i][0],p[i][1],1.6+.55*(1+Math.sin(phase+i)),.75,i%4===0?accent:color);
+        dot(points[i],3.6,i%4?purple:blue,.95);
       }
+    }else if(index===5){
+      // Twisting 3D liquid-like particle surface (not a fluid solver).
+      const n=mobile?15:25;
+      const rows=[];
+      for(let i=0;i<n;i++){
+        const row=[];
+        for(let j=0;j<n;j++){
+          const x=-1.1+2.2*i/(n-1),z=-1.1+2.2*j/(n-1);
+          const y=.33*Math.sin(x*3+z*2+phase*4)+.18*Math.cos(z*4-phase*3);
+          const p=rotate([x,y,z],0,0,.25*Math.sin(phase*3+x));
+          row.push(p);dot(p,mobile?2.6:2.5,(i+j)%4?purple:blue,.72);
+        }
+        rows.push(row);
+        if(i%3===0)line(row,blue,.36,1.2);
+      }
+      for(let j=0;j<n;j+=4)line(rows.map(row=>row[j]),purple,.34,1.2);
+    }else{
+      // Four-arm galaxy rotating in 3D, with depth and differential spiral speed.
+      const stride=mobile?3:1;
+      for(let i=0;i<galaxy.length;i+=stride){
+        const [r,q,z]=galaxy[i],angle=q+phase*3+Math.sin(phase*2+r)*.22;
+        dot([r*Math.cos(angle),z,r*Math.sin(angle)],i%7===0?3.4:1.8,i%5?purple:blue,.48+.38*(1-r/1.5));
+      }
+      dot([0,0,0],8,violet,.6);
     }
     ctx.restore();ctx.globalAlpha=1;
   }
   function draw(t){
     ctx.clearRect(0,0,w,h);
-    if(auth){
-      // Keep central forms and labels clean; narrow screens get edge-only decoration.
-      const side=w<700?Math.min(46,w*.10):Math.min(w*.22,280);
-      const hh=Math.min(h*.62,440), y=Math.max(16,(h-hh)/2);
-      motif(0,y,side,hh,t,w<700?.16:.44);
-      motif(w-side,y,side,hh,(t+PERIOD*.5)%PERIOD,w<700?.16:.44);
-    }else{
-      const sw=Math.min(w*.43,350);
-      motif(w-sw,0,sw,h,t,w<600?.20:tone==="dark"?.48:.40);
-    }
+    const phase=t/PHASE,index=Math.floor(phase)%MODES.length;
+    const blend=ease((phase-Math.floor(phase)-5/6)*6);
+    body.dataset.techMode=MODES[index];
+    canvas.dataset.techNext=MODES[(index+1)%MODES.length];
+    renderer(index,t,1-blend);
+    renderer((index+1)%MODES.length,t,blend);
   }
   function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=null;lastDraw=-Infinity;}
   function busy(){
     return !!main.querySelector(".classroom-focused")||
       !!document.activeElement?.matches?.("input,textarea,select,[contenteditable='true'],iframe");
   }
+  function suspended(){return busy()||document.hidden||!visible;}
   function tick(now){
-    if(paused||motion.matches||document.hidden||!visible||busy()){sync();return;}
+    if(paused||motion.matches||suspended()){sync();return;}
     if(last!==null)elapsed=(elapsed+Math.min(now-last,100))%PERIOD;
     last=now;
-    if(now-lastDraw>=42){draw(elapsed);lastDraw=now;}
+    if(now-lastDraw>=(mobile?55:34)){draw(elapsed);lastDraw=now;}
     raf=requestAnimationFrame(tick);
   }
   function resize(){
-    const rect=host.getBoundingClientRect();
-    w=Math.max(1,auth?window.innerWidth:rect.width);
-    h=Math.max(1,auth?window.innerHeight:rect.height);
-    const ratio=Math.min(window.devicePixelRatio||1,1.5,Math.sqrt(1600000/(w*h)));
-    canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));
+    const column=document.querySelector(".site-main-column");
+    const rect=column?.getBoundingClientRect();
+    left=rect?Math.max(0,rect.left):0;
+    top=0;w=Math.max(1,window.innerWidth-left);h=Math.max(1,window.innerHeight-top);
+    mobile=w<700;
+    canvas.style.left=left+"px";canvas.style.top=top+"px";
+    canvas.style.width=w+"px";canvas.style.height=h+"px";
+    const ratio=Math.min(window.devicePixelRatio||1,mobile?1.25:1.5,Math.sqrt(1600000/(w*h)));
+    canvas.width=Math.max(1,Math.floor(w*ratio));canvas.height=Math.max(1,Math.floor(h*ratio));
     ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
-    if(!motion.matches&&!paused)draw(elapsed);
+    if(!motion.matches&&!paused&&!suspended())draw(elapsed);
   }
   function sync(){
     stop();
-    const blocked=motion.matches;
-    controls.hidden=blocked;
+    controls.hidden=motion.matches;
     toggle.textContent=paused?"Resume background":"Pause background";
     toggle.setAttribute("aria-pressed",String(paused));
-    canvas.hidden=blocked||paused;
-    const suspended=busy()||document.hidden||!visible;
-    host.classList.toggle("bih-tech-suspended",suspended);
-    if(!blocked&&!paused&&!suspended){
-      resize();raf=requestAnimationFrame(tick);
-    }
+    const blocked=motion.matches||paused||suspended();
+    canvas.hidden=blocked;
+    if(!blocked){resize();raf=requestAnimationFrame(tick);}
   }
   toggle.addEventListener("click",()=>{
-    paused=!paused;
-    try{localStorage.setItem(KEY,paused?"1":"0");}catch(_){}
-    sync();
+    paused=!paused;try{localStorage.setItem(KEY,paused?"1":"0");}catch(_){}sync();
   });
   motion.addEventListener("change",sync);
   document.addEventListener("visibilitychange",sync);
@@ -187,8 +209,7 @@
   document.addEventListener("focusout",()=>setTimeout(sync,0));
   window.addEventListener("resize",resize,{passive:true});
   window.addEventListener("storage",event=>{if(event.key===KEY){paused=event.newValue==="1";sync();}});
-  if("ResizeObserver" in window&&!auth)new ResizeObserver(resize).observe(host);
-  if("IntersectionObserver" in window&&!auth)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(host);
+  if("IntersectionObserver" in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(main);
   if(classroom&&"MutationObserver" in window)new MutationObserver(sync).observe(classroom,{attributes:true,attributeFilter:["class"]});
   sync();
 })();
