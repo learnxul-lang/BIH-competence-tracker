@@ -11,7 +11,7 @@ from django.views.decorators.http import require_http_methods
 from users.access import approved_participant, administrator_required
 from .foundation_v3 import snapshot, units
 from .foundation_views import scoped
-from .mastery import VERSION, bank, supplement, public_question, select_question, apply_response, due
+from .mastery import VERSION, bank, supplement, public_question, select_question, apply_response, due, decode_choice
 from .models import MasteryStudyRecord, MasteryContentReview
 from .python_views import studio_response
 
@@ -52,6 +52,10 @@ def study(request, key):
         if action in {"answer", "position"} and not question:
             return HttpResponseBadRequest("Unknown study question.")
         answer = request.POST.get("answer", "")
+        if action == "answer" and question["kind"] == "choice":
+            answer = decode_choice(question, answer)
+            if answer is None:
+                return HttpResponseBadRequest("Unknown answer option.")
         reflection = request.POST.get("reflection", "")
         feedback = request.POST.get("feedback", "")
         if action == "answer" and (not answer.strip() or len(answer) > 1500):
@@ -80,7 +84,7 @@ def study(request, key):
     if level not in LEVELS:
         level = "all"
     requested = request.GET.get("q", "")
-    if not requested and record and record.last_question not in record.responses:
+    if not requested and record and record.last_question:
         requested = record.last_question
     selected = select_question(questions, record, level, requested)
     review_id = request.GET.get("review", "")
