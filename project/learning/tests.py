@@ -1111,9 +1111,27 @@ class FinalFoundationReleaseTests(TestCase):
                 self.assertEqual(self.client.post(reverse("learning:save_submission",args=[item["key"],"test"]),{"revision":self.revision}).status_code,403)
         response=self.client.get(reverse("learning:foundation_v3",args=["lab-01"]))
         self.assertContains(response,"Common Data Foundations")
-        self.assertNotContains(response,"Pilot")
-        self.assertNotContains(response,"V2")
-        self.assertNotContains(response,"V3")
+        # Check displayed text rather than random CSRF tokens or asset filenames.
+        from html.parser import HTMLParser
+        class VisibleText(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.parts = []
+                self.skip = 0
+            def handle_starttag(self, tag, attrs):
+                if tag in {"script", "style"}:
+                    self.skip += 1
+            def handle_endtag(self, tag):
+                if tag in {"script", "style"}:
+                    self.skip = max(0, self.skip - 1)
+            def handle_data(self, data):
+                if not self.skip:
+                    self.parts.append(data)
+        parser = VisibleText()
+        parser.feed(response.content.decode())
+        visible = " ".join(parser.parts)
+        for obsolete_label in ("Pilot", "V2", "V3"):
+            self.assertNotIn(obsolete_label, visible)
     def test_new_course_requires_all_practice_labs_phases_and_capstone(self):
         from learning.foundation_v3 import units, VERSION, REVISION, LESSON_KEY, activity_key
         from learning.models import FoundationPracticeAttempt, LessonSubmission, SubmissionGrade
