@@ -79,13 +79,15 @@ def study(request, key):
             return HttpResponseBadRequest("Unknown study action.")
         with transaction.atomic():
             get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if not MasteryContentReview.objects.select_for_update().filter(version=VERSION,unit=key,approved=True).exists():
+                raise PermissionDenied("Supplement awaiting instructor review.")
             record, _ = MasteryStudyRecord.objects.get_or_create(**scope)
             if action == "answer":
                 correct = apply_response(record, question, answer)
                 event = record.responses[question["id"]]
                 MasteryStudyAttempt.objects.create(record=record,question=question["id"],concept=question["concept"],
                     prompt=question["prompt"],expected=question.get("code_after",question["answer"]),
-                    answer=question.get("code_after","") if question["kind"]=="order" and correct else answer,
+                    answer=event["display_answer"],
                     explanation=question["explanation"],correct=correct,delayed=event["delayed"],
                     next_due=parse_datetime(event["due"]))
             elif action == "position":
@@ -136,7 +138,6 @@ def study(request, key):
                 row["next"] = q["id"]
     concepts = sorted(concepts.values(),key=lambda row:(-(row["attempted"]-row["correct"]),-row["due"],row["name"]))
     history = MasteryStudyAttempt.objects.filter(record__user=request.user,record__unit=key).select_related("record")[:50]
-    archives = MasteryStudyRecord.objects.filter(user=request.user,unit=key).exclude(version=VERSION).order_by("-updated_at")[:20]
     context = {
         "unit":unit, "note":supplement(unit), "version":VERSION, "record":record,
         "question":public_question(selected,user_id=request.user.pk,unit=key), "level":level, "levels":LEVELS,
@@ -148,7 +149,7 @@ def study(request, key):
         "studio_id":"mastery-studio","studio_cases_id":"mastery-cases","python_target":"mastery-code", "attempted":len(responses),
         "correct":sum(bool(item.get("correct")) for item in responses.values()),
         "due_count":sum(item.get("due","") <= now for item in responses.values()),
-        "revision_topics":topics, "content_review":status, "concepts":concepts, "attempt_history":history, "archives":archives,
+        "revision_topics":topics, "content_review":status, "concepts":concepts, "attempt_history":history,
         "gaps":[{"id":q["id"],"prompt":q["prompt"],"hint":q["hint"]} for q in questions
                 if q["id"] in responses and not responses[q["id"]].get("correct")],
     }
