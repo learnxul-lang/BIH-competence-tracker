@@ -19,7 +19,7 @@
 .bih-login-page a:focus-visible, .bih-login-page button:focus-visible, .bih-login-card input:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
 .bih-login-card input[aria-invalid="true"] { border-color: #b91c1c; }
 .bih-password-field { position: relative; }
-.bih-password-field:has(.bih-password-toggle:not([hidden])) input { padding-right: 54px; }
+.bih-password-field.bih-password-enhanced input { padding-right: 54px; }
 .bih-password-toggle { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; padding: 10px; color: #505b70; background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
 .bih-password-toggle svg { width: 24px; height: 24px; }
 .bih-password-toggle[aria-pressed="false"] .bih-eye-off, .bih-password-toggle[aria-pressed="true"] .bih-eye { display: none; }
