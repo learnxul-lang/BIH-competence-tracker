@@ -216,6 +216,20 @@ class HomepageDesignTests(TestCase):
         self.assertNotContains(response, "Sign in")
         self.assertNotContains(response, 'href="%s"' % reverse("users:register"))
 
+    def test_decorative_particle_background_has_static_fallback_and_pause_control(self):
+        from django.contrib.staticfiles import finders
+        response = self.client.get(reverse("users:home"))
+        self.assertContains(response, 'data-bih-particle-hero')
+        self.assertContains(response, 'data-bih-particles aria-hidden="true" hidden')
+        self.assertContains(response, 'type="button" data-bih-motion hidden>Pause animation')
+        self.assertContains(response, 'class="bih-hero-logo"')
+        self.assertContains(response, 'js/bih-particles.js')
+        self.assertIsNotNone(finders.find("js/bih-particles.js"))
+        for route in ("users:login", "users:register"):
+            other = self.client.get(reverse(route))
+            self.assertNotContains(other, "data-bih-particles")
+            self.assertNotContains(other, "js/bih-particles.js")
+
     def test_login_page_does_not_load_homepage_styles(self):
         response = self.client.get(reverse("users:login"))
         self.assertEqual(response.status_code, 200)
