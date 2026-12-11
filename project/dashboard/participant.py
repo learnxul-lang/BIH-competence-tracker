@@ -52,7 +52,9 @@ def learning_journey(user, gate, resume):
                               "url": base + "?stage=results", "state": "Current" if current == "results" else "Available",
                               "current": current == "results", "key": "results"})
             return {"foundation": True, "unit_title": unit["title"], "steps": links,
-                    "continue_url": base + "?stage=" + (current or ("learn" if is_lab else "lab"))}
+                    "continue_url": base + "?stage=" + (current or ("learn" if is_lab else "lab")),
+                    "next_label": {"learn":"Learn","demo":"Demonstration","practice":"Practice","lab":"Laboratory" if is_lab else "Assessment","results":"Results"}.get(current, "Review"),
+                    "action_label": "View results" if current == "results" else "Continue learning"}
         return {"foundation": True, "unit_title": "Common Data Foundations", "steps": [],
                 "continue_url": reverse("learning:foundation_v3_home")}
     lesson = reverse("learning:lesson", args=[resume["key"]]) if resume else library
