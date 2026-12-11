@@ -189,3 +189,35 @@ class IdentityLifecycleTests(TestCase):
     def test_public_pages_render(self):
         for route in ("users:home", "users:login", "users:register", "users:password_reset"):
             self.assertEqual(self.client.get(reverse(route)).status_code, 200)
+
+
+class HomepageDesignTests(TestCase):
+    def test_public_homepage_shows_brand_journey_and_entry_links(self):
+        from django.contrib.staticfiles import finders
+        response = self.client.get(reverse("users:home"))
+        self.assertEqual(response.status_code, 200)
+        for text in ("BIH Competence Tracker", "Your competence journey", "Demonstration",
+                     "Practice", "Competence", "Real-world software", "Experience over theory",
+                     "Ecosystem access", "Sign in", "Register", "bih-homepage"):
+            self.assertContains(response, text)
+        self.assertContains(response, 'href="%s"' % reverse("users:login"))
+        self.assertContains(response, 'href="%s"' % reverse("users:register"))
+        self.assertNotContains(response, "Open workspace")
+        for asset in ("images/bih-logo.svg", "css/homepage.css"):
+            self.assertIsNotNone(finders.find(asset))
+
+    def test_signed_in_homepage_preserves_workspace_and_logout(self):
+        user = User.objects.create_user(username="homepage-member")
+        self.client.force_login(user)
+        response = self.client.get(reverse("users:home"))
+        self.assertContains(response, "Open workspace")
+        self.assertContains(response, 'href="%s"' % reverse("users:workspace"))
+        self.assertContains(response, 'action="%s"' % reverse("users:logout"))
+        self.assertNotContains(response, "Sign in")
+        self.assertNotContains(response, 'href="%s"' % reverse("users:register"))
+
+    def test_login_page_does_not_load_homepage_styles(self):
+        response = self.client.get(reverse("users:login"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "css/homepage.css")
+        self.assertNotContains(response, 'class="bih-homepage"')
