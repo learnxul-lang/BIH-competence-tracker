@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}{{ unit.title }} | Common Data Foundations{% endblock %}
-{% block extra_styles %}{% if stage == 'lab' %}<link rel="stylesheet" href="{% static 'learning/laboratory.css' %}">{% endif %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/bilm.css' %}"><link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}"><link rel="stylesheet" href="{% static 'learning/classroom.css' %}"><link rel="stylesheet" href="{% static 'css/learner-ux.css' %}">{% endblock %}
+{% block extra_styles %}{% if stage == 'lab' %}<link rel="stylesheet" href="{% static 'learning/laboratory.css' %}">{% endif %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/bilm.css' %}"><link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}"><link rel="stylesheet" href="{% static 'learning/classroom.css' %}">{% endblock %}
 {% block body_attributes %} class="bih-classroom-page"{% endblock %}
 {% block content %}
 <div class="foundation-workspace academic-reader" data-foundation-workspace data-classroom data-classroom-stage="{{ stage }}">
