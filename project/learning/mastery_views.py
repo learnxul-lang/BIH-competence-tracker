@@ -11,6 +11,7 @@ from django.views.decorators.http import require_http_methods
 from users.access import approved_participant, administrator_required
 from .foundation_v3 import snapshot, units
 from .foundation_views import scoped
+from .foundation_teaching import companion_videos
 from .mastery import VERSION, bank, supplement, public_question, select_question, apply_response, due, decode_choice
 from .models import MasteryStudyRecord, MasteryContentReview
 from .python_views import studio_response
@@ -130,12 +131,32 @@ def review_content(request):
         approved = request.POST.get("approved") == "yes"
         if request.POST.get("version") != VERSION or key not in keys or len(notes)>2000 or (approved and not notes):
             return HttpResponseBadRequest("Select valid content and document the review.")
+        unit = get_lab(labs, key)
+        video_id = request.POST.get("video_id", "")
+        start = request.POST.get("video_start", "")
+        end = request.POST.get("video_end", "")
+        segments = {}
+        if video_id or start or end:
+            if not approved or video_id not in {v["id"] for v in companion_videos(unit)}:
+                return HttpResponseBadRequest("Approve content and select a curated video first.")
+            try:
+                start, end = int(start), int(end)
+            except ValueError:
+                return HttpResponseBadRequest("Enter start and end in seconds.")
+            if not 0 <= start < end <= 86400:
+                return HttpResponseBadRequest("Invalid segment boundaries.")
+            segments[video_id] = {"start":start,"end":end}
         MasteryContentReview.objects.update_or_create(version=VERSION,unit=key,
-            defaults={"approved":approved,"notes":notes,"reviewed_by":request.user})
+            defaults={"approved":approved,"notes":notes,"reviewed_by":request.user,"video_segments":segments})
         return redirect(reverse("learning:mastery_review"))
     statuses = {r.unit:r for r in MasteryContentReview.objects.filter(version=VERSION)}
-    rows = [{"unit":unit,"note":supplement(unit),"questions":bank(unit),"status":statuses.get(unit["key"])}
-            for unit in labs]
+    rows = []
+    for unit in labs:
+        status = statuses.get(unit["key"])
+        segments = status.video_segments if status else {}
+        video_id, segment = next(iter(segments.items()), ("",{}))
+        rows.append({"unit":unit,"note":supplement(unit),"questions":bank(unit),"status":status,
+                     "videos":companion_videos(unit),"video_id":video_id,"segment":segment})
     selected = request.GET.get("unit","")
     feedback = list(MasteryStudyRecord.objects.filter(version=VERSION,unit=selected).exclude(feedback="")
                     .order_by("-updated_at").values_list("feedback",flat=True)[:20]) if selected in keys else []
