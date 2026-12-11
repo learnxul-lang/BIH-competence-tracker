@@ -1,6 +1,5 @@
 {% if mastery_note %}
 <section class="fv-mastery" aria-label="Topic-specific learning">
-  <h4>Learning target</h4><p>{{ mastery_note.objective }}</p>
   <details><summary>Before you begin</summary><p>{{ mastery_note.prerequisite }}</p><p>Can you explain this prerequisite without notes? If not, review the previous lesson before continuing.</p></details>
   <h4>Concept in context</h4><p>{{ mastery_note.explanation }}</p><p><strong>Workplace example:</strong> {{ mastery_note.scenario }}</p>
   <details><summary>Key vocabulary</summary><dl class="fv-syntax">{% for item in mastery_note.glossary %}<div><dt>{{ item.term }}</dt><dd>{{ item.definition }}</dd></div>{% endfor %}</dl></details>
