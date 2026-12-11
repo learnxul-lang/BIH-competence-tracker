@@ -122,4 +122,8 @@ def grade_submission(request, submission_id):
 @require_GET
 def grade_results(request, submission_id):
     record = get_object_or_404(LessonSubmission.objects.filter(user=request.user, status="submitted"), pk=submission_id)
-    return studio_response(request, "python_results.html", {"record": record, "history": record.grades.all()[:50], "latest": record.grades.first()})
+    from .competence import rubric_dimensions
+    from .foundation_v3 import PASS_MARK
+    latest = record.grades.first()
+    return studio_response(request, "python_results.html", {"record": record, "history": record.grades.all()[:50],
+        "latest": latest, "dimensions": rubric_dimensions(latest), "pass_mark": PASS_MARK})

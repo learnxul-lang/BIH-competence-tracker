@@ -1,0 +1,6 @@
+<nav class="cp-mobile-nav" aria-label="Mobile workspace navigation">
+ <a href="{% url 'dashboard:participant' %}">{% include "dashboard_icon.html" with glyph="home" %}<span>Home</span></a>
+ <a href="{% url 'learning:content_list' %}">{% include "dashboard_icon.html" with glyph="book" %}<span>Learn</span></a>
+ <a href="{% url 'learning:engineering_studio' %}">{% include "dashboard_icon.html" with glyph="code" %}<span>Studio</span></a>
+ <a href="{% url 'learning:my_submissions' %}" aria-current="page">{% include "dashboard_icon.html" with glyph="chart" %}<span>Results</span></a>
+</nav>

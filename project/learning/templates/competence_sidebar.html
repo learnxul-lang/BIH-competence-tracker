@@ -1,0 +1,11 @@
+{% load static %}
+<aside class="cp-sidebar" aria-label="Desktop workspace navigation">
+ <a class="cp-brand" href="{% url 'dashboard:participant' %}"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="36" height="40"><span>BIH <small>Competence Tracker</small></span></a>
+ <nav aria-label="Workspace">
+  <a href="{% url 'dashboard:participant' %}">{% include "dashboard_icon.html" with glyph="home" %} Dashboard</a>
+  <a href="{% url 'learning:content_list' %}">{% include "dashboard_icon.html" with glyph="book" %} Learning Library</a>
+  <a href="{% url 'learning:engineering_studio' %}">{% include "dashboard_icon.html" with glyph="code" %} Engineering Studio</a>
+  <a href="{% url 'learning:saved_lessons' %}">{% include "dashboard_icon.html" with glyph="bookmark" %} Saved lessons</a>
+  <a href="{% url 'learning:my_submissions' %}" aria-current="page">{% include "dashboard_icon.html" with glyph="chart" %} Competence &amp; results</a>
+ </nav><a href="{% url 'users:workspace' %}">Switch workspace</a>
+</aside>
