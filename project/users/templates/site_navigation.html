@@ -5,7 +5,7 @@
  <a href="{% url 'dashboard:participant' %}"{% if route == 'participant' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="home" %}<span>Dashboard</span></a>
  <a href="{% url 'learning:content_list' %}"{% if route == 'content_list' or route == 'lesson' or route == 'foundation_v3' or route == 'foundation_v3_home' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="book" %}<span>Learning pathways</span></a>
  <a href="{% url 'learning:engineering_studio' %}"{% if route == 'engineering_studio' or route == 'python_studio' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="code" %}<span>Engineering Studio</span></a>
- <a href="{% url 'learning:saved_lessons' %}"{% if route == 'saved_lessons' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="bookmark" %}<span>Saved lessons</span></a>
+ <a href="{% url 'learning:saved_lessons' %}"{% if route == 'saved_lessons' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="bookmark" %}<span>Bookmarks</span></a>
  <a href="{% url 'learning:my_submissions' %}"{% if route == 'my_submissions' or route == 'grade_results' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="chart" %}<span>Competence &amp; results</span></a>
  {% endif %}
  {% if site_can_grade or site_assessor or site_administrator %}<span class="site-nav-label">Staff</span>{% endif %}
