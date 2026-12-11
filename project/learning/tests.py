@@ -1169,3 +1169,45 @@ class FoundationTeachingTests(TestCase):
         demo=self.client.get(url,{"stage":"demo"})
         self.assertContains(demo,"data-fv-trace")
         self.assertContains(demo,"data-python-studio")
+
+
+class FoundationAlignedTeachingTests(TestCase):
+    def test_every_lab_has_guided_code_explanation_and_video(self):
+        import ast
+        from learning.foundation_v3 import units
+        from learning.foundation_teaching import guided_for_unit, companion_videos, guided_examples
+        labs=[u for u in units() if u["kind"]=="lab"]
+        self.assertEqual(len(guided_examples()),34)
+        video_ids=set()
+        for unit in labs:
+            example=guided_for_unit(unit)
+            self.assertTrue(example["title"] and example["output"])
+            ast.parse(example["code"])
+            self.assertGreaterEqual(len(example["steps"]),3)
+            self.assertTrue(example["try_it"] and example["solution"])
+            self.assertNotIn(unit["starter"].splitlines()[0],example["code"])
+            resources=companion_videos(unit)
+            self.assertTrue(resources)
+            for video in resources:
+                video_ids.add(video["id"])
+                self.assertEqual(video["url"],"https://www.youtube.com/watch?v="+video["id"])
+        self.assertEqual(video_ids,{"wUSDVGivd-8","b093aqAZiPU","zI5ducyfyNc","QUT1VHiLmmI","EXIgjIBu4EU","2uvysYbKdjM","OZOOLe2imFo"})
+
+    def test_first_lesson_teaches_function_dictionary_json_and_video_before_practice(self):
+        from learning.foundation_v3 import VERSION
+        user=User.objects.create_user(username="guided-foundation")
+        User_Registration_Table.objects.create(user=user,active_status="approved",study_path="DS")
+        self.client.force_login(user)
+        url=reverse("learning:foundation_v3",args=["lab-01"])
+        response=self.client.get(url)
+        for wording in ("Before your first lab","A function is a small reusable program",
+                        "A dictionary groups named fields","How to enter practice answers",
+                        "Video companion","wUSDVGivd-8","b093aqAZiPU","def make_book",
+                        "Try it yourself"):
+            self.assertContains(response,wording)
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"learn"}).status_code,302)
+        response=self.client.get(url,{"stage":"demo"})
+        self.assertContains(response,"Editable guided example")
+        self.assertContains(response,"def make_book")
+        self.assertContains(response,"data-python-studio")
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"submit","attempt":"1","answer":"bypass"}).status_code,403)
