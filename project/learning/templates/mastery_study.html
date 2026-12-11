@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Study and revision · {{ unit.title }}{% endblock %}
+{% block body_attributes %} class="bih-classroom-page"{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}"><link rel="stylesheet" href="{% static 'learning/mastery.css' %}">{% endblock %}
+{% block content %}
+<div class="academic-reader classroom-general-reader" data-classroom>
+<header class="reader-heading"><a href="{% url 'learning:foundation_v3' unit.key %}">← Back to {{ unit.title }}</a><h1>Study and revision</h1><p>{{ unit.title }} · Optional formative practice</p></header>
+<section class="reader-panel mastery-summary">
+  <p><strong>{{ attempted }}/{{ total }}</strong> attempted · <strong>{{ correct }}</strong> currently correct · <strong>{{ due_count }}</strong> due for review</p>
+  <progress max="{{ total }}" value="{{ attempted }}" aria-label="Supplemental questions attempted"></progress>
+  <p>These activities do not award marks, replace required practice or unlock laboratories.</p>
+  {% if content_review.approved %}<small>Instructor-reviewed supplement</small>{% else %}<small>Supplement awaiting recorded instructor review</small>{% endif %}
+</section>
+{% if review %}
+<section class="reader-panel" role="status">
+  <h2>{% if review.response.correct %}Correct ✓{% else %}Try the concept again{% endif %}</h2>
+  <p>Your response:</p><pre class="fv-example">{{ review.response.answer }}</pre>
+  <p>Expected response:</p><pre class="fv-example">{{ review.question.answer }}</pre>
+  {% if review.question.code_after %}<pre class="fv-example"><code>{{ review.question.code_after }}</code></pre>{% endif %}
+  <p>{{ review.question.explanation }}</p><a class="reader-action" href="?level={{ level }}">Next recommended question →</a>
+</section>
+{% endif %}
+<section class="reader-panel">
+  <h2>Practice a concept</h2>
+  <nav class="mastery-levels" aria-label="Practice difficulty">{% for item in levels %}<a class="reader-action" href="?level={{ item }}" {% if item == level %}aria-current="page"{% endif %}>{{ item|title }}</a>{% endfor %}</nav>
+  <p class="mastery-label">{{ question.level|title }} · {{ question.kind|title }}</p>
+  <h3>{{ question.prompt }}</h3>
+  {% if question.code %}<pre class="fv-example"><code>{{ question.code }}</code></pre>{% endif %}
+  {% if question.lines %}<ol class="mastery-lines">{% for number,line in question.lines %}<li value="{{ number }}"><code>{{ line }}</code></li>{% endfor %}</ol>{% endif %}
+  <details><summary>Hint 1</summary><p>{{ question.hint }}</p><details><summary>Hint 2 — review the concept</summary><p>{{ note.explanation }}</p><a href="{% url 'learning:foundation_v3' unit.key %}?stage=learn">Review the lesson</a></details></details>
+  <form method="post" class="mastery-form">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="question" value="{{ question.id }}"><input type="hidden" name="level" value="{{ level }}">
+  {% if question.kind == 'choice' %}
+  <fieldset><legend>Choose an answer</legend>{% for option in question.options %}<label class="fv-choice mastery-choice"><input type="radio" name="answer" value="{{ option.value }}" required><span>{{ option.label }}</span></label>{% endfor %}</fieldset>
+  {% else %}<label for="study-answer">Your answer{% if question.kind == 'order' %} (e.g. 3,2,1){% endif %}</label><textarea name="answer" id="study-answer" rows="3" maxlength="1500" required spellcheck="false"></textarea>{% endif %}
+  <div class="reader-actions"><button class="btn btn-primary" name="action" value="answer">Check answer</button><button class="reader-action" name="action" value="position" formnovalidate>Save position</button></div>
+  </form>
+  <details><summary>Question bank ({{ total }})</summary><nav aria-label="Supplemental question bank" class="mastery-levels">{% for q in question_links %}<a class="reader-action" href="?level={{ q.level }}&amp;q={{ q.id }}">{% if q.attempted %}{% if q.correct %}✓ {% else %}Review · {% endif %}{% endif %}{{ q.id }}</a>{% endfor %}</nav></details>
+</section>
+<section class="reader-panel"><h2>Recommended revision</h2>
+{% if gaps %}<ul>{% for gap in gaps %}<li><a href="?q={{ gap.id }}">{{ gap.prompt }}</a> — {{ gap.hint }}</li>{% endfor %}</ul>{% else %}<p>No incorrect supplemental responses recorded for this topic.</p>{% endif %}
+{% if revision_topics %}<details open><summary>Topics due for revision</summary><ul>{% for topic in revision_topics %}<li><a href="{{ topic.url }}">{{ topic.title }}</a></li>{% endfor %}</ul></details>{% endif %}
+<p>Correct answers return after 1, 3, 7, 14 and 30 days; incorrect answers return after ten minutes. Revision is voluntary.</p></section>
+<section class="reader-panel"><h2>Independent challenge</h2><p>{{ note.challenge }}</p><p>Use the <a href="{% url 'learning:python_studio' %}" target="_blank" rel="noopener">Python practice studio</a> to write and test your solution. Self-check inputs, outputs, an edge case and your explanation. This open-ended challenge is not automatically graded.</p></section>
+<section class="reader-panel"><h2>Reflection and feedback</h2>
+<form method="post" class="mastery-form">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="action" value="notes"><label for="reflection">Private reflection — what can you explain without notes? What needs more practice?</label><textarea id="reflection" name="reflection" maxlength="2000" rows="4">{{ record.reflection|default:"" }}</textarea><label for="mastery-feedback">Learning experience feedback (shared with BIH administrators; avoid personal information)</label><textarea id="mastery-feedback" name="feedback" maxlength="1000" rows="3">{{ record.feedback|default:"" }}</textarea><button class="btn btn-primary">Save study notes</button></form></section>
+</div>
+{% endblock %}
