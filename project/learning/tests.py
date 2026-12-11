@@ -1442,3 +1442,88 @@ class ImmersiveClassroomTests(TestCase):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.user)
         self.assertEqual(client.post(self.url, {"version": self.version, "action": "learn"}).status_code, 403)
+
+
+class AdaptiveLaboratoryWorkspaceTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="adaptive-lab-learner")
+        User_Registration_Table.objects.create(user=self.user, active_status="approved", study_path="DS")
+        self.client.force_login(self.user)
+        self.url = reverse("learning:foundation_v3", args=["lab-01"])
+        from learning.foundation_v3 import VERSION, curriculum
+        self.version = VERSION
+        self.questions = curriculum()["labs"][0]["questions"]
+
+    def post_action(self, action, **fields):
+        return self.client.post(self.url, {"version": self.version, "action": action, **fields})
+
+    def unlock(self):
+        import json
+        self.assertEqual(self.post_action("learn").status_code, 302)
+        self.assertEqual(self.post_action("demo").status_code, 302)
+        answers = {q["id"]: json.dumps(q["answer"]) if q["kind"] == "output" else q["answer"]
+                   for q in self.questions}
+        self.assertEqual(self.post_action("practice", **answers).status_code, 302)
+
+    def test_lab_workspace_is_gated_and_uses_existing_runtime_and_form(self):
+        from django.contrib.staticfiles import finders
+        self.assertEqual(self.client.get(self.url, {"stage": "lab"}).status_code, 302)
+        self.assertEqual(self.post_action("submit", attempt="1", answer="Premature").status_code, 403)
+        self.unlock()
+        response = self.client.get(self.url, {"stage": "lab"})
+        for marker in ("data-laboratory", "data-lab-form", "data-lab-tabs",
+                       "data-lab-lines", "data-lab-sizing", "data-fv-reference",
+                       "data-fv-save-status", "data-lab-review", "data-lab-confirm",
+                       "data-python-run", "data-python-test", "data-python-stop",
+                       "data-python-output", "data-python-input-row", "data-python-package",
+                       "Official assessment rubric", "GitHub evidence (optional)"):
+            self.assertContains(response, marker)
+        self.assertContains(response, 'name="answer"', count=1)
+        self.assertContains(response, 'name="evidence_url"', count=1)
+        self.assertContains(response, 'name="action" value="submit"', count=1)
+        for asset in ("learning/laboratory.css", "learning/laboratory.js"):
+            self.assertIsNotNone(finders.find(asset))
+            self.assertContains(response, asset)
+        self.assertNotContains(self.client.get(self.url, {"stage": "learn"}), "learning/laboratory.js")
+
+    def test_saved_and_submitted_evidence_are_preserved_and_locked(self):
+        from learning.models import LessonSubmission
+        self.unlock()
+        evidence = {"attempt": "1", "answer": "print('My own solution')",
+                    "evidence_url": "https://github.com/example/project",
+                    "practice_report": "Advisory browser report"}
+        response = self.client.post(self.url, {"version": self.version, "action": "draft", **evidence},
+                                    HTTP_X_FOUNDATION_AUTOSAVE="1")
+        self.assertEqual(response.json(), {"saved": True})
+        response = self.client.get(self.url, {"stage": "lab"})
+        self.assertContains(response, "My own solution")
+        self.assertContains(response, "Draft saved")
+        self.assertContains(response, evidence["evidence_url"])
+        self.assertEqual(self.post_action("submit", **evidence).status_code, 302)
+        response = self.client.get(self.url, {"stage": "lab"})
+        self.assertContains(response, "Submitted — locked for review.")
+        self.assertContains(response, "My own solution")
+        self.assertContains(response, "Advisory browser report")
+        self.assertNotContains(response, "data-lab-form")
+        self.assertNotContains(response, "data-python-run")
+        self.assertEqual(self.post_action("draft", attempt="1", answer="Changed").status_code, 409)
+        record = LessonSubmission.objects.get(user=self.user)
+        self.assertEqual(record.answer, evidence["answer"])
+        self.assertEqual(record.evidence_url, evidence["evidence_url"])
+        self.assertEqual(record.practice_report, evidence["practice_report"])
+
+    def test_tool_catalogue_distinguishes_available_and_manual_tools(self):
+        url = reverse("learning:engineering_studio")
+        response = self.client.get(url)
+        self.assertContains(response, "Recommended tools")
+        self.assertContains(response, "Browser tool")
+        self.assertContains(response, "Manual only")
+        self.assertContains(response, "learning/laboratory.css")
+        response = self.client.get(url, {"language": "docker"})
+        self.assertContains(response, "Native execution not provisioned")
+        self.assertNotContains(response, "data-eng-run")
+        response = self.client.get(url, {"language": "sql"})
+        self.assertContains(response, "data-eng-run")
+        response = self.client.get(reverse("learning:python_studio"))
+        self.assertContains(response, "data-python-run")
+        self.assertContains(response, "Independent browser-based Python workspace")
