@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 3 330 363" role="img" aria-labelledby="title">
+<title id="title">Beacon Innovation Hub</title>
+<!-- Vector silhouette traced from the supplied BIH community poster. -->
+<defs><linearGradient id="purple" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#7115ea"/><stop offset="1" stop-color="#4615d4"/></linearGradient></defs>
+<path fill="#4e4e4e" d="M180 12 Q194 9 208 17 L319 80 Q342 96 342 117 V249 Q342 273 314 292 L215 349 Q187 366 161 352 L58 292 123 254 187 289 276 235 V134 L189 82 123 116 57 77 156 20 Q170 13 180 12Z"/>
+<path fill="url(#purple)" d="M29 112 154 185 29 258Z"/>
+</svg>
