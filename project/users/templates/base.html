@@ -9,9 +9,10 @@
     <title>{% block title %}BIH Competence Tracker{% endblock %}</title>
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    {% block extra_styles %}{% endblock %}
   </head>
 
-  <body>
+  <body{% block body_attributes %}{% endblock %}>
     <header class="main-header">
       <div class="container navbar">
         <a href="{% url 'users:home' %}" class="brand">
