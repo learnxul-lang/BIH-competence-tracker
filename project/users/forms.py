@@ -58,8 +58,8 @@ class User_Registration_Form(forms.Form):
 
 class Login_Form(forms.Form):
     # Username support preserves access for locally created superusers.
-    email = forms.CharField(max_length=150, label="Email or username", widget=forms.TextInput(attrs={"autocomplete": "username"}))
-    password = forms.CharField(max_length=128, strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))
+    email = forms.CharField(max_length=150, label="Email or username", widget=forms.TextInput(attrs={"autocomplete": "username", "autocapitalize": "none", "spellcheck": "false", "inputmode": "text", "enterkeyhint": "next", "placeholder": "Enter email or username"}))
+    password = forms.CharField(max_length=128, strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "current-password", "enterkeyhint": "go", "placeholder": "Enter password"}))
 
 class RecoveryForm(PasswordResetForm):
     def get_users(self, email):
