@@ -16,7 +16,7 @@
   const error = form.querySelector("[data-lab-error]");
   const lines = form.querySelector("[data-lab-lines]");
   const sizing = form.querySelector("[data-lab-sizing]");
-  const mobile = matchMedia("(max-width: 960px)");
+  const mobile = matchMedia("(max-width: 1100px)");
   let active = "task";
   let reviewed = null;
   const snapshot = () => JSON.stringify([editor.value, evidence.value, report.value]);
