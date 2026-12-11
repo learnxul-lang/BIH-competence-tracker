@@ -33,7 +33,8 @@ def learning_journey(user, gate, resume):
                 ("Learn", "Understand the concept before attempting activities.", "learn", is_lab, learned),
                 ("Demonstration", "See how the concept works in an example.", "demo", is_lab and learned, demonstrated),
                 ("Practice", "Answer practice questions and build mastery.", "practice", is_lab and demonstrated, mastered),
-                ("Assessment", "Complete the lab, phase assessment or capstone.", "lab", lab_open, submitted),
+                ("Practical lab", "Apply your knowledge and submit practical evidence.", "lab", lab_open, submitted),
+                ("Assessment", "View official feedback and results after submitting your lab.", "results", lab_open and submitted, unit["mark"] is not None),
             ]
             if not is_lab:
                 stages = [("Assessment", "Complete the current phase assessment or capstone.", "lab", lab_open, submitted)]
@@ -43,10 +44,10 @@ def learning_journey(user, gate, resume):
                 current = "results"
             links = [{"title": title, "description": description,
                       "url": base + "?stage=" + key if allowed else None,
-                      "state": ("Done" if done else "Current" if key == current else "Available" if allowed else "Locked"),
+                      "state": ("Submitted" if key == "lab" and submitted else "Recorded" if done else "Current" if key == current else "Available" if allowed else "Locked"),
                       "current": key == current, "key": key}
                      for title, description, key, allowed, done in stages]
-            if lab_open and submitted:
+            if not is_lab and lab_open and submitted:
                 links.append({"title": "Results", "description": "View submitted work and official feedback when available.",
                               "url": base + "?stage=results", "state": "Current" if current == "results" else "Available",
                               "current": current == "results", "key": "results"})
