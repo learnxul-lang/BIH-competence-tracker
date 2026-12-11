@@ -33,7 +33,9 @@
       frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       frame.allowFullscreen = true;
       // Fixed origin and strict ID validation. Native YouTube controls/attribution.
-      frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0";
+      const start=Number(card.dataset.videoStart), end=Number(card.dataset.videoEnd);
+      const segment=Number.isInteger(start)&&Number.isInteger(end)&&start>=0&&end>start&&end<=86400?"&start="+start+"&end="+end:"";
+      frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0"+segment;
       slot.replaceChildren(frame);
       slot.hidden = false;
       play.hidden = true;
