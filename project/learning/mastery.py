@@ -12,7 +12,7 @@ from .foundation_teaching import for_unit
 # Change the schema revision when question construction or marking changes.
 SCHEMA = "mastery-1"
 SOURCE = Path(__file__).with_name("mastery_content.json")
-VERSION = hashlib.sha1(SCHEMA.encode() + SOURCE.read_bytes() + SOURCE.with_name("foundation_teaching.json").read_bytes(), usedforsecurity=False).hexdigest()
+VERSION = hashlib.sha1(SCHEMA.encode() + SOURCE.read_bytes() + SOURCE.with_name("foundation_teaching.json").read_bytes() + SOURCE.with_name("foundation_guided.json").read_bytes() + SOURCE.with_name("foundation_videos.json").read_bytes(), usedforsecurity=False).hexdigest()
 INTERVALS = (1, 3, 7, 14, 30)
 
 
