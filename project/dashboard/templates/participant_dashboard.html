@@ -5,28 +5,15 @@
 {% block content %}
 <div class="participant-hub compact-hub">
  <div class="journey-shell">
-  <aside class="journey-sidebar" aria-label="Desktop workspace navigation">
-   <a class="journey-brand" href="{% url 'dashboard:participant' %}"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="36" height="40"><span>BIH <small>Competence Tracker</small></span></a>
-   <nav aria-label="Workspace">
-    <a aria-current="page" href="{% url 'dashboard:participant' %}">{% include "dashboard_icon.html" with glyph="home" %} Dashboard</a>
-    <a href="{% url 'learning:content_list' %}">{% include "dashboard_icon.html" with glyph="book" %} Learning Library</a>
-    <a href="{% url 'learning:engineering_studio' %}">{% include "dashboard_icon.html" with glyph="code" %} Engineering Studio</a>
-    <a href="{% url 'learning:saved_lessons' %}">{% include "dashboard_icon.html" with glyph="bookmark" %} Saved lessons</a>
-    <a href="{% url 'learning:my_submissions' %}">{% include "dashboard_icon.html" with glyph="chart" %} Submissions &amp; results</a>
-   </nav>
-   <a class="journey-role-link" href="{% url 'users:workspace' %}">Switch workspace</a>
-  </aside>
+  
   <div class="journey-content">
-   <header class="journey-header">
-    <a class="journey-brand" href="{% url 'dashboard:participant' %}"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="32" height="36"><span>BIH <small>Learning</small></span></a>
-    <div class="journey-account"><a href="{% url 'users:workspace' %}">Workspace</a><form action="{% url 'users:logout' %}" method="post">{% csrf_token %}<button type="submit">Sign out</button></form></div>
-   </header>
+   
    <section class="journey-welcome">
-    <div><p class="journey-kicker">YOUR LEARNING WORKSPACE</p><h1>Welcome, {{ display_name }}</h1><div class="journey-identity"><span>{{ department_name }}</span><span>{{ level_name }}</span></div></div>
+    <div><h1>Welcome, {{ display_name }}</h1><div class="journey-identity"><span>{{ department_name }}</span><span>{{ level_name }}</span></div></div>
     {% if can_grade or can_admin %}<nav class="journey-role-actions" aria-label="Additional roles">{% if can_grade %}<a href="{% url 'learning:grading_inbox' %}">Grade</a>{% endif %}{% if can_admin %}<a href="{% url 'dashboard:admin_dashboard' %}">Admin</a>{% endif %}</nav>{% endif %}
    </section>
    <section class="journey-priority" aria-labelledby="continue-heading">
-    <p class="journey-kicker">CURRENT LEARNING PRIORITY</p><h2 id="continue-heading">Continue learning</h2>
+    <h2 id="continue-heading">Continue learning</h2>
     {% if foundation_gate and not foundation_gate.passed %}
     <h3>Common Data Foundations</h3><p class="journey-muted">Required before specialist access.</p>
     <p class="journey-unit">{{ journey.unit_title }}</p>
@@ -39,7 +26,7 @@
     {% if foundation_gate.labs_total %}<div class="hub-progress"><div><span>Foundation labs submitted</span><strong>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</strong></div><progress value="{{ foundation_gate.labs_done }}" max="{{ foundation_gate.labs_total }}" aria-label="Foundation lab submissions, not verified competence"></progress></div>{% endif %}
     <a class="hub-button hub-button-primary journey-continue" href="{{ journey.continue_url }}">Resume foundation →</a>
     {% elif resume %}
-    <h3>{{ resume.title }}</h3><p class="journey-muted">Pick up your current published lesson.</p>
+    <h3>{{ resume.title }}</h3>
     <a class="hub-button hub-button-primary journey-continue" href="{{ journey.continue_url }}">{% if resume_existing %}Resume{% else %}Start{% endif %} learning →</a>
     {% else %}
     <p class="hub-empty">{% if published_count %}All published lessons complete{% else %}No published lessons yet{% endif %}</p>
@@ -49,7 +36,7 @@
    </section>
    <section class="journey-stages hub-card" aria-labelledby="journey-heading">
     <div class="hub-heading"><h2 id="journey-heading">Your learning journey</h2></div>
-    <p class="journey-muted">{% if journey.foundation %}Follow the current course requirements. Unavailable stages unlock only when prerequisites are met.{% else %}Learn the concept, see it in action, practise and submit evidence. These are learning activities, not measured stage completion.{% endif %}</p>
+    <p class="journey-muted">{% if journey.foundation %}Complete prerequisites to unlock stages.{% else %}Activity shortcuts, not completion records.{% endif %}</p>
     <ol class="journey-steps">
     {% for step in journey.steps %}
      <li class="journey-step" {% if step.current %}aria-current="step"{% endif %}>
@@ -103,11 +90,6 @@
 </div>
   </div>
  </div>
- <nav class="journey-mobile-nav" aria-label="Mobile workspace navigation">
-  <a href="{% url 'dashboard:participant' %}" aria-current="page">{% include "dashboard_icon.html" with glyph="home" %}<span>Home</span></a>
-  <a href="{% url 'learning:content_list' %}">{% include "dashboard_icon.html" with glyph="book" %}<span>Learn</span></a>
-  <a href="{% url 'learning:engineering_studio' %}">{% include "dashboard_icon.html" with glyph="code" %}<span>Studio</span></a>
-  <a href="{% url 'learning:my_submissions' %}">{% include "dashboard_icon.html" with glyph="chart" %}<span>Results</span></a>
- </nav>
+ 
 </div>
 {% endblock %}
