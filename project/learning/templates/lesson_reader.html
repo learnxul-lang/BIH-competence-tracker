@@ -5,7 +5,7 @@
 {% block content %}
 <div class="academic-reader classroom-general-reader" data-academic-reader data-classroom>
 <div class="classroom-top"><button type="button" class="classroom-focus" data-classroom-focus aria-pressed="false" hidden>Focus mode</button></div>
-<nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'users:workspace' %}">Workspace</a><span aria-hidden="true">›</span><a href="{% if preview %}{% url 'learning:reviews' %}{% else %}{% url 'learning:content_list' %}{% endif %}">{% if preview %}Content reviews{% else %}Learning library{% endif %}</a><span aria-hidden="true">›</span><span aria-current="page">{{ lesson.title }}</span></nav>
+<nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% if preview %}{% url 'learning:reviews' %}{% else %}{% url 'learning:content_list' %}{% endif %}">{% if preview %}Content reviews{% else %}My learning{% endif %}</a><span aria-hidden="true">›</span><span aria-current="page">{{ lesson.title }}</span></nav>
 <header class="reader-heading">
   <span class="reader-kicker">BIH · Study notes</span>
   <h1>{{ lesson.title }}</h1>
@@ -13,8 +13,8 @@
   {% if preview %}<span class="reader-version">Administrator review preview</span>{% endif %}
   <div class="reader-actions">
     {% if preview %}<a class="reader-action" href="#publication-review">Publish / review</a>{% elif can_review %}<a class="reader-action" href="{% url 'learning:review_lesson' lesson.key %}">Manage publication</a>{% endif %}
-    {% if not preview %}<a class="reader-action" href="#learning-record">My learning record</a><a class="reader-action" href="{% url 'learning:my_submissions' %}">My submissions</a>{% endif %}
-    {% if activity_enabled %}<a class="reader-action" href="{% url 'learning:engineering_studio' %}">Engineering Studio</a>{% endif %}
+    {% if not preview %}<a class="reader-action" href="#learning-record">My learning record</a>{% endif %}
+    
   </div>
 </header>
 {% if not unavailable %}
