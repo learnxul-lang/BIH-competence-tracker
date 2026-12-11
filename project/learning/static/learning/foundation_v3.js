@@ -73,7 +73,7 @@
    }).finally(()=>{pending--;});
    return chain;
  };
- form.addEventListener("input",()=>{dirty=true;status.textContent="Unsaved changes";clearTimeout(timer);timer=setTimeout(save,900);});
+ form.addEventListener("input",event=>{if(!["answer","evidence_url","practice_report"].includes(event.target.name))return;dirty=true;status.textContent="Unsaved changes";clearTimeout(timer);timer=setTimeout(save,900);});
  // Serialize autosaves before changing stages or posting the final submission.
  workspace.addEventListener("click",async e=>{
    const a=e.target.closest("a[href]");
