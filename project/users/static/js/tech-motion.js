@@ -5,7 +5,7 @@
   const main=document.getElementById("site-content");
   const controls=document.querySelector("[data-tech-controls]");
   const toggle=controls?.querySelector("[data-tech-toggle]");
-  if(!main||!toggle||route==="home")return;
+  if(!main||!toggle||route==="home"||!route)return;
   const body=document.body;
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const KEY="bih-tech-paused";
