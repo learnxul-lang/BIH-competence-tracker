@@ -1,0 +1,1090 @@
+{
+  "10": {
+    "objective": "Select elements using zero-based indexing, slices and Boolean masks.",
+    "prerequisite": "Read NumPy arrays and comparison operators.",
+    "glossary": [
+      {
+        "term": "slice",
+        "definition": "A range of positions with exclusive stop"
+      },
+      {
+        "term": "mask",
+        "definition": "Boolean array selecting entries"
+      }
+    ],
+    "explanation": "A slice uses positions; a mask uses a condition for each value. A strict comparison excludes the threshold.",
+    "scenario": "Filter high sensor readings.",
+    "examples": [
+      {
+        "code": "import numpy as np\na = np.array([2, 6, 8, 5])\nprint(a[a > 5].tolist())",
+        "output": "[6, 8]"
+      },
+      {
+        "code": "import numpy as np\na = np.array([4, 5, 6])\nprint(a[:2].tolist())",
+        "output": "[4, 5]"
+      }
+    ],
+    "debug": {
+      "code": "selected = a[a >= 5]",
+      "fix": "selected = a[a > 5]",
+      "reason": "The requirement says strictly greater, not greater or equal."
+    },
+    "challenge": "Filter measurements below a chosen threshold and test equality."
+  },
+  "11": {
+    "objective": "Apply elementwise operations and reason about compatible shapes.",
+    "prerequisite": "Read one-dimensional arrays and scalars.",
+    "glossary": [
+      {
+        "term": "scalar",
+        "definition": "Single numeric value"
+      },
+      {
+        "term": "broadcasting",
+        "definition": "Applying operations across compatible array shapes"
+      }
+    ],
+    "explanation": "A scalar works against every array element. Arrays of compatible shapes operate elementwise; Python lists have different multiplication semantics.",
+    "scenario": "Convert measurements to another unit.",
+    "examples": [
+      {
+        "code": "import numpy as np\nprint((np.array([2, 5]) * 3).tolist())",
+        "output": "[6, 15]"
+      },
+      {
+        "code": "import numpy as np\nprint((np.array([2, 5]) + 1).tolist())",
+        "output": "[3, 6]"
+      }
+    ],
+    "debug": {
+      "code": "result = [2, 5] * 3",
+      "fix": "result = (np.array([2, 5]) * 3).tolist()",
+      "reason": "List repetition is not numerical scaling."
+    },
+    "challenge": "Convert a list of distances from metres to centimetres with NumPy."
+  },
+  "12": {
+    "objective": "Calculate a mean and population spread and handle empty input.",
+    "prerequisite": "Use array operations and distinguish counts from values.",
+    "glossary": [
+      {
+        "term": "mean",
+        "definition": "Arithmetic average"
+      },
+      {
+        "term": "population standard deviation",
+        "definition": "Square root of mean squared deviation"
+      }
+    ],
+    "explanation": "Mean locates the centre; standard deviation measures spread. Population standard deviation uses ddof=0. Empty measurements require an explicit missing result.",
+    "scenario": "Compare consistency of sensor readings.",
+    "examples": [
+      {
+        "code": "import numpy as np\nprint(float(np.mean([4, 6, 8])))",
+        "output": "6.0"
+      },
+      {
+        "code": "import numpy as np\nprint(float(np.std([7, 7], ddof=0)))",
+        "output": "0.0"
+      }
+    ],
+    "debug": {
+      "code": "spread = np.std(values, ddof=1)",
+      "fix": "spread = np.std(values, ddof=0)",
+      "reason": "The contract calls for the population statistic."
+    },
+    "challenge": "Compare the spread of two groups with the same average."
+  },
+  "13": {
+    "objective": "Aggregate a matrix along the intended axis.",
+    "prerequisite": "Read shapes and calculate means.",
+    "glossary": [
+      {
+        "term": "axis",
+        "definition": "Dimension along which values are combined"
+      },
+      {
+        "term": "aggregation",
+        "definition": "Combining multiple values into a summary"
+      }
+    ],
+    "explanation": "axis=1 combines columns within each row, leaving one result per row. axis=0 combines rows within each column.",
+    "scenario": "Summarize ratings per project.",
+    "examples": [
+      {
+        "code": "import numpy as np\na = np.array([[2, 4], [6, 8]])\nprint(a.mean(axis=1).tolist())",
+        "output": "[3.0, 7.0]"
+      },
+      {
+        "code": "import numpy as np\na = np.array([[2, 4], [6, 8]])\nprint(a.mean(axis=0).tolist())",
+        "output": "[4.0, 6.0]"
+      }
+    ],
+    "debug": {
+      "code": "means = a.mean(axis=0)",
+      "fix": "means = a.mean(axis=1)",
+      "reason": "For project rows, aggregate within each row."
+    },
+    "challenge": "Build a project score matrix and compare row and column averages."
+  },
+  "14": {
+    "objective": "Construct a DataFrame and select a named Series.",
+    "prerequisite": "Read dictionaries, lists and library imports.",
+    "glossary": [
+      {
+        "term": "Series",
+        "definition": "One labelled one-dimensional array"
+      },
+      {
+        "term": "DataFrame",
+        "definition": "Two-dimensional labelled table"
+      }
+    ],
+    "explanation": "Column labels identify fields, and the index labels rows. Select a column by its label, not its ordinal position.",
+    "scenario": "Extract participant names from a table.",
+    "examples": [
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'name': ['Lia', 'Jo'], 'age': [20, 21]})\nprint(df['name'].tolist())",
+        "output": "['Lia', 'Jo']"
+      },
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'a': [1], 'b': [2]})\nprint(df.shape)",
+        "output": "(1, 2)"
+      }
+    ],
+    "debug": {
+      "code": "names = df[0]",
+      "fix": "names = df['name']",
+      "reason": "The DataFrame uses the column label name."
+    },
+    "challenge": "Build a table of devices and extract the status column."
+  },
+  "15": {
+    "objective": "Read a CSV from text and distinguish header from data rows.",
+    "prerequisite": "Read tabular data and strings containing newlines.",
+    "glossary": [
+      {
+        "term": "CSV",
+        "definition": "Delimited text table"
+      },
+      {
+        "term": "header",
+        "definition": "Row naming columns"
+      }
+    ],
+    "explanation": "read_csv interprets the first row as column labels by default. StringIO supplies reproducible text without a file on disk.",
+    "scenario": "Import a small sample of monitoring records.",
+    "examples": [
+      {
+        "code": "import pandas as pd\nfrom io import StringIO\ndf = pd.read_csv(StringIO('name,score\\nA,2\\nB,3'))\nprint(len(df))",
+        "output": "2"
+      },
+      {
+        "code": "import pandas as pd\nfrom io import StringIO\ndf = pd.read_csv(StringIO('x\\n5'))\nprint(df.columns.tolist())",
+        "output": "['x']"
+      }
+    ],
+    "debug": {
+      "code": "rows = len(csv_text.splitlines())",
+      "fix": "rows = len(pd.read_csv(StringIO(csv_text)))",
+      "reason": "Counting raw lines includes the header and may mishandle CSV quoting."
+    },
+    "challenge": "Read a three-record CSV and export it without a generated index."
+  },
+  "16": {
+    "objective": "Inspect row count, column names and missing values before analysis.",
+    "prerequisite": "Create a DataFrame and select a column.",
+    "glossary": [
+      {
+        "term": "schema",
+        "definition": "Expected fields and types"
+      },
+      {
+        "term": "null",
+        "definition": "Missing observation"
+      }
+    ],
+    "explanation": "Inspect size, field types and missingness before interpreting results. A preview alone does not describe the whole dataset.",
+    "scenario": "Check incoming data before loading it into a reporting system.",
+    "examples": [
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'x': [1, None, 2]})\nprint(int(df['x'].isna().sum()))",
+        "output": "1"
+      },
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'a': [2, 3], 'b': [4, 5]})\nprint(df.columns.tolist())",
+        "output": "['a', 'b']"
+      }
+    ],
+    "debug": {
+      "code": "missing = len(df)",
+      "fix": "missing = int(df['x'].isna().sum())",
+      "reason": "A row count is not a missing-value count."
+    },
+    "challenge": "Create a table with missing measurements and report its shape and missing counts."
+  },
+  "17": {
+    "objective": "Filter rows, select named columns and sort explicitly.",
+    "prerequisite": "Use Boolean masks and DataFrames.",
+    "glossary": [
+      {
+        "term": "filter",
+        "definition": "Keep records satisfying a condition"
+      },
+      {
+        "term": "sort",
+        "definition": "Reorder records by a key"
+      }
+    ],
+    "explanation": "Filter and sort are different operations. A filter changes which rows remain; sorting changes order without removing rows.",
+    "scenario": "Find and rank unresolved tickets.",
+    "examples": [
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'x': [9, 2, 7]})\nprint(df[df['x'] > 5]['x'].tolist())",
+        "output": "[9, 7]"
+      },
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'x': [9, 2, 7]})\nprint(df.sort_values('x')['x'].tolist())",
+        "output": "[2, 7, 9]"
+      }
+    ],
+    "debug": {
+      "code": "result = df.sort_values('x')",
+      "fix": "result = df[df['x'] > 5]",
+      "reason": "Sorting does not remove values below a cutoff."
+    },
+    "challenge": "Filter active device records and sort the remaining devices by name."
+  },
+  "18": {
+    "objective": "Group records and aggregate values with an appropriate statistic.",
+    "prerequisite": "Read DataFrame columns and calculate counts and totals.",
+    "glossary": [
+      {
+        "term": "group",
+        "definition": "Subset sharing a key"
+      },
+      {
+        "term": "aggregation",
+        "definition": "Summary of values within a group"
+      }
+    ],
+    "explanation": "groupby separates records into categories, then an aggregate computes one or more summaries per group.",
+    "scenario": "Report incident totals per team.",
+    "examples": [
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'team': ['A','B','A'], 'n': [2,4,3]})\nprint(df.groupby('team')['n'].sum().to_dict())",
+        "output": "{'A': 5, 'B': 4}"
+      },
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'team': ['A','B','A']})\nprint(df.groupby('team').size().to_dict())",
+        "output": "{'A': 2, 'B': 1}"
+      }
+    ],
+    "debug": {
+      "code": "result = df['n'].sum()",
+      "fix": "result = df.groupby('team')['n'].sum()",
+      "reason": "A global sum loses the team breakdown."
+    },
+    "challenge": "Report count and mean response time per team."
+  },
+  "19": {
+    "objective": "Transform a column without confusing a new value with its source.",
+    "prerequisite": "Use column selection and scalar arithmetic.",
+    "glossary": [
+      {
+        "term": "derived column",
+        "definition": "New field calculated from existing fields"
+      },
+      {
+        "term": "vectorized operation",
+        "definition": "Operation applied across an array or series"
+      }
+    ],
+    "explanation": "A vectorized calculation operates on a full Series. Store a derived field separately if raw values should remain available.",
+    "scenario": "Convert duration from hours to minutes.",
+    "examples": [
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'hours': [1, 2]})\ndf['minutes'] = df['hours'] * 60\nprint(df['minutes'].tolist())",
+        "output": "[60, 120]"
+      },
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'x': [2, 4]})\nprint((df['x'] + 1).tolist())",
+        "output": "[3, 5]"
+      }
+    ],
+    "debug": {
+      "code": "df['hours'] = df['hours'] * 60",
+      "fix": "df['minutes'] = df['hours'] * 60",
+      "reason": "Keep raw hours if downstream code needs them."
+    },
+    "challenge": "Derive a cost column from quantity and unit price."
+  },
+  "20": {
+    "objective": "Detect invalid, missing and duplicate values using explicit rules.",
+    "prerequisite": "Inspect a DataFrame and compare values.",
+    "glossary": [
+      {
+        "term": "validity",
+        "definition": "Conformance to a declared rule"
+      },
+      {
+        "term": "anomaly",
+        "definition": "Observation needing investigation"
+      }
+    ],
+    "explanation": "A value can be present yet invalid. Count missing, duplicate and out-of-range data separately and report the rule used.",
+    "scenario": "Audit project records before importing them.",
+    "examples": [
+      {
+        "code": "import pandas as pd\ns = pd.Series([2, -1, 4])\nprint(int((s < 0).sum()))",
+        "output": "1"
+      },
+      {
+        "code": "import pandas as pd\ns = pd.Series([1, 1, 2])\nprint(int(s.duplicated().sum()))",
+        "output": "1"
+      }
+    ],
+    "debug": {
+      "code": "invalid = s.isna().sum()",
+      "fix": "invalid = (s < 0).sum()",
+      "reason": "Missingness and a negative-value rule detect different problems."
+    },
+    "challenge": "Audit missing IDs, duplicate IDs and negative counts in a synthetic dataset."
+  },
+  "21": {
+    "objective": "Distinguish missing observations from zero and choose a treatment.",
+    "prerequisite": "Calculate averages and identify None.",
+    "glossary": [
+      {
+        "term": "imputation",
+        "definition": "Replacing missing values using a stated method"
+      },
+      {
+        "term": "missingness",
+        "definition": "Absence of a recorded value"
+      }
+    ],
+    "explanation": "A missing value does not establish zero. Dropping or imputing changes the population being summarized; record the decision.",
+    "scenario": "Calculate mean duration from known readings.",
+    "examples": [
+      {
+        "code": "import pandas as pd\ns = pd.Series([4, None, 8])\nprint(float(s.dropna().mean()))",
+        "output": "6.0"
+      },
+      {
+        "code": "import pandas as pd\ns = pd.Series([0, 8])\nprint(float(s.mean()))",
+        "output": "4.0"
+      }
+    ],
+    "debug": {
+      "code": "average = s.fillna(0).mean()",
+      "fix": "average = s.dropna().mean()",
+      "reason": "Zero imputation changes the result when unknowns are not zero."
+    },
+    "challenge": "Compare the mean with and without zero imputation and explain the assumption."
+  },
+  "22": {
+    "objective": "Remove duplicates according to an explicit key and retention rule.",
+    "prerequisite": "Read rows and understand unique identifiers.",
+    "glossary": [
+      {
+        "term": "duplicate key",
+        "definition": "Fields identifying the same entity"
+      },
+      {
+        "term": "retention rule",
+        "definition": "Which duplicate record to retain"
+      }
+    ],
+    "explanation": "Define what counts as the same entity before removing data. keep='first' preserves the first record for a repeated key.",
+    "scenario": "Deduplicate device IDs without sorting.",
+    "examples": [
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'id': [3, 1, 3, 2]})\nprint(df.drop_duplicates('id')['id'].tolist())",
+        "output": "[3, 1, 2]"
+      },
+      {
+        "code": "import pandas as pd\ndf = pd.DataFrame({'id': [2, 2]})\nprint(df.duplicated('id').tolist())",
+        "output": "[False, True]"
+      }
+    ],
+    "debug": {
+      "code": "ids = sorted(set(ids))",
+      "fix": "ids = list(dict.fromkeys(ids))",
+      "reason": "Sorting changes first-occurrence order."
+    },
+    "challenge": "Deduplicate records by ID and explain when keeping the last record would be better."
+  },
+  "23": {
+    "objective": "Normalize text and map known aliases without inventing data.",
+    "prerequisite": "Use strings, dictionaries and None.",
+    "glossary": [
+      {
+        "term": "normalization",
+        "definition": "Converting representations to a consistent form"
+      },
+      {
+        "term": "canonical label",
+        "definition": "Approved standard category"
+      }
+    ],
+    "explanation": "Normalize whitespace and case before lookup. Only known aliases map to accepted labels; unknown values should stay explicit.",
+    "scenario": "Standardize department labels in a dataset.",
+    "examples": [
+      {
+        "code": "print('  CLOUD  '.strip().lower())",
+        "output": "cloud"
+      },
+      {
+        "code": "aliases = {'net': 'Networking'}\nprint(aliases.get('other'))",
+        "output": "None"
+      }
+    ],
+    "debug": {
+      "code": "category = aliases.get(value, 'Cloud')",
+      "fix": "category = aliases.get(value)",
+      "reason": "An unknown label must not silently become a known category."
+    },
+    "challenge": "Normalize device statuses from known aliases and report unrecognized values."
+  },
+  "24": {
+    "objective": "Choose a left join and detect nonunique lookup keys.",
+    "prerequisite": "Understand DataFrames and keys.",
+    "glossary": [
+      {
+        "term": "left join",
+        "definition": "Retains every left row and matches right fields"
+      },
+      {
+        "term": "cardinality",
+        "definition": "Number of matches per key"
+      }
+    ],
+    "explanation": "Unmatched left rows remain with missing right fields. Duplicate right keys may multiply rows; validate lookup uniqueness.",
+    "scenario": "Join inventory with ownership records.",
+    "examples": [
+      {
+        "code": "import pandas as pd\nleft = pd.DataFrame({'id': [2, 1]})\nright = pd.DataFrame({'id': [1], 'owner': ['A']})\nprint(left.merge(right, on='id', how='left')['id'].tolist())",
+        "output": "[2, 1]"
+      },
+      {
+        "code": "import pandas as pd\nleft = pd.DataFrame({'id': [2, 1]})\nright = pd.DataFrame({'id': [1]})\nprint(len(left.merge(right, on='id', how='inner')))",
+        "output": "1"
+      }
+    ],
+    "debug": {
+      "code": "joined = left.merge(right, on='id', how='inner')",
+      "fix": "joined = left.merge(right, on='id', how='left', validate='many_to_one')",
+      "reason": "An inner join drops unmatched left records."
+    },
+    "challenge": "Join projects to departments; test a missing department and duplicate lookup key."
+  },
+  "25": {
+    "objective": "Build an ordered cleaning pipeline while retaining raw data.",
+    "prerequisite": "Normalize strings, filter missing values and deduplicate.",
+    "glossary": [
+      {
+        "term": "pipeline",
+        "definition": "Ordered series of processing stages"
+      },
+      {
+        "term": "reproducible",
+        "definition": "Repeatable with the same input and settings"
+      }
+    ],
+    "explanation": "Handle missing values before string methods, normalize before deduplication, then validate. Keep raw input for audit.",
+    "scenario": "Clean repeated category labels from an import.",
+    "examples": [
+      {
+        "code": "raw = [' A ', 'a', None, ' B ']\nclean = [x.strip().lower() for x in raw if x is not None and x.strip()]\nprint(list(dict.fromkeys(clean)))",
+        "output": "['a', 'b']"
+      },
+      {
+        "code": "raw = [None, '  ']\nprint([x.strip() for x in raw if x is not None and x.strip()])",
+        "output": "[]"
+      }
+    ],
+    "debug": {
+      "code": "clean = [x.strip() for x in raw]",
+      "fix": "clean = [x.strip() for x in raw if x is not None]",
+      "reason": "None has no string strip method."
+    },
+    "challenge": "Build an import cleaning pipeline and log rejected records separately."
+  },
+  "26": {
+    "objective": "Select bars for categories and lines for ordered time data.",
+    "prerequisite": "Count categories and identify x and y axes.",
+    "glossary": [
+      {
+        "term": "bar chart",
+        "definition": "Length encodes category magnitude"
+      },
+      {
+        "term": "line chart",
+        "definition": "Connected observations along an ordered axis"
+      }
+    ],
+    "explanation": "A bar chart compares discrete categories; a line can imply continuity or temporal order. Always label axes and units.",
+    "scenario": "Show incident counts per team and per week.",
+    "examples": [
+      {
+        "code": "from collections import Counter\nprint(dict(Counter(['A', 'B', 'A'])))",
+        "output": "{'A': 2, 'B': 1}"
+      },
+      {
+        "code": "weeks = [1, 2, 3]\ncounts = [2, 4, 3]\nprint(list(zip(weeks, counts)))",
+        "output": "[(1, 2), (2, 4), (3, 3)]"
+      }
+    ],
+    "debug": {
+      "code": "plt.plot(['Cloud', 'Data'], [2, 4])",
+      "fix": "plt.bar(['Cloud', 'Data'], [2, 4])",
+      "reason": "Unordered team labels should not suggest a continuous trend."
+    },
+    "challenge": "Plot a labelled category bar chart and a weekly line chart from synthetic counts."
+  },
+  "27": {
+    "objective": "Interpret numeric intervals and count observations at boundaries.",
+    "prerequisite": "Compare numbers and identify chart axes.",
+    "glossary": [
+      {
+        "term": "bin",
+        "definition": "Numeric interval used in a histogram"
+      },
+      {
+        "term": "frequency",
+        "definition": "Count of observations in an interval"
+      }
+    ],
+    "explanation": "A histogram groups numeric values into intervals. Specify whether a boundary belongs to the lower or upper interval; avoid gaps and overlaps.",
+    "scenario": "Analyze distribution of response times.",
+    "examples": [
+      {
+        "code": "values = [20, 49, 50, 90]\nprint([sum(x < 50 for x in values), sum(x >= 50 for x in values)])",
+        "output": "[2, 2]"
+      },
+      {
+        "code": "values = [50]\nprint([sum(x < 50 for x in values), sum(x >= 50 for x in values)])",
+        "output": "[0, 1]"
+      }
+    ],
+    "debug": {
+      "code": "lower = sum(x <= 50 for x in values)",
+      "fix": "lower = sum(x < 50 for x in values)",
+      "reason": "50 belongs to the upper interval under this rule."
+    },
+    "challenge": "Plot response-time histogram with documented edges and test values exactly on an edge."
+  },
+  "28": {
+    "objective": "Preserve aligned pairs and interpret association without claiming cause.",
+    "prerequisite": "Read tuples, lists and missing values.",
+    "glossary": [
+      {
+        "term": "paired observation",
+        "definition": "Two measurements from the same record"
+      },
+      {
+        "term": "association",
+        "definition": "Variables tending to vary together"
+      }
+    ],
+    "explanation": "Keep pairs aligned while filtering. Removing missing x and y independently can pair unrelated records. Correlation is not proof of causation.",
+    "scenario": "Explore workload versus response time.",
+    "examples": [
+      {
+        "code": "xs = [1, None, 3]\nys = [10, 20, 30]\nprint([(x,y) for x,y in zip(xs,ys) if x is not None and y is not None])",
+        "output": "[(1, 10), (3, 30)]"
+      },
+      {
+        "code": "print(list(zip([1, 2], [9, 8])))",
+        "output": "[(1, 9), (2, 8)]"
+      }
+    ],
+    "debug": {
+      "code": "pairs = list(zip([x for x in xs if x is not None], ys))",
+      "fix": "pairs = [(x,y) for x,y in zip(xs,ys) if x is not None and y is not None]",
+      "reason": "Filter whole pairs to preserve correspondence."
+    },
+    "challenge": "Make a labelled scatter plot of paired synthetic observations and state a limitation."
+  },
+  "29": {
+    "objective": "Summarize valid observations and investigate anomalies before interpretation.",
+    "prerequisite": "Calculate extrema, counts and averages.",
+    "glossary": [
+      {
+        "term": "EDA",
+        "definition": "Exploratory data analysis"
+      },
+      {
+        "term": "outlier",
+        "definition": "Unusually distant observation"
+      }
+    ],
+    "explanation": "Begin with valid counts and ranges, then inspect unexpected values. Extreme observations may be real or errors, so do not remove them automatically.",
+    "scenario": "Investigate unusually long service response times.",
+    "examples": [
+      {
+        "code": "values = [2, None, 30]\nv = [x for x in values if x is not None]\nprint((len(v), min(v), max(v)))",
+        "output": "(2, 2, 30)"
+      },
+      {
+        "code": "v = []\nprint(max(v) if v else None)",
+        "output": "None"
+      }
+    ],
+    "debug": {
+      "code": "highest = max(valid)",
+      "fix": "highest = max(valid) if valid else None",
+      "reason": "Guard empty input before calculating extrema."
+    },
+    "challenge": "Summarize a small dataset with missing and extreme observations and suggest follow-up checks."
+  },
+  "30": {
+    "objective": "Report a percentage with its denominator and evidence limitations.",
+    "prerequisite": "Filter valid values and calculate percentages.",
+    "glossary": [
+      {
+        "term": "denominator",
+        "definition": "Number of eligible observations"
+      },
+      {
+        "term": "limitation",
+        "definition": "Condition restricting interpretation"
+      }
+    ],
+    "explanation": "State how many valid observations contributed to the calculation. A zero denominator makes a rate undefined, not zero.",
+    "scenario": "Communicate completion rate for recorded tasks.",
+    "examples": [
+      {
+        "code": "print(round(100 * 3 / 8, 2))",
+        "output": "37.5"
+      },
+      {
+        "code": "valid = []\nprint(100 * 0 / len(valid) if valid else None)",
+        "output": "None"
+      }
+    ],
+    "debug": {
+      "code": "rate = 100 * passed / len(all_rows)",
+      "fix": "rate = 100 * passed / valid_count if valid_count else None",
+      "reason": "The declared denominator is valid observations."
+    },
+    "challenge": "Write a short report including numerator, denominator, percentage and missing-data caveat."
+  },
+  "31": {
+    "objective": "Validate type, positivity and uniqueness without treating bool as int.",
+    "prerequisite": "Read conditions and set membership.",
+    "glossary": [
+      {
+        "term": "validation rule",
+        "definition": "Explicit condition a record must satisfy"
+      },
+      {
+        "term": "uniqueness",
+        "definition": "No repeated identifiers"
+      }
+    ],
+    "explanation": "In Python bool is a subclass of int, so isinstance(True,int) is true. Use type(x) is int when the contract excludes booleans.",
+    "scenario": "Check IDs before loading a database.",
+    "examples": [
+      {
+        "code": "print(type(True) is int)",
+        "output": "False"
+      },
+      {
+        "code": "ids = [2, 2]\nprint(len(set(ids)) == len(ids))",
+        "output": "False"
+      }
+    ],
+    "debug": {
+      "code": "valid = isinstance(x, int) and x > 0",
+      "fix": "valid = type(x) is int and x > 0",
+      "reason": "Explicit type comparison excludes booleans."
+    },
+    "challenge": "Write a validator for unique positive integer device IDs and test True, zero and repeats."
+  },
+  "32": {
+    "objective": "Test normal, boundary and invalid cases against a contract.",
+    "prerequisite": "Define functions and compare expected values.",
+    "glossary": [
+      {
+        "term": "assertion",
+        "definition": "Check that a condition holds"
+      },
+      {
+        "term": "boundary test",
+        "definition": "Test at or near a rule endpoint"
+      }
+    ],
+    "explanation": "Tests express expected behavior independently from the implementation. Exercise both boundaries and values just outside them.",
+    "scenario": "Verify a rate limiter's allowed range.",
+    "examples": [
+      {
+        "code": "def bound(x):\n    return min(10, max(0, x))\nassert bound(-1) == 0\nprint(bound(11))",
+        "output": "10"
+      },
+      {
+        "code": "def bound(x):\n    return min(10, max(0, x))\nprint(bound(5))",
+        "output": "5"
+      }
+    ],
+    "debug": {
+      "code": "assert bound(11) == 11",
+      "fix": "assert bound(11) == 10",
+      "reason": "The function clamps values above the upper bound."
+    },
+    "challenge": "Write normal and boundary assertions for a function clamping a value to 0–20."
+  },
+  "33": {
+    "objective": "Build reusable transformations without modifying caller input.",
+    "prerequisite": "Use functions and list comprehensions.",
+    "glossary": [
+      {
+        "term": "pure function",
+        "definition": "Result depends on inputs without observable side effects"
+      },
+      {
+        "term": "mutation",
+        "definition": "Change to an existing object"
+      }
+    ],
+    "explanation": "Construct a new collection when the contract says not to alter input. Explicit inputs and dependency versions improve reproducibility.",
+    "scenario": "Reuse a conversion across analysis notebooks.",
+    "examples": [
+      {
+        "code": "values = [1, 2]\nnew = [x + 3 for x in values]\nprint(values, new)",
+        "output": "[1, 2] [4, 5]"
+      },
+      {
+        "code": "def doubled(values):\n    return [2*x for x in values]\nprint(doubled([]))",
+        "output": "[]"
+      }
+    ],
+    "debug": {
+      "code": "values.append(3)\nresult = values",
+      "fix": "result = values + [3]",
+      "reason": "Appending mutates the caller's list."
+    },
+    "challenge": "Write a transformation returning a new list and assert the original stays unchanged."
+  },
+  "34": {
+    "objective": "Document a function's contract, assumptions, examples and edge cases.",
+    "prerequisite": "Write functions, return values and tests.",
+    "glossary": [
+      {
+        "term": "docstring",
+        "definition": "First string literal documenting a function"
+      },
+      {
+        "term": "contract",
+        "definition": "Promised behavior and accepted inputs"
+      }
+    ],
+    "explanation": "A docstring belongs at the beginning of the function body. Explain inputs, output, invalid or undefined cases and how to reproduce results.",
+    "scenario": "Document a reusable calculation for teammates.",
+    "examples": [
+      {
+        "code": "def area(w, h):\n    \"\"\"Return rectangle area for numeric dimensions.\"\"\"\n    return w*h\nprint(area.__doc__)",
+        "output": "Return rectangle area for numeric dimensions."
+      },
+      {
+        "code": "def ratio(a, b):\n    return a/b if b else None\nprint(ratio(4, 0))",
+        "output": "None"
+      }
+    ],
+    "debug": {
+      "code": "def area(w,h):\n    return w*h\n    \"\"\"Return area.\"\"\"",
+      "fix": "def area(w,h):\n    \"\"\"Return area.\"\"\"\n    return w*h",
+      "reason": "The docstring must be the first statement."
+    },
+    "challenge": "Write a documented reusable function, include input assumptions and two examples."
+  },
+  "01": {
+    "objective": "Convert text into typed values and explain why type matters.",
+    "prerequisite": "Read quoted strings and basic arithmetic.",
+    "glossary": [
+      {
+        "term": "type",
+        "definition": "Category of a value"
+      },
+      {
+        "term": "conversion",
+        "definition": "Changing a value's representation"
+      }
+    ],
+    "explanation": "A quoted number is text; convert it before calculating. A variable refers to a value, not a fixed storage type.",
+    "scenario": "Inventory quantities arrive as text in a CSV.",
+    "examples": [
+      {
+        "code": "print(int('8') + 2)",
+        "output": "10"
+      },
+      {
+        "code": "print(float('2.5') * 4)",
+        "output": "10.0"
+      }
+    ],
+    "debug": {
+      "code": "print('8' + 2)",
+      "fix": "print(int('8') + 2)",
+      "reason": "Convert the text before adding."
+    },
+    "challenge": "Build a product record with a numeric stock count, decimal price and text description."
+  },
+  "02": {
+    "objective": "Calculate amounts using precedence, parentheses and rounding.",
+    "prerequisite": "Convert strings to numbers and distinguish integers from decimals.",
+    "glossary": [
+      {
+        "term": "precedence",
+        "definition": "Order in which operators execute"
+      },
+      {
+        "term": "remainder",
+        "definition": "Amount left after whole-number division"
+      }
+    ],
+    "explanation": "Multiplication and division bind before addition and subtraction. Parentheses express intent; round money at the final step.",
+    "scenario": "Calculate a discount for equipment procurement.",
+    "examples": [
+      {
+        "code": "print((12 + 8) / 4)",
+        "output": "5.0"
+      },
+      {
+        "code": "print(25 % 4)",
+        "output": "1"
+      }
+    ],
+    "debug": {
+      "code": "print(100 - 100 * 20)",
+      "fix": "print(100 - 100 * 20 / 100)",
+      "reason": "A percentage must be divided by 100."
+    },
+    "challenge": "Write a price calculator with a 15% discount and test zero discount."
+  },
+  "03": {
+    "objective": "Choose the correct branch and test an inclusive boundary.",
+    "prerequisite": "Read comparison operators and indentation.",
+    "glossary": [
+      {
+        "term": "branch",
+        "definition": "One possible execution path"
+      },
+      {
+        "term": "boundary",
+        "definition": "Value at which a rule changes"
+      }
+    ],
+    "explanation": "Python evaluates conditions in order. Only the first true branch runs. Use >= when the endpoint is included.",
+    "scenario": "Classify service requests by urgency.",
+    "examples": [
+      {
+        "code": "score = 70\nprint('ready' if score >= 70 else 'retry')",
+        "output": "ready"
+      },
+      {
+        "code": "score = 69\nprint('ready' if score >= 70 else 'retry')",
+        "output": "retry"
+      }
+    ],
+    "debug": {
+      "code": "if score > 70:\n    print('ready')",
+      "fix": "if score >= 70:\n    print('ready')",
+      "reason": "The stated rule includes the threshold."
+    },
+    "challenge": "Write a function that flags a temperature at or above 40."
+  },
+  "04": {
+    "objective": "Trace an accumulator and distinguish loop body from final result.",
+    "prerequisite": "Assign a variable and add numbers.",
+    "glossary": [
+      {
+        "term": "iteration",
+        "definition": "One pass through a loop"
+      },
+      {
+        "term": "accumulator",
+        "definition": "Variable storing a running result"
+      }
+    ],
+    "explanation": "Initialize once before the loop. Update on each iteration, then use the completed total outside it.",
+    "scenario": "Sum daily incident counts.",
+    "examples": [
+      {
+        "code": "total = 0\nfor x in [3, 4, 5]:\n    total += x\nprint(total)",
+        "output": "12"
+      },
+      {
+        "code": "total = 0\nfor x in []:\n    total += x\nprint(total)",
+        "output": "0"
+      }
+    ],
+    "debug": {
+      "code": "for x in [3, 4]:\n    total = 0\n    total += x",
+      "fix": "total = 0\nfor x in [3, 4]:\n    total += x",
+      "reason": "Resetting inside the loop loses previous values."
+    },
+    "challenge": "Write a loop counting positive readings, including an empty list test."
+  },
+  "05": {
+    "objective": "Select a collection according to order, mutability and uniqueness.",
+    "prerequisite": "Read list elements and use a loop.",
+    "glossary": [
+      {
+        "term": "mutable",
+        "definition": "Can be changed after creation"
+      },
+      {
+        "term": "set",
+        "definition": "Collection of unique hashable elements"
+      }
+    ],
+    "explanation": "Lists preserve insertion order; sets remove duplicates but are not ordered sequences. Sort explicitly when deterministic order is required.",
+    "scenario": "Produce unique equipment identifiers.",
+    "examples": [
+      {
+        "code": "print(sorted(set([7, 2, 7, 4])))",
+        "output": "[2, 4, 7]"
+      },
+      {
+        "code": "items = [1, 2]\nitems.append(3)\nprint(items)",
+        "output": "[1, 2, 3]"
+      }
+    ],
+    "debug": {
+      "code": "ids = (1, 2)\nids.append(3)",
+      "fix": "ids = [1, 2]\nids.append(3)",
+      "reason": "A tuple cannot be appended to."
+    },
+    "challenge": "Choose suitable collections for ordered tasks, fixed coordinates and unique device IDs."
+  },
+  "06": {
+    "objective": "Read dictionary fields and safely accumulate counts.",
+    "prerequisite": "Use lists, loops and string values.",
+    "glossary": [
+      {
+        "term": "key",
+        "definition": "Hashable identifier for a dictionary value"
+      },
+      {
+        "term": "default",
+        "definition": "Value returned when a key is absent"
+      }
+    ],
+    "explanation": "A dictionary maps keys to values. get() handles absent keys without raising KeyError; nested records require choosing the correct field first.",
+    "scenario": "Count project tickets by team.",
+    "examples": [
+      {
+        "code": "counts = {}\nfor team in ['A', 'B', 'A']:\n    counts[team] = counts.get(team, 0) + 1\nprint(counts)",
+        "output": "{'A': 2, 'B': 1}"
+      },
+      {
+        "code": "print({'team': 'Cloud'}.get('score', 0))",
+        "output": "0"
+      }
+    ],
+    "debug": {
+      "code": "counts = {}\ncounts['A'] += 1",
+      "fix": "counts = {}\ncounts['A'] = counts.get('A', 0) + 1",
+      "reason": "Initialize a missing count through get()."
+    },
+    "challenge": "Count devices by location from a list of dictionary records."
+  },
+  "07": {
+    "objective": "Return reusable results and handle a specific conversion error.",
+    "prerequisite": "Read function calls, conditions and types.",
+    "glossary": [
+      {
+        "term": "parameter",
+        "definition": "Name receiving an argument"
+      },
+      {
+        "term": "exception",
+        "definition": "Signal that an operation failed"
+      }
+    ],
+    "explanation": "A function returns a value to its caller. Catch the expected exception narrowly so unrelated problems are not hidden.",
+    "scenario": "Parse user-entered inventory quantities.",
+    "examples": [
+      {
+        "code": "def parse(x):\n    try:\n        return int(x)\n    except ValueError:\n        return None\nprint(parse('17'))",
+        "output": "17"
+      },
+      {
+        "code": "def parse(x):\n    try:\n        return int(x)\n    except ValueError:\n        return None\nprint(parse('bad'))",
+        "output": "None"
+      }
+    ],
+    "debug": {
+      "code": "def twice(x):\n    print(x * 2)",
+      "fix": "def twice(x):\n    return x * 2",
+      "reason": "Printing alone does not return the result to the caller."
+    },
+    "challenge": "Write a safe conversion function for decimal text and test valid and invalid text."
+  },
+  "08": {
+    "objective": "Combine counts, filtering and arithmetic while handling empty data.",
+    "prerequisite": "Use functions, lists, loops and conditions.",
+    "glossary": [
+      {
+        "term": "contract",
+        "definition": "Input and output requirements"
+      },
+      {
+        "term": "edge case",
+        "definition": "An unusual but valid input"
+      }
+    ],
+    "explanation": "Plan each subresult separately. Guard division before calculating a mean and return named fields for clarity.",
+    "scenario": "Summarize weekly response times.",
+    "examples": [
+      {
+        "code": "times = [2, 4, 6]\nprint({'count': len(times), 'mean': sum(times)/len(times)})",
+        "output": "{'count': 3, 'mean': 4.0}"
+      },
+      {
+        "code": "times = []\nprint(sum(times)/len(times) if times else None)",
+        "output": "None"
+      }
+    ],
+    "debug": {
+      "code": "average = sum(times) / len(times)",
+      "fix": "average = sum(times) / len(times) if times else None",
+      "reason": "Empty data have no arithmetic mean."
+    },
+    "challenge": "Build a summary with count, mean and number of readings above a chosen limit."
+  },
+  "09": {
+    "objective": "Interpret array dimensions, element count and rectangular shape.",
+    "prerequisite": "Read nested lists and install/import a library in a practice environment.",
+    "glossary": [
+      {
+        "term": "ndarray",
+        "definition": "NumPy multidimensional array"
+      },
+      {
+        "term": "shape",
+        "definition": "Length of each axis"
+      }
+    ],
+    "explanation": "Each inner list is one row. Shape is a tuple of axis lengths; size counts all entries. Rectangular rows allow a regular two-dimensional numeric array.",
+    "scenario": "Represent measurements from several sensors.",
+    "examples": [
+      {
+        "code": "import numpy as np\nprint(np.array([[2, 3, 4], [5, 6, 7]]).shape)",
+        "output": "(2, 3)"
+      },
+      {
+        "code": "import numpy as np\nprint(np.array([[2], [3], [4]]).size)",
+        "output": "3"
+      }
+    ],
+    "debug": {
+      "code": "print(a.size)",
+      "fix": "print(a.shape)",
+      "reason": "Use shape when asked for dimensions, not total elements."
+    },
+    "challenge": "Create a 3 by 4 matrix and compare shape, size and dtype."
+  }
+}
