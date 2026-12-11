@@ -390,7 +390,7 @@ class ParticipantStatusDashboardTests(TestCase):
         self.profile.active_status = "approved"
         self.profile.save(update_fields=["active_status"])
         response = self.sign_in()
-        self.assertRedirects(response, reverse("users:workspace"), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse("dashboard:participant"), fetch_redirect_response=False)
         self.assertIn("_auth_user_id", self.client.session)
 
     def test_wrong_password_does_not_expose_status_or_profile(self):
