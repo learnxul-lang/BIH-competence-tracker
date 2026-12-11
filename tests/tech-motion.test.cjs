@@ -43,33 +43,57 @@ function harness({route="participant",bodyClass="bih-journey-page",stage="",widt
     draws:()=>draws,arcs:()=>arcs,clip:()=>clipRect,focus(v){focused=v;events.mutation?.();},type(v){focusInput=v;events.focusin?.();},
     advance(ms=100){for(let i=0;i<ms;i+=100){now+=100;const f=[...frames.values()];frames.clear();f.forEach(fn=>fn(now));}}};
 }
-test("all seven immersive modes alternate in order with a 42-second wrap",()=>{
-  const h=harness({width:1000});
-  const modes=["digital-globe","infinity-loop","geometric-core","quantum-orbitals","neural-network-3d","liquid-wave","galaxy-vortex"];
-  assert.equal(h.canvas["aria-hidden"],"true");
-  assert.equal(h.canvas.dataset.techCoverage,"75");
-  assert.deepEqual(h.clip(),[250,0,750,800]);
-  h.advance(100);
-  for(let i=0;i<modes.length;i++){
-    assert.equal(h.body.dataset.techMode,modes[i]);
-    assert.equal(h.canvas.dataset.techNext,modes[(i+1)%modes.length]);
-    h.advance(6000);
+const assignments=[
+  ["login","bih-login-page","","digital-globe"],
+  ["register","bih-registration-page","","neural-network-3d"],
+  ["login","bih-status-page","","quantum-orbitals"],
+  ["password_reset","","","digital-globe"],
+  ["participant","bih-journey-page","","infinity-loop"],
+  ["content_list","bih-roadmap-page","","galaxy-vortex"],
+  ["foundation_v3","bih-classroom-page","learn","liquid-wave"],
+  ["foundation_v3","bih-classroom-page","lab","geometric-core"],
+  ["lesson","bih-classroom-page","","liquid-wave"],
+  ["engineering_studio","bih-engineering-page","","geometric-core"],
+  ["python_studio","bih-engineering-page","","geometric-core"],
+  ["my_submissions","bih-competence-page","","quantum-orbitals"],
+  ["grade_results","bih-competence-page","","quantum-orbitals"],
+  ["admin_dashboard","","","geometric-core"],
+  ["grading_inbox","","","neural-network-3d"],
+  ["workspace","","","quantum-orbitals"],
+  ["saved_lessons","","","galaxy-vortex"]
+];
+test("each page retains one assigned mode through multiple animation periods",()=>{
+  // Run each of the seven distinct renderers through the old switching interval and loop boundary.
+  const seen=new Set();
+  for(const [route,bodyClass,stage,mode] of assignments){
+    const h=harness({route,bodyClass,stage,width:1000});
+    assert.equal(h.body.dataset.techMode,mode,route);
+    assert.equal(h.canvas["aria-hidden"],"true");
+    assert.equal(h.canvas.dataset.techCoverage,"75");
+    assert.deepEqual(h.clip(),[250,0,750,800]);
+    assert.equal(h.canvas.dataset.techNext,undefined);
+    if(!seen.has(mode)){
+      seen.add(mode);h.advance(100);
+      for(let j=0;j<8;j++){
+        h.advance(6000);
+        assert.equal(h.body.dataset.techMode,mode,route);
+        assert.equal(h.canvas.dataset.techNext,undefined);
+      }
+      assert.ok(h.draws()>1);
+    }
   }
-  assert.equal(h.body.dataset.techMode,modes[0]);
+  assert.equal(seen.size,7);
 });
-test("viewport decoration works on all routed non-home pages and respects mobile budget",()=>{
-  for(const route of ["login","register","password_reset","participant","content_list","foundation_v3","engineering_studio","my_submissions","grading_inbox","workspace","saved_lessons"]){
-    const h=harness({route,width:390,stage:route==="foundation_v3"?"lab":""});
-    assert.equal(h.body.dataset.techMode,"digital-globe",route);
+test("all assigned modes preserve viewport clipping and mobile geometry limits",()=>{
+  for(const [route,bodyClass,stage,mode] of assignments){
+    const h=harness({route,bodyClass,stage,width:390});
+    assert.equal(h.body.dataset.techMode,mode,route);
     assert.equal(h.canvas.hidden,false);
     assert.deepEqual(h.clip(),[0,0,390,600]);
     assert.ok(h.canvas.width*h.canvas.height<=1600000);
-    h.advance(100);
-    assert.ok(h.draws()>0);
-    if(route==="participant"){
-      h.advance(30000);assert.equal(h.body.dataset.techMode,"liquid-wave");assert.ok(h.arcs()<=225);
-      h.advance(6000);assert.equal(h.body.dataset.techMode,"galaxy-vortex");assert.ok(h.arcs()<=241);
-    }
+    h.advance(100);assert.ok(h.draws()>0);
+    if(mode==="liquid-wave")assert.ok(h.arcs()<=225);
+    if(mode==="galaxy-vortex")assert.ok(h.arcs()<=241);
   }
   for(const route of ["home",""]){const h=harness({route});assert.equal(h.frames.size,0);assert.equal(h.controls.hidden,true);}
 });
