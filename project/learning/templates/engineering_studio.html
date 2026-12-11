@@ -4,15 +4,15 @@
 {% block body_attributes %} class="bih-engineering-page"{% endblock %}
 {% block content %}
 <div class="engineering-hub academic-reader laboratory-tool-hub">
-<header class="eng-header"><div><a class="lab-tool-brand" href="{% url 'learning:content_list' %}"><img src="{% static 'images/bih-logo.svg' %}" width="32" height="36" alt=""> BIH / Learning</a><h1>Engineering Studio</h1><p>Independent practice tools · official submissions belong to your lesson or laboratory.</p></div>{% if language %}<a class="reader-action" href="{% url 'learning:engineering_studio' %}">All tools</a>{% else %}<a class="reader-action" href="{% url 'learning:content_list' %}">Library</a>{% endif %}</header>
+<header class="eng-header"><div><h1>Engineering Studio</h1><p>Practice only · submit work in your laboratory.</p></div>{% if language %}<a class="reader-action" href="{% url 'learning:engineering_studio' %}">All tools</a>{% else %}<a class="reader-action" href="{% url 'learning:content_list' %}">Library</a>{% endif %}</header>
 {% if selected %}
 <section class="reader-panel lab-tool-panel"><h2>{{ selected.0 }}</h2><p>{{ selected.1 }}</p>
 {% if selected.2 %}<p class="lab-tool-state">Browser runtime available · advisory results only</p>
 {% if language == "python" %}<a class="btn btn-primary" href="{% url 'learning:python_studio' %}">Open Python Studio</a>{% else %}<label for="engineering-code">Code</label><div class="lab-editor-shell"><textarea id="engineering-code" class="python-editor" rows="14" maxlength="16000" spellcheck="false">{{ starter }}</textarea></div>{% include "engineering_panel.html" %}{% endif %}
-{% else %}<p class="lab-tool-state">Native execution not provisioned.</p><p>Manual only: use an appropriate external environment and submit your own evidence through a lesson.</p><a href="{% url 'learning:content_list' %}">Submit code or repository evidence in a lesson</a>{% endif %}
+{% else %}<p class="lab-tool-state">Native execution not provisioned.</p><p>Use an external environment.</p><a href="{% url 'learning:content_list' %}">Submit code or repository evidence in a lesson</a>{% endif %}
 </section>
 {% else %}
-<h2>Recommended tools</h2><p>Based on your registered department.</p><div class="eng-grid">{% for tool in tools %}{% if tool.recommended %}{% include "engineering_tile.html" %}{% endif %}{% endfor %}</div>
+<h2>Recommended tools</h2><div class="eng-grid">{% for tool in tools %}{% if tool.recommended %}{% include "engineering_tile.html" %}{% endif %}{% endfor %}</div>
 <h2>Other tools</h2><div class="eng-grid">{% for tool in tools %}{% if not tool.recommended %}{% include "engineering_tile.html" %}{% endif %}{% endfor %}</div>
 {% endif %}
 </div><script src="{% static 'learning/engineering_sql.js' %}" defer></script><script src="{% static 'learning/engineering_studio.js' %}" defer></script>
