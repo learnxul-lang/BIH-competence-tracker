@@ -72,13 +72,21 @@ def bank(unit):
     return result
 
 
+def option_id(value):
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()[:24]
+
+
+def decode_choice(question, value):
+    return next((choice for choice in question.get("choices",[]) if option_id(choice)==value), None)
+
+
 def public_question(question):
     public = {k:v for k,v in question.items() if k not in {"answer", "explanation", "code_after", "choices", "labels"}}
     if question["kind"] == "choice":
         labels = question.get("labels", {})
         choices = list(question["choices"])
         random.SystemRandom().shuffle(choices)
-        public["options"] = [{"value": value, "label": labels.get(value,value)} for value in choices]
+        public["options"] = [{"value": option_id(value), "label": labels.get(value,value)} for value in choices]
     return public
 
 
@@ -105,9 +113,9 @@ def select_question(questions, record, level="all", requested=""):
             return match
     responses = record.responses if record else {}
     now = timezone.now().isoformat()
-    # New questions first, then due or incorrect answers, then least recently reviewed.
+    # Due questions first, then new questions, then least recently reviewed.
     return min(candidates, key=lambda q: (
-        0 if q["id"] not in responses else 1 if responses[q["id"]].get("due","") <= now else 2,
+        1 if q["id"] not in responses else 0 if responses[q["id"]].get("due","") <= now else 2,
         responses.get(q["id"],{}).get("due",""), q["id"]))
 
 
@@ -121,5 +129,5 @@ def apply_response(record, question, answer, now=None):
         "correct": correct, "streak": streak, "attempts": int(old.get("attempts",0))+1,
         "due": next_due.isoformat(), "answer": answer, "reviewed": now.isoformat(),
     }
-    record.last_question = question["id"]
+    record.last_question = ""
     return correct
