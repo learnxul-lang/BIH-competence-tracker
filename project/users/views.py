@@ -8,7 +8,7 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.cache import add_never_cache_headers
+from django.utils.cache import add_never_cache_headers
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from .access import is_administrator, is_assessor, is_participant
 from .forms import User_Registration_Form, Login_Form, RecoveryForm
