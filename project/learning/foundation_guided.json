@@ -1,0 +1,410 @@
+{
+  "10": {
+    "title": "Create a mask, then select",
+    "code": "import numpy as np\n\ndef high_readings(readings, limit):\n    a = np.array(readings)\n    mask = a > limit\n    return a[mask].tolist()\n\nprint(high_readings([4, 8, 3, 9], 6))",
+    "output": "[8, 9]",
+    "steps": [
+      "Convert the input to an array. The comparison produces one Boolean for each element.",
+      "The mask is [False, True, False, True]; apply it with square brackets to keep true positions.",
+      "tolist converts the NumPy result into ordinary Python values. Strictly greater excludes values exactly at the limit."
+    ],
+    "try_it": "For [2, 6, 7, 10] and a strict cutoff of 6, write the mask and selected values.",
+    "solution": "[False, False, True, True]; [7, 10]."
+  },
+  "11": {
+    "title": "Scale a whole collection",
+    "code": "import numpy as np\n\ndef convert_lengths(lengths, multiplier):\n    array = np.array(lengths)\n    result = array * multiplier\n    return result.tolist()\n\nprint(convert_lengths([2, 5, 8], 10))",
+    "output": "[20, 50, 80]",
+    "steps": [
+      "Create a numerical ndarray rather than multiplying a normal Python list.",
+      "The scalar 10 is broadcast across all three entries; every entry is multiplied individually.",
+      "Return a regular list. An empty numerical array remains empty after multiplication."
+    ],
+    "try_it": "Predict the array result when [3, -2, 0] is multiplied by -2.",
+    "solution": "[-6, 4, 0]."
+  },
+  "12": {
+    "title": "Summarize a small population",
+    "code": "import numpy as np\n\ndef describe_heights(values):\n    if len(values) == 0:\n        return {'average': None, 'spread': None}\n    a = np.array(values)\n    return {'average': round(float(a.mean()), 2),\n            'spread': round(float(a.std(ddof=0)), 2)}\n\nprint(describe_heights([10, 14]))",
+    "output": "{'average': 12.0, 'spread': 2.0}",
+    "steps": [
+      "Check length first. Empty input has no average or spread.",
+      "The mean is 12. Each distance from the mean has magnitude two, so the population standard deviation is also two.",
+      "ddof=0 uses the population formula. Convert NumPy scalars to plain float, then round the final answers."
+    ],
+    "try_it": "Calculate the mean and population standard deviation of [7, 7, 7].",
+    "solution": "Mean 7, spread 0 because all observations are equal."
+  },
+  "13": {
+    "title": "Summarize each row of a matrix",
+    "code": "import numpy as np\n\ndef learner_averages(marks):\n    a = np.array(marks)\n    result = a.mean(axis=1)\n    return result.round(2).tolist()\n\nprint(learner_averages([[50, 70], [80, 100], [60, 60]]))",
+    "output": "[60.0, 90.0, 60.0]",
+    "steps": [
+      "Each row represents one learner, each column one subject.",
+      "axis=1 reduces the columns within each row, producing three means. axis=0 instead produces two subject means.",
+      "Round the result array and call tolist so the caller gets one ordinary number per learner."
+    ],
+    "try_it": "For [[2, 8], [4, 6]], calculate row means and column means separately.",
+    "solution": "Row means [5, 5]; column means [3, 7]."
+  },
+  "14": {
+    "title": "Extract one field from a table",
+    "code": "import pandas as pd\n\ndef book_titles(records):\n    if not records:\n        return []\n    table = pd.DataFrame(records)\n    return table['title'].tolist()\n\nprint(book_titles([{'title':'Chemistry'}, {'title':'Python'}]))",
+    "output": "['Chemistry', 'Python']",
+    "steps": [
+      "A list of dictionaries is a collection of records. Pandas turns those records into rows with named columns.",
+      "Select the title column with brackets. It is a Series; tolist produces a regular list.",
+      "If records is empty, return [] before selecting a column. The empty table may have no title column."
+    ],
+    "try_it": "Create two dictionary records with a city field. Which syntax selects that field?",
+    "solution": "pd.DataFrame(records)['city']; use .tolist() for a Python list."
+  },
+  "15": {
+    "title": "Read a small CSV and count observations",
+    "code": "import pandas as pd\nfrom io import StringIO\n\ndef count_books(csv_text):\n    table = pd.read_csv(StringIO(csv_text))\n    return len(table)\n\nprint(count_books('title,year\\nBook A,2021\\nBook B,2024\\n'))\nprint(count_books('title,year\\n'))",
+    "output": "2\n0",
+    "steps": [
+      "The \\n characters represent line breaks. The first line names two columns, title and year.",
+      "StringIO behaves like an open text file; pandas reads the text and interprets the first line as column labels.",
+      "len(table) counts observations, not the header. A header-only CSV is a table with zero observations."
+    ],
+    "try_it": "How many data rows are in 'name\\nAda\\nSam\\nZee\\n'?",
+    "solution": "Three rows; name is the header."
+  },
+  "16": {
+    "title": "Count rows and missing cells",
+    "code": "import pandas as pd\n\ndef survey_summary(records):\n    table = pd.DataFrame(records)\n    return {'responses': len(table),\n            'missing_cells': int(table.isna().sum().sum())}\n\nprint(survey_summary([{'age':20,'town':None}, {'age':None,'town':'Mbombela'}]))",
+    "output": "{'responses': 2, 'missing_cells': 2}",
+    "steps": [
+      "Construct a DataFrame from the two records. There are two rows and two columns.",
+      "isna marks missing cells. The first sum counts them per column; the second sum adds all those counts.",
+      "Convert the count to a Python int for a plain returned dictionary. An empty table gives zero rows and missing cells."
+    ],
+    "try_it": "A table has three rows and two missing cells, both in one row. What are its row count and missing-cell count?",
+    "solution": "Three rows and two missing cells; these measure different things."
+  },
+  "17": {
+    "title": "Filter and order a numeric column",
+    "code": "import pandas as pd\n\ndef available_stock(amounts, minimum):\n    table = pd.DataFrame({'quantity': amounts})\n    selected = table[table['quantity'] >= minimum]\n    ordered = selected.sort_values('quantity')\n    return ordered['quantity'].tolist()\n\nprint(available_stock([12, 3, 9, 6], 6))",
+    "output": "[6, 9, 12]",
+    "steps": [
+      "Build a named column even for an empty input list.",
+      "The mask compares each quantity with the inclusive minimum. Keep only true rows.",
+      "Sort the filtered table by quantity, then extract the column as a list. The result includes the value exactly at six."
+    ],
+    "try_it": "Filter [9, 1, 5, 8] at a minimum of 5, then sort.",
+    "solution": "[5, 8, 9]."
+  },
+  "18": {
+    "title": "Average by category",
+    "code": "import pandas as pd\n\ndef average_cost_by_shop(records):\n    if not records:\n        return {}\n    table = pd.DataFrame(records)\n    averages = table.groupby('shop')['cost'].mean()\n    return averages.round(2).to_dict()\n\nprint(average_cost_by_shop([{'shop':'East','cost':20}, {'shop':'West','cost':30}, {'shop':'East','cost':40}]))",
+    "output": "{'East': 30.0, 'West': 30.0}",
+    "steps": [
+      "Group by the shop label before calculating. The East group contains 20 and 40; West contains 30.",
+      "Select the numeric cost Series within each group and calculate mean.",
+      "Round the averages and turn the indexed Series into a dictionary. Return {} for no records."
+    ],
+    "try_it": "For groups A: 4, 8 and B: 3, 9, compute each average.",
+    "solution": "A: 6, B: 6."
+  },
+  "19": {
+    "title": "Calculate a derived field from two columns",
+    "code": "import pandas as pd\n\ndef journey_cost(records):\n    if not records:\n        return []\n    table = pd.DataFrame(records)\n    table['cost'] = table['km'] * table['rate']\n    return table['cost'].round(2).tolist()\n\nprint(journey_cost([{'km':5,'rate':2.5}, {'km':10,'rate':3}]))",
+    "output": "[12.5, 30.0]",
+    "steps": [
+      "Create a table containing both numeric input fields.",
+      "Pandas multiplies km and rate row by row; the result goes into a new cost column.",
+      "Keep the original columns for checking. Round only the result and return values in original row order."
+    ],
+    "try_it": "Two items have quantities 4 and 2, and unit prices 3 and 5. Calculate their row totals.",
+    "solution": "12 and 10."
+  },
+  "20": {
+    "title": "Flag impossible percentages",
+    "code": "def invalid_humidity(values):\n    problems = []\n    for value in values:\n        if not 0 <= value <= 100:\n            problems.append(value)\n    return problems\n\nprint(invalid_humidity([0, 103, 45, -4, 100]))",
+    "output": "[103, -4]",
+    "steps": [
+      "Write the valid rule first: the percentage is between zero and 100 inclusive.",
+      "not reverses the rule. Add only invalid values to a new list and keep their original order.",
+      "Boundary values zero and 100 are valid. Do not fix or replace the invalid values during detection."
+    ],
+    "try_it": "Which values violate 0–100 in [100, -1, 0, 101]?",
+    "solution": "[-1, 101]."
+  },
+  "21": {
+    "title": "Calculate a mean without treating unknowns as zero",
+    "code": "def average_steps(values):\n    known = [x for x in values if x is not None]\n    if not known:\n        return None\n    return round(sum(known) / len(known), 2)\n\nprint(average_steps([0, None, 10, 20]))\nprint(average_steps([None]))",
+    "output": "10.0\nNone",
+    "steps": [
+      "Build a list of known values using an explicit None check. Zero is known and must remain.",
+      "There are three observations: 0, 10 and 20. Their total is 30 and their mean is ten.",
+      "If all values are missing, return None rather than zero. In JSON, this is null."
+    ],
+    "try_it": "Find the mean of [None, 0, 8].",
+    "solution": "4, using two valid observations."
+  },
+  "22": {
+    "title": "Keep the first occurrence of each identifier",
+    "code": "import pandas as pd\n\ndef unique_ticket_numbers(numbers):\n    table = pd.DataFrame({'ticket': numbers})\n    cleaned = table.drop_duplicates('ticket', keep='first')\n    return cleaned['ticket'].tolist()\n\nprint(unique_ticket_numbers([7, 3, 7, 2, 3]))",
+    "output": "[7, 3, 2]",
+    "steps": [
+      "Choose ticket as the duplicate key. Repeated values beyond the first occurrence are duplicates for this task.",
+      "drop_duplicates keeps the first record for each key. It does not sort the table.",
+      "Extract the ticket column and return a list. This preserves the first-seen order, unlike a sorted set."
+    ],
+    "try_it": "Keep the first occurrence in [4, 2, 4, 1, 2].",
+    "solution": "[4, 2, 1]."
+  },
+  "23": {
+    "title": "Map messy text to a known label",
+    "code": "def normalize_payment(value):\n    if value is None:\n        return None\n    normalized = value.strip().lower()\n    aliases = {'cash': 'Cash', 'card': 'Card', 'bank card': 'Card'}\n    return aliases.get(normalized)\n\nprint(normalize_payment(' BANK CARD '))\nprint(normalize_payment('other'))",
+    "output": "Card\nNone",
+    "steps": [
+      "Check missing input before calling string methods.",
+      "Strip removes outside spaces and lower makes the letters consistent. This produces 'bank card'.",
+      "Look up the normalized key in a dictionary of known aliases; get returns None when a key is absent."
+    ],
+    "try_it": "Normalize ' CARD ' and 'voucher' using the same approved aliases.",
+    "solution": "Card and None; do not invent a mapping for voucher."
+  },
+  "24": {
+    "title": "Match records by ID and preserve order",
+    "code": "def match_prices(ids, products):\n    lookup = {row['id']: row['price'] for row in products}\n    return [lookup.get(identifier) for identifier in ids]\n\nprint(match_prices([3, 1, 2], [{'id':1,'price':10}, {'id':3,'price':30}]))",
+    "output": "[30, 10, None]",
+    "steps": [
+      "Build a dictionary from unique product IDs to prices. A dictionary comprehension creates one key-value pair per row.",
+      "Visit the requested IDs in their original order. get returns the matched price or None if there is no match.",
+      "This behaves like a left lookup for unique right-side IDs. In pandas, merge(..., how='left', validate='many_to_one') checks cardinality; missing numeric values may become NaN, so convert them to None before returning plain values."
+    ],
+    "try_it": "Match [2, 1, 4] with lookup {1: 50, 2: 80}.",
+    "solution": "[80, 50, None] in Python, [80, 50, null] in JSON."
+  },
+  "25": {
+    "title": "Clean values in a consistent order",
+    "code": "def tidy_subjects(values):\n    clean = []\n    for value in values:\n        if value is None:\n            continue\n        text = value.strip().lower()\n        if text and text not in clean:\n            clean.append(text)\n    return clean\n\nprint(tidy_subjects([' Maths ', None, 'MATHS', ' ', 'Physics']))",
+    "output": "['maths', 'physics']",
+    "steps": [
+      "Preserve the raw list and build a new list. continue skips the rest of the current loop iteration when the input is missing.",
+      "Normalize before checking duplicates. An empty string is false in a condition, so blank text is skipped.",
+      "Append a value only if it is nonempty and not already present. This keeps the first occurrence order."
+    ],
+    "try_it": "Clean [' A ', 'a', None, 'B', ' '].",
+    "solution": "['a', 'b']."
+  },
+  "26": {
+    "title": "Count categories and make two different charts",
+    "code": "import matplotlib.pyplot as plt\n\ndef transport_counts(values):\n    counts = {}\n    for value in values:\n        if value is not None:\n            counts[value] = counts.get(value, 0) + 1\n    return counts\n\ncounts = transport_counts(['Bus','Taxi','Bus',None])\nprint(counts)\nplt.bar(list(counts), list(counts.values()))\nplt.xlabel('Transport type')\nplt.ylabel('Trips')\nplt.title('Transport trips')\nplt.savefig('transport.png')\nplt.close()\nplt.plot([1,2,3], [4,6,5], marker='o')\nplt.xlabel('Day')\nplt.ylabel('Trips')\nplt.title('Trips over time')\nplt.savefig('trend.png')\nplt.close()",
+    "output": "{'Bus': 2, 'Taxi': 1}\nTwo chart files: transport.png and trend.png",
+    "steps": [
+      "Count categories without missing values. The keys become bar labels; the values become bar heights.",
+      "Label and title the bar chart; save the figure. For a line chart use an ordered variable such as day.",
+      "The browser may not expose saved image files for download. Run plotting code in a local Python notebook if needed and submit a repository containing the actual figure plus the source code."
+    ],
+    "try_it": "Choose a chart for counts by department and another for weekly attendance.",
+    "solution": "Bar for departments; line for weekly attendance in time order."
+  },
+  "27": {
+    "title": "Count observations in two intervals",
+    "code": "import matplotlib.pyplot as plt\n\ndef temperature_bins(values):\n    lower = 0\n    upper = 0\n    for value in values:\n        if value < 20:\n            lower += 1\n        else:\n            upper += 1\n    return [lower, upper]\n\nvalues = [10, 20, 25, 12]\nprint(temperature_bins(values))\nplt.hist(values, bins=[0,20,30])\nplt.xlabel('Temperature')\nplt.ylabel('Frequency')\nplt.title('Temperature distribution')\nplt.savefig('temperatures.png')\nplt.close()",
+    "output": "[2, 2]\nHistogram saved as temperatures.png",
+    "steps": [
+      "The counter lower starts at zero and upper starts at zero. Each input enters exactly one branch.",
+      "Exactly 20 enters the upper bin. For the illustrated data, the explicit edges [0,20,30] cover all observations; pick edges that cover your actual dataset.",
+      "A histogram draws adjacent intervals. Label the measurement and frequency and include a saved figure in your evidence."
+    ],
+    "try_it": "Count values below 10 and at least 10 in [1, 10, 8, 12, 10].",
+    "solution": "[2, 3]."
+  },
+  "28": {
+    "title": "Keep complete pairs and plot them",
+    "code": "import matplotlib.pyplot as plt\n\ndef complete_pairs(hours, marks):\n    result = []\n    for h, m in zip(hours, marks):\n        if h is not None and m is not None:\n            result.append([h, m])\n    return result\n\npairs = complete_pairs([2,None,5], [40,70,85])\nprint(pairs)\nplt.scatter([p[0] for p in pairs], [p[1] for p in pairs])\nplt.xlabel('Study hours')\nplt.ylabel('Mark')\nplt.title('Hours and marks')\nplt.savefig('scatter.png')\nplt.close()",
+    "output": "[[2, 40], [5, 85]]\nScatter figure saved as scatter.png",
+    "steps": [
+      "zip connects values at the same position. It stops at the shorter input, so validate equal lengths in real data.",
+      "Skip the entire pair when either measurement is unknown. Append a list of two values for each complete pair.",
+      "Extract x and y from complete pairs for the plot. An upward pattern is association, not proof that study hours caused the difference."
+    ],
+    "try_it": "Pair [1,None,3] and [10,20,None], keeping complete observations only.",
+    "solution": "[[1, 10]]."
+  },
+  "29": {
+    "title": "Summarize known observations before interpreting",
+    "code": "def summarize_deliveries(values):\n    valid = [x for x in values if x is not None]\n    if not valid:\n        return {'n': 0, 'lowest': None, 'highest': None}\n    return {'n': len(valid), 'lowest': min(valid), 'highest': max(valid)}\n\nprint(summarize_deliveries([12,None,30,18]))",
+    "output": "{'n': 3, 'lowest': 12, 'highest': 30}",
+    "steps": [
+      "Inspect and filter missing observations before calculating. Do not drop valid zero.",
+      "Count known measurements, then calculate min and max only when the list is not empty.",
+      "Write two supported findings: three known delivery times were recorded, and the longest known time exceeded the shortest by 18 units. One missing record limits the summary."
+    ],
+    "try_it": "Summarize [None, 5, 0, 11] and write one finding.",
+    "solution": "Count 3, minimum 0, maximum 11; the observed range is 11."
+  },
+  "30": {
+    "title": "Calculate and explain a percentage",
+    "code": "def on_time_percentage(values, cutoff):\n    valid = [v for v in values if v is not None]\n    if not valid:\n        return None\n    on_time = len([v for v in valid if v <= cutoff])\n    return round(100 * on_time / len(valid), 2)\n\nprint(on_time_percentage([8,12,None,10,15], 10))",
+    "output": "50.0",
+    "steps": [
+      "Filter missing observations so the denominator is four known values.",
+      "Two of four deliveries meet the rule of at most ten. For a minimum-threshold task use >= instead of <=.",
+      "Multiply the fraction by 100 and round. Explain the denominator and cutoff: two of four known deliveries were on time; one delivery time was unavailable."
+    ],
+    "try_it": "In [4, 7, None, 9], what percentage of known values are at least 7?",
+    "solution": "2/3 × 100 = 66.67%."
+  },
+  "31": {
+    "title": "Check identity fields against rules",
+    "code": "def valid_ticket_ids(ids):\n    for value in ids:\n        if type(value) is not int or value <= 0:\n            return False\n    return len(set(ids)) == len(ids)\n\nprint(valid_ticket_ids([5, 2, 9]))\nprint(valid_ticket_ids([1, True]))",
+    "output": "True\nFalse",
+    "steps": [
+      "Check each element's exact type first. bool is a subclass of int, but type(True) is bool, so this check rejects booleans.",
+      "Check positivity; a nonpositive value fails. The early return avoids calling set on invalid, possibly unhashable values.",
+      "After every item passes, compare list length with set length to check uniqueness. An empty list passes these specific rules."
+    ],
+    "try_it": "Would [2,2], [-1,4], [True] and [] pass?",
+    "solution": "False, False, False, True."
+  },
+  "32": {
+    "title": "Test a related bounded function",
+    "code": "def limit_temperature(value):\n    if value < -10:\n        return -10\n    if value > 40:\n        return 40\n    return value\n\nassert limit_temperature(-11) == -10\nassert limit_temperature(-10) == -10\nassert limit_temperature(40) == 40\nassert limit_temperature(41) == 40\nassert limit_temperature(15) == 15\nprint('All checks passed')",
+    "output": "All checks passed",
+    "steps": [
+      "Translate the rule into three cases: below range, above range and inside range.",
+      "Check the lower boundary itself and a value below it, then the upper boundary itself and a value above it.",
+      "assert compares actual and expected outputs. If an assertion fails, investigate the mismatch instead of removing the test. The lab uses different bounds."
+    ],
+    "try_it": "For a clamp to [0,100], identify five useful test inputs.",
+    "solution": "For example -1, 0, 50, 100 and 101."
+  },
+  "33": {
+    "title": "Build a reusable function without changing the input",
+    "code": "def add_fee(amounts, fee):\n    result = [amount + fee for amount in amounts]\n    return result\n\nraw = [10, 20, 30]\nprint(add_fee(raw, 2))\nprint(raw)",
+    "output": "[12, 22, 32]\n[10, 20, 30]",
+    "steps": [
+      "Pass the original list and fee explicitly; do not depend on a hidden global variable.",
+      "A list comprehension constructs a new list. The old values stay unchanged.",
+      "Returning a new list makes the function easier to reuse in a pipeline. Document input types, Python version and example commands."
+    ],
+    "try_it": "Transform [1, 4] by adding 3 without mutating the original.",
+    "solution": "The new list is [4, 7]; the original remains [1, 4]."
+  },
+  "34": {
+    "title": "Document an operation and its edge cases",
+    "code": "def speed(distance, hours):\n    \"\"\"Return distance per hour, rounded to 2 decimals; None if hours is zero.\n\n    distance and hours must be numeric, in kilometres and hours.\n    \"\"\"\n    if hours == 0:\n        return None\n    return round(distance / hours, 2)\n\nprint(speed(10, 3))\nprint(speed(10, 0))",
+    "output": "3.33\nNone",
+    "steps": [
+      "Place the docstring as the first statement inside the function. It states purpose, units, types and the zero-denominator rule.",
+      "Check zero before division. Return None for undefined speed rather than returning a misleading numeric value.",
+      "Include reproducible examples and expected results in a README; never include secrets or real private participant records."
+    ],
+    "try_it": "Write a docstring for a function that returns kilograms per person and None when the count is zero.",
+    "solution": "State the numeric inputs, units, rounded output and zero-count behavior."
+  },
+  "01": {
+    "title": "From raw text to a usable record",
+    "code": "def make_book(pages, price, title):\n    page_count = int(pages)\n    cost = float(price)\n    return {'pages': page_count, 'price': cost, 'title': title}\n\nprint(make_book('120', '25.50', 'Science'))",
+    "output": "{'pages': 120, 'price': 25.5, 'title': 'Science'}",
+    "steps": [
+      "Define a small function with three input names. A function is a reusable set of instructions; the names inside parentheses receive the supplied values.",
+      "Convert the two numeric strings separately. The title stays text. Python reports type(3.5).__name__ as 'float'; __name__ gives the type's name.",
+      "Return a dictionary: each quoted key describes the value after its colon. The result is not just printed inside the function; return gives it to the caller."
+    ],
+    "try_it": "Build a record for a movie with an integer duration, a decimal rating and a text title.",
+    "solution": "Use a new function with three parameters; convert duration with int and rating with float before returning named fields."
+  },
+  "02": {
+    "title": "Calculate a discount in a reusable function",
+    "code": "def reduced_ticket(cost, rate):\n    reduction = cost * rate / 100\n    result = cost - reduction\n    return round(result, 2)\n\nprint(reduced_ticket(240, 15))",
+    "output": "204.0",
+    "steps": [
+      "Translate percent into a fraction by dividing by 100. For this ticket, 15% is 0.15.",
+      "Multiply 240 by 0.15 to get 36; subtract 36 from 240 to get 204.",
+      "Return the rounded numeric result, not a formatted currency string. round is not a fixed-decimal display formatter."
+    ],
+    "try_it": "A R160 ticket is discounted by 25%. Find the discount amount and new price.",
+    "solution": "R40 discount; R120 final price."
+  },
+  "03": {
+    "title": "Translate a rule into code",
+    "code": "def entry_allowed(age):\n    if age >= 18:\n        return 'allowed'\n    else:\n        return 'wait'\n\nprint(entry_allowed(18))\nprint(entry_allowed(17))",
+    "output": "allowed\nwait",
+    "steps": [
+      "Identify the input, the cutoff and the two possible output strings.",
+      "The >= comparison includes equality, so exactly 18 follows the first branch.",
+      "Because return exits the function, the chosen branch determines the final value. Keep the result strings exactly as the contract specifies."
+    ],
+    "try_it": "Create a rule that labels a parcel 'heavy' if its mass is at least 20 kg.",
+    "solution": "Use >= 20, and test 19, 20 and 21."
+  },
+  "04": {
+    "title": "Turn a loop into a function",
+    "code": "def count_apples(baskets):\n    running = 0\n    for apples in baskets:\n        running += apples\n    return running\n\nprint(count_apples([3, 5, 2, 4, 6]))\nprint(count_apples([]))",
+    "output": "20\n0",
+    "steps": [
+      "The input is a list. The accumulator starts at zero before the loop.",
+      "The loop takes one number at a time; the total after each basket is 3, 8, 10, 14, 20.",
+      "Return outside the indented loop body. Empty input has no iterations and keeps zero; negative values subtract naturally."
+    ],
+    "try_it": "Trace [4, -1, 2] without using a calculator.",
+    "solution": "The successive totals are 4, 3 and 5."
+  },
+  "05": {
+    "title": "Collect unique room numbers",
+    "code": "def room_numbers(rooms):\n    distinct = set(rooms)\n    ordered = sorted(distinct)\n    return ordered\n\nprint(room_numbers([8, 3, 8, 5]))",
+    "output": "[3, 5, 8]",
+    "steps": [
+      "A set removes repeated values. It does not preserve the order of a list.",
+      "sorted takes the distinct values and returns a new list in ascending order.",
+      "Even an empty collection produces an empty list, so there is no need to invent a special default value."
+    ],
+    "try_it": "Predict the result for room numbers [9, 2, 9, 1, 2].",
+    "solution": "The ordered unique list is [1, 2, 9]."
+  },
+  "06": {
+    "title": "Count categories inside records",
+    "code": "def count_genres(books):\n    counts = {}\n    for book in books:\n        genre = book['genre']\n        counts[genre] = counts.get(genre, 0) + 1\n    return counts\n\nprint(count_genres([{'genre':'Science'}, {'genre':'Art'}, {'genre':'Science'}]))",
+    "output": "{'Science': 2, 'Art': 1}",
+    "steps": [
+      "The input is a list of dictionaries. Each book is one dictionary and its genre is a key.",
+      "Read the genre from the current book. For a new genre get(..., 0) supplies zero; for a known genre it supplies the current count.",
+      "Update the dictionary then repeat. Return the dictionary, which remains empty when there are no books."
+    ],
+    "try_it": "Count categories in three records labelled Red, Blue, Red.",
+    "solution": "The result has Red: 2 and Blue: 1."
+  },
+  "07": {
+    "title": "Handle invalid number text",
+    "code": "def read_seats(value):\n    try:\n        number = int(value)\n        return number\n    except ValueError:\n        return None\n\nprint(read_seats('15'))\nprint(read_seats('unknown'))",
+    "output": "15\nNone",
+    "steps": [
+      "The conversion may fail, so put it inside try.",
+      "When int receives invalid integer text, Python raises ValueError and jumps to the corresponding handler.",
+      "Return the actual Python None for failed conversion. In JSON this is written null. Do not return the word 'None' in quotes."
+    ],
+    "try_it": "What happens for '-4' and '3.2' when passed to int as strings?",
+    "solution": "'-4' converts to -4. '3.2' raises ValueError; a handler can return None."
+  },
+  "08": {
+    "title": "Combine counts, mean and a rule",
+    "code": "def review_temperatures(values):\n    count = len(values)\n    average = round(sum(values) / count, 2) if count else None\n    warm = len([v for v in values if v >= 25])\n    return {'count': count, 'average': average, 'warm': warm}\n\nprint(review_temperatures([20, 25, 30]))",
+    "output": "{'count': 3, 'average': 25.0, 'warm': 2}",
+    "steps": [
+      "Break the problem into three outputs rather than trying to calculate everything at once.",
+      "Use if count to prevent division by zero. The expression chooses None when the collection is empty.",
+      "The list comprehension filters temperatures using the inclusive cutoff. len counts the matching values; the dictionary combines the results."
+    ],
+    "try_it": "For [10, 20, 30, 40], calculate count, mean and number at least 30.",
+    "solution": "Count 4, mean 25, qualifying count 2."
+  },
+  "09": {
+    "title": "Build a matrix and read its dimensions",
+    "code": "import numpy as np\n\ndef dimensions(grid):\n    matrix = np.array(grid)\n    return list(matrix.shape)\n\nprint(dimensions([[4, 5, 6], [7, 8, 9]]))",
+    "output": "[2, 3]",
+    "steps": [
+      "Import NumPy before using np.array. Every inner list represents one row.",
+      "The matrix has two rows and three columns; shape returns (2, 3).",
+      "list converts the shape tuple into the requested list. Do not confuse the shape with size, which is six."
+    ],
+    "try_it": "Sketch a matrix with three rows and two columns; predict its shape.",
+    "solution": "(3, 2), or [3, 2] if a list is required."
+  }
+}

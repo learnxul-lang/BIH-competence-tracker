@@ -110,7 +110,10 @@
       }
       results.appendChild(list);
       lastReport = (heading.textContent + "\n" + Array.from(list.children).map(el=>el.textContent).join("\n")).slice(0,4000);
-      if (report && editor.value === job.original) report.value = lastReport;
+      if (report && editor.value === job.original) {
+        report.value = lastReport;
+        report.dispatchEvent(new Event("input", {bubbles:true}));
+      }
       status.textContent = "Tests finished. Results are not an official grade.";
     }
     window.addEventListener("message", event => {

@@ -1,0 +1,13 @@
+/* Immersive viewport background: one fixed decorative layer, no content overlays. */
+.bih-tech-controls[hidden],.bih-tech-canvas[hidden]{display:none!important}
+.bih-tech-controls{display:flex;justify-content:flex-end;margin:0 0 6px;min-width:0}
+.bih-tech-controls button{min-height:44px;padding:7px 10px;color:#4930aa;background:white;border:1px solid #dce1eb;border-radius:8px;font:600 .76rem Arial,sans-serif;cursor:pointer}
+.bih-tech-controls button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+body.bih-immersive-motion{isolation:isolate}
+.bih-tech-canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;z-index:-1;opacity:.86}
+.bih-immersive-motion .site-frame,.bih-immersive-motion .site-main-column{background:transparent}
+.bih-immersive-motion :is(.bih-login-card,.bih-reg-stage,.bih-status-card,.reader-panel,.academic-note,.fv-panel,.lab-card,.cp-card,.site-grade-row,.card,.site-role-card,.auth-card,.form-card,.ux-panel){background-color:#fff}
+.bih-immersive-motion :is(input,textarea,select){background-color:#fff}
+@media(max-width:600px){.bih-tech-controls button{font-size:.72rem}.bih-tech-canvas{opacity:.78}}
+@media(prefers-reduced-motion:reduce){.bih-tech-canvas,.bih-tech-controls{display:none!important}}
+@media print{.bih-tech-canvas,.bih-tech-controls{display:none!important}}

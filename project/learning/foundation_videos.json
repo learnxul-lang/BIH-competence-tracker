@@ -1,0 +1,45 @@
+{
+  "python": [
+    {
+      "id": "wUSDVGivd-8",
+      "title": "Python for Data Analytics — main guided course",
+      "focus": "Use this as a longer companion course. Find the relevant Python, NumPy or pandas topic using the creator’s chapter list."
+    },
+    {
+      "id": "b093aqAZiPU",
+      "title": "Python beginner tutorial",
+      "focus": "Pause at the relevant topic and reproduce an example using your own values."
+    }
+  ],
+  "numpy": [
+    {
+      "id": "zI5ducyfyNc",
+      "title": "NumPy tutorial",
+      "focus": "Look for arrays, shapes, indexing and numerical operations."
+    },
+    {
+      "id": "QUT1VHiLmmI",
+      "title": "Additional NumPy tutorial",
+      "focus": "Use as another explanation when the main example is unclear."
+    }
+  ],
+  "pandas": [
+    {
+      "id": "EXIgjIBu4EU",
+      "title": "Pandas tutorial",
+      "focus": "Look for the matching DataFrame operation."
+    },
+    {
+      "id": "2uvysYbKdjM",
+      "title": "Additional pandas resource",
+      "focus": "Reproduce a table operation with a small dataset."
+    }
+  ],
+  "plot": [
+    {
+      "id": "OZOOLe2imFo",
+      "title": "Data visualization resource",
+      "focus": "Use the chart-related sections as supplementary study. Compare the chart types with the written explanation."
+    }
+  ]
+}

@@ -1,98 +1,128 @@
-{% extends "base.html" %} {% block title %} Register | BIH Competence Tracker {% endblock %} {% block content %}
-
-<section class="auth-section">
-  <div class="auth-card">
-    <h1>Create Participant Account</h1>
-
-    <p class="muted">
-      Register for the BIH Competence Tracker. Your account will require
-      administrator approval before access is granted.
-    </p>
-
-    <form method="post" action="{% url 'users:register' %}">
-      {% csrf_token %} {% if form.non_field_errors %}
-      <div class="form-errors">{{ form.non_field_errors }}</div>
-      {% endif %}
-
-      <div class="form-group">
-        <label for="{{ form.full_name.id_for_label }}"> Full Name </label>
-
-        {{ form.full_name }} {% for error in form.full_name.errors %}
-        <small class="error"> {{ error }} </small>
-        {% endfor %}
-      </div>
-
-      <div class="form-group">
-        <label for="{{ form.email.id_for_label }}"> Email Address </label>
-
-        {{ form.email }} {% for error in form.email.errors %}
-        <small class="error"> {{ error }} </small>
-        {% endfor %}
-      </div>
-
-      <div class="form-group">
-        <label for="{{ form.cellphone.id_for_label }}"> Cellphone </label>
-
-        {{ form.cellphone }} {% for error in form.cellphone.errors %}
-        <small class="error"> {{ error }} </small>
-        {% endfor %}
-      </div>
-
-      <div class="form-group">
-        <label for="{{ form.study_path.id_for_label }}">
-          Field / Study Path
-        </label>
-
-        {{ form.study_path }} {% for error in form.study_path.errors %}
-        <small class="error"> {{ error }} </small>
-        {% endfor %}
-      </div>
-
-      <div class="form-group">
-        <label for="{{ form.level.id_for_label }}"> Level </label>
-
-        {{ form.level }} {% for error in form.level.errors %}
-        <small class="error"> {{ error }} </small>
-        {% endfor %}
-      </div>
-
-      <div class="form-group">
-        <label for="{{ form.github_url.id_for_label }}"> GitHub Profile </label>
-
-        {{ form.github_url }} {% for error in form.github_url.errors %}
-        <small class="error"> {{ error }} </small>
-        {% endfor %}
-      </div>
-
-      <div class="form-group">
-        <label for="{{ form.password1.id_for_label }}"> Password </label>
-
-        {{ form.password1 }} {% for error in form.password1.errors %}
-        <small class="error"> {{ error }} </small>
-        {% endfor %}
-      </div>
-
-      <div class="form-group">
-        <label for="{{ form.password2.id_for_label }}">
-          Confirm Password
-        </label>
-
-        {{ form.password2 }} {% for error in form.password2.errors %}
-        <small class="error"> {{ error }} </small>
-        {% endfor %}
-      </div>
-
-      <button type="submit" class="btn btn-primary btn-full">
-        Create Account
-      </button>
-    </form>
-
-    <p class="auth-footer">
-      Already registered?
-
-      <a href="{% url 'users:login' %}"> Login </a>
-    </p>
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create account | BIH Competence Tracker{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'css/registration.css' %}" />{% endblock %}
+{% block body_attributes %} class="bih-registration-page"{% endblock %}
+{% block content %}
+<section class="bih-registration" aria-labelledby="registration-title">
+  <a class="bih-reg-home" href="{% url 'users:home' %}">← Home</a>
+  <header class="bih-reg-brand">
+    <img src="{% static 'images/bih-logo.svg' %}" width="44" height="49" alt="" />
+    <p>Beacon <span>Innovation Hub</span></p>
+  </header>
+  <h1 id="registration-title">Create your account</h1>
+  <p class="bih-reg-intro">Administrator approval is required before access.</p>
+  <div class="bih-reg-progress" id="reg-progress" hidden>
+    <progress id="reg-progress-bar" max="4" value="1" aria-label="Registration progress"></progress>
+    <ol class="bih-reg-step-labels">
+      <li>Pathway</li><li>Personal</li><li>Profile</li><li>Security</li>
+    </ol>
+    <p id="reg-step-count" aria-live="polite">Step 1 of 4</p>
   </div>
+  <form method="post" action="{% url 'users:register' %}" id="bih-registration-form">
+    {% csrf_token %}
+    {% if form.errors %}
+    <div class="bih-reg-errors" role="alert">
+      <strong>Review your registration details.</strong>
+      <p>Correct the highlighted fields and enter your passwords again.</p>
+      {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+    <section class="bih-reg-stage" data-step="0" {% if form.study_path.errors %}data-has-errors="true"{% endif %}>
+      <h2 tabindex="-1">Choose your path</h2>
+      
+      <fieldset class="bih-reg-fieldset" {% if form.study_path.errors %}aria-describedby="id_study_path_error"{% endif %}>
+        <legend>Study pathway</legend>
+        <div class="bih-reg-choices bih-reg-pathways">
+          {% for choice in form.study_path %}
+          <label class="bih-reg-choice" for="{{ choice.id_for_label }}">
+            {{ choice.tag }}
+            <span class="bih-reg-choice-content">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                {% if choice.data.value == "DS" %}<path d="M3 3v18h18M7 17v-6m5 6V7m5 10v-9"/>
+                {% elif choice.data.value == "DE" %}<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>
+                {% elif choice.data.value == "FRT_DEV" %}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>
+                {% elif choice.data.value == "BCK_DEV" %}<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/>
+                {% elif choice.data.value == "FS_DEV" %}<path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>
+                {% elif choice.data.value == "CLOUD" %}<path d="M6 18a5 5 0 1 1 1-10 6 6 0 0 1 11 3 3.5 3.5 0 0 1 0 7Z"/>
+                {% elif choice.data.value == "CYBER" %}<path d="m12 3 8 3v6c0 4-4 8-8 9-4-1-8-5-8-9V6l8-3Zm-4 9 3 3 5-6"/>
+                {% elif choice.data.value == "NET" %}<rect x="9" y="3" width="6" height="6" rx="1"/><rect x="2" y="15" width="6" height="6" rx="1"/><rect x="16" y="15" width="6" height="6" rx="1"/><path d="M12 9v3H5v3m7-3h7v3"/>
+                {% else %}<path d="M9 3h6M10 3v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 16h10"/>{% endif %}
+              </svg>
+              <span>{{ choice.choice_label }}</span>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+        {{ form.study_path.errors }}
+        <p class="bih-reg-feedback" data-choice-feedback hidden>Select one study pathway to continue.</p>
+      </fieldset>
+    </section>
+    <section class="bih-reg-stage" data-step="1" {% if form.full_name.errors or form.email.errors or form.cellphone.errors %}data-has-errors="true"{% endif %}>
+      <h2 tabindex="-1">Personal details</h2>
+      <p>Tell us a little about yourself.</p>
+      {% for field in form %}{% if field.name == "full_name" or field.name == "email" or field.name == "cellphone" %}
+      <div class="bih-reg-field">
+        {{ field.label_tag }}{{ field }}{{ field.errors }}
+        <p class="bih-reg-feedback" data-field-feedback hidden></p>
+      </div>
+      {% endif %}{% endfor %}
+    </section>
+    <section class="bih-reg-stage" data-step="2" {% if form.level.errors or form.github_url.errors %}data-has-errors="true"{% endif %}>
+      <h2 tabindex="-1">Your learning profile</h2>
+      <p>Set your starting level and connect your GitHub profile.</p>
+      <fieldset class="bih-reg-fieldset" {% if form.level.errors %}aria-describedby="id_level_error"{% endif %}>
+        <legend>Experience level</legend>
+        <div class="bih-reg-choices bih-reg-levels">
+          {% for choice in form.level %}
+          <label class="bih-reg-choice" for="{{ choice.id_for_label }}">
+            {{ choice.tag }}
+            <span class="bih-reg-choice-content">
+              <strong>{{ choice.choice_label }}</strong>
+              <small>{% if choice.data.value == "BGR" %}I'm starting my learning journey.{% else %}I have some practical experience.{% endif %}</small>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+        {{ form.level.errors }}
+        <p class="bih-reg-feedback" data-choice-feedback hidden>Select your experience level to continue.</p>
+      </fieldset>
+      <div class="bih-reg-field">
+        {{ form.github_url.label_tag }}{{ form.github_url }}
+        <p class="bih-reg-hint" id="id_github_url_helptext">{{ form.github_url.help_text }}</p>
+        {{ form.github_url.errors }}
+        <p class="bih-reg-feedback" data-field-feedback hidden></p>
+      </div>
+    </section>
+    <section class="bih-reg-stage" data-step="3" {% if form.password1.errors or form.password2.errors %}data-has-errors="true"{% endif %}>
+      <h2 tabindex="-1">Secure your account</h2>
+      <p>Choose a strong password to protect your account.</p>
+      {% for field in form %}{% if field.name == "password1" or field.name == "password2" %}
+      <div class="bih-reg-field">
+        {{ field.label_tag }}
+        <div class="bih-reg-password">
+          {{ field }}
+          <button type="button" class="bih-reg-toggle" data-password-toggle aria-controls="{{ field.id_for_label }}" aria-pressed="false" aria-label="Show {{ field.label|lower }}" hidden>Show</button>
+        </div>
+        {% if field.help_text %}<div class="bih-reg-hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+        {{ field.errors }}
+        <p class="bih-reg-feedback" data-field-feedback hidden></p>
+      </div>
+      {% endif %}{% endfor %}
+      <p id="reg-password-feedback" class="bih-reg-hint" aria-live="polite" hidden></p>
+      <aside class="bih-reg-approval">
+        <strong>Account approval</strong>
+        <p>After registration, a BIH administrator must approve your account before you can sign in and access participant features.</p>
+      </aside>
+    </section>
+    <div class="bih-reg-actions">
+      <button type="button" class="bih-reg-secondary" id="reg-back" hidden>Back</button>
+      <button type="button" class="bih-reg-primary" id="reg-next" hidden>Continue →</button>
+      <button type="submit" class="bih-reg-primary" id="reg-submit"><span class="bih-reg-spinner" hidden aria-hidden="true"></span><span id="reg-submit-label">Create account</span></button>
+    </div>
+    <p id="reg-submit-status" role="status" aria-live="polite" class="bih-reg-sr"></p>
+  </form>
+  <p class="bih-reg-signin">Already registered? <a href="{% url 'users:login' %}">Sign in</a></p>
 </section>
-
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/registration.js' %}" defer></script>{% endblock %}

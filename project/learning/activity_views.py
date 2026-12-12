@@ -12,23 +12,26 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from users.access import approved_participant, administrator_required
+from users.access import learning_access, administrator_required, unrestricted_learning, learning_study_path
 from .catalog import find_lesson, available_items
 from .models import LessonReview, LessonChecklist, LessonSubmission, PythonExercise
 from .reader import render_lesson
+from .prerequisites import participant_foundation, locked, archived_foundation
 from .source import lesson_markdown, SourceUnavailable
 
 
 def activity_scope(request, key):
-    revision, item = find_lesson(key, request.user.user_registration_table.study_path)
+    revision, item = find_lesson(key, learning_study_path(request.user), administrator=unrestricted_learning(request.user))
     if item is None:
         raise Http404
+    if archived_foundation(item) or locked(item, participant_foundation(request.user)):
+        raise PermissionDenied("Common Data Foundations required.")
     if request.POST.get("revision") != revision:
         return revision, item, None, JsonResponse({"error": "Lesson version changed. Reload the lesson."}, status=409)
     if not LessonReview.objects.filter(lesson_key=key, revision=revision, status="published").exists():
         raise PermissionDenied
     try:
-        raw = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+        raw = lesson_markdown(item.get("source_revision", revision), item.get("source_path", item["path"]), item["sha"], item["size"])
         activities = render_lesson(raw, item, revision, {})
     except SourceUnavailable:
         return revision, item, None, JsonResponse({"error": "Source unavailable. Nothing was saved."}, status=503)
@@ -44,7 +47,7 @@ def lesson_return(key, fragment=""):
     return redirect(reverse("learning:lesson", args=[key]) + fragment)
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_POST
 def save_checklist(request, key):
@@ -94,7 +97,7 @@ def valid_evidence(url):
         return False
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_POST
 def save_submission(request, key, activity_key):
@@ -136,15 +139,17 @@ def save_submission(request, key, activity_key):
     return lesson_return(key, "#submission-" + activity_key)
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_GET
 def my_submissions(request):
-    revision, items = available_items(request.user.user_registration_table.study_path)
+    revision, items = available_items(learning_study_path(request.user), administrator=unrestricted_learning(request.user))
     published = set(LessonReview.objects.filter(revision=revision, status="published").values_list("lesson_key", flat=True))
-    current = {item["key"] for item in items} & published
-    records = LessonSubmission.objects.filter(user=request.user).order_by("-updated_at")[:200]
-    return render(request, "lesson_submissions_list.html", {"records": records, "current": current, "revision": revision, "inbox": False})
+    gate = participant_foundation(request.user)
+    current = {item["key"] for item in items if not locked(item, gate) and not archived_foundation(item)} & published
+    from .competence import competence_context
+    context = competence_context(request, revision, current, gate)
+    return render(request, "competence_dashboard.html", context)
 
 
 @administrator_required

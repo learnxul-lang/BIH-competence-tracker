@@ -1,0 +1,42 @@
+/* Option A: isolated minimalist professional login. */
+.bih-login-page { background: #f6f7fb; color: #182139; }
+.bih-login-page .main-header { display: none; }
+.bih-login-page main.container { width: min(100% - 32px, 460px); padding: 20px 0 36px; }
+.bih-login-page .main-footer { text-align: center; font-size: .82rem; background: transparent; }
+.bih-login { max-width: 440px; margin: 0 auto; }
+.bih-login-home { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; color: #454b62; font-size: .9rem; font-weight: 600; }
+.bih-login-home svg { width: 20px; height: 20px; }
+.bih-login-heading { text-align: center; margin: 12px 0 24px; }
+.bih-login-heading img { display: block; margin: 0 auto 12px; object-fit: contain; }
+.bih-login-heading p { margin: 0; color: #505b70; line-height: 1.5; font-size: .95rem; }
+.bih-login-heading .bih-login-wordmark { font-size: .72rem; letter-spacing: .08em; font-weight: 800; text-transform: uppercase; color: #202439; }
+.bih-login-wordmark span { color: #4338ca; background: linear-gradient(100deg, #6321d8, #096ba3); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.bih-login-heading h1 { font-size: clamp(1.75rem, 6vw, 2.2rem); letter-spacing: -.035em; line-height: 1.15; margin: 14px 0 8px; }
+.bih-login-card { background: #fff; border: 1px solid #e1e4ec; border-radius: 18px; padding: clamp(16px, 5vw, 28px); box-shadow: 0 8px 30px #18213908; }
+.bih-login-card label { color: #253047; font-size: .92rem; margin-bottom: 8px; }
+.bih-login-card input { min-height: 48px; border-radius: 9px; border-color: #b9c2d3; background: #fff; font-size: 16px; color: #182139; }
+.bih-login-card input::placeholder { color: #667085; }
+.bih-login-page a:focus-visible, .bih-login-page button:focus-visible, .bih-login-card input:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.bih-login-card input[aria-invalid="true"] { border-color: #b91c1c; }
+.bih-password-field { position: relative; }
+.bih-password-field.bih-password-enhanced input { padding-right: 54px; }
+.bih-password-toggle { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; padding: 10px; color: #505b70; background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+.bih-password-toggle svg { width: 24px; height: 24px; }
+.bih-password-toggle[aria-pressed="false"] .bih-eye-off, .bih-password-toggle[aria-pressed="true"] .bih-eye { display: none; }
+.bih-login-recovery { display: flex; justify-content: flex-end; margin-top: -6px; }
+.bih-login-recovery a, .bih-login-register a { color: #4930aa; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.bih-login-recovery a { display: inline-flex; min-height: 44px; align-items: center; font-size: .9rem; }
+.bih-login-submit { width: 100%; min-height: 48px; display: flex; justify-content: center; align-items: center; gap: 10px; border: 0; border-radius: 10px; background: linear-gradient(110deg, #5620c5, #174ca5); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.bih-login-submit:hover:not(:disabled) { filter: brightness(.95); }
+.bih-login-submit:disabled { opacity: .8; cursor: progress; }
+.bih-login-spinner { width: 16px; height: 16px; border: 2px solid #ffffff70; border-top-color: #fff; border-radius: 50%; animation: bih-login-spin .8s linear infinite; }
+.bih-login [hidden] { display: none !important; }
+@keyframes bih-login-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bih-login-spinner { animation: none; } }
+.bih-login-errors, .bih-login-page .alert-error { padding: 12px; margin-bottom: 16px; color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; line-height: 1.5; }
+.bih-login-errors ul, .bih-login-field-errors ul { margin: 0; padding-left: 20px; }
+.bih-login-field-errors { color: #991b1b; font-size: .88rem; margin-top: 8px; line-height: 1.5; }
+.bih-login-register { text-align: center; color: #505b70; font-size: .92rem; line-height: 1.6; margin-top: 16px; }
+.bih-login-register a { display: inline-flex; min-height: 44px; align-items: center; }
+.bih-login-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 768px) { .bih-login-page main.container { padding-top: 36px; padding-bottom: 56px; } .bih-login-heading { margin-top: 20px; } }

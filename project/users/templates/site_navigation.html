@@ -1,0 +1,30 @@
+{% with route=request.resolver_match.url_name %}
+<nav class="site-links" aria-label="{{ nav_label }}">
+ {% if site_participant and site_mode == 'learner' %}
+ <a href="{% url 'dashboard:participant' %}"{% if route == 'participant' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="home" %}<span>Home</span></a>
+ <a href="{% url 'learning:content_list' %}"{% if route == 'content_list' or route == 'lesson' or route == 'foundation_v3' or route == 'foundation_v3_home' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="book" %}<span>My learning</span></a>
+ <a href="{% url 'learning:engineering_studio' %}"{% if route == 'engineering_studio' or route == 'python_studio' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="code" %}<span>Practice tools</span></a>
+ <a href="{% url 'learning:saved_lessons' %}"{% if route == 'saved_lessons' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="bookmark" %}<span>Bookmarks</span></a>
+ <a href="{% url 'learning:my_submissions' %}"{% if route == 'my_submissions' or route == 'grade_results' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="chart" %}<span>My results</span></a>
+ {% endif %}
+ {% if site_mode == 'staff' %}
+ {% if site_can_grade or site_assessor or site_administrator %}<span class="site-nav-label">Staff</span>{% endif %}
+ {% if site_can_grade %}<a href="{% url 'learning:grading_inbox' %}"{% if route == 'grading_inbox' or route == 'grade_submission' %} aria-current="page"{% endif %}>{% include "dashboard_icon.html" with glyph="check" %}<span>Grading workspace</span></a>{% endif %}
+ {% if site_assessor %}<a href="{% url 'dashboard:assessor' %}"{% if route == 'assessor' %} aria-current="page"{% endif %}>Assessor workspace</a>{% endif %}
+ {% if site_administrator %}
+ <a href="{% url 'dashboard:admin_dashboard' %}"{% if route == 'admin_dashboard' or route == 'admin_participant_detail' %} aria-current="page"{% endif %}>Manage participants</a>
+ <a href="{% url 'learning:reviews' %}"{% if route == 'reviews' or route == 'review_lesson' %} aria-current="page"{% endif %}>Content reviews</a>
+ <a href="{% url 'learning:submission_inbox' %}"{% if route == 'submission_inbox' %} aria-current="page"{% endif %}>Submission inbox</a>
+ <a href="{% url 'dashboard:audit' %}"{% if route == 'audit' %} aria-current="page"{% endif %}>Audit trail</a>
+ {% if user.is_superuser %}<a href="{% url 'dashboard:accounts' %}"{% if route == 'accounts' %} aria-current="page"{% endif %}>Accounts &amp; roles</a>{% endif %}
+ {% endif %}
+ {% endif %}
+ {% if user.is_superuser and not site_participant or user.is_superuser and site_mode != "learner" %}<a href="{% url 'learning:content_list' %}">All courses</a>{% endif %}
+ {% if site_multi_role %}
+ <details class="ux-role-switch"><summary>Switch workspace</summary>
+ {% for role in site_roles %}<form method="post" action="{% url 'users:switch_workspace' %}">{% csrf_token %}<button name="role" value="{{ role }}" type="submit">{% if role == 'learner' %}My learning{% elif role == 'admin' %}Administration{% else %}Assessment{% endif %}</button></form>{% endfor %}
+ </details>
+ {% endif %}
+ <form method="post" action="{% url 'users:logout' %}" class="site-logout">{% csrf_token %}<button type="submit">Sign out</button></form>
+</nav>
+{% endwith %}

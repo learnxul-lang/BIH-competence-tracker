@@ -14,6 +14,7 @@ from pygments.util import ClassNotFound
 
 from .catalog import ROOT
 from .activities import discover_activities
+from .bilm import render_bilm
 
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 # Limit lexers to known curriculum languages; never load custom lexers or guess.
@@ -78,7 +79,7 @@ def code_highlight(code, lang, attrs):
         return escape(code)
 
 
-def render_lesson(markdown, item, revision, eligible, video_card=None, activity_card=None):
+def render_lesson(markdown, item, revision, eligible, video_card=None, activity_card=None, data_foundation_locked=False):
     # Raw HTML is never interpreted; the parser also rejects unsafe link schemes.
     md = MarkdownIt("commonmark", {"html": False, "linkify": False, "maxNesting": 24,
                                     "highlight": code_highlight}).enable("table")
@@ -133,7 +134,17 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
                     if (video_card is not None and i + 1 < len(tokens) and
                             tokens[i + 1].type == "paragraph_close" and tokens[i + 1].level == 0):
                         inline_cards.setdefault(i + 1, []).append(video)
-                href = safe_href(original, item, revision, eligible)
+                href = safe_href(original, item, item.get("source_revision", revision), eligible)
+                if href and data_foundation_locked and item["path"].startswith("DATA SCIENCE/"):
+                    from .prerequisites import FOUNDATION_PATH, ORIENTATION
+                    from .catalog import load_catalog
+                    parsed = urlsplit(original)
+                    if not parsed.scheme and not parsed.netloc and parsed.path and not original.startswith("/"):
+                        target = posixpath.normpath(posixpath.join(posixpath.dirname(item["path"]), unquote(parsed.path)))
+                        if target.startswith("DATA SCIENCE/") and target not in ORIENTATION:
+                            _, catalogue = load_catalog()
+                            foundation = next(r for r in catalogue if r["path"] == FOUNDATION_PATH)
+                            href = reverse("learning:foundation_v3_home")
                 child.attrs = {"href": href or "#", "rel": "noopener noreferrer"}
             elif child.type == "image":
                 # Never fetch third-party images automatically, including tracking pixels.
@@ -142,6 +153,15 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
     def image_rule(tokens, index, options, env):
         return '<span class="lesson-image-label">' + escape(tokens[index].content or "Source image") + "</span>"
     md.renderer.rules["image"] = image_rule
+    original_fence = md.renderer.rules["fence"]
+    def fence_rule(tokens, index, options, env):
+        token = tokens[index]
+        if token.info.strip() == "bilm":
+            visual = render_bilm(token.content.strip())
+            if visual is not None:
+                return visual
+        return original_fence(tokens, index, options, env)
+    md.renderer.rules["fence"] = fence_rule
     # Links and image attributes were replaced; only parser-generated structural HTML and escaped code remain.
     placed = set()
     if video_card is not None or activity_card is not None:
@@ -165,6 +185,16 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
                 activity_token.content = activity_card(activity)
                 expanded.append(activity_token)
         tokens = expanded
+    # Compact the exact V2 transition paragraph without changing source or activity keys.
+    if (item.get("path") == "DATA SCIENCE/Python For Data V2.md"
+            and item.get("source_revision") == "a38e075d8778f73842f261d4cfce0877743b5b22"):
+        transition = "After the common foundation and its competence assessment, proceed to the chosen specialist foundation:"
+        for token in tokens:
+            if token.type == "inline" and " ".join(token.content.split()) == transition:
+                token.content = "Next pathways"
+                label = Token("text", "", 0)
+                label.content = "Next pathways"
+                token.children = [label]
     rendered = md.renderer.render(tokens, md.options, env)
     return {"html": rendered, "videos": list(videos.values()),
             "remaining_videos": [video for key, video in videos.items() if key not in placed],

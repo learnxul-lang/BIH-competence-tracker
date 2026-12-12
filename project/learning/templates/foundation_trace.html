@@ -1,0 +1,7 @@
+{% if teaching.trace %}<figure class="fv-trace" data-fv-trace data-unit="{{ unit.id }}">
+<figcaption><strong>See it happen</strong><small>Step through the example at your own pace.</small></figcaption>
+{% if unit.id == '04' %}<div class="fv-loop-visual" data-fv-loop aria-label="Five baskets with 3, 5, 2, 4 and 6 apples">{% for number in "35246" %}<div class="fv-basket" data-fv-basket><span aria-hidden="true">🍎</span><strong>{{ number }}</strong><small>Basket {{ forloop.counter }}</small></div>{% endfor %}</div><p class="fv-running" data-fv-running aria-live="polite">Running total: 0</p>{% endif %}
+<div class="fv-trace-frames">{% for frame in teaching.trace %}<div class="fv-trace-frame" data-fv-frame><small>{{ forloop.counter }} / {{ teaching.trace|length }} · {{ frame.label }}</small><div class="fv-trace-state">{{ frame.state }}</div><p>{{ frame.detail }}</p></div>{% endfor %}</div>
+<div class="fv-actions fv-trace-controls" data-fv-controls hidden><button type="button" data-fv-prev>Previous</button><button type="button" data-fv-next>Next step</button><button type="button" data-fv-play aria-pressed="false">Play</button><button type="button" data-fv-restart>Reset</button><span data-fv-position role="status"></span></div>
+<details><summary>Read all steps</summary><ol>{% for frame in teaching.trace %}<li><strong>{{ frame.label }}</strong> — {{ frame.state }}. {{ frame.detail }}</li>{% endfor %}</ol></details>
+</figure>{% endif %}

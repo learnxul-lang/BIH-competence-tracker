@@ -8,11 +8,13 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.debug import sensitive_post_parameters
+from django.utils.cache import add_never_cache_headers
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from .access import is_administrator, is_assessor, is_participant
 from .forms import User_Registration_Form, Login_Form, RecoveryForm
 from .models import User_Registration_Table
 from .services import audit, throttle
+from .navigation import available_roles, preferred_route, ROLE_ROUTES
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -23,8 +25,34 @@ def home(request):
     return render(request, "home.html")
 
 
-def status_page(request, profile):
-    return render(request, "pending_approval.html", {"profile": profile}, status=403)
+def status_page(request, profile, *, registration_created=False):
+    """Render only the profile already established by registration or authentication."""
+    states = {
+        "pending": ("Pending approval", "Administrator approval is required before you can access learning content, weekly tasks and participant progress.",
+                    "Awaiting approval", "Locked", "Return to sign in"),
+        "approved": ("Account approved", "Your participant profile is approved. Sign in again to check your workspace access.",
+                     "Approved", "Sign-in required", "Return to sign in"),
+        "rejected": ("Application not approved", "Your application was not approved. Contact a BIH administrator for further guidance.",
+                     "Not approved", "Locked", "Return home"),
+        "suspended": ("Account suspended", "Your participant access is currently suspended. Contact a BIH administrator for assistance.",
+                      "Suspended", "Locked", "Return home"),
+    }
+    state = profile.active_status if profile.active_status in states else "unknown"
+    title, description, review, access, action = states.get(state, (
+        "Account unavailable", "Contact a BIH administrator for assistance.",
+        "Unavailable", "Locked", "Return home"))
+    response = render(request, "pending_approval.html", {
+        "status_key": state, "status_title": title, "status_description": description,
+        "review_label": review, "access_label": access, "action_label": action,
+        "primary_signin": state in ("pending", "approved"),
+        "participant_name": profile.full_name or "Participant",
+        "study_path_label": dict(User_Registration_Form.STUDY_CHOICES).get(profile.study_path, "Not specified"),
+        "level_label": dict(User_Registration_Form.LEVELS).get(profile.level, "Not specified"),
+        "registration_created": registration_created,
+    }, status=201 if registration_created else 403)
+    # Personal details must not be retained in intermediary or browser HTTP caches.
+    add_never_cache_headers(response)
+    return response
 
 
 @sensitive_post_parameters("password1", "password2")
@@ -50,7 +78,7 @@ def register_view(request):
             form.add_error("email", "Registration could not be completed with these details.")
         else:
             logger.info("Participant registration created (user_id=%s)", user.pk)
-            return render(request, "pending_approval.html", {"profile": profile}, status=201)
+            return status_page(request, profile, registration_created=True)
     return render(request, "register.html", {"form": form})
 
 
@@ -58,7 +86,7 @@ def register_view(request):
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect("users:workspace")
+        return redirect(preferred_route(request))
     form = Login_Form(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         identifier = form.cleaned_data["email"]
@@ -75,7 +103,7 @@ def login_view(request):
             if is_administrator(user) or is_assessor(user) or is_participant(user):
                 login(request, user)
                 audit("login_success", actor=user, subject=user)
-                return redirect("users:workspace")
+                return redirect(preferred_route(request))
             profile = User_Registration_Table.objects.filter(user=user).first()
             if profile:
                 audit("login_denied", subject=user, detail="participant_not_approved")
@@ -91,6 +119,19 @@ def workspace(request):
     return render(request, "workspace.html", {
         "participant": is_participant(request.user), "administrator": is_administrator(request.user),
         "assessor": is_assessor(request.user)})
+
+
+@login_required
+@require_POST
+def switch_workspace(request):
+    role = request.POST.get("role")
+    if role not in available_roles(request.user):
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
+    request.session["bih_workspace"] = role
+    response = redirect(ROLE_ROUTES[role])
+    response.set_signed_cookie("bih_preferred_workspace", f"{request.user.pk}:{role}", max_age=60*60*24*90, httponly=True, samesite="Lax", secure=not settings.DEBUG)
+    return response
 
 
 @require_POST

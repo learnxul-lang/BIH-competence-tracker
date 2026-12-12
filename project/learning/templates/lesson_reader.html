@@ -1,18 +1,20 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}{{ lesson.title }} | BIH Learning Centre{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/bilm.css' %}"><link rel="stylesheet" href="{% static 'learning/classroom.css' %}">{% endblock %}
+{% block body_attributes %} class="bih-classroom-page"{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{% static 'learning/reader.css' %}">
-<div class="academic-reader" data-academic-reader>
-<nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'users:workspace' %}">Workspace</a><span aria-hidden="true">›</span><a href="{% if preview %}{% url 'learning:reviews' %}{% else %}{% url 'learning:content_list' %}{% endif %}">{% if preview %}Content reviews{% else %}Learning library{% endif %}</a><span aria-hidden="true">›</span><span aria-current="page">{{ lesson.title }}</span></nav>
+<div class="academic-reader classroom-general-reader" data-academic-reader data-classroom>
+<div class="classroom-top"><button type="button" class="classroom-focus" data-classroom-focus aria-pressed="false" hidden>Focus mode</button></div>
+<nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% if preview %}{% url 'learning:reviews' %}{% else %}{% url 'learning:content_list' %}{% endif %}">{% if preview %}Content reviews{% else %}My learning{% endif %}</a><span aria-hidden="true">›</span><span aria-current="page">{{ lesson.title }}</span></nav>
 <header class="reader-heading">
   <span class="reader-kicker">BIH · Study notes</span>
   <h1>{{ lesson.title }}</h1>
   <p>{{ lesson.group }}</p>
-  <p class="reader-version">Source version {{ revision|slice:":12" }}{% if preview %} · Administrator review preview{% endif %}</p>
+  {% if preview %}<span class="reader-version">Administrator review preview</span>{% endif %}
   <div class="reader-actions">
-    {% if preview %}<a class="reader-action" href="#publication-review">Review publication</a>{% elif can_review %}<a class="reader-action" href="{% url 'learning:review_lesson' lesson.key %}">Manage lesson publication</a>{% endif %}
-    {% if not preview %}<a class="reader-action" href="#learning-record">My learning record</a><a class="reader-action" href="{% url 'learning:my_submissions' %}">My submissions</a>{% endif %}
-    <a class="reader-action" href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">Original document ↗</a>{% if activity_enabled %}<a class="reader-action" href="{% url 'learning:engineering_studio' %}">Engineering Studio</a>{% endif %}
+    {% if preview %}<a class="reader-action" href="#publication-review">Publish / review</a>{% elif can_review %}<a class="reader-action" href="{% url 'learning:review_lesson' lesson.key %}">Manage publication</a>{% endif %}
+    {% if not preview %}<a class="reader-action" href="#learning-record">My learning record</a>{% endif %}
+    
   </div>
 </header>
 {% if not unavailable %}
@@ -34,31 +36,33 @@
 {% if activity_enabled %}
 <div class="activity-summary"><span>Checklist <strong data-check-count>{{ check_count }}</strong> / {{ check_total }}</span><span>Tasks submitted <strong>{{ submitted_count }}</strong> / {{ task_total }}</span></div>
 {% if check_total %}<progress data-check-progress value="{{ check_count }}" max="{{ check_total }}" aria-label="Self-reported checklist completion"></progress>
-<form id="lesson-checklist-form" action="{% url 'learning:save_checklist' lesson.key %}" method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="save_all"><button class="reader-action" type="submit" data-save-checklist>Save checklist</button><span data-check-status role="status" aria-live="polite">Tick items as you work. Saves are self-reported, not competence marks.</span></form>{% endif %}
-{% else %}<p>Administrator preview: {{ check_total }} checklist items and {{ task_total }} submission areas. Participant inputs become active after publication.</p>{% endif %}
+<form id="lesson-checklist-form" action="{% url 'learning:save_checklist' lesson.key %}" method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="save_all"><button class="reader-action" type="submit" data-save-checklist>Save checklist</button><span data-check-status role="status" aria-live="polite">Checklist progress</span></form>{% endif %}
+{% else %}<p>{{ check_total }} checklist items · {{ task_total }} submissions. Preview only.</p>{% endif %}
 </section>{% endif %}
+{% if foundation_gate and not foundation_gate.passed %}{% include "foundation_gate.html" %}{% endif %}
 <article class="lesson-body academic-note" id="study-note" aria-label="Study notes">{{ body }}</article>
-{% if videos %}<section class="reader-panel reader-video-resources"><h2>Additional video resources</h2><p>Third-party videos belong to their original creators.</p>{% for video in videos %}{% include "lesson_video.html" %}{% endfor %}</section>{% endif %}
-{% if allow_video %}<p class="reader-disclosure">Original video thumbnails load from YouTube’s image service. The official player loads only when selected. BIH learning records do not track watch time.</p>{% endif %}
+{% if videos %}<section class="reader-panel reader-video-resources"><h2>Additional video resources</h2>{% for video in videos %}{% include "lesson_video.html" %}{% endfor %}</section>{% endif %}
+
 {% endif %}
 {% if preview %}
 <details class="reader-panel reader-review" id="publication-review" {% if form.errors %}open{% endif %}>
-<summary><strong>Administrator review preview — publication controls</strong></summary>
-<p>Only administrators can see unpublished material here. Confirm rights and educational quality before publication. You can inspect original videos without publishing them; participants receive embedded playback only after you enable it in the saved review.</p>
+<summary><strong>Publication settings</strong></summary>
+<p>Confirm rights, educational quality and video permissions before publishing.</p>
 <form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<div class="reader-actions"><button class="btn btn-primary" type="submit">Save review</button><button class="btn btn-light" type="submit" name="next_action" value="open_lesson">Save and open published lesson</button></div></form>
 </details>
 {% else %}
 <details class="reader-panel reader-record" id="learning-record" {% if form.errors %}open{% endif %}>
 <summary><strong>My learning record</strong>{% if personal.bookmarked %} · Bookmarked{% endif %}{% if personal %} · {{ personal.get_progress_display }}{% endif %}</summary>
-<p>Private bookmarks, notes and self-reported activity progress. These do not award competence or unlock levels.</p>
+
 <form method="post" action="{% url 'learning:save_lesson' lesson.key %}">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}<button class="btn btn-primary" type="submit">Save learning record</button></form>
 </details>
 <nav class="reader-panel lesson-nav" aria-label="Lesson navigation">{% if previous %}<a href="{% url 'learning:lesson' previous.key %}">← {{ previous.title }}</a>{% endif %}{% if following %}<a href="{% url 'learning:lesson' following.key %}">{{ following.title }} →</a>{% endif %}</nav>
 {% endif %}
-<footer class="reader-source"><p>Source: BIH LEARNING-RESOURCES · {{ revision }}. {% if preview %}Private review preview, not a published lesson.{% else %}Reviewed rendering of that version.{% endif %}</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">View original GitHub document</a></footer>
+{% if can_review %}<details class="reader-panel reader-source"><summary>Source details</summary><p>BIH LEARNING-RESOURCES · {{ lesson.source_revision|default:revision }}</p><a href="{{ lesson.url }}" target="_blank" rel="noopener noreferrer">View original GitHub document</a>{% if allow_video %}<p>Original video thumbnails load from YouTube. Playback starts on selection; BIH does not track watch time.</p>{% endif %}</details>{% endif %}
 </div>
 <script src="{% static 'learning/video.js' %}" defer></script>
-<script src="{% static 'learning/reader.js' %}" defer></script>
+<script src="{% static 'learning/reader.js' %}" defer></script><script src="{% static 'learning/classroom.js' %}" defer></script>
 <script src="{% static 'learning/activities.js' %}" defer></script>
 <script src="{% static 'learning/python_studio.js' %}" defer></script><script src="{% static 'learning/engineering_sql.js' %}" defer></script><script src="{% static 'learning/engineering_studio.js' %}" defer></script>
+<script src="{% static 'learning/bilm.js' %}" defer></script>
 {% endblock %}

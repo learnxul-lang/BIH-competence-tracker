@@ -1,0 +1,73 @@
+/* Public homepage only. Existing workspace and authentication styles remain unchanged. */
+.bih-homepage { background: #f5f7fb; color: #151b36; }
+.bih-homepage .main-header { background: #fff; border-bottom: 1px solid #e2e6ef; }
+.bih-homepage .navbar { min-height: 60px; gap: 12px; }
+.bih-homepage .brand { color: #1b2142; font-size: 1rem; }
+.bih-homepage .navbar nav a, .bih-homepage .link-button { color: #35415c; }
+.bih-homepage .navbar nav { gap: 12px; }
+.bih-homepage .navbar nav a, .bih-homepage .link-button { display: inline-flex; align-items: center; min-height: 44px; }
+.bih-homepage main.container { padding-top: 20px; padding-bottom: 36px; }
+.bih-home { max-width: 1000px; margin: 0 auto; }
+.bih-home h1, .bih-home h2, .bih-home h3, .bih-home p { margin: 0; }
+.bih-hero { position: relative; isolation: isolate; overflow: hidden; text-align: center; padding: clamp(28px, 5vw, 56px) clamp(16px, 5vw, 56px); border: 1px solid #e2e6ef; border-radius: 24px; background: radial-gradient(ellipse at 50% 0%, #eee9ff 0%, transparent 56%), #fff; }
+.bih-circuit { position: absolute; z-index: -1; top: 20px; width: min(30%, 165px); height: auto; color: #1685bc; opacity: .23; pointer-events: none; }
+.bih-circuit--left { left: 0; }
+.bih-circuit--right { right: 0; transform: scaleX(-1); }
+.bih-hero-logo { display: block; width: 90px; height: auto; margin: 0 auto 14px; }
+.bih-home .bih-wordmark { font-size: clamp(.68rem, 2.5vw, .85rem); letter-spacing: .08em; text-transform: uppercase; font-weight: 800; color: #202439; }
+.bih-wordmark span { color: #4338ca; background: linear-gradient(100deg, #6321d8, #096ba3); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.bih-home .bih-hero h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.08; letter-spacing: -.045em; margin: 14px 0 12px; overflow-wrap: anywhere; }
+.bih-home .bih-tagline { font-size: clamp(1rem, 3vw, 1.25rem); font-weight: 700; line-height: 1.5; color: #3837a4; }
+.bih-home .bih-intro { max-width: 540px; margin: 12px auto 0; color: #505b70; line-height: 1.6; font-size: .95rem; }
+.bih-actions { display: grid; gap: 10px; max-width: 380px; margin: 24px auto 0; }
+.bih-home .bih-action { display: flex; justify-content: center; align-items: center; min-height: 48px; padding: 12px 20px; border: 1px solid transparent; border-radius: 11px; font-weight: 700; text-decoration: none; }
+.bih-action--primary { background: linear-gradient(110deg, #5620c5, #174ca5); color: #fff; }
+.bih-action--secondary { background: #fff; border-color: #a5a7d5 !important; color: #3730a3; }
+.bih-action:hover { filter: brightness(.96); }
+.bih-homepage a:focus-visible, .bih-homepage button:focus-visible { outline: 3px solid #0874aa; outline-offset: 3px; }
+.bih-section { margin-top: 32px; }
+.bih-home .bih-section h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); letter-spacing: -.025em; margin-bottom: 8px; }
+.bih-home .bih-section-intro { line-height: 1.5; font-size: .92rem; color: #505b70; margin-bottom: 16px; }
+.bih-journey, .bih-values { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.bih-stage, .bih-value { min-width: 0; display: flex; gap: 14px; align-items: flex-start; border: 1px solid #e0e4ee; border-radius: 15px; background: #fff; padding: 16px; }
+.bih-step { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: #eeeaff; color: #5125bd; font-size: .85rem; font-weight: 800; }
+.bih-home .bih-stage h3, .bih-home .bih-value h3 { margin: 0 0 5px; font-size: 1rem; line-height: 1.3; }
+.bih-home .bih-stage p, .bih-home .bih-value p { color: #505b70; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+.bih-value-icon { flex: 0 0 38px; width: 38px; height: 38px; padding: 8px; border-radius: 11px; background: #eaf4ff; color: #174ca5; }
+.bih-homepage .main-footer { text-align: center; font-size: .85rem; }
+@media (max-width: 600px) {
+  .bih-homepage .navbar { flex-direction: row; align-items: center; flex-wrap: wrap; padding: 8px 0; }
+  .bih-homepage .navbar nav { flex-wrap: wrap; }
+  .bih-homepage .navbar nav a { font-size: .88rem; }
+  .bih-hero { border-radius: 18px; }
+}
+@media (min-width: 600px) {
+  .bih-actions { grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .bih-journey { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bih-values { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bih-value { flex-direction: column; }
+}
+@media (min-width: 900px) {
+  .bih-journey { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bih-stage { flex-direction: column; }
+}
+
+/* Decorative homepage-only particle animation, behind all interactive content. */
+.bih-particle-background{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:-1;pointer-events:none}
+.bih-particle-background[hidden],.bih-motion-toggle[hidden]{display:none!important}
+.bih-hero-content{position:relative;z-index:0;min-width:0}
+.bih-particles-ready .bih-circuit{opacity:.08}
+.bih-homepage .bih-particles-ready .bih-hero-logo{width:112px;height:123px;object-fit:contain;opacity:0}
+.bih-motion-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;margin-top:10px;border:0;border-radius:7px;background:rgba(255,255,255,.92);color:#4930aa;font:inherit;font-size:.76rem;font-weight:600;cursor:pointer}
+.bih-particles-ready.bih-particles-wide .bih-hero-content{text-align:left;width:54%;margin-left:12px}
+ .bih-homepage .bih-particles-ready.bih-particles-wide .bih-hero-logo{width:70px;height:auto;opacity:1;margin-left:0}
+ .bih-particles-ready.bih-particles-wide .bih-actions{margin-left:0}
+ .bih-particles-ready.bih-particles-wide .bih-motion-toggle{display:flex;margin:14px 0 0 auto}
+@media(prefers-reduced-motion:reduce){
+ .bih-particle-background,.bih-motion-toggle{display:none!important}
+ .bih-homepage .bih-particles-ready .bih-hero-logo{opacity:1;width:70px;height:auto}
+}
+@media print{
+ .bih-particle-background,.bih-motion-toggle{display:none!important}
+ .bih-homepage .bih-particles-ready .bih-hero-logo{opacity:1;width:70px;height:auto}
+}

@@ -1,0 +1,61 @@
+<section class="fv-panel classroom-lab adaptive-lab" data-laboratory aria-labelledby="lab-title">
+<header class="lab-heading">
+ <div><p class="lab-kicker">INDEPENDENT WORK · ATTEMPT {{ unit.attempt_no }}</p><h3 id="lab-title">{% if unit.kind == 'lab' %}Independent laboratory{% else %}{{ unit.kind|title }} assessment{% endif %}</h3></div>
+ <span class="lab-badge">{% if record.status == 'submitted' %}Submitted{% elif unit.kind == 'lab' %}Python · Browser runtime{% else %}Manual assessment{% endif %}</span>
+</header>
+{% if record.status == 'submitted' %}
+<div class="lab-locked"><strong>Submitted — locked for review.</strong><p>View official results and reassessment options.</p></div>
+<details open class="lab-card"><summary>Submitted solution</summary><pre class="lab-readonly">{{ record.answer|default:"No written solution" }}</pre>{% if record.evidence_url %}<p>GitHub evidence: {{ record.evidence_url }}</p>{% endif %}{% if record.practice_report %}<details><summary>Advisory test report</summary><pre>{{ record.practice_report }}</pre></details>{% endif %}</details>
+<a class="btn btn-primary" href="?stage=results">View results</a>
+{% else %}
+<nav class="lab-tabs" data-lab-tabs aria-label="Laboratory sections" hidden>
+ <button type="button" data-lab-tab="task" aria-controls="lab-task">Task</button>
+ <button type="button" data-lab-tab="editor" aria-controls="lab-editor">Editor</button>
+ 
+ <button type="button" data-lab-tab="evidence" aria-controls="lab-evidence">Submit</button>
+</nav>
+<form method="post" data-fv-draft data-lab-form>
+ {% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="attempt" value="{{ unit.attempt_no }}"><input type="hidden" name="practice_report" data-practice-report value="{{ record.practice_report }}">
+ <div class="lab-layout">
+  <section id="lab-task" class="lab-card lab-task" data-lab-panel="task">
+   <h4>Task requirements</h4><p class="lab-task-text">{{ unit.task }}</p>
+   {% if unit.kind == 'lab' %}
+   <details class="lab-reference" data-fv-reference><summary>Lesson reference</summary><p><a href="?stage=learn">Open full teaching notes and videos</a> · <a href="?stage=demo">Review demonstration</a></p>{% for paragraph in teaching.explanation %}<p>{{ paragraph }}</p>{% endfor %}<pre><code>{{ unit.example }}</code></pre><details><summary>Syntax reminders</summary>{% for row in teaching.syntax %}<p><code>{{ row.code }}</code> — {{ row.meaning }}</p>{% endfor %}</details></details>
+   {% endif %}
+   <details class="lab-rubric"><summary>Official assessment rubric</summary><dl><div><dt>Practical</dt><dd>60</dd></div><div><dt>Technical defence</dt><dd>30</dd></div><div><dt>Documentation and modification</dt><dd>10</dd></div></dl><p>Official marks are awarded by an assessor, not by browser tests. Pass mark: {{ pass_mark }}%.</p></details>
+   <button type="button" class="btn btn-primary ux-lab-next" data-lab-go="editor" hidden>Start coding →</button>
+  </section>
+  <div class="lab-work">
+   <section class="lab-card lab-editor" id="lab-editor" data-lab-panel="editor">
+    <div class="lab-editor-heading"><label for="foundation-code">Your solution / analysis</label><span>{% if unit.kind == 'lab' %}solution.py{% else %}Written evidence{% endif %}</span></div>
+    <div class="lab-editor-tools" data-lab-sizing hidden><button type="button" data-lab-smaller>Smaller editor</button><button type="button" data-lab-larger>Larger editor</button></div>
+    <div class="lab-editor-shell{% if unit.kind == 'lab' %} lab-code-shell{% endif %}">
+     {% if unit.kind == 'lab' %}<pre class="lab-line-numbers" data-lab-lines aria-hidden="true" hidden>1</pre>{% endif %}
+     <textarea id="foundation-code" class="python-editor" name="answer" rows="14" maxlength="16000" spellcheck="false"{% if unit.kind == 'lab' %} wrap="off"{% endif %}>{% if record %}{{ record.answer }}{% else %}{{ unit.starter }}{% endif %}</textarea>
+    </div>
+    <p class="lab-help">{% if unit.kind == 'lab' %}Do not enter secrets or production data.{% else %}Written assessment; no runtime.{% endif %}</p>
+   </section>
+   {% if unit.kind == 'lab' %}<section id="lab-runtime" class="lab-card lab-runtime" data-lab-panel="runtime"><h4>Execution &amp; tests</h4>{% include "python_studio_panel.html" with classroom_open=True %}</section>{% endif %}
+   <button type="button" class="btn btn-primary ux-lab-next" data-lab-go="evidence" hidden>Review and submit →</button><section id="lab-evidence" class="lab-card lab-evidence" data-lab-panel="evidence">
+    <h4>Evidence &amp; submission</h4><label for="foundation-evidence">GitHub evidence (optional)</label><input type="url" id="foundation-evidence" name="evidence_url" maxlength="500" value="{{ record.evidence_url }}" placeholder="https://github.com/owner/repository">
+    <p class="lab-help">Submit your solution or valid GitHub evidence. Once submitted, this attempt cannot be edited. Browser test reports are advisory.</p>
+    <button type="button" data-lab-review-button hidden>Review submission →</button>
+    <section class="lab-review" data-lab-review hidden aria-labelledby="lab-review-heading">
+     <h4 id="lab-review-heading" tabindex="-1">Review final submission</h4>
+     
+     <h5>Solution</h5><pre data-lab-preview-answer></pre>
+     <h5>Repository evidence</h5><p data-lab-preview-evidence></p>
+     <h5>Advisory test report</h5><pre data-lab-preview-report></pre>
+     <label class="lab-confirm"><input type="checkbox" data-lab-confirm> I understand that submission locks this attempt.</label>
+     <button type="button" data-lab-edit>Continue editing</button>
+    </section>
+    <p data-lab-error role="alert" hidden></p>
+    <div class="lab-submit"><button class="btn btn-primary" type="submit" name="action" value="submit" data-lab-submit>Submit work</button></div>
+   </section>
+  </div>
+ </div>
+ <div class="lab-savebar"><span data-fv-save-status role="status">{% if record %}Draft saved{% else %}Draft not yet saved{% endif %}</span><button type="submit" name="action" value="draft" formnovalidate>Save draft</button></div>
+ <noscript><p>All sections are visible. Review your code and evidence before choosing Submit work. Automatic draft saving requires JavaScript.</p></noscript>
+</form>
+{% endif %}
+</section>

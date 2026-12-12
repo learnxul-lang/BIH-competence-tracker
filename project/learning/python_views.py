@@ -1,5 +1,6 @@
 """Exercise authoring and independently assessed, append-only official marks."""
 import json
+from pathlib import Path
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -40,7 +41,7 @@ def configure(request, key, activity_key):
     if item is None:
         raise Http404
     try:
-        raw = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+        raw = lesson_markdown(item.get("source_revision", revision), item.get("source_path", item["path"]), item["sha"], item["size"])
     except SourceUnavailable:
         return studio_response(request, "python_configure.html", {"unavailable": True}, status=503)
     activity = next((t for t in render_lesson(raw, item, revision, {})["tasks"] if t["key"] == activity_key), None)
@@ -50,6 +51,14 @@ def configure(request, key, activity_key):
     latest = PythonExercise.objects.filter(**scope).order_by("-id").first()
     from .engineering import tool_language
     initial = {"language": latest.language, "starter": latest.starter, "public_tests": json.dumps(latest.public_tests, indent=2), "assessor_tests": json.dumps(latest.assessor_tests, indent=2), "rubric": latest.rubric} if latest else {"language": tool_language(item["path"]) or "manual"}
+    if not latest and item.get("source_revision") == "a38e075d8778f73842f261d4cfce0877743b5b22" and item["path"] == "DATA SCIENCE/Python For Data V2.md":
+        # Prefill public draft cases for explicit administrator review; never auto-publish.
+        defaults = json.loads(Path(__file__).with_name("foundation_v2_public_exercises.json").read_text(encoding="utf-8"))
+        suggested = next((row for row in defaults["exercises"] if row["heading"] == activity["title"]), None)
+        if suggested:
+            initial.update(language=suggested["language"], starter=suggested["starter"],
+                           public_tests=json.dumps(suggested["public_tests"], indent=2),
+                           rubric=suggested["rubric"])
     form = ExerciseForm(request.POST if request.method == "POST" else None, initial=initial)
     if request.method == "POST":
         if request.POST.get("revision") != revision:
@@ -113,4 +122,8 @@ def grade_submission(request, submission_id):
 @require_GET
 def grade_results(request, submission_id):
     record = get_object_or_404(LessonSubmission.objects.filter(user=request.user, status="submitted"), pk=submission_id)
-    return studio_response(request, "python_results.html", {"record": record, "history": record.grades.all()[:50], "latest": record.grades.first()})
+    from .competence import rubric_dimensions
+    from .foundation_v3 import PASS_MARK
+    latest = record.grades.first()
+    return studio_response(request, "python_results.html", {"record": record, "history": record.grades.all()[:50],
+        "latest": latest, "dimensions": rubric_dimensions(latest), "pass_mark": PASS_MARK})

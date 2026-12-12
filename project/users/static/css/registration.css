@@ -1,0 +1,69 @@
+/* Option D: career-first registration, isolated from existing pages. */
+.bih-registration-page { background: #f6f7fb; color: #182139; }
+.bih-registration-page .main-header { display: none; }
+.bih-registration-page main.container { width: min(calc(100% - 32px), 760px); padding: 20px 0 36px; }
+.bih-registration-page .main-footer { text-align: center; font-size: .82rem; background: transparent; }
+.bih-registration { max-width: 720px; margin: auto; }
+.bih-reg-home { display: inline-flex; align-items: center; min-height: 44px; color: #505b70; font-size: .9rem; font-weight: 600; }
+.bih-reg-brand { display: flex; align-items: center; gap: 12px; margin: 10px 0 22px; }
+.bih-reg-brand img { display: block; flex-shrink: 0; object-fit: contain; }
+.bih-reg-brand p { margin: 0; font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; }
+.bih-reg-brand span { color: #5432c7; }
+.bih-registration h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -.04em; }
+.bih-reg-intro, .bih-reg-stage > p { color: #505b70; font-size: .94rem; line-height: 1.5; margin: 0 0 20px; }
+.bih-reg-progress { margin-bottom: 20px; }
+.bih-reg-progress progress { width: 100%; height: 7px; display: block; border: 0; border-radius: 20px; overflow: hidden; accent-color: #5530cb; }
+.bih-reg-progress progress::-webkit-progress-bar { background: #e1ddec; border-radius: 20px; }
+.bih-reg-progress progress::-webkit-progress-value { background: #5530cb; border-radius: 20px; }
+.bih-reg-progress progress::-moz-progress-bar { background: #5530cb; }
+.bih-reg-step-labels { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 0; margin: 8px 0; list-style: none; gap: 4px; color: #626b80; font-size: .75rem; }
+.bih-reg-step-labels li[aria-current="step"] { color: #4926b2; font-weight: 700; }
+.bih-reg-progress > p { color: #4926b2; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 0; }
+.bih-reg-stage { min-width: 0; background: #fff; border: 1px solid #dce1eb; border-radius: 16px; padding: clamp(14px,4vw,26px); margin-bottom: 16px; }
+.bih-reg-stage h2 { font-size: clamp(1.35rem,4vw,1.85rem); letter-spacing: -.025em; margin: 0 0 8px; }
+.bih-reg-fieldset { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
+.bih-reg-fieldset legend, .bih-reg-field > label { color: #303a50; font-size: .94rem; font-weight: 700; margin: 0 0 10px; }
+.bih-reg-field > label { display: block; }
+.bih-reg-choices { display: grid; gap: 10px; }
+.bih-reg-pathways, .bih-reg-levels { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.bih-reg-choice { position: relative; display: block; min-width: 0; cursor: pointer; }
+.bih-reg-choice input { position: absolute; top: 12px; right: 12px; width: 17px; height: 17px; margin: 0; padding: 0; accent-color: #5530cb; z-index: 1; }
+.bih-reg-choice-content { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 94px; height: 100%; border: 2px solid #dce1eb; border-radius: 11px; padding: 12px; color: #27334d; font-weight: 600; font-size: .88rem; line-height: 1.3; overflow-wrap: anywhere; }
+.bih-reg-choice-content svg { width: 25px; height: 25px; color: #5530cb; margin-right: 22px; }
+.bih-reg-choice input:checked + .bih-reg-choice-content { background: #eeeaff; border-color: #6534ce; }
+.bih-reg-choice input:focus-visible + .bih-reg-choice-content { outline: 3px solid #2563eb; outline-offset: 3px; }
+.bih-reg-levels .bih-reg-choice-content { justify-content: start; gap: 7px; }
+.bih-reg-levels strong { padding-right: 22px; }
+.bih-reg-choice-content small { font-size: .8rem; color: #505b70; font-weight: 400; }
+.bih-reg-field { margin: 0 0 20px; min-width: 0; }
+.bih-reg-field input { min-height: 48px; font-size: 16px; border-radius: 9px; border-color: #b9c2d3; color: #182139; }
+.bih-reg-field input::placeholder { color: #667085; }
+.bih-registration-page a:focus-visible, .bih-registration-page button:focus-visible, .bih-reg-field input:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.bih-reg-field input[aria-invalid="true"], .bih-reg-field input.bih-invalid { border-color: #b91c1c; }
+.bih-reg-password { position: relative; }
+.bih-reg-password.bih-reg-password-enhanced input { padding-right: 66px; }
+.bih-reg-toggle { position: absolute; right: 3px; top: 2px; min-height: 44px; min-width: 58px; border: 0; border-radius: 8px; background: transparent; color: #4930aa; font-weight: 700; cursor: pointer; }
+.bih-reg-hint { margin: 8px 0 0; color: #505b70; font-size: .83rem; line-height: 1.5; }
+.bih-reg-hint ul { margin: 0; padding-left: 20px; }
+.bih-reg-feedback, .bih-reg-stage .errorlist { color: #991b1b; margin: 8px 0 0; font-size: .85rem; line-height: 1.5; }
+.bih-reg-stage .errorlist { padding-left: 20px; }
+.bih-reg-errors, .bih-registration-page .alert-error { background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 14px; margin-bottom: 16px; color: #991b1b; line-height: 1.5; }
+.bih-reg-errors p { margin: 4px 0 0; }
+.bih-reg-approval { background: #f0edfc; border-radius: 10px; padding: 14px; color: #33296c; font-size: .9rem; line-height: 1.5; margin-top: 20px; }
+.bih-reg-approval p { margin: 5px 0 0; }
+.bih-reg-actions { display: flex; gap: 10px; }
+.bih-reg-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; padding: 12px 20px; }
+.bih-reg-primary { flex: 1; border: 0; background: linear-gradient(110deg,#5620c5,#174ca5); color: #fff; }
+.bih-reg-secondary { border: 1px solid #a5a7d5; background: #fff; color: #3730a3; }
+.bih-reg-actions button:disabled { opacity: .8; cursor: progress; }
+.bih-reg-signin { text-align: center; color: #505b70; font-size: .92rem; line-height: 1.5; margin: 16px 0 0; }
+.bih-reg-signin a { display: inline-flex; align-items: center; min-height: 44px; color: #4930aa; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.bih-reg-spinner { width: 16px; height: 16px; border: 2px solid #ffffff70; border-top-color: #fff; border-radius: 50%; animation: bih-reg-spin .8s linear infinite; }
+@keyframes bih-reg-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bih-reg-spinner { animation: none; } }
+.bih-reg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bih-registration [hidden] { display: none !important; }
+@media (max-width: 340px) { .bih-reg-levels { grid-template-columns: 1fr; } .bih-reg-pathways { gap: 6px; } .bih-reg-choice-content { padding: 9px; font-size: .8rem; } }
+@media (min-width: 680px) { .bih-registration-page main.container { padding-top: 36px; } .bih-reg-pathways { grid-template-columns: repeat(3,minmax(0,1fr)); } .bih-reg-choice-content { min-height: 112px; padding: 16px; } }
+
+.bih-invalid-group .bih-reg-choice-content { border-color: #b91c1c; }

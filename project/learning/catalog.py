@@ -15,10 +15,18 @@ DEPARTMENTS = {
     "FS_DEV": "Full-Stack Development", "CYBER": "Cybersecurity",
     "CLOUD": "Cloud & DevOps", "RESEARCH": "Research",
 }
+# Supplemental immutable lesson version: a distinct key protects V1 records.
+FOUNDATION_V2 = {
+    "path": "DATA SCIENCE/Python For Data V2.md",
+    "source_path": "DATA SCIENCE/Python For Data.md",
+    "source_revision": "a38e075d8778f73842f261d4cfce0877743b5b22",
+    "sha": "042f090b76909dc3c1e757b38c2edee2ed440f90",
+    "size": 17010,
+}
 SHARED = ("0-Fields in Computer Sciences/", "CAREER DEVELOPMENT/", "GitHub & Collaboration/")
 PATHS = {
     "DS": ("DATA SCIENCE/",),
-    "DE": ("DATA SCIENCE/Data Engineer/", "DATA SCIENCE/Python For Data.md", "DATA SCIENCE/SQL/"),
+    "DE": ("DATA SCIENCE/Data Engineer/", "DATA SCIENCE/Python For Data.md", "DATA SCIENCE/Python For Data V2.md", "DATA SCIENCE/SQL/"),
     "NET": ("NETWORKS/",),
     "FRT_DEV": ("SOFTWARE DEVELOPMENT/FRONTEND/",),
     "BCK_DEV": ("SOFTWARE DEVELOPMENT/BACKEND/",),
@@ -50,7 +58,7 @@ def load_catalog():
         raise ValueError("Invalid resource catalog source")
     items = []
     seen = set()
-    for entry in raw["entries"]:
+    for entry in [*raw["entries"], FOUNDATION_V2]:
         path, size, sha = entry["path"], entry["size"], entry["sha"]
         if not valid_path(path) or path in seen or not isinstance(size, int) or size < 0 or not re.fullmatch(r"[0-9a-f]{40}", sha):
             raise ValueError("Invalid resource catalog entry")
@@ -60,20 +68,24 @@ def load_catalog():
             continue
         title = p.stem if p.stem.casefold() != "readme" else p.parent.name + " — Overview"
         group = " / ".join(p.parts[:-1])
+        source_path = entry.get("source_path", path)
+        source_revision = entry.get("source_revision", raw["revision"])
+        if not valid_path(source_path) or not re.fullmatch(r"[0-9a-f]{40}", source_revision):
+            raise ValueError("Invalid supplemental source")
         items.append({
-            "path": path, "title": title, "group": group, "sha": sha, "size": size,
+            "path": path, "source_path": source_path, "source_revision": source_revision, "title": title, "group": group, "sha": sha, "size": size,
             "key": hashlib.sha256(path.encode("utf-8")).hexdigest(),
             "available": size > 1,
-            "url": f"{ROOT}/blob/{raw['revision']}/{quote(path, safe='/')}",
+            "url": f"{ROOT}/blob/{source_revision}/{quote(source_path, safe='/')}",
             "shared": path.startswith(SHARED),
         })
     return raw["revision"], tuple(sorted(items, key=lambda item: natural_key(item["path"])))
 
 
-def resource_catalog(study_path, query="", scope="department"):
+def resource_catalog(study_path, query="", scope="department", *, all_departments=False):
     revision, items = load_catalog()
     prefixes = PATHS.get(study_path, ())
-    department = [item for item in items if not item["shared"] and item["path"].startswith(prefixes)]
+    department = [item for item in items if not item["shared"] and (all_departments or item["path"].startswith(prefixes))]
     shared = [item for item in items if item["shared"]]
     selected = shared if scope == "shared" else department
     query = query.strip()[:120].casefold()
@@ -83,7 +95,7 @@ def resource_catalog(study_path, query="", scope="department"):
         grouped[item["group"]].append(item)
     return {
         "revision": revision, "source_url": f"{ROOT}/tree/{revision}",
-        "department_name": DEPARTMENTS.get(study_path, "Unassigned study path"),
+        "department_name": "All departments" if all_departments else DEPARTMENTS.get(study_path, "Unassigned study path"),
         "department_available": sum(item["available"] for item in department),
         "department_drafts": sum(not item["available"] for item in department),
         "shared_available": sum(item["available"] for item in shared),

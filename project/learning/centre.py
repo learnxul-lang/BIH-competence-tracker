@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
-from users.access import approved_participant, administrator_required, is_administrator, is_participant
+from users.access import approved_participant, administrator_required, is_administrator, is_participant, learning_access, unrestricted_learning, learning_study_path
 from django.contrib.auth.decorators import login_required
 from users.services import audit
 from .catalog import available_items, find_lesson
@@ -18,6 +18,7 @@ from .models import LessonReview, PersonalLesson, LessonChecklist, LessonSubmiss
 from .reader import render_lesson, VIDEO_ID
 from .engineering import tool_language
 from .source import lesson_markdown, video_metadata, SourceUnavailable
+from .prerequisites import participant_foundation, locked, archived_foundation
 
 
 def review_for(key, revision):
@@ -25,12 +26,14 @@ def review_for(key, revision):
 
 
 def scoped_items(request, *, administrator=False):
-    study_path = None if administrator else request.user.user_registration_table.study_path
+    administrator = administrator or unrestricted_learning(request.user)
+    study_path = None if administrator else learning_study_path(request.user)
     return available_items(study_path, administrator=administrator)
 
 
 def get_item(request, key, *, administrator=False):
-    study_path = None if administrator else request.user.user_registration_table.study_path
+    administrator = administrator or unrestricted_learning(request.user)
+    study_path = None if administrator else learning_study_path(request.user)
     revision, item = find_lesson(key, study_path, administrator=administrator)
     if item is None:
         raise Http404
@@ -44,12 +47,15 @@ def review_map(revision):
 def decorate_library(context, user):
     reviews = review_map(context["revision"])
     personal = {r.lesson_key: r for r in PersonalLesson.objects.filter(user=user, revision=context["revision"])}
+    gate = participant_foundation(user)
+    context["foundation_gate"] = gate
     for group in context["groups"]:
-        group["items"] = [dict(item) for item in group["items"]]
+        group["items"] = [dict(item) for item in group["items"] if not archived_foundation(item)]
         for item in group["items"]:
             review = reviews.get(item["key"])
             item["review_status"] = review.status if review else "pending"
             item["personal"] = personal.get(item["key"])
+            item["foundation_locked"] = locked(item, gate)
     context["can_review"] = is_administrator(user)
     return context
 
@@ -57,8 +63,9 @@ def decorate_library(context, user):
 def reader_response(request, revision, item, *, preview=False, review=None, form=None):
     _, items = scoped_items(request, administrator=preview)
     reviews = review_map(revision)
+    gate = None if preview else participant_foundation(request.user)
     if not preview:
-        items = [r for r in items if reviews.get(r["key"]) and reviews[r["key"]].status == "published"]
+        items = [r for r in items if reviews.get(r["key"]) and reviews[r["key"]].status == "published" and not locked(r, gate) and not archived_foundation(r)]
     eligible = {r["path"]: r["key"] for r in items} if not preview else {}
     related = [r for r in items if r["group"] == item["group"]]
     position = next((i for i, r in enumerate(related) if r["key"] == item["key"]), None)
@@ -98,9 +105,9 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
             "studio_cases_id": "cases-" + activity["key"], "language": exercise.language if exercise else tool_language(item["path"]),
             "grade": record.grades.first() if record and record.status == "submitted" else None}, request=request)
     try:
-        markdown = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+        markdown = lesson_markdown(item.get("source_revision", revision), item.get("source_path", item["path"]), item["sha"], item["size"])
         rendered = render_lesson(markdown, item, revision, eligible, video_card=video_card if allow_video else None,
-                                 activity_card=activity_card)
+                                 activity_card=activity_card, data_foundation_locked=bool(gate and not gate["passed"] and not gate.get("bypass")))
         # Only parser-produced structural HTML with escaped code and validated URLs.
         body = mark_safe(rendered["html"])
         unavailable = False
@@ -119,7 +126,7 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
         "previous": previous, "following": following, "form": form, "personal": personal,
         "allow_video": allow_video,
         "source_verified": not unavailable, "can_review": is_administrator(request.user),
-        "activity_enabled": activity_enabled, "check_total": len(rendered["checks"]),
+        "foundation_gate": gate, "activity_enabled": activity_enabled, "check_total": len(rendered["checks"]),
         "check_count": sum(check["key"] in checked for check in rendered["checks"]),
         "task_total": len(rendered["tasks"]),
         "submitted_count": sum(task["key"] in submissions and submissions[task["key"]].status == "submitted" for task in rendered["tasks"]),
@@ -137,27 +144,37 @@ def lesson(request, key):
         review = review_for(key, revision)
         # Administrators can inspect any indexed lesson without changing publication.
         # Only use the participant reader if the account is eligible for it.
-        if not review or review.status != "published" or not is_participant(request.user):
+        if not review or review.status != "published" or (not unrestricted_learning(request.user) and not is_participant(request.user)):
             return redirect("learning:review_lesson", key=key)
-        _, scoped = find_lesson(key, request.user.user_registration_table.study_path)
-        if scoped is None:
-            return redirect("learning:review_lesson", key=key)
+        if not unrestricted_learning(request.user):
+            _, scoped = find_lesson(key, learning_study_path(request.user))
+            if scoped is None:
+                return redirect("learning:review_lesson", key=key)
     elif not is_participant(request.user):
         raise PermissionDenied
     revision, item = get_item(request, key)
+    if archived_foundation(item):
+        return redirect("learning:foundation_v3_home")
     review = review_for(key, revision)
     if review and review.status == "blocked":
         raise Http404
+    gate = participant_foundation(request.user)
+    if locked(item, gate):
+        if is_administrator(request.user):
+            return redirect("learning:review_lesson", key=key)
+        return render(request, "foundation_locked.html", {"foundation_gate": gate, "lesson": item}, status=403)
     if not review or review.status != "published":
         return render(request, "lesson_link_only.html", {"lesson": item, "revision": revision})
     return reader_response(request, revision, item, review=review)
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_POST
 def save_lesson(request, key):
     revision, item = get_item(request, key)
+    if archived_foundation(item) or locked(item, participant_foundation(request.user)):
+        raise PermissionDenied("Common Data Foundations required.")
     if request.POST.get("revision") != revision:
         return JsonResponse({"error": "Lesson version changed. Reload before saving."}, status=409)
     with transaction.atomic():
@@ -179,11 +196,13 @@ def save_lesson(request, key):
     return redirect("learning:lesson", key=key)
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_GET
 def saved_lessons(request):
     revision, items = scoped_items(request)
+    gate = participant_foundation(request.user)
+    items = [item for item in items if not locked(item, gate) and not archived_foundation(item)]
     by_key = {item["key"]: item for item in items}
     reviews = review_map(revision)
     records = PersonalLesson.objects.filter(user=request.user).order_by("-updated_at")
@@ -194,13 +213,15 @@ def saved_lessons(request):
     return render(request, "saved_lessons.html", {"rows": rows, "revision": revision})
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_GET
 def video_info(request, key, video_id):
     if not VIDEO_ID.fullmatch(video_id):
         raise Http404
     revision, item = get_item(request, key)
+    if archived_foundation(item) or locked(item, participant_foundation(request.user)):
+        raise PermissionDenied("Common Data Foundations required.")
     review = review_for(key, revision)
     if not review or review.status != "published" or not review.allow_video:
         raise PermissionDenied
@@ -222,7 +243,7 @@ def review_video_info(request, key, video_id):
 
 def _video_info(revision, item, video_id):
     try:
-        source = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+        source = lesson_markdown(item.get("source_revision", revision), item.get("source_path", item["path"]), item["sha"], item["size"])
         videos = render_lesson(source, item, revision, {})["videos"]
     except SourceUnavailable:
         return JsonResponse({"available": False}, status=503)
@@ -258,7 +279,7 @@ def review_lesson(request, key):
             data = form.cleaned_data
             if data["status"] == "published":
                 try:
-                    raw = lesson_markdown(revision, item["path"], item["sha"], item["size"])
+                    raw = lesson_markdown(item.get("source_revision", revision), item.get("source_path", item["path"]), item["sha"], item["size"])
                     render_lesson(raw, item, revision, {})
                 except SourceUnavailable:
                     form.add_error("status", "Cannot publish while the pinned source is unavailable.")
