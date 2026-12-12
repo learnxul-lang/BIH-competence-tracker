@@ -5,6 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from django.db.models import F
+from users.access import unrestricted_learning
 from .models import FoundationUnitProgress, FoundationPracticeAttempt, LessonSubmission
 from .python_assessment import validate_cases
 
@@ -39,6 +40,7 @@ def mark_for(record):
     return grade.total if grade else None
 
 def snapshot(user):
+    bypass = unrestricted_learning(user)
     progress={r.unit:r for r in FoundationUnitProgress.objects.filter(user=user,version=VERSION)}
     # Preserve a passed attempt; later voluntary practice does not revoke it.
     mastered_units=FoundationPracticeAttempt.objects.filter(user=user,version=VERSION,total__gt=0).annotate(
@@ -58,9 +60,9 @@ def snapshot(user):
         mark=mark_for(record)
         passed=(any(r.status=="submitted" for r in attempts) if unit["kind"]=="lab" else
                 bool(record and record.status=="submitted" and mark is not None and mark>=PASS_MARK))
-        result.append({**unit,"unlocked":open_next,"progress":progress.get(key),"mastered":mastery.get(key,False),
+        result.append({**unit,"unlocked":bypass or open_next,"progress":progress.get(key),"mastered":mastery.get(key,False),
             "record":record,"attempts":attempts,"attempt_no":index-1 if attempts else 1,"mark":mark,"complete":passed,
-            "lab_open":open_next and (unit["kind"]!="lab" or mastery.get(key,False))})
+            "lab_open":bypass or (open_next and (unit["kind"]!="lab" or mastery.get(key,False)))})
         open_next=open_next and passed
     return result
 
