@@ -1,0 +1,12 @@
+/* Supplemental learning reuses the existing classroom and reader visual system. */
+.fv-mastery{margin:18px 0}.fv-mastery details,.mastery-form details{margin:8px 0}
+.mastery-form{display:grid;gap:10px;margin:14px 0}.mastery-form textarea{box-sizing:border-box;width:100%;max-width:100%;padding:10px;border:1px solid #ccd2e1;border-radius:8px;font:inherit}
+.mastery-levels{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.mastery-levels [aria-current="page"]{font-weight:700;text-decoration:underline}
+.mastery-choice{display:flex;align-items:flex-start;gap:10px;white-space:pre-wrap;overflow-wrap:anywhere}.mastery-choice input{flex:none;margin-top:5px}
+.mastery-lines code{white-space:pre-wrap;overflow-wrap:anywhere}.mastery-label{font-size:.85rem;color:#52617c}
+.mastery-summary progress{width:100%}.mastery-form fieldset{min-width:0;border:0;padding:0}
+[data-mastery-example][hidden],[data-mastery-tabs][hidden]{display:none!important}
+[data-mastery-case][aria-pressed="true"]{font-weight:700;text-decoration:underline}
+@media print{[data-mastery-example][hidden]{display:block!important}[data-mastery-tabs]{display:none!important}}
+
+.mastery-segment{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;padding:8px;border:1px solid #dce1eb}.mastery-segment label{display:grid;gap:4px}.mastery-segment select{max-width:100%}.mastery-history pre{white-space:pre-wrap;overflow-wrap:anywhere}

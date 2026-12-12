@@ -1,0 +1,9 @@
+{% if mastery_note %}
+<section class="fv-mastery" data-mastery-demo aria-label="Compare two example inputs">
+  <h4>Predict, observe, explain</h4>
+  <p>Compare the two prepared cases. Predict what each prints, then reveal its output. Modify the editable guided program below to test your own values.</p>
+  <div data-mastery-tabs hidden><button type="button" class="reader-action" data-mastery-case="0" aria-pressed="true">Case 1</button> <button type="button" class="reader-action" data-mastery-case="1" aria-pressed="false">Case 2</button></div>
+  {% for example in mastery_note.examples %}<article data-mastery-example><h5>Case {{ forloop.counter }}</h5><pre class="fv-example"><code>{{ example.code }}</code></pre><details><summary>Observe expected output</summary><pre class="fv-expected">{{ example.output }}</pre><p>{{ mastery_note.explanation }}</p></details></article>{% endfor %}
+  <details><summary>Debug the example</summary><p>Find the problem:</p><pre class="fv-example"><code>{{ mastery_note.debug.code }}</code></pre><details><summary>Reveal correction</summary><pre class="fv-example"><code>{{ mastery_note.debug.fix }}</code></pre><p>{{ mastery_note.debug.reason }}</p></details></details>
+</section>
+{% endif %}
