@@ -41,3 +41,16 @@ assessor_required = guarded(is_assessor)
 superuser_required = guarded(lambda user: user.is_active and user.is_superuser)
 # Legacy endpoint name; a Django staff flag alone is not a BIH role.
 staff_required = administrator_required
+
+
+def unrestricted_learning(user):
+    """Only active Django superusers bypass learning prerequisites."""
+    return bool(user.is_authenticated and user.is_active and user.is_superuser)
+
+def learning_profile(user):
+    return getattr(user, "user_registration_table", None)
+
+def learning_study_path(user):
+    return getattr(learning_profile(user), "study_path", None)
+
+learning_access = guarded(lambda user: unrestricted_learning(user) or is_participant(user))

@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from users.access import approved_participant, administrator_required
+from users.access import learning_access, administrator_required, unrestricted_learning, learning_study_path
 from .catalog import find_lesson, available_items
 from .models import LessonReview, LessonChecklist, LessonSubmission, PythonExercise
 from .reader import render_lesson
@@ -21,7 +21,7 @@ from .source import lesson_markdown, SourceUnavailable
 
 
 def activity_scope(request, key):
-    revision, item = find_lesson(key, request.user.user_registration_table.study_path)
+    revision, item = find_lesson(key, learning_study_path(request.user), administrator=unrestricted_learning(request.user))
     if item is None:
         raise Http404
     if archived_foundation(item) or locked(item, participant_foundation(request.user)):
@@ -47,7 +47,7 @@ def lesson_return(key, fragment=""):
     return redirect(reverse("learning:lesson", args=[key]) + fragment)
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_POST
 def save_checklist(request, key):
@@ -97,7 +97,7 @@ def valid_evidence(url):
         return False
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_POST
 def save_submission(request, key, activity_key):
@@ -139,11 +139,11 @@ def save_submission(request, key, activity_key):
     return lesson_return(key, "#submission-" + activity_key)
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_GET
 def my_submissions(request):
-    revision, items = available_items(request.user.user_registration_table.study_path)
+    revision, items = available_items(learning_study_path(request.user), administrator=unrestricted_learning(request.user))
     published = set(LessonReview.objects.filter(revision=revision, status="published").values_list("lesson_key", flat=True))
     gate = participant_foundation(request.user)
     current = {item["key"] for item in items if not locked(item, gate) and not archived_foundation(item)} & published

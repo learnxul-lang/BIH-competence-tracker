@@ -5,6 +5,7 @@ from django.core.paginator import Paginator
 from django.db.models import Avg, Count, F, IntegerField, OuterRef, Q, Subquery
 from django.urls import reverse
 
+from users.access import learning_profile, learning_study_path, unrestricted_learning
 from users.forms import User_Registration_Form
 from .catalog import DEPARTMENTS
 from .foundation_v3 import LESSON_KEY, REVISION, PASS_MARK, THRESHOLD, snapshot, curriculum
@@ -31,7 +32,7 @@ def rubric_dimensions(grade):
 
 def competence_context(request, revision, current, gate):
     user = request.user
-    profile = user.user_registration_table
+    profile = learning_profile(user)
     # Historical evidence remains private and readable, even if no longer editable.
     records = LessonSubmission.objects.filter(user=user)
     latest = SubmissionGrade.objects.filter(submission_id=OuterRef("pk")).order_by("-id")
@@ -111,9 +112,9 @@ def competence_context(request, revision, current, gate):
     def evidence_url(**kwargs):
         return "?" + urlencode({"view": "evidence", "status": status, "q": query, **kwargs})
     return {
-        "display_name": (profile.full_name or user.get_full_name() or "Participant").strip(),
-        "department_name": DEPARTMENTS.get(profile.study_path, "Unassigned study path"),
-        "level_name": dict(User_Registration_Form.LEVELS).get(profile.level, "Not assigned"),
+        "display_name": (getattr(profile, "full_name", "") or user.get_full_name() or "Participant").strip(),
+        "department_name": "All departments" if unrestricted_learning(user) else DEPARTMENTS.get(learning_study_path(user), "Unassigned study path"),
+        "level_name": "All levels" if unrestricted_learning(user) else dict(User_Registration_Form.LEVELS).get(getattr(profile, "level", None), "Not assigned"),
         "active_view": tab, "status_filter": status, "query": query,
         "view_links": [{"key": key, "label": label, "url": "?view=" + key} for key, label in
                        [("overview","Overview"),("skills","Assessment"),("journey","Progress"),("evidence","Submissions")]],

@@ -267,7 +267,7 @@ class DirectAdministratorReviewTests(TestCase):
                    "rights_basis": "Synthetic license for test", "confirm_rights": "on",
                    "quality_checked": "on", "next_action": "open_lesson"}
         self.assertRedirects(self.client.post(self.review_url, payload), self.url, fetch_redirect_response=False)
-        self.assertRedirects(self.client.get(self.url), self.review_url)
+        self.assertContains(self.client.get(self.url), "HTML Foundations")
         self.assertContains(self.client.get(self.review_url), "Publication settings")
         self.assertTrue(LessonReview.objects.filter(lesson_key=self.key, status="published").exists())
 
@@ -1662,3 +1662,60 @@ class IntegratedCompetenceDashboardTests(TestCase):
         self.assertEqual(rows[1]["observation"], "Review priority")
         self.assertEqual(rows[0]["observation"], "Highest relative score")
         self.assertContains(self.client.get(self.url, {"view": "skills"}), "Review priority")
+
+
+class SuperadminLearningAccessTests(TestCase):
+    def setUp(self):
+        self.admin=User.objects.create_superuser(username="all-course-superadmin")
+        self.learner=User.objects.create_user(username="restricted-course-learner",is_staff=True)
+        User_Registration_Table.objects.create(user=self.learner,active_status="approved",study_path="DS")
+        self.revision, items=load_catalog()
+        self.data=next(i for i in items if i["available"] and i["path"].startswith("DATA SCIENCE/Data Scientist/"))
+        self.web=next(i for i in items if i["available"] and "HTML Foundations" in i["title"])
+        for item in (self.data,self.web):
+            LessonReview.objects.create(lesson_key=item["key"],revision=self.revision,status="published",quality_checked=True)
+        self.client.force_login(self.admin)
+
+    @patch("learning.centre.lesson_markdown",return_value=SAMPLE)
+    def test_superadmin_can_open_all_departments_without_profile(self, source):
+        from learning.prerequisites import foundation_status
+        response=self.client.get(reverse("learning:content_list"))
+        self.assertContains(response,"All departments")
+        self.assertContains(response,"All levels")
+        self.assertContains(response,self.web["title"])
+        self.assertContains(response,self.data["title"])
+        for item in (self.data,self.web):
+            self.assertEqual(self.client.get(reverse("learning:lesson",args=[item["key"]])).status_code,200)
+        status=foundation_status(self.admin,None)
+        self.assertTrue(status["bypass"])
+        self.assertFalse(status["passed"])
+        self.assertEqual(status["labs_done"],0)
+
+    def test_all_foundation_stages_and_capstone_open_without_false_credit(self):
+        from learning.foundation_v3 import VERSION,snapshot
+        from learning.models import FoundationPracticeAttempt,LessonSubmission
+        for key in ("lab-34","phase-6","capstone"):
+            url=reverse("learning:foundation_v3",args=[key])
+            self.assertEqual(self.client.get(url,{"stage":"lab"}).status_code,200)
+        url=reverse("learning:foundation_v3",args=["lab-34"])
+        for stage in ("learn","demo","practice","lab","results"):
+            self.assertEqual(self.client.get(url,{"stage":stage}).status_code,200)
+        self.assertFalse(FoundationPracticeAttempt.objects.filter(user=self.admin).exists())
+        self.assertFalse(LessonSubmission.objects.filter(user=self.admin).exists())
+        self.assertTrue(all(r["unlocked"] and r["lab_open"] for r in snapshot(self.admin)))
+        self.assertFalse(any(r["complete"] or r["mastered"] for r in snapshot(self.admin)))
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"draft","attempt":"1","answer":"Test draft"}).status_code,302)
+
+    def test_other_users_cannot_bypass_prerequisites_or_department_scope(self):
+        from learning.foundation_v3 import VERSION
+        self.client.force_login(self.learner)
+        self.assertEqual(self.client.get(reverse("learning:lesson",args=[self.data["key"]])).status_code,403)
+        self.assertEqual(self.client.get(reverse("learning:lesson",args=[self.web["key"]])).status_code,404)
+        url=reverse("learning:foundation_v3",args=["lab-34"])
+        self.assertEqual(self.client.get(url,{"stage":"lab"}).status_code,403)
+        self.assertEqual(self.client.post(url,{"version":VERSION,"action":"submit","attempt":"1","answer":"bypass"}).status_code,403)
+        self.assertNotContains(self.client.get(reverse("learning:content_list")),"All levels")
+        self.admin.is_active=False
+        self.admin.save(update_fields=["is_active"])
+        self.client.force_login(self.admin)
+        self.assertNotEqual(self.client.get(url).status_code,200)

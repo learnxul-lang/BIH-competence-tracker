@@ -1,5 +1,6 @@
 """Mandatory common data foundation; official assessment, not self-reported progress."""
 from django.db.models import F, IntegerField, OuterRef, Subquery
+from users.access import unrestricted_learning, learning_study_path
 from .catalog import FOUNDATION_V2, load_catalog
 from .models import LessonReview, LessonSubmission, SubmissionGrade
 
@@ -46,7 +47,8 @@ def archived_foundation(item):
     return item["path"] in {"DATA SCIENCE/Python For Data.md", FOUNDATION_PATH}
 
 def foundation_status(user, study_path):
-    if study_path not in DATA_PATHS:
+    bypass = unrestricted_learning(user)
+    if study_path not in DATA_PATHS and not bypass:
         return None
     from .foundation_v3 import snapshot, LESSON_KEY
     rows = snapshot(user)
@@ -56,17 +58,17 @@ def foundation_status(user, study_path):
     mastered = sum(r["mastered"] for r in labs)
     done = sum(r["complete"] for r in labs)
     passed_phases = sum(r["complete"] for r in phases)
-    legacy = legacy_foundation_status(user, study_path)
+    legacy = legacy_foundation_status(user, study_path if study_path in DATA_PATHS else "DS")
     passed = (mastered == len(labs) and done == len(labs) and
               passed_phases == len(phases) and capstone["complete"])
     return {"key": LESSON_KEY, "published": True, "passed": bool(passed or legacy["passed"]),
-            "previous_credit": legacy["passed"], "labs_done": done, "labs_total": len(labs),
+            "bypass": bypass, "previous_credit": legacy["passed"], "labs_done": done, "labs_total": len(labs),
             "mastered": mastered, "phases_passed": passed_phases, "phases_total": len(phases),
             "mark": capstone["mark"], "capstone_submitted": bool(capstone["record"] and capstone["record"].status == "submitted"),
             "pass_mark": PASS_MARK}
 
 def locked(item, status):
-    return bool(status is not None and not status["passed"] and is_data_specialist(item))
+    return bool(status is not None and not status["passed"] and not status.get("bypass", False) and is_data_specialist(item))
 
 def participant_foundation(user):
-    return foundation_status(user, user.user_registration_table.study_path)
+    return foundation_status(user, learning_study_path(user))

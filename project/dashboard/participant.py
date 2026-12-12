@@ -5,7 +5,7 @@ from learning.catalog import available_items, DEPARTMENTS
 from learning.prerequisites import foundation_status, locked, archived_foundation
 from learning.models import LessonReview, PersonalLesson, LessonChecklist, LessonSubmission, SubmissionGrade
 from users.forms import User_Registration_Form
-from users.access import is_administrator, is_assessor
+from users.access import is_administrator, is_assessor, unrestricted_learning
 
 
 def learning_journey(user, gate, resume):
@@ -13,7 +13,7 @@ def learning_journey(user, gate, resume):
     library = reverse("learning:content_list")
     studio = reverse("learning:engineering_studio")
     results = reverse("learning:my_submissions")
-    if gate and not gate["passed"]:
+    if gate and not gate["passed"] and not gate.get("bypass"):
         from learning.foundation_v3 import snapshot
         rows = snapshot(user)
         opened = [row for row in rows if row["unlocked"]]
@@ -68,7 +68,7 @@ def learning_journey(user, gate, resume):
 
 
 def participant_context(user, profile):
-    revision, items = available_items(profile.study_path)
+    revision, items = available_items(profile.study_path, administrator=unrestricted_learning(user))
     reviews = dict(LessonReview.objects.filter(revision=revision).values_list("lesson_key", "status"))
     visible = {item["key"]: item for item in items if reviews.get(item["key"]) != "blocked" and not archived_foundation(item)}
     gate = foundation_status(user, profile.study_path)
@@ -102,7 +102,7 @@ def participant_context(user, profile):
     resume = published.get(resume_key)
     if resume is None:
         resume = next((item for key, item in published.items() if key not in personal or personal[key].progress != "completed"), None)
-    if gate and not gate["passed"] and gate["key"] in published:
+    if gate and not gate["passed"] and not gate.get("bypass") and gate["key"] in published:
         resume = published[gate["key"]]
         resume_key = gate["key"] if gate["key"] in touched else None
     recent = list(graded_submissions.order_by("-updated_at", "-pk")[:5])
@@ -113,8 +113,8 @@ def participant_context(user, profile):
     resources = list(published.values())[:5]
     return {
         "foundation_gate": gate, "journey": learning_journey(user, gate, resume), "profile": profile, "display_name": (profile.full_name or user.get_full_name() or "Participant").strip(),
-        "department_name": DEPARTMENTS.get(profile.study_path, "Unassigned study path"),
-        "level_name": dict(User_Registration_Form.LEVELS).get(profile.level, "Not assigned"),
+        "department_name": "All departments" if unrestricted_learning(user) else DEPARTMENTS.get(profile.study_path, "Unassigned study path"),
+        "level_name": "All levels" if unrestricted_learning(user) else dict(User_Registration_Form.LEVELS).get(profile.level, "Not assigned"),
         "published_count": len(published), "indexed_count": len(visible),
         "completed_count": complete, "completion_percent": percent,
         "check_count": checks.count(), "bookmarked_count": sum(row.bookmarked for row in personal.values()),

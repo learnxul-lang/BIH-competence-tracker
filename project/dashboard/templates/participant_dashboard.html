@@ -6,8 +6,8 @@
 <div class="ux-launchpad participant-hub compact-hub">
 <header class="ux-heading"><h1>Welcome, {{ display_name }}</h1><p>{{ department_name }} · {{ level_name }}</p></header>
 <section class="ux-next-card" aria-labelledby="continue-heading">
- <p class="ux-eyebrow">YOUR NEXT STEP</p><h2 id="continue-heading">{% if foundation_gate and not foundation_gate.passed %}Common Data Foundations{% elif resume %}{{ resume.title }}{% else %}My learning{% endif %}</h2>
- {% if foundation_gate and not foundation_gate.passed %}
+ <p class="ux-eyebrow">YOUR NEXT STEP</p><h2 id="continue-heading">{% if foundation_gate and not foundation_gate.passed and not foundation_gate.bypass %}Common Data Foundations{% elif resume %}{{ resume.title }}{% else %}My learning{% endif %}</h2>
+ {% if foundation_gate and not foundation_gate.passed and not foundation_gate.bypass %}
  <p>{{ journey.unit_title }}</p><p class="ux-subtle">Required before specialist access</p>
  {% if journey.next_label %}<p>Next activity: <strong>{{ journey.next_label }}</strong></p>{% endif %}
  <a class="ux-main-action" href="{{ journey.continue_url }}">{{ journey.action_label|default:"Continue learning" }} →</a>
