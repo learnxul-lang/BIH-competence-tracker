@@ -16,7 +16,7 @@
 <div class="library-heading"><div><h2>Learning resource library</h2></div>{% if can_review %}<a class="library-secondary" href="{% url 'learning:reviews' %}">Reviews</a>{% endif %}</div>
 <div class="library-toolbar">
 <nav class="library-tabs" aria-label="Learning resource categories">
-<a href="?scope=department" {% if scope == 'department' %}aria-current="page"{% endif %}>My courses</a>
+<a href="?scope=department" {% if scope == 'department' %}aria-current="page"{% endif %}>{% if foundation_gate.bypass %}All courses{% else %}My courses{% endif %}</a>
 <a href="?scope=shared" {% if scope == 'shared' %}aria-current="page"{% endif %}>Shared resources</a>
 </nav>
 <form class="library-search" method="get" action="{% url 'learning:content_list' %}">
@@ -29,12 +29,12 @@
 <section class="ux-courses" aria-labelledby="roadmap-heading">
 <h2 id="roadmap-heading">Your learning roadmap</h2>
 {% if foundation_gate and scope == 'department' and not query %}
-<article class="ux-panel ux-course-card"><div><h3>Common Data Foundations</h3><p>{% if foundation_gate.passed %}Foundation requirements met{% else %}Required for specialist access{% endif %}</p><p>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }} Labs submitted · {{ foundation_gate.phases_passed }}/{{ foundation_gate.phases_total }} Phases passed</p></div><a class="library-primary" href="{{ foundation_url }}">{% if foundation_gate.passed %}Open course{% else %}Continue course{% endif %} →</a>
+<article class="ux-panel ux-course-card"><div><h3>Common Data Foundations</h3><p>{% if foundation_gate.bypass %}Superadmin access · no prerequisites{% elif foundation_gate.passed %}Foundation requirements met{% else %}Required for specialist access{% endif %}</p><p>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }} Labs submitted · {{ foundation_gate.phases_passed }}/{{ foundation_gate.phases_total }} Phases passed</p></div><a class="library-primary" href="{{ foundation_url }}">{% if foundation_gate.passed or foundation_gate.bypass %}Open course{% else %}Continue course{% endif %} →</a>
 <details class="ux-disclosure"><summary>Course contents and progress</summary><p>Practice mastery: {{ foundation_gate.mastered }}/{{ foundation_gate.labs_total }} · Final capstone: {% if foundation_gate.mark is not None %}{{ foundation_gate.mark }}/100{% elif foundation_gate.capstone_submitted %}Awaiting grade{% else %}Not submitted{% endif %}</p>{% for phase in foundation_modules %}<details class="roadmap-phase"><summary><span>{{ phase.title }}</span><small>{{ phase.done }}/{{ phase.total }}</small></summary><ul>{% for unit in phase.units %}<li><div>{% if unit.url %}<a href="{{ unit.url }}">{{ unit.title }}</a>{% else %}{{ unit.title }}{% endif %}</div><span class="library-status">{{ unit.status }}</span></li>{% endfor %}</ul></details>{% endfor %}</details></article>
 {% endif %}
 {% if roadmap_resume and not query %}<article class="ux-panel ux-course-card"><div><h3>{{ roadmap_resume.title }}</h3><p>Published lesson</p></div><a class="library-primary" href="{% url 'learning:lesson' roadmap_resume.key %}">{% if roadmap_resume.personal.progress == 'in_progress' %}Resume{% else %}Start{% endif %} lesson →</a></article>{% endif %}
 {% if scope == 'department' %}<p class="ux-subtle"><a href="?scope=shared">Optional career development and collaboration resources →</a></p>{% endif %}
-{% if scope == 'department' and foundation_gate and not foundation_gate.passed %}<p>Specialist learning unlocks after the foundation requirements are met.</p>{% elif scope == 'department' %}<h3>Department learning</h3>{% endif %}
+{% if scope == 'department' and foundation_gate and not foundation_gate.passed and not foundation_gate.bypass %}<p>Specialist learning unlocks after the foundation requirements are met.</p>{% elif scope == 'department' %}<h3>Department learning</h3>{% endif %}
 </section>
 <section id="resource-catalogue" aria-labelledby="catalogue-heading">
 <h2 id="catalogue-heading" class="roadmap-section-title">{% if scope == 'shared' %}Shared resources{% else %}Lessons and resources{% endif %}</h2>

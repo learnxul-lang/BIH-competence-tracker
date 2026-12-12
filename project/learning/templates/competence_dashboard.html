@@ -32,7 +32,7 @@
 {% elif active_view == "journey" %}
 <section class="cp-card"><h2>Development milestones</h2>
 {% if foundation_gate %}
-<p>Common Data Foundations · {% if foundation_gate.passed %}Foundation requirements met{% else %}Foundation requirements outstanding{% endif %}</p>
+<p>Common Data Foundations · {% if foundation_gate.bypass %}Superadmin access (actual progress shown){% elif foundation_gate.passed %}Foundation requirements met{% else %}Foundation requirements outstanding{% endif %}</p>
 {% if foundation_gate.previous_credit %}<p class="cp-note">Recognised prior credit unlocks specialist resources. Current course activity records are shown separately.</p>{% endif %}
 <div class="cp-metrics"><div><strong>{{ foundation_gate.mastered }}/{{ foundation_gate.labs_total }}</strong><span>Practice mastery</span></div><div><strong>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</strong><span>Labs submitted</span></div><div><strong>{{ foundation_gate.phases_passed }}/{{ foundation_gate.phases_total }}</strong><span>Phases passed</span></div><div><strong>{% if foundation_gate.mark is not None %}{{ foundation_gate.mark }}/100{% elif foundation_gate.capstone_submitted %}Pending{% else %}Not submitted{% endif %}</strong><span>Final capstone</span></div></div>
 <ol class="cp-timeline">{% for milestone in milestones %}<li><span class="cp-step">{{ forloop.counter }}</span><div><h3>{{ milestone.title }}</h3><p>{{ milestone.state }}{% if milestone.mark is not None %} · {{ milestone.mark }}/100{% endif %}</p>{% if milestone.url %}<a href="{{ milestone.url }}">Open activity →</a>{% endif %}</div></li>{% endfor %}</ol>

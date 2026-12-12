@@ -1,6 +1,7 @@
 """Read-only presentation model for the adaptive career roadmap."""
 from django.urls import reverse
 from .foundation_v3 import snapshot, curriculum
+from users.access import unrestricted_learning
 from users.forms import User_Registration_Form
 
 
@@ -43,7 +44,7 @@ def foundation_modules(user, gate):
 
 
 def decorate_roadmap(context, user, profile):
-    context["level_name"] = dict(User_Registration_Form.LEVELS).get(profile.level, "Not assigned")
+    context["level_name"] = "All levels · Superadmin access" if unrestricted_learning(user) else dict(User_Registration_Form.LEVELS).get(profile.level, "Not assigned")
     gate = context.get("foundation_gate")
     context["foundation_modules"] = foundation_modules(user, gate)
     context["foundation_url"] = reverse("learning:foundation_v3_home") if gate else None
