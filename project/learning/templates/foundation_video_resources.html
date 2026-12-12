@@ -4,8 +4,8 @@
   <p>Watch the relevant section, then continue to the guided demonstration.</p>
   <div class="fv-video-grid">
   {% for video in videos %}
-    <article class="fv-video-card" data-fv-video data-video-id="{{ video.id }}">
-      <div class="fv-video-info"><strong data-fv-video-title>{{ video.title }}</strong><p>{{ video.focus }}</p></div>
+    <article class="fv-video-card" data-fv-video data-video-id="{{ video.id }}"{% if video.segment %} data-video-start="{{ video.segment.start }}" data-video-end="{{ video.segment.end }}"{% endif %}>
+      <div class="fv-video-info"><strong data-fv-video-title>{{ video.title }}</strong><p>{{ video.focus }}</p>{% if video.segment %}<small>Instructor-reviewed segment: {{ video.segment.start }}–{{ video.segment.end }} seconds</small>{% endif %}</div>
       <a class="fv-video-thumbnail" data-fv-video-play href="{{ video.url }}" target="_blank" rel="noopener noreferrer" aria-label="Play {{ video.title }}">
         <img src="https://i.ytimg.com/vi/{{ video.id }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer">
         <span class="fv-video-overlay" aria-hidden="true">▶</span>
@@ -18,6 +18,7 @@
     </article>
   {% endfor %}
   </div>
+  {% if mastery_note %}<details><summary>After watching: apply the concept</summary><p>{{ mastery_note.challenge }}</p><p>Compare your approach with the guided example in Demonstration.</p></details>{% endif %}
   <small>Thumbnails are provided by YouTube; the player loads when selected.</small>
 </section>
 {% endif %}

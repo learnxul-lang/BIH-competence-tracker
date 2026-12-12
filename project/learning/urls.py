@@ -1,9 +1,12 @@
 from django.urls import path
-from . import views, centre, activity_views, python_runtime, python_views, engineering, engineering_runtime, foundation_views
+from . import views, centre, activity_views, python_runtime, python_views, engineering, engineering_runtime, foundation_views, mastery_views
 
 app_name = 'learning'
 
 urlpatterns = [
+    path('learning/mastery-review/', mastery_views.review_content, name='mastery_review'),
+    path('learning/foundation/<slug:key>/study/history/', mastery_views.history, name='mastery_history'),
+    path('learning/foundation/<slug:key>/study/', mastery_views.study, name='mastery_study'),
     path('learning/foundation-bank/', foundation_views.question_bank, name='foundation_v3_bank'),
     path('learning/foundation/', foundation_views.foundation_home, name='foundation_v3_home'),
     path('learning/foundation/<slug:key>/', foundation_views.foundation_workspace, name='foundation_v3'),

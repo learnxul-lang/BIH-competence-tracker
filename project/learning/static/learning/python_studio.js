@@ -40,12 +40,26 @@
     const run = root.querySelector("[data-python-run]");
     const test = root.querySelector("[data-python-test]");
     const load = root.querySelector("[data-python-install]");
+    const trace = root.querySelector("[data-python-trace]");
+    const tracePanel = root.querySelector("[data-python-trace-panel]");
+    let traceRows=[],traceIndex=0;
+    function renderTraceStep(){
+      if(!tracePanel||!traceRows.length)return;
+      const row=traceRows[traceIndex];
+      tracePanel.querySelector("[data-trace-position]").textContent="Event "+(traceIndex+1)+"/"+traceRows.length+" · line "+row.line+" · "+row.event;
+      tracePanel.querySelector("[data-trace-code]").textContent=row.code;
+      const values=tracePanel.querySelector("[data-trace-values]");values.replaceChildren();
+      for(const [name,value] of Object.entries(row.values)){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=name;dd.textContent=value;values.append(dt,dd);}
+      tracePanel.querySelector("[data-trace-prev]").disabled=traceIndex===0;
+      tracePanel.querySelector("[data-trace-next]").disabled=traceIndex===traceRows.length-1;
+    }
+    if(tracePanel){tracePanel.querySelector("[data-trace-prev]").addEventListener("click",()=>{traceIndex=Math.max(0,traceIndex-1);renderTraceStep();});tracePanel.querySelector("[data-trace-next]").addEventListener("click",()=>{traceIndex=Math.min(traceRows.length-1,traceIndex+1);renderTraceStep();});}
     const report = editor.form?.querySelector("[data-practice-report]");
     let frame = null, ready = false, pending = null, timer = null, handshake = null, sequence = null;
     let lastReport = "";
     const send = data => frame?.contentWindow?.postMessage(data, "*");
     function controls(busy) {
-      run.disabled = busy; test.disabled = busy || !cases.length; load.disabled = busy;
+      run.disabled = busy; test.disabled = busy || !cases.length; load.disabled = busy;if(trace)trace.disabled=busy||!window.BIHMasteryTrace;
     }
     function clearTimer() { if (timer !== null) clearTimeout(timer); timer = null; }
     function clearHandshake() { if (handshake !== null) clearInterval(handshake); handshake = null; }
@@ -74,7 +88,8 @@
       }
       if (activeStudio && activeStudio !== api) activeStudio.reset("Another studio was opened. Runtime reset.");
       // Fresh interpreter for tests; never reuse practice state as proof of correctness.
-      if (kind === "test") reset("Starting a fresh test runtime.");
+      if (kind === "test"||kind==="trace") reset("Starting a fresh isolated runtime.");
+      if(tracePanel){tracePanel.hidden=true;traceRows=[];}
       activeStudio = api;
       const id = crypto.randomUUID();
       pending = {id, kind, code, original};
@@ -148,6 +163,11 @@
         out.textContent = output || "Completed with no output.";
         status.textContent = "Execution finished. Inspect output for errors.";
         if (job.kind === "test") renderTests(output,job);
+        if(job.kind==="trace"){
+          const parsed=window.BIHMasteryTrace?.parse(output);
+          if(parsed&&tracePanel){out.textContent=parsed.output||"Completed with no printed output.";traceRows=parsed.rows;traceIndex=0;tracePanel.hidden=!traceRows.length;renderTraceStep();status.textContent="Trace completed · advisory browser output.";}else{status.textContent="Trace unavailable or output limit reached. Inspect the terminal.";
+          }
+        }
       }
     });
     function sendInput() {
@@ -158,6 +178,7 @@
     root.querySelector("[data-python-send]").addEventListener("click",sendInput);
     input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();sendInput();}});
     run.addEventListener("click",()=>start("run",editor.value,editor.value));
+    if(trace)trace.addEventListener("click",()=>{try{start("trace",window.BIHMasteryTrace.program(editor.value),editor.value);}catch(error){status.textContent=String(error.message||error);}});
     test.addEventListener("click",()=>{if(cases.length)start("test",harness(editor.value,cases),editor.value);});
     load.addEventListener("click",()=>{
       const pkg = PACKAGES[root.querySelector("[data-python-package]").value];
