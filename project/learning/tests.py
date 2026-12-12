@@ -1589,7 +1589,7 @@ class IntegratedCompetenceDashboardTests(TestCase):
         self.assertEqual(response.context["counts"], {"draft": 1, "pending": 1, "assessed": 2})
         self.assertEqual([g.total for g in response.context["trend"]], [78, 0])
         self.assertNotContains(response, "Other learner secret")
-        self.assertContains(response, "Official assessment performance")
+        self.assertContains(response, "Official results")
         self.assertContains(response, "Mobile workspace navigation")
         self.assertContains(response, "Desktop workspace navigation")
         self.assertContains(response, "learning/competence.css")
@@ -1600,6 +1600,25 @@ class IntegratedCompetenceDashboardTests(TestCase):
         self.assertContains(result, "25/100")
         self.assertContains(result, "Assessor feedback")
         self.assertEqual(self.client.get(reverse("learning:grade_results", args=[other.pk])).status_code, 404)
+
+    def test_compact_results_preserve_details_and_navigation(self):
+        record = self.record("Compact assessment")
+        self.grade(record, 40, 20, 5)
+        overview = self.client.get(self.url)
+        self.assertContains(overview, "<h1>My results</h1>", html=True)
+        self.assertContains(overview, "cp-shell cp-compact")
+        self.assertContains(overview, "<summary>About these results</summary>", html=True)
+        self.assertContains(overview, "Not a course pass.")
+        self.assertContains(overview, "65.0%")
+        self.assertNotContains(overview, "Private solution Compact assessment")
+        skills = self.client.get(self.url, {"view": "skills"})
+        self.assertContains(skills, "<summary>Assessor feedback</summary>", html=True)
+        self.assertContains(skills, "65/100")
+        self.assertContains(skills, "Full assessment")
+        evidence = self.client.get(self.url, {"view": "evidence"})
+        self.assertContains(evidence, "Private solution Compact assessment")
+        self.assertContains(evidence, "Historical source version")
+        self.assertContains(evidence, "Search submissions")
 
     def test_filters_search_and_private_evidence(self):
         self.record("Draft task", status="draft", answer="<script>private content</script>",
