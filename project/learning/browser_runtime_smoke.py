@@ -38,7 +38,8 @@ class BrowserRuntimeSmoke(StaticLiveServerTestCase):
                     if lang=="python":
                         page.goto(self.live_server_url+reverse("learning:python_studio"))
                         panel=page.locator("[data-python-studio]")
-                        panel.locator("summary").click()
+                        if not panel.evaluate("(element) => element.open"):
+                            panel.locator(":scope > summary").click()
                     else:
                         page.goto(self.live_server_url+reverse("learning:engineering_studio")+"?language="+lang)
                         panel=page.locator("[data-eng-studio]")
