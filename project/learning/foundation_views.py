@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
-from users.access import approved_participant, administrator_required
+from users.access import learning_access, administrator_required, unrestricted_learning, learning_study_path
 from .activity_views import valid_evidence
 from .foundation_v3 import (VERSION, REVISION, LESSON_KEY, THRESHOLD, PASS_MARK,
     snapshot, curriculum, practice_feedback, activity_key, exercise_defaults)
@@ -28,7 +28,7 @@ def route(key,stage):
     return reverse("learning:foundation_v3",args=[key])+"?stage="+stage
 
 def scoped(request):
-    if request.user.user_registration_table.study_path not in {"DS","DE"}:
+    if not unrestricted_learning(request.user) and learning_study_path(request.user) not in {"DS","DE"}:
         raise PermissionDenied("Data pathway participants only.")
 
 def error(message,status=400):
@@ -39,7 +39,7 @@ def resume(rows):
     unfinished=next((u for u in opened if not u["complete"]),None)
     return unfinished or opened[-1]
 
-@approved_participant
+@learning_access
 @never_cache
 @require_http_methods(["GET","POST"])
 def foundation_home(request):
@@ -51,7 +51,7 @@ def foundation_home(request):
     progress=unit["progress"]
     if unit["record"] and unit["record"].status=="submitted":
         stage="results"
-    elif unit["lab_open"]:
+    elif unit["lab_open"] and (unit["kind"]!="lab" or unit["mastered"]):
         stage="lab"
     elif progress and progress.demonstrated:
         stage="practice"
@@ -61,7 +61,7 @@ def foundation_home(request):
         stage="learn"
     return redirect(route(unit["key"],stage))
 
-@approved_participant
+@learning_access
 @never_cache
 @require_http_methods(["GET","POST"])
 def foundation_workspace(request,key):
@@ -86,12 +86,12 @@ def foundation_workspace(request,key):
                 progress.learned=True
                 progress.last_stage="demo"
             elif action=="demo":
-                if unit["kind"]!="lab" or not progress.learned:
+                if unit["kind"]!="lab" or (not unrestricted_learning(request.user) and not progress.learned):
                     raise PermissionDenied("Finish the lesson first.")
                 progress.demonstrated=True
                 progress.last_stage="practice"
             elif action=="practice":
-                if unit["kind"]!="lab" or not progress.learned or not progress.demonstrated:
+                if unit["kind"]!="lab" or (not unrestricted_learning(request.user) and (not progress.learned or not progress.demonstrated)):
                     raise PermissionDenied("Finish the lesson and demonstration first.")
                 answers={q["id"]:request.POST.get(q["id"],"") for q in unit["questions"]}
                 if any(len(value)>1500 for value in answers.values()) or any(not value.strip() for value in answers.values()):
@@ -156,6 +156,8 @@ def foundation_workspace(request,key):
         return studio_response(request,"foundation_v3_locked.html",{"unit":unit,"resume_url":route(resume(rows)["key"],"learn")},status=403)
     p=unit["progress"]
     allowed=["lab","results"] if unit["kind"]!="lab" else ["learn"]+(["demo"] if p and p.learned else [])+(["practice"] if p and p.demonstrated else [])+(["lab","results"] if unit["lab_open"] else [])
+    if unrestricted_learning(request.user) and unit["kind"]=="lab":
+        allowed=list(STAGES)
     stage=request.GET.get("stage",p.last_stage if p else allowed[0])
     if stage not in allowed:
         return redirect(route(key,allowed[-1]))
@@ -188,12 +190,13 @@ def foundation_workspace(request,key):
         groups.append({"name":name,"items":items,"done":sum(r["complete"] for r in items),"total":len(items)})
     from .bilm import render_bilm
     from .foundation_teaching import for_unit, guided_for_unit, companion_videos
-    from .mastery import supplement, VERSION as MASTERY_VERSION
+    from .mastery import supplement, VERSION as MASTERY_VERSION, schema_ready
     from .models import MasteryContentReview
     teaching=for_unit(unit)
     guided=guided_for_unit(unit)
     videos=companion_videos(unit) if stage=="learn" else []
-    reviewed=MasteryContentReview.objects.filter(version=MASTERY_VERSION,unit=key,approved=True).first() if unit["kind"]=="lab" else None
+    ready=unit["kind"]=="lab" and schema_ready()
+    reviewed=MasteryContentReview.objects.filter(version=MASTERY_VERSION,unit=key,approved=True).first() if ready else None
     if videos and reviewed:
         expanded=[]
         for video in videos:
@@ -208,7 +211,7 @@ def foundation_workspace(request,key):
         videos=expanded
     visual=render_bilm(VISUALS[key]) if stage=="demo" and key in VISUALS else ""
     context={"unit":unit,"groups":groups,"stage":stage,"tabs":[{"name":s,"allowed":s in allowed} for s in STAGES if unit["kind"]=="lab" or s in {"lab","results"}],
-        "version":VERSION,"questions":questions,"history":history,"feedback":feedback,
+        "superadmin_access":unrestricted_learning(request.user),"version":VERSION,"questions":questions,"history":history,"feedback":feedback,
         "practice_draft_key":f"bih-practice:{request.user.pk}:{VERSION}:{key}:{history[0].pk if history else 0}",
         "next_label": {"learn":"Finish learning","demo":"Complete demonstration","practice":"Reach practice mastery","lab":"Submit your solution","results":"Submit work first"},
         "practice_threshold":THRESHOLD,"pass_mark":PASS_MARK,
@@ -216,7 +219,7 @@ def foundation_workspace(request,key):
         "mastered":sum(r["kind"]=="lab" and r["mastered"] for r in rows),
         "phases_passed":sum(r["kind"]=="phase" and r["complete"] for r in rows),
         "capstone_passed":rows[-1]["complete"],"record":record,"grade":grade,"next_unit":next_unit,"previous":previous,
-        "teaching":teaching,"mastery_note":supplement(unit) if reviewed else None, "mastery_pending":unit["kind"]=="lab" and not reviewed,"guided":guided,"videos":videos,"visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
+        "teaching":teaching,"mastery_note":supplement(unit) if reviewed else None, "mastery_pending":ready and not reviewed,"guided":guided,"videos":videos,"visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
         "studio_cases_id":"foundation-cases","python_target":"foundation-code"}
     response = studio_response(request,"foundation_v3_workspace.html",context)
     # The official player is permitted only on teaching pages with curated videos.

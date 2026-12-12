@@ -19,6 +19,7 @@
  {% if user.is_superuser %}<a href="{% url 'dashboard:accounts' %}"{% if route == 'accounts' %} aria-current="page"{% endif %}>Accounts &amp; roles</a>{% endif %}
  {% endif %}
  {% endif %}
+ {% if user.is_superuser and not site_participant or user.is_superuser and site_mode != "learner" %}<a href="{% url 'learning:content_list' %}">All courses</a>{% endif %}
  {% if site_multi_role %}
  <details class="ux-role-switch"><summary>Switch workspace</summary>
  {% for role in site_roles %}<form method="post" action="{% url 'users:switch_workspace' %}">{% csrf_token %}<button name="role" value="{{ role }}" type="submit">{% if role == 'learner' %}My learning{% elif role == 'admin' %}Administration{% else %}Assessment{% endif %}</button></form>{% endfor %}

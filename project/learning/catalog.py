@@ -82,10 +82,10 @@ def load_catalog():
     return raw["revision"], tuple(sorted(items, key=lambda item: natural_key(item["path"])))
 
 
-def resource_catalog(study_path, query="", scope="department"):
+def resource_catalog(study_path, query="", scope="department", *, all_departments=False):
     revision, items = load_catalog()
     prefixes = PATHS.get(study_path, ())
-    department = [item for item in items if not item["shared"] and item["path"].startswith(prefixes)]
+    department = [item for item in items if not item["shared"] and (all_departments or item["path"].startswith(prefixes))]
     shared = [item for item in items if item["shared"]]
     selected = shared if scope == "shared" else department
     query = query.strip()[:120].casefold()
@@ -95,7 +95,7 @@ def resource_catalog(study_path, query="", scope="department"):
         grouped[item["group"]].append(item)
     return {
         "revision": revision, "source_url": f"{ROOT}/tree/{revision}",
-        "department_name": DEPARTMENTS.get(study_path, "Unassigned study path"),
+        "department_name": "All departments" if all_departments else DEPARTMENTS.get(study_path, "Unassigned study path"),
         "department_available": sum(item["available"] for item in department),
         "department_drafts": sum(not item["available"] for item in department),
         "shared_available": sum(item["available"] for item in shared),

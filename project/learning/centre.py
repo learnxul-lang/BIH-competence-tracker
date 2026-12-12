@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
-from users.access import approved_participant, administrator_required, is_administrator, is_participant
+from users.access import approved_participant, administrator_required, is_administrator, is_participant, learning_access, unrestricted_learning, learning_study_path
 from django.contrib.auth.decorators import login_required
 from users.services import audit
 from .catalog import available_items, find_lesson
@@ -26,12 +26,14 @@ def review_for(key, revision):
 
 
 def scoped_items(request, *, administrator=False):
-    study_path = None if administrator else request.user.user_registration_table.study_path
+    administrator = administrator or unrestricted_learning(request.user)
+    study_path = None if administrator else learning_study_path(request.user)
     return available_items(study_path, administrator=administrator)
 
 
 def get_item(request, key, *, administrator=False):
-    study_path = None if administrator else request.user.user_registration_table.study_path
+    administrator = administrator or unrestricted_learning(request.user)
+    study_path = None if administrator else learning_study_path(request.user)
     revision, item = find_lesson(key, study_path, administrator=administrator)
     if item is None:
         raise Http404
@@ -105,7 +107,7 @@ def reader_response(request, revision, item, *, preview=False, review=None, form
     try:
         markdown = lesson_markdown(item.get("source_revision", revision), item.get("source_path", item["path"]), item["sha"], item["size"])
         rendered = render_lesson(markdown, item, revision, eligible, video_card=video_card if allow_video else None,
-                                 activity_card=activity_card, data_foundation_locked=bool(gate and not gate["passed"]))
+                                 activity_card=activity_card, data_foundation_locked=bool(gate and not gate["passed"] and not gate.get("bypass")))
         # Only parser-produced structural HTML with escaped code and validated URLs.
         body = mark_safe(rendered["html"])
         unavailable = False
@@ -142,11 +144,12 @@ def lesson(request, key):
         review = review_for(key, revision)
         # Administrators can inspect any indexed lesson without changing publication.
         # Only use the participant reader if the account is eligible for it.
-        if not review or review.status != "published" or not is_participant(request.user):
+        if not review or review.status != "published" or (not unrestricted_learning(request.user) and not is_participant(request.user)):
             return redirect("learning:review_lesson", key=key)
-        _, scoped = find_lesson(key, request.user.user_registration_table.study_path)
-        if scoped is None:
-            return redirect("learning:review_lesson", key=key)
+        if not unrestricted_learning(request.user):
+            _, scoped = find_lesson(key, learning_study_path(request.user))
+            if scoped is None:
+                return redirect("learning:review_lesson", key=key)
     elif not is_participant(request.user):
         raise PermissionDenied
     revision, item = get_item(request, key)
@@ -165,7 +168,7 @@ def lesson(request, key):
     return reader_response(request, revision, item, review=review)
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_POST
 def save_lesson(request, key):
@@ -193,7 +196,7 @@ def save_lesson(request, key):
     return redirect("learning:lesson", key=key)
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_GET
 def saved_lessons(request):
@@ -210,7 +213,7 @@ def saved_lessons(request):
     return render(request, "saved_lessons.html", {"rows": rows, "revision": revision})
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_GET
 def video_info(request, key, video_id):

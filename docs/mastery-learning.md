@@ -45,3 +45,7 @@ The supplemental content version incorporates the authored supplement and existi
 | LQA010 | Opt-in browser-only actual execution trace of edited guided code, line/return/exception events and local values. | Native Python trace fixtures in CI; actual Pyodide playback and browser usability still require QA. |
 
 The 353 supplemental items and 188 required items remain distinct. Release requires migrations 0006 and 0007, a production backup and instructor approval of each new supplement. No official assessment changes.
+
+## Deployment ordering safeguard
+
+All three new database tables must exist before optional mastery features query them. Existing foundation lessons remain usable before migrations; study, review and history endpoints return 503. Apply the original Django migrations after verifying a recovery point. No automatic approvals or migration execution. Superadmins bypass course prerequisites, not instructor approval of supplements.

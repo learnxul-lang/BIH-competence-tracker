@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
-from users.access import approved_participant, administrator_required
+from users.access import learning_access, administrator_required
 from .foundation_v3 import snapshot, units
 from .foundation_views import scoped
 from .foundation_teaching import companion_videos
@@ -32,11 +32,14 @@ def get_lab(rows, key):
     return unit
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_http_methods(["GET", "POST"])
 def study(request, key):
+    from .mastery import schema_ready
     scoped(request)
+    if not schema_ready():
+        return studio_response(request,"mastery_schema_pending.html",{},status=503)
     rows = snapshot(request.user)
     unit = get_lab(rows, key)
     if not unit["unlocked"]:
@@ -160,6 +163,9 @@ def study(request, key):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def review_content(request):
+    from .mastery import schema_ready
+    if not schema_ready():
+        return studio_response(request,"mastery_schema_pending.html",{},status=503)
     labs = [unit for unit in units() if unit["kind"] == "lab"]
     keys = {unit["key"] for unit in labs}
     if request.method == "POST":
@@ -213,11 +219,14 @@ def review_content(request):
                             "feedback":feedback,"selected":selected})
 
 
-@approved_participant
+@learning_access
 @never_cache
 @require_http_methods(["GET"])
 def history(request,key):
+    from .mastery import schema_ready
     scoped(request)
+    if not schema_ready():
+        return studio_response(request,"mastery_schema_pending.html",{},status=503)
     unit=get_lab(units(),key)
     records=MasteryStudyRecord.objects.filter(user=request.user,unit=key).order_by("-updated_at")
     attempts=MasteryStudyAttempt.objects.filter(record__user=request.user,record__unit=key).select_related("record").order_by("-id")

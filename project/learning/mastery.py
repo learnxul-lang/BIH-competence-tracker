@@ -235,3 +235,12 @@ def apply_response(record, question, answer, now=None):
     }
     record.last_question = ""
     return correct
+
+
+def schema_ready():
+    """Keep the established course usable during an additive migration rollout."""
+    from django.db import connection
+    from .models import MasteryStudyRecord, MasteryContentReview, MasteryStudyAttempt
+    with connection.cursor() as cursor:
+        present=set(connection.introspection.table_names(cursor))
+    return {model._meta.db_table for model in (MasteryStudyRecord,MasteryContentReview,MasteryStudyAttempt)}.issubset(present)
