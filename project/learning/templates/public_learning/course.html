@@ -7,7 +7,7 @@
 {% if gsc_verification %}<meta name="google-site-verification" content="{{ gsc_verification }}">{% endif %}
 {% if breadcrumb_json %}<script type="application/ld+json">{{ breadcrumb_json }}</script>{% endif %}
 <meta property="og:type" content="website"><meta property="og:title" content="{{ title }} | Beacon Innovation Hub"><meta property="og:description" content="{{ description }}">
-<link rel="stylesheet" href="{% static 'learning/bilm.css' %}">
+<link rel="stylesheet" href="{% static 'learning/bilm.css' %}">{% if source_body or source_overview %}<link rel="stylesheet" href="{% static 'public_learning/v22_source.css' %}">{% endif %}
 <style>
 *{box-sizing:border-box}body{margin:0;font:1rem/1.65 system-ui,sans-serif;color:#172b42;background:#f7f9fc}main,header>div{max-width:900px;margin:auto;padding:1.25rem}header{background:#173b60;color:white}header a{color:white}a{color:#174f9d}h1,h2,h3{line-height:1.25}pre,table{max-width:100%;overflow-x:auto;display:block}pre{padding:1rem;background:#e9eef5}td,th{padding:.5rem;border-bottom:1px solid #cbd5e1;text-align:left}section.demo,aside{padding:1rem;border:1px solid #b6c9db;border-radius:.5rem;background:white;margin:1rem 0}input[type=range]{width:100%}label,output{display:block}output{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3fa;padding:.7rem}button{padding:.5rem;font:inherit}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #b45309;outline-offset:3px}img,svg{max-width:100%;height:auto}article{overflow-wrap:anywhere}.nav-list{display:flex;flex-wrap:wrap;gap:1rem}
 </style></head><body>
@@ -15,7 +15,7 @@
 <main>
 <nav aria-label="Breadcrumb"><a href="{% url 'public_learning:course' %}">Python for Data</a>{% if lesson %} / <a href="{% url 'public_learning:module' lesson.module %}">{{ lesson.module_title }}</a> / {{ lesson.title }}{% elif module %} / {{ title }}{% endif %}</nav>
 {% if lesson %}
-<article>{{ body }}</article>
+{% if source_body %}<h1>{{ lesson.title }}</h1><article class="v22-reader">{{ source_body }}<noscript>Enable JavaScript for the interactive diagrams.</noscript></article>{% else %}<article>{{ body }}</article>{% endif %}
 {% if demos %}<h2>Explore the concepts</h2>{% for demo in demos %}
 <section class="demo" data-v4-demo="{{ demo.id }}" aria-labelledby="demo-title-{{ forloop.counter }}">
 <h3 id="demo-title-{{ forloop.counter }}">{{ demo.label }}</h3>
@@ -29,6 +29,7 @@
 {% if related %}<h2>Related concepts</h2><ul>{% for item in related %}<li><a href="{% url 'public_learning:lesson' item.module item.slug %}">{{ item.title }}</a></li>{% endfor %}</ul>{% endif %}
 {% else %}
 <h1>{{ title }}</h1><p>Learn data and Python with clear explanations, worked examples and teaching demonstrations. Practical activities are reserved for approved eligible BIH members.</p>{% if not module %}<p>Beginner to intermediate · Common prerequisite for data analysis, data science and data engineering. Read the explanation, explore the worked examples, then practise independently in the member workspace.</p><p><a href="https://youtu.be/wUSDVGivd-8" rel="noopener noreferrer">Main guided course</a> · <a href="https://youtu.be/b093aqAZiPU" rel="noopener noreferrer">Python beginner tutorial</a>. Videos open on request; nothing is downloaded automatically.</p>{% endif %}
+{% if source_overview %}<section class="v22-reader"><p><strong>Original V2.2 course guide.</strong> Its nine source laboratories are supplementary to the official 34-laboratory tracker.</p>{{ source_overview }}</section>{% endif %}
 {% for group in groups %}<section><h2><a href="{% url 'public_learning:module' group.slug %}">{{ group.title }}</a></h2><ul>{% for item in group.lessons %}<li><a href="{% url 'public_learning:lesson' item.module item.slug %}">{{ item.title }}</a></li>{% endfor %}</ul></section>{% empty %}<p>Lessons are awaiting publication review.</p>{% endfor %}
 {% endif %}
 {% if references %}<section><h2>Further reading and guided videos</h2><ul>{% for label,url in references %}<li><a href="{{ url }}" rel="noopener noreferrer">{{ label }}</a></li>{% endfor %}</ul></section>{% endif %}
@@ -37,4 +38,4 @@
 <p>Optional first-party analytics measure course discovery and registration. No names, grades or code are sent to marketing services. You can withdraw consent at any time.</p>
 <button name="action" value="{% if analytics.consented %}withdraw{% else %}accept{% endif %}">{% if analytics.consented %}Withdraw analytics consent{% else %}Allow learning analytics{% endif %}</button>
 {% if analytics.consented %}<button name="action" value="register">Continue to registration with attribution</button><button name="action" value="practice">Open member practice with attribution</button>{% endif %}</form>{% endif %}</aside>
-{% if analytics.consented %}<script src="{% static 'public_learning/analytics.js' %}" defer></script>{% endif %}</main><script src="{% static 'learning/bilm.js' %}" defer></script></body></html>
+{% if analytics.consented %}<script src="{% static 'public_learning/analytics.js' %}" defer></script>{% endif %}</main>{% if source_body or source_overview %}<script src="{% static 'public_learning/v22_source.js' %}" defer></script>{% endif %}<script src="{% static 'learning/bilm.js' %}" defer></script></body></html>
