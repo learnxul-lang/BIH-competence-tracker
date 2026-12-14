@@ -141,6 +141,9 @@ UNIT_LESSONS = {
     ]
 }
 
+from .v22_source import EXTRAS, source_enabled, source_section, private_pack
+
+
 def expanded_notes(unit_key):
     if not enabled():
         return []
@@ -148,14 +151,31 @@ def expanded_notes(unit_key):
     approved = {row["id"]: row for row in published_lessons()}
     revision = catalogue()["source_revision"]
     result = []
+    use_source = source_enabled()
+    if use_source and unit_key == "lab-01" and ids and all(k in approved for k in ids):
+        overview = source_section("source-overview", member=True, workspace=True)
+        if overview:
+            result.append({"id":"source-overview","title":"Original V2.2 course guide","body":overview,"source":True,"extra":True})
     for lesson_id in ids:
         item = approved.get(lesson_id)
         if item is None:
             continue
+        if use_source:
+            body = source_section(lesson_id, member=True, workspace=True)
+            if body:
+                result.append({"id":lesson_id,"title":item["title"],"body":body,"source":True,"extra":lesson_id.startswith("v4-09-")})
+                continue
         rendered = render_lesson(item["markdown"], {"path": "DATA SCIENCE/Python For Data.md", "source_revision": revision}, revision, {})
         # Scope heading anchors to this lesson and keep hierarchy within the Learn panel.
         html = re.sub(r'<(/?)h([1-6])\b', lambda m: '<'+m[1]+'h'+str(min(6,int(m[2])+3)), rendered["html"])
         html = re.sub(r'(<h[4-6] id=")([^"]+)(")', lambda m: m[1]+lesson_id+'-'+m[2]+m[3], html)
         html = re.sub(r'href="#([^"]+)"', lambda m: 'href="#'+lesson_id+'-'+m[1]+'"', html)
         result.append({"id":lesson_id,"title":item["title"],"body":mark_safe(html),"demos":demos_for(item["demos"]),"references":MODULE_LINKS.get(item["module"],[])})
+    if use_source and ids and all(k in approved for k in ids) and private_pack():
+        for extra in EXTRAS.get(unit_key, ()):
+            if extra == "source-overview":
+                continue
+            body = source_section(extra, member=True, workspace=True)
+            if body:
+                result.append({"id":extra,"title":"Original V2.2 "+extra.replace("source-","").replace("-"," ").title(),"body":body,"source":True,"extra":True})
     return result

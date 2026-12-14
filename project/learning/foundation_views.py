@@ -3,7 +3,7 @@ import random
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -226,6 +226,11 @@ def foundation_workspace(request,key):
     if stage == "learn":
         from .foundation_expanded import expanded_notes
         context["expanded_notes"] = expanded_notes(key)
+        context["v22_source_active"] = any(n.get("source") for n in context["expanded_notes"])
+        if context["v22_source_active"]:
+            from .v22_source import private_pack, unit_private_runtime
+            context["v22_private_available"] = bool(private_pack())
+            context["v22_private_runtime"] = bool(unit_private_runtime(key))
     response = studio_response(request,"foundation_v3_workspace.html",context)
     # The official player is permitted only on teaching pages with curated videos.
     # Do not relax the Python runtime or any other page's content security policy.
@@ -236,6 +241,27 @@ def foundation_workspace(request,key):
         # YouTube requires an identifying origin referrer for embedded playback.
         # Only the origin is disclosed, never the learner's lesson path or query.
         response["Referrer-Policy"] = "strict-origin"
+    return response
+
+
+@learning_access
+@never_cache
+@require_http_methods(["GET", "HEAD"])
+def v22_source_runtime(request, key):
+    scoped(request)
+    unit = locate(snapshot(request.user), key)
+    if unit is None or unit["kind"] != "lab":
+        raise Http404
+    if not unit["unlocked"]:
+        raise PermissionDenied("Complete preceding activities first.")
+    from .v22_source import unit_private_runtime
+    code = unit_private_runtime(key)
+    if not code:
+        raise Http404
+    response = HttpResponse(code, content_type="application/javascript; charset=utf-8")
+    response["X-Content-Type-Options"] = "nosniff"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["Cache-Control"] = "private, no-store"
     return response
 
 

@@ -19,14 +19,32 @@ class ExpandedFoundationTests(TestCase):
         self.assertEqual(set(UNIT_LESSONS), {u["key"] for u in units() if u["kind"] == "lab"})
         self.assertEqual({i for ids in UNIT_LESSONS.values() for i in ids}, {r["id"] for r in catalogue()["lessons"]})
         for key in UNIT_LESSONS:
-            self.assertEqual([n["id"] for n in expanded_notes(key)], UNIT_LESSONS[key])
+            self.assertEqual([n["id"] for n in expanded_notes(key) if n["id"] in UNIT_LESSONS[key]], UNIT_LESSONS[key])
+
+    def test_source_manifest_fidelity_and_access(self):
+        from learning.v22_source import source_manifest, source_section, decode_private
+        manifest = source_manifest()
+        self.assertEqual(set(manifest["lesson_ids"]), {r["id"] for r in catalogue()["lessons"]})
+        self.assertEqual(manifest["counts"]["demos"], 60)
+        self.assertEqual(manifest["counts"]["worked_examples"], 138)
+        self.assertEqual(manifest["counts"]["practice_items"], 231)
+        public = "".join(source_section(k) for k in manifest["parts"])
+        self.assertEqual(public.count("data-v22-demo="), 54)
+        self.assertNotIn("Practise independently:", public)
+        self.assertNotIn("Reveal explanation", public)
+        self.assertFalse(source_section("source-lab-01"))
+        self.assertIsNone(decode_private("not-a-pack"))
+        runtime = reverse("learning:v22_source_runtime", args=["lab-13"])
+        self.assertEqual(self.client.get(runtime).status_code, 403)
+        self.client.logout()
+        self.assertEqual(self.client.get(runtime).status_code, 302)
 
     def test_learn_replaced_in_place_no_progress_changes(self):
         response = self.client.get(self.url, {"stage": "learn"})
         self.assertContains(response, 'data-v4-lesson="v4-01-variables-and-types"')
         self.assertContains(response, "Variables, type choices and conversion in detail")
         self.assertContains(response, 'data-v4-demo="stock"')
-        self.assertContains(response, "public_learning/demos.js")
+        self.assertContains(response, "public_learning/v22_source.js")
         self.assertNotContains(response, "What you will learn")
         self.assertContains(response, 'value="learn"')
         self.assertEqual(FoundationUnitProgress.objects.count(), 0)
