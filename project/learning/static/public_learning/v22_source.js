@@ -54,7 +54,70 @@ add('tests','Test a defective average function','Compare division by 3 versus di
 const modules=['Understanding data','Python fundamentals','NumPy','Pandas','Data cleaning','Multiple tables and joins','Data visualisation','EDA','Validation','Integrated assessment'];
 for(let id of ['course-roadmap'])add(id,id==='course-roadmap'?'Learning roadmap':'Self-reported completion','This checklist is saved locally in this browser, not in the official BIH tracker.',[],()=>modules.map((m,i)=>`<div><label><input type="checkbox" data-progress="${i}"> ${String(i).padStart(2,'0')} — ${m}</label></div>`).join('')+'<div class="metric" data-progress-count>0/10</div>');
 function progress(){let done=[];try{done=JSON.parse(sessionStorage.getItem('bih-v22-source-progress')||'[]')}catch{};document.querySelectorAll('.v22-reader [data-progress]').forEach(c=>{c.checked=done.includes(+c.dataset.progress);c.onchange=()=>{let i=+c.dataset.progress;done=c.checked?[...new Set([...done,i])]:done.filter(x=>x!==i);try{sessionStorage.setItem('bih-v22-source-progress',JSON.stringify(done))}catch{};document.querySelectorAll('.v22-reader [data-progress]').forEach(x=>x.checked=done.includes(+x.dataset.progress));document.querySelectorAll('.v22-reader [data-progress-count]').forEach(x=>x.textContent=done.length+'/10')}});document.querySelectorAll('.v22-reader [data-progress-count]').forEach(x=>x.textContent=done.length+'/10')}
-function mount(root){let spec=specs[root.dataset.v22Demo];if(!spec||root.dataset.v22Mounted)return;root.dataset.v22Mounted='true';let s=Object.fromEntries(spec.controls.map(c=>[c.key,c.value]));root.innerHTML=`<h3>${esc(spec.title)}</h3><small>${esc(spec.note)}</small><div class="controls"></div><div class="result" aria-live="polite"></div>`;let controls=root.querySelector('.controls'),result=root.querySelector('.result');function update(){result.innerHTML=spec.fn(s)}for(let c of spec.controls){let div=document.createElement('div');div.className='control';let lab=document.createElement('label');lab.textContent=c.label;let inp=document.createElement(c.options?'select':'input');if(c.options){for(let o of c.options){let el=document.createElement('option');el.value=o;el.textContent=o;inp.append(el)}}else if(c.text){inp.type='text'}else{inp.type='range';inp.min=c.min;inp.max=c.max;inp.step=c.step}inp.value=c.value;let out=document.createElement('output');out.textContent=c.options||c.text?'':c.value;lab.append(inp);div.append(lab,out);controls.append(div);inp.oninput=()=>{s[c.key]=c.options||c.text?inp.value:Number(inp.value);out.textContent=c.options||c.text?'':inp.value;update()}}if(spec.controls.length){let b=document.createElement('button');b.type='button';b.textContent='Reset experiment';b.onclick=()=>{spec.controls.forEach((c,i)=>{s[c.key]=c.value;let d=controls.children[i];d.querySelector('input,select').value=c.value;d.querySelector('output').textContent=c.options||c.text?'':c.value});update()};controls.append(b)}update()}
+
+// Presentation-only BIH Hybrid system. Original experiment specs and calculations stay intact.
+const layouts = Object.freeze({
+  shelf: ['discrete','stock','packing'],
+  dashboard: ['customers','filter','group','dedup','bars','line','hist','eda-scatter','iqr','validator','tests','stats-reinforce','course-roadmap','assessment-rubric','cleaning-log','lesson-completion','participant-table','project-heatmap','weighted-score'],
+  comparison: ['classify','types','logic','numpy-multiply','spread','missing','joins','multiplicity','chart-selection','chart-scale','outlier-mean','precision-compare','type-predict','precedence','branch-order','set-operations','loc-iloc','weighted-groups','cleaning-rules','test-boundary'],
+  split: ['continuous','conditional','index','slice','loop','attendance','numpy-array','tolerance','broadcast','axis','normalize','cleaning-workflow','database-relations','dict-lookup','loop-count','function-trace','shape-reshape','mask-trace']
+});
+const layoutNames={split:'Live experiment',shelf:'Object workspace',dashboard:'Data dashboard',comparison:'Compare and explore'};
+function layoutFor(id){return Object.keys(layouts).find(k=>layouts[k].includes(id))||'split'}
+const pictures={
+ box:'<path d="M5 15L30 3L55 15L30 28Z" fill="#e7bb82"/><path d="M5 15L30 28V51L5 38Z" fill="#c79457"/><path d="M30 28L55 15V38L30 51Z" fill="#a97540"/><path d="M5 15L30 28L55 15M30 28V51" fill="none" stroke="#8a6036"/><path d="M19 8L44 21V28L38 31V24L13 11Z" fill="#f5dbaf"/><path d="M9 29L20 35V43L9 37Z" fill="#fff4dc"/><path d="M11 33L18 37M11 35L18 39" stroke="#8d8272"/>',
+ laptop:'<rect x="8" y="4" width="44" height="34" rx="3" fill="#283748"/><rect x="11" y="7" width="38" height="28" rx="1" fill="#467aa1"/><path d="M12 29L35 8H47L22 35H12Z" fill="#91c2df" opacity=".65"/><path d="M8 38H52L59 45Q59 48 54 48H6Q1 48 1 45Z" fill="#b9c3ce"/><path d="M13 39H47L51 43H9Z" fill="#65748a"/><path d="M24 43H36L38 46H22Z" fill="#edf1f5"/><circle cx="30" cy="5.5" r=".8" fill="#9cadbc"/>',
+ mouse:'<rect x="17" y="5" width="26" height="44" rx="13" fill="#a8b6c5" stroke="#526477"/><path d="M30 6V25M17 25H43" stroke="#526477"/><rect x="28" y="12" width="4" height="8" rx="2" fill="#45586e"/>',
+ keyboard:'<rect x="3" y="13" width="54" height="28" rx="4" fill="#a6b4c5" stroke="#526477"/>'+Array.from({length:4},(_,r)=>Array.from({length:9},(_,c)=>'<rect x="'+(6+c*5.4)+'" y="'+(16+r*5.5)+'" width="4" height="4" rx=".5" fill="#36465a"/>').join('')).join(''),
+ scale:'<rect x="5" y="27" width="50" height="23" rx="5" fill="#aab7c5" stroke="#526477"/><ellipse cx="30" cy="23" rx="24" ry="6" fill="#e0e7ef" stroke="#8999a8"/><rect x="19" y="34" width="22" height="10" rx="2" fill="#263b4e"/><path d="M24 39H36" stroke="#b3e5c4" stroke-width="2"/>'
+};
+function picture(kind){return '<svg class="v22-object-picture" viewBox="0 0 60 56" aria-hidden="true" focusable="false"><ellipse cx="30" cy="53" rx="24" ry="2" fill="#9aabbb" opacity=".25"/>'+pictures[kind]+'</svg>'}
+function temperaturePicture(t){
+ const height=12+(Math.max(30,Math.min(42,t))-30)/12*88;
+ return '<svg class="v22-thermometer" viewBox="0 0 90 150" aria-hidden="true" focusable="false"><rect x="23" y="5" width="24" height="117" rx="12" fill="#dbe5ee" stroke="#899eb1"/><rect x="30" y="12" width="10" height="115" rx="5" fill="#fff"/><circle cx="35" cy="127" r="17" fill="#dbe5ee" stroke="#899eb1"/><rect x="32" y="'+(122-height)+'" width="6" height="'+height+'" rx="3" fill="#bc3b36"/><circle cx="35" cy="127" r="11" fill="#bc3b36"/>'+Array.from({length:7},(_,i)=>'<path d="M48 '+(15+i*16)+'h8" stroke="#64748b"/><text x="59" y="'+(18+i*16)+'" font-size="9" fill="#334155">'+(42-i*2)+'</text>').join('')+'</svg>';
+}
+function embellish(root,result,id,state){
+ if(layoutFor(id)==='shelf'){
+  const kind=id==='stock'?'laptop':'box';
+  result.querySelectorAll('.tiles').forEach(grid=>{
+   grid.classList.add('v22-shelf-grid');
+   grid.querySelectorAll('.tile').forEach((tile,i)=>{
+    const text=tile.textContent;
+    tile.classList.add('v22-object-tile');
+    tile.innerHTML=picture(kind)+'<span>'+esc(text.replace(/^📦\\s*/, 'Box '))+'</span>';
+   });
+  });
+  if(!result.querySelector('.v22-shelf-grid .tile')){
+   const p=document.createElement('p');p.className='v22-empty-shelf';p.textContent='No items remaining';result.prepend(p);
+  }
+ }
+ if(id==='continuous'){
+  const visual=document.createElement('div');visual.className='v22-measurement-visual';
+  visual.innerHTML=temperaturePicture(state.t);result.prepend(visual);
+ }
+ if(id==='precision-compare'){
+  const visual=document.createElement('div');visual.className='v22-measurement-visual v22-scale-visual';visual.innerHTML=picture('scale');result.prepend(visual);
+ }
+ if(id==='bars')result.querySelectorAll('.barrow').forEach((r,i)=>{const label=r.firstElementChild;if(label&&i<3){label.classList.add('v22-product-label');label.insertAdjacentHTML('afterbegin',picture(['laptop','mouse','keyboard'][i]));}});
+ if(id==='numpy-multiply'||id==='spread'){
+  const children=Array.from(result.childNodes),pairs=[];
+  for(let i=0;i<children.length-1;i++){
+   if(children[i].nodeType===3&&children[i+1].nodeType===1&&children[i+1].classList.contains('tiles')){
+    pairs.push([children[i],children[i+1]]);i++;
+   }
+  }
+  if(pairs.length===2){
+   const comparison=document.createElement('div');comparison.className='v22-comparison-pair';
+   result.insertBefore(comparison,pairs[0][0]);
+   pairs.forEach(([label,tiles])=>{const panel=document.createElement('section');panel.className='v22-comparison-panel';const heading=document.createElement('h4');heading.textContent=label.textContent.trim();panel.append(heading,tiles);label.remove();comparison.append(panel);});
+  }
+ }
+ result.querySelectorAll('table').forEach(table=>{
+  const wrap=document.createElement('div');wrap.className='v22-table-scroll';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Scrollable experiment data');table.before(wrap);wrap.append(table);table.querySelectorAll('thead th').forEach(h=>h.scope='col');
+ });
+}
+
+function mount(root){let spec=specs[root.dataset.v22Demo];if(!spec||root.dataset.v22Mounted)return;root.dataset.v22Mounted='true';const id=root.dataset.v22Demo;const layout=layoutFor(id);root.dataset.v22Layout=layout;let s=Object.fromEntries(spec.controls.map(c=>[c.key,c.value]));root.innerHTML=`<div class="v22-sim-heading"><span class="v22-sim-kicker">${layoutNames[layout]}</span><h3>${esc(spec.title)}</h3></div><p class="v22-sim-note">${esc(spec.note)}</p><div class="v22-sim-body"><div class="v22-input-panel"><h4>Adjust inputs</h4><div class="controls"></div></div><div class="v22-output-panel"><h4>Live result</h4><div class="result" aria-live="polite"></div></div></div>`;let controls=root.querySelector('.controls'),result=root.querySelector('.result');if(!spec.controls.length){root.querySelector('.v22-input-panel').hidden=true;root.dataset.v22NoControls='true'}function update(){result.innerHTML=spec.fn(s);embellish(root,result,id,s)}for(let c of spec.controls){let div=document.createElement('div');div.className='control';let lab=document.createElement('label');lab.textContent=c.label;let inp=document.createElement(c.options?'select':'input');if(c.options){for(let o of c.options){let el=document.createElement('option');el.value=o;el.textContent=o;inp.append(el)}}else if(c.text){inp.type='text'}else{inp.type='range';inp.min=c.min;inp.max=c.max;inp.step=c.step}inp.value=c.value;let out=document.createElement('output');out.textContent=c.options||c.text?'':c.value;lab.append(inp);if(!c.options&&!c.text)inp.setAttribute('aria-valuetext',String(c.value));div.append(lab,out);controls.append(div);inp.oninput=()=>{s[c.key]=c.options||c.text?inp.value:Number(inp.value);out.textContent=c.options||c.text?'':inp.value;if(!c.options&&!c.text)inp.setAttribute('aria-valuetext',inp.value);update()}}if(spec.controls.length){let b=document.createElement('button');b.type='button';b.textContent='Reset experiment';b.onclick=()=>{spec.controls.forEach((c,i)=>{s[c.key]=c.value;let d=controls.children[i];d.querySelector('input,select').value=c.value;d.querySelector('output').textContent=c.options||c.text?'':c.value;if(!c.options&&!c.text)d.querySelector('input').setAttribute('aria-valuetext',String(c.value))});update()};controls.append(b)}update()}
 
 add('precision-compare','Same measurement, different precision','Change a physical reading and compare three instrument displays.',[R('m','Mass in grams',5,6,5.234,.001)],s=>table(['Instrument precision','Recorded mass'],[0,1,2,3].map(d=>[d+' decimal places',s.m.toFixed(d)+' g']))+metric(s.m.toFixed(3),'Selected underlying model value (g)'));
 add('type-predict','Choose a Python representation','Try text, integer conversion, or Boolean conversion. Predict first.',[S('v','Input text',['007','25','False','0','']),S('op','Operation',['Keep as text','Convert to int','Convert to bool'])],s=>{let value=s.op==='Keep as text'?JSON.stringify(s.v):s.op==='Convert to bool'?(s.v.length?'True':'False'):/^[+-]?\d+$/.test(s.v)?String(Number(s.v)):'ValueError';return metric(value,'Simulated Python result')});
@@ -74,6 +137,6 @@ add('test-boundary','Test a classifier at and around its boundary','Compare incl
 
 // Mount after the document has been parsed.
 function mountAll(){document.querySelectorAll('.v22-reader [data-v22-demo]').forEach(mount);progress();}
-window.BIHV22Source=Object.freeze({add,R,S,T,sum,mean,fmt,esc,tiles,metric,table,bars,scatter,modules,mountAll});
+window.BIHV22Source=Object.freeze({add,R,S,T,sum,mean,fmt,esc,tiles,metric,table,bars,scatter,modules,mountAll,layoutFor});
 mountAll();
 })();
