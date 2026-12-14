@@ -116,3 +116,16 @@ class ConsentTests(TestCase):
         from django.test import Client
         client=Client(enforce_csrf_checks=True)
         self.assertEqual(client.post(reverse("v4learning:consent"),{"action":"accept"}).status_code,403)
+
+
+class ReviewScheduleTests(TestCase):
+    def test_early_retry_does_not_advance_due_date(self):
+        from .revision import review_states
+        t=timezone.now()
+        first={"question":"q","outcome":"correct","created_at":t}
+        early={**first,"created_at":t+timedelta(hours=1)}
+        late={**first,"created_at":t+timedelta(days=1)}
+        self.assertEqual(review_states([first,early])["q"]["due"],t+timedelta(days=1))
+        self.assertEqual(review_states([first,early,late])["q"]["due"],t+timedelta(days=4))
+        incorrect={**first,"outcome":"incorrect","created_at":t+timedelta(days=2)}
+        self.assertEqual(review_states([first,early,late,incorrect])["q"]["due"],incorrect["created_at"]+timedelta(minutes=10))
