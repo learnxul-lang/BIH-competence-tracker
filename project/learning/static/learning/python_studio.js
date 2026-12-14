@@ -174,6 +174,8 @@
             if(encoded.length>16000||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw Error("Preview exceeds limit.");
             const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
             if(bytes.length<24||![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))throw Error("Invalid PNG preview.");
+            const dimensions=new DataView(bytes.buffer);
+            if(![73,72,68,82].every((v,i)=>bytes[12+i]===v)||dimensions.getUint32(16)>512||dimensions.getUint32(20)>512||!dimensions.getUint32(16)||!dimensions.getUint32(20))throw Error("Invalid preview dimensions.");
             plotURL=URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
             const img=document.createElement("img");img.src=plotURL;img.alt="Learner-generated Matplotlib chart preview";img.style.maxWidth="100%";plotOutput.append(img);
             out.textContent=output.slice(0,index).trimEnd()||"Plot preview generated.";
@@ -194,7 +196,7 @@
     root.querySelector("[data-python-send]").addEventListener("click",sendInput);
     input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();sendInput();}});
     run.addEventListener("click",()=>start("run",editor.value,editor.value));
-    if(plot)plot.addEventListener("click",()=>start("plot",editor.value+"\\n"+[
+    if(plot)plot.addEventListener("click",()=>start("plot",editor.value+"\n"+[
       "import io as _bih_io, base64 as _bih_b64",
       "import matplotlib.pyplot as _bih_plt",
       "if not _bih_plt.get_fignums(): raise ValueError(\"Create a figure first\")",
@@ -205,7 +207,7 @@
       "_bih_encoded = _bih_b64.b64encode(_bih_buffer.getvalue()).decode(\"ascii\")",
       "if len(_bih_encoded) > 16000: raise ValueError(\"Plot preview too large\")",
       "print(\"__BIH_V4_PNG__:\" + _bih_encoded)"
-    ].join("\\n"),editor.value));
+    ].join("\n"),editor.value));
     if(trace)trace.addEventListener("click",()=>{try{start("trace",window.BIHMasteryTrace.program(editor.value),editor.value);}catch(error){status.textContent=String(error.message||error);}});
     test.addEventListener("click",()=>{if(cases.length)start("test",harness(editor.value,cases),editor.value);});
     load.addEventListener("click",()=>{
