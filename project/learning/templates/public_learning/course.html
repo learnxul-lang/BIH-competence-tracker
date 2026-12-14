@@ -4,6 +4,8 @@
 <meta name="description" content="{{ description }}">
 {% if not indexable %}<meta name="robots" content="noindex,nofollow">{% endif %}
 {% if canonical %}<link rel="canonical" href="{{ canonical }}"><meta property="og:url" content="{{ canonical }}">{% endif %}
+{% if gsc_verification %}<meta name="google-site-verification" content="{{ gsc_verification }}">{% endif %}
+{% if breadcrumb_json %}<script type="application/ld+json">{{ breadcrumb_json }}</script>{% endif %}
 <meta property="og:type" content="website"><meta property="og:title" content="{{ title }} | Beacon Innovation Hub"><meta property="og:description" content="{{ description }}">
 <link rel="stylesheet" href="{% static 'learning/bilm.css' %}">
 <style>
@@ -26,12 +28,12 @@
 <nav class="nav-list" aria-label="Lesson sequence">{% if previous %}<a href="{% url 'public_learning:lesson' previous.module previous.slug %}">← {{ previous.title }}</a>{% endif %}{% if following %}<a href="{% url 'public_learning:lesson' following.module following.slug %}">{{ following.title }} →</a>{% endif %}</nav>
 {% if related %}<h2>Related concepts</h2><ul>{% for item in related %}<li><a href="{% url 'public_learning:lesson' item.module item.slug %}">{{ item.title }}</a></li>{% endfor %}</ul>{% endif %}
 {% else %}
-<h1>{{ title }}</h1><p>Learn data and Python with clear explanations, worked examples and teaching demonstrations. Practical activities are reserved for approved eligible BIH members.</p>
+<h1>{{ title }}</h1><p>Learn data and Python with clear explanations, worked examples and teaching demonstrations. Practical activities are reserved for approved eligible BIH members.</p>{% if not module %}<p>Beginner to intermediate · Common prerequisite for data analysis, data science and data engineering. Read the explanation, explore the worked examples, then practise independently in the member workspace.</p><p><a href="https://youtu.be/wUSDVGivd-8" rel="noopener noreferrer">Main guided course</a> · <a href="https://youtu.be/b093aqAZiPU" rel="noopener noreferrer">Python beginner tutorial</a>. Videos open on request; nothing is downloaded automatically.</p>{% endif %}
 {% for group in groups %}<section><h2><a href="{% url 'public_learning:module' group.slug %}">{{ group.title }}</a></h2><ul>{% for item in group.lessons %}<li><a href="{% url 'public_learning:lesson' item.module item.slug %}">{{ item.title }}</a></li>{% endfor %}</ul></section>{% empty %}<p>Lessons are awaiting publication review.</p>{% endfor %}
 {% endif %}
-<aside><h2>Apply your knowledge</h2><p>Practice questions, Python Studio, laboratory submissions and personal learning progress require approved membership and applicable course access.</p><p><a href="{% url 'users:register' %}">Apply to join BIH</a> · <a href="{% url 'v4learning:practice' %}">Member practice</a> · <a href="{% url 'learning:foundation_v3_home' %}">Official foundation workspace</a></p>
-{% if analytics.enabled %}<form method="post" action="{% url 'v4learning:consent' %}">{% csrf_token %}<input type="hidden" name="return_to" value="{{ path }}"><input type="hidden" name="lesson" value="{% if lesson %}{{ lesson.id }}{% else %}course{% endif %}"><input type="hidden" name="source" value="{{ analytics.source }}">
+<aside><h2>Apply your knowledge</h2><p>Practice questions, Python Studio, laboratory submissions and personal learning progress require approved membership and applicable course access.</p><p><a href="{% url 'users:register' %}">Apply to join BIH</a> · <a href="{% url 'v4learning:practice' %}{% if lesson %}?lesson={{ lesson.id }}{% endif %}">Member practice</a> · <a href="{% url 'learning:foundation_v3_home' %}">Official foundation workspace</a></p>
+{% if analytics.enabled %}<form method="post" action="{% url 'v4learning:consent' %}" {% if analytics.consented %}data-v4-consented{% endif %}>{% csrf_token %}<input type="hidden" name="return_to" value="{{ path }}"><input type="hidden" name="lesson" value="{% if lesson %}{{ lesson.id }}{% else %}course{% endif %}"><input type="hidden" name="source" value="{{ analytics.source }}">
 <p>Optional first-party analytics measure course discovery and registration. No names, grades or code are sent to marketing services. You can withdraw consent at any time.</p>
 <button name="action" value="{% if analytics.consented %}withdraw{% else %}accept{% endif %}">{% if analytics.consented %}Withdraw analytics consent{% else %}Allow learning analytics{% endif %}</button>
-{% if analytics.consented %}<button name="action" value="register">Continue to registration with attribution</button>{% endif %}</form>{% endif %}</aside>
-</main><script src="{% static 'learning/bilm.js' %}" defer></script></body></html>
+{% if analytics.consented %}<button name="action" value="register">Continue to registration with attribution</button><button name="action" value="practice">Open member practice with attribution</button>{% endif %}</form>{% endif %}</aside>
+{% if analytics.consented %}<script src="{% static 'public_learning/analytics.js' %}" defer></script>{% endif %}</main><script src="{% static 'learning/bilm.js' %}" defer></script></body></html>
