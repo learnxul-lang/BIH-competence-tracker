@@ -121,13 +121,15 @@ def dataset_workspace(request):
     if pack_for(request) is None:
         raise Http404
     csv=DATASET.read_text(encoding="utf-8")
-    starter=("import io\\nimport numpy as np\\nimport pandas as pd\\nimport matplotlib\\nmatplotlib.use('Agg')\\nimport matplotlib.pyplot as plt\\n"
-             +"csv = "+repr(csv)+"\\n"
-             +"df = pd.read_csv(io.StringIO(csv))\\n"
-             +"df['revenue'] = df['quantity'] * df['unit_price']\\n"
-             +"totals = df.groupby('product')['revenue'].sum()\\n"
-             +"print(totals.to_dict())\\nprint('Mean quantity:', np.mean(df['quantity']))\\n"
-             +"totals.plot(kind='bar', title='Revenue by product', ylabel='Revenue (R)')\\n").replace("\\\\n","\\n")
+    starter="\n".join([
+        "import io","import numpy as np","import pandas as pd",
+        "import matplotlib","matplotlib.use('Agg')","import matplotlib.pyplot as plt",
+        "csv = "+repr(csv),"df = pd.read_csv(io.StringIO(csv))",
+        "df['revenue'] = df['quantity'] * df['unit_price']",
+        "totals = df.groupby('product')['revenue'].sum()",
+        "print(totals.to_dict())","print('Mean quantity:', np.mean(df['quantity']))",
+        "totals.plot(kind='bar', title='Revenue by product', ylabel='Revenue (R)')",
+    ])+"\n"
     response=studio_response(request,"v4learning/dataset.html",{"starter":starter,"cases":[],
         "studio_id":"v4-dataset-studio","studio_cases_id":"v4-dataset-cases",
         "python_target":"v4-dataset-code","plot_enabled":True})
