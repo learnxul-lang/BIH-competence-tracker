@@ -1,82 +1,173 @@
-"""V4 alpha.1: isolated read-only public teaching surface, disabled by default."""
+"""V4 public teaching, independently gated from private foundation assessment."""
 import hashlib
 import json
 import os
+from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
+from xml.sax.saxutils import escape
 
 from django.conf import settings
 from django.http import Http404, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_safe
 
 from .reader import render_lesson
+from .public_demos import demos_for
 
 ROOT = Path(__file__).with_name("public_content")
 COURSE = "Common Python Data Foundations"
+VERSION = "4.0.0-rc.1"
+
+
+def flag(name):
+    return getattr(settings, name, os.environ.get(name) == "true") is True
+
+
+def value(name):
+    return getattr(settings, name, os.environ.get(name, ""))
 
 
 def enabled():
-    return getattr(settings, "BIH_PUBLIC_LEARNING_ENABLED",
-                   os.environ.get("BIH_PUBLIC_LEARNING_ENABLED") == "true") is True
+    return flag("BIH_PUBLIC_LEARNING_ENABLED")
 
 
+def origin():
+    raw = value("BIH_PUBLIC_LEARNING_ORIGIN")
+    try:
+        u = urlsplit(raw)
+        if (u.scheme == "https" and u.hostname and not u.username and not u.password
+                and not u.port and u.path in {"", "/"} and not u.query and not u.fragment
+                and u.netloc == u.hostname):
+            return "https://" + u.hostname
+    except (ValueError, TypeError):
+        pass
+    return ""
+
+
+@lru_cache(maxsize=1)
 def catalogue():
-    data = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
-    return data
+    manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+    data = (ROOT / manifest["file"]).read_bytes()
+    sha = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data,
+                       usedforsecurity=False).hexdigest()
+    if sha != manifest["blob_sha"]:
+        raise ValueError("Pinned teaching content checksum mismatch")
+    lessons = json.loads(data)["lessons"]
+    if (len(lessons) != manifest["expected_lessons"] or
+            len({(row["module"], row["slug"]) for row in lessons}) != len(lessons)):
+        raise ValueError("Invalid pinned teaching catalogue")
+    return {**manifest, "lessons": lessons}
 
 
 def published_lessons():
-    # Pending material remains unavailable unless explicitly approved for protected staging.
-    preview = getattr(settings, "BIH_PUBLIC_LEARNING_PREVIEW",
-                      os.environ.get("BIH_PUBLIC_LEARNING_PREVIEW") == "true") is True
-    # Preview mode itself is not an authentication control. It is only allowed in
-    # development/test, never on a production-configured deployment.
-    preview = preview and getattr(settings, "ENVIRONMENT", "production") in {"development", "test"}
-    return [row for row in catalogue()["lessons"]
-            if row["status"] == "approved" or (preview and row["status"] == "review_pending")]
+    data = catalogue()
+    preview = flag("BIH_PUBLIC_LEARNING_PREVIEW") and settings.ENVIRONMENT in {"development", "test"}
+    approved = value("BIH_PUBLIC_LEARNING_APPROVED_REVISION") == data["blob_sha"]
+    approved_ids = {x.strip() for x in value("BIH_PUBLIC_LEARNING_APPROVED_LESSONS").split(",") if x.strip()}
+    return [row for row in data["lessons"]
+            if (approved and row["id"] in approved_ids) or
+            (preview and row["status"] == "review_pending")]
+
+
+def indexable():
+    return bool(enabled() and settings.ENVIRONMENT == "production" and origin()
+                and flag("BIH_PUBLIC_LEARNING_INDEX") and published_lessons())
+
+
+def lesson_url(row):
+    return reverse("public_learning:lesson", args=[row["module"], row["slug"]])
 
 
 def response(request, context, status=200):
-    result = render(request, "public_learning/course.html",
-                    {"course": COURSE, **context}, status=status)
+    canonical = origin() + context["path"] if origin() else ""
+    public_index = indexable() and status == 200
+    from v4learning.analytics import tracking_context, track_view
+    tracking = tracking_context(request)
+    track_view(request, context.get("lesson", {}).get("id", "course"))
+    result = render(request, "public_learning/course.html", {
+        "course": COURSE, "canonical": canonical, "indexable": public_index,
+        "analytics": tracking, **context}, status=status)
     result["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-        "img-src 'self'; connect-src 'none'; object-src 'none'; "
+        "img-src 'self'; connect-src 'self'; object-src 'none'; "
         "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     )
-    # Alpha.1 is never indexed, even when deliberately enabled for review.
-    result["X-Robots-Tag"] = "noindex, nofollow"
-    result["Cache-Control"] = "no-store"
+    if not public_index:
+        result["X-Robots-Tag"] = "noindex, nofollow"
+    # Consent form and session state must never enter shared caches.
+    result["Cache-Control"] = "private, no-store"
     result["Referrer-Policy"] = "strict-origin-when-cross-origin"
     return result
 
 
 @require_safe
-def course(request):
+def course(request, module=None):
     if not enabled():
         raise Http404
-    return response(request, {"title": COURSE, "lessons": published_lessons()})
+    rows = published_lessons()
+    groups = {}
+    for row in rows:
+        if module and row["module"] != module:
+            continue
+        groups.setdefault(row["module"], {"slug": row["module"], "title": row["module_title"], "lessons": []})["lessons"].append(row)
+    if module and not groups:
+        raise Http404
+    title = next(iter(groups.values()))["title"] if module else COURSE
+    path = reverse("public_learning:module", args=[module]) if module else reverse("public_learning:course")
+    return response(request, {"title": title, "description": "Learn Python, NumPy, pandas, data cleaning and analysis with BIH's worked examples and public demonstrations.",
+                              "path": path, "groups": list(groups.values()), "module": module})
+
+
+@require_safe
+def home(request):
+    if not enabled():
+        raise Http404
+    return redirect("public_learning:course", permanent=True)
 
 
 @require_safe
 def lesson(request, module, slug):
     if not enabled():
         raise Http404
-    item = next((row for row in published_lessons()
-                 if row["module"] == module and row["slug"] == slug), None)
+    rows = published_lessons()
+    item = next((row for row in rows if row["module"] == module and row["slug"] == slug), None)
+    if item is None and (module, slug) == ("understanding-data", "discrete-and-continuous-data"):
+        target = next((row for row in rows if row["module"] == module and row["slug"] == "quantitative-and-qualitative-data"), None)
+        if target:
+            return redirect(lesson_url(target), permanent=True)
     if item is None:
         raise Http404
-    # The bundled file and manifest are build-time trusted assets, never user input.
-    data = (ROOT / item["file"]).read_bytes()
-    digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data,
-                          usedforsecurity=False).hexdigest()
-    if digest != item["blob_sha"]:
-        return response(request, {"title": COURSE, "unavailable": True}, status=503)
-    revision = catalogue()["source_revision"]
-    # Do not attach private activity callbacks, personal state or assessor tests.
-    rendered = render_lesson(data.decode("utf-8"),
-                             {"path": item["source_path"], "source_revision": revision},
+    data = catalogue()
+    revision = data["source_revision"]
+    rendered = render_lesson(item["markdown"],
+                             {"path": "DATA SCIENCE/Python For Data.md", "source_revision": revision},
                              revision, {})
-    return response(request, {"title": item["title"], "description": item["description"],
-                              "lesson": item, "body": mark_safe(rendered["html"])})
+    pos = rows.index(item)
+    return response(request, {
+        "title": item["title"], "description": item["description"], "path": lesson_url(item),
+        "lesson": item, "body": mark_safe(rendered["html"]), "demos": demos_for(item["demos"]),
+        "previous": rows[pos-1] if pos else None, "following": rows[pos+1] if pos+1 < len(rows) else None,
+        "related": [r for r in rows if r["module"] == module and r != item][:8]})
+
+
+@require_safe
+def sitemap(request):
+    if not indexable():
+        raise Http404
+    paths = [reverse("public_learning:course")]
+    rows = published_lessons()
+    paths.extend(reverse("public_learning:module", args=[m]) for m in dict.fromkeys(r["module"] for r in rows))
+    paths.extend(lesson_url(row) for row in rows)
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    xml += "".join("<url><loc>"+escape(origin()+p)+"</loc></url>" for p in paths)
+    return HttpResponse(xml+"</urlset>", content_type="application/xml")
+
+
+@require_safe
+def robots(request):
+    if not indexable():
+        return HttpResponse("User-agent: *\nDisallow: /\n", content_type="text/plain")
+    return HttpResponse("User-agent: *\nDisallow: /learning/\nDisallow: /admin/\nDisallow: /workspace/\nDisallow: /login/\nDisallow: /register/\nDisallow: /password-reset/\nSitemap: "+origin()+"/sitemap.xml\n", content_type="text/plain")
