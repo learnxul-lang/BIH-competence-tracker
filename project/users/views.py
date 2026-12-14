@@ -60,6 +60,9 @@ def status_page(request, profile, *, registration_created=False):
 def register_view(request):
     if request.user.is_authenticated:
         return redirect("users:workspace")
+    from v4learning.analytics import registration_started, registration_submitted
+    if request.method == "GET":
+        registration_started(request)
     form = User_Registration_Form(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
@@ -77,6 +80,7 @@ def register_view(request):
         except IntegrityError:
             form.add_error("email", "Registration could not be completed with these details.")
         else:
+            registration_submitted(request, user)
             logger.info("Participant registration created (user_id=%s)", user.pk)
             return status_page(request, profile, registration_created=True)
     return render(request, "register.html", {"form": form})
