@@ -82,3 +82,13 @@
 @media(min-width:900px){.bih-classroom-page .fv-sidebar{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.bih-classroom-page .fv-layout{grid-template-columns:minmax(205px,255px) minmax(0,1fr)}.bih-classroom-page .classroom-focused .fv-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.bih-classroom-page .fv-metrics{font-size:.72rem;gap:5px}.bih-classroom-page .fv-metrics>span{padding:7px 9px}.bih-classroom-page .fv-tabs{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}.bih-classroom-page .fv-tabs>*{font-size:.76rem;padding:7px 4px}.bih-classroom-page .fv-layout{display:block}.bih-classroom-page .fv-sidebar{margin-bottom:12px}.bih-classroom-page .fv-panel .fv-video-player{min-height:0}.bih-classroom-page .fv-practice legend{font-size:1rem}}
 @media print{.classroom-top,.fv-sidebar,.fv-tabs,.fv-next,.classroom-reading,.classroom-practice-actions{display:none!important}}
+
+/* Approved expanded notes inside the official classroom. */
+.v4-integrated-note{margin:2rem 0;padding-top:1rem;border-top:1px solid var(--note-border,#dce1eb);scroll-margin-top:1rem;min-width:0}
+.v4-integrated-note .lesson-body{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.v4-integrated-note pre,.v4-integrated-note table{max-width:100%;overflow-x:auto}
+.v4-integrated-note table{display:block}
+.v4-integrated-note h5,.v4-integrated-note h6{font-size:1.05rem;margin:1.2rem 0 .5rem}
+.v4-integrated-demo input[type=range]{display:block;width:100%;max-width:100%}
+.v4-integrated-demo output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:.75rem;background:#fff;color:#182139;border-radius:8px}
+.v4-integrated-demo button{min-height:44px;margin-top:.5rem}
