@@ -54,6 +54,9 @@ def change_approval(actor, profile_id, target):
     profile.active_status = target
     profile.save(update_fields=["active_status"])
     audit("approval_changed", actor, profile.user, f"{old}->{target}")
+    if target == "approved":
+        from v4learning.analytics import member_event
+        transaction.on_commit(lambda: member_event(profile.user, "membership_approved"), robust=True)
     return profile
 
 
