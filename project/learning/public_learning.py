@@ -20,6 +20,14 @@ from .public_demos import demos_for
 ROOT = Path(__file__).with_name("public_content")
 COURSE = "Common Python Data Foundations"
 VERSION = "4.0.0-rc.1"
+MODULE_LINKS = {
+ "python-fundamentals": [("Python tutorial","https://docs.python.org/3/tutorial/"),("Data structures","https://docs.python.org/3/tutorial/datastructures.html"),("Control flow","https://docs.python.org/3/tutorial/controlflow.html")],
+ "numpy": [("NumPy beginner guide","https://numpy.org/doc/stable/user/absolute_beginners.html"),("Tutorial","https://youtu.be/zI5ducyfyNc"),("API reference","https://numpy.org/doc/stable/reference/")],
+ "pandas": [("Pandas tutorial","https://youtu.be/EXIgjIBu4EU"),("Getting started","https://pandas.pydata.org/docs/getting_started/index.html"),("GroupBy","https://pandas.pydata.org/docs/user_guide/groupby.html")],
+ "data-cleaning": [("Pandas missing data","https://pandas.pydata.org/docs/user_guide/missing_data.html")],
+ "data-integration": [("Pandas merging guide","https://pandas.pydata.org/docs/user_guide/merging.html")],
+ "data-visualisation": [("Matplotlib tutorial","https://www.youtube.com/watch?v=OZOOLe2imFo"),("Quick start","https://matplotlib.org/stable/users/explain/quick_start.html"),("Plot types","https://matplotlib.org/stable/plot_types/")],
+}
 
 
 def flag(name):
@@ -142,7 +150,7 @@ def course(request, module=None):
     title = next(iter(groups.values()))["title"] if module else COURSE
     path = reverse("public_learning:module", args=[module]) if module else reverse("public_learning:course")
     return response(request, {"title": title, "description": "Learn Python, NumPy, pandas, data cleaning and analysis with BIH's worked examples and public demonstrations.",
-                              "path": path, "groups": list(groups.values()), "module": module})
+                              "path": path, "groups": list(groups.values()), "module": module, "references": MODULE_LINKS.get(module,[])})
 
 
 @require_safe
@@ -174,7 +182,7 @@ def lesson(request, module, slug):
         "title": item["title"], "description": item["description"], "path": lesson_url(item),
         "lesson": item, "body": mark_safe(rendered["html"]), "demos": demos_for(item["demos"]),
         "previous": rows[pos-1] if pos else None, "following": rows[pos+1] if pos+1 < len(rows) else None,
-        "related": [r for r in rows if r["module"] == module and r != item][:8]})
+        "related": [r for r in rows if r["module"] == module and r != item][:8], "references": MODULE_LINKS.get(module,[])})
 
 
 @require_safe
@@ -193,6 +201,8 @@ def sitemap(request):
 @require_safe
 def robots(request):
     if not production_host(request):
+        if settings.ENVIRONMENT == "production" and not origin() and (os.environ.get("VERCEL") != "1" or os.environ.get("VERCEL_ENV") == "production"):
+            return HttpResponse("User-agent: *\nDisallow: /learn/\nDisallow: /learning/\nDisallow: /admin/\nDisallow: /workspace/\n", content_type="text/plain")
         return HttpResponse("User-agent: *\nDisallow: /\n", content_type="text/plain")
     if not indexable(request):
         return HttpResponse("User-agent: *\nDisallow: /learn/\nDisallow: /learning/\nDisallow: /admin/\nDisallow: /workspace/\n", content_type="text/plain")
