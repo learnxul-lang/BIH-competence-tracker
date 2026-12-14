@@ -223,6 +223,9 @@ def foundation_workspace(request,key):
         "studio_cases_id":"foundation-cases","python_target":"foundation-code"}
     from .public_learning import enabled as v4_enabled
     context["v4_learning_available"]=v4_enabled()
+    if stage == "learn":
+        from .foundation_expanded import expanded_notes
+        context["expanded_notes"] = expanded_notes(key)
     response = studio_response(request,"foundation_v3_workspace.html",context)
     # The official player is permitted only on teaching pages with curated videos.
     # Do not relax the Python runtime or any other page's content security policy.
