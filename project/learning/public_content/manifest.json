@@ -1,0 +1,19 @@
+{
+  "version": "4.0.0-alpha.1",
+  "source_repository": "Beacon-Innovation-Hub/LEARNING-RESOURCES",
+  "source_revision": "501f7245423d94e32f49e03165f2a33cc167dbcc",
+  "lessons": [
+    {
+      "id": "data-discrete-continuous",
+      "module": "understanding-data",
+      "slug": "discrete-and-continuous-data",
+      "title": "Discrete and Continuous Data",
+      "description": "Understand discrete and continuous data with worked examples and interactive measurement demonstrations.",
+      "source_path": "DATA SCIENCE/Common Data Foundations/modules/00-understanding-data/discrete-and-continuous-data.md",
+      "blob_sha": "7231b6d32fbe4a64b9160a5b415e6276cc54ba27",
+      "file": "discrete-and-continuous-data.md",
+      "status": "review_pending",
+      "demo": "measurement"
+    }
+  ]
+}
