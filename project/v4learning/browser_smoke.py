@@ -29,3 +29,34 @@ class V4BrowserSmoke(StaticLiveServerTestCase):
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
             self.assertFalse(errors,errors)
             browser.close()
+
+
+    def test_protected_data_runtime_and_plot(self):
+        from django.contrib.auth import get_user_model
+        from users.models import User_Registration_Table
+        from .models import PracticePack
+        from .packs import validate_pack
+        user=get_user_model().objects.create_user(username="v4-runtime")
+        User_Registration_Table.objects.create(user=user,active_status="approved",study_path="DS")
+        lesson=catalogue()["lessons"][0]["id"]
+        data={"source":"synthetic browser fixture","teaching_blob":catalogue()["blob_sha"],
+              "questions":[{"id":"q","lesson":lesson,"prompt":"Test","kind":"exact","answer":"1","explanation":"Test"}],
+              "laboratories":[{"id":"l","lesson":lesson,"title":"Add","task":"Return a+b","starter":"def add(a,b): pass","tests":[{"name":"simple","function":"add","args":[2,2],"expected":4}]}]}
+        rev=validate_pack(data)
+        PracticePack.objects.create(revision=rev,source="fixture",content=data,approved=True)
+        self.client.force_login(user)
+        with override_settings(BIH_V4_PRACTICE_REVISION=rev),sync_playwright() as p:
+            browser=p.chromium.launch(headless=True)
+            context=browser.new_context()
+            context.add_cookies([{"name":k,"value":m.value,"url":self.live_server_url} for k,m in self.client.cookies.items()])
+            page=context.new_page()
+            page.goto(self.live_server_url+reverse("v4learning:practice")+"?lab=l")
+            page.locator("#v4-code").fill("def add(a,b): return a+b")
+            page.locator("[data-python-test]").click()
+            expect(page.locator("[data-python-results]")).to_contain_text("1 / 1 passed",timeout=190000)
+            page.goto(self.live_server_url+reverse("v4learning:dataset"))
+            page.locator("[data-python-run]").click()
+            expect(page.locator("[data-python-output]")).to_contain_text("Mean quantity:",timeout=190000)
+            page.locator("[data-python-plot]").click()
+            expect(page.locator("[data-python-plot-output] img")).to_be_visible(timeout=190000)
+            browser.close()
