@@ -1,4 +1,10 @@
 import os
+from pathlib import Path
+from datetime import timedelta
+from django.utils import timezone
+from django.views.decorators.http import require_GET
+from django.http import HttpResponse
+from .revision import review_states
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -54,6 +60,8 @@ def practice(request):
                 return HttpResponseBadRequest("Enter an answer of at most 2,000 characters.")
             outcome="reviewed" if q["kind"]=="self-review" else (
                 "correct" if answer==q["answer"] else "incorrect")
+            if PracticeAttempt.objects.filter(pack=pack,user=request.user,created_at__gt=timezone.now()-timedelta(minutes=1)).count()>=40:
+                return HttpResponse("Practice rate limit reached.",status=429)
             PracticeAttempt.objects.create(pack=pack,user=request.user,question=key,answer=answer,outcome=outcome)
             practice_completed(request.user)
             return redirect(request.path+"?q="+key+"&review=1")
@@ -74,20 +82,21 @@ def practice(request):
     lab=lab_map.get(labid)
     attempt=PracticeAttempt.objects.filter(pack=pack,user=request.user,question=selected).order_by("-id").first() if q and request.GET.get("review")=="1" else None
     draft=LabDraft.objects.filter(pack=pack,user=request.user,laboratory=labid).first() if lab else None
-    attempts=list(PracticeAttempt.objects.filter(pack=pack,user=request.user).order_by("-id").values("question","outcome"))
-    latest={}
-    for row in attempts:
-        latest.setdefault(row["question"],row["outcome"])
+    states=review_states(PracticeAttempt.objects.filter(pack=pack,user=request.user).order_by("created_at","id").values("question","outcome","created_at").iterator())
+    latest={key:state["outcome"] for key,state in states.items()}
+    now=timezone.now()
     counts={}
     for question in questions:
-        item=counts.setdefault(question["lesson"],{"total":0,"attempted":0,"correct":0,"reviewed":0,"next":""})
+        item=counts.setdefault(question["lesson"],{"total":0,"attempted":0,"correct":0,"reviewed":0,"due":0,"next":""})
         item["total"]+=1
         status=latest.get(question["id"])
         if status:
             item["attempted"]+=1
             item["correct"]+=status=="correct"
             item["reviewed"]+=status=="reviewed"
-        if not item["next"] and status in {None,"incorrect"}:
+        due=bool(status and states[question["id"]]["due"]<=now)
+        item["due"]+=due
+        if not item["next"] and (status is None or status=="incorrect" or due):
             item["next"]=question["id"]
     profile=[{"id":k,"title":lessons[k]["title"],**v} for k,v in counts.items()]
     allowed_questions=[{"id":x["id"],"prompt":x["prompt"],"lesson":lessons[x["lesson"]]["title"],"outcome":latest.get(x["id"],"")} for x in questions if not filter_id or x["lesson"]==filter_id]
@@ -99,4 +108,39 @@ def practice(request):
         "questions":allowed_questions,"labs":[x for x in labs if not filter_id or x["lesson"]==filter_id],
         "profile":profile,"lessons":list(lessons.values()),"filter_id":filter_id,
         "cases":lab["tests"] if lab else [],"studio_id":"v4-studio","studio_cases_id":"v4-cases",
-        "python_target":"v4-code","trace_enabled":True})
+        "python_target":"v4-code","trace_enabled":False})
+
+
+DATASET=Path(__file__).with_name("data")/"retail.csv"
+
+
+@approved_participant
+@never_cache
+@require_GET
+def dataset_workspace(request):
+    if pack_for(request) is None:
+        raise Http404
+    csv=DATASET.read_text(encoding="utf-8")
+    starter=("import io\\nimport numpy as np\\nimport pandas as pd\\nimport matplotlib\\nmatplotlib.use('Agg')\\nimport matplotlib.pyplot as plt\\n"
+             +"csv = "+repr(csv)+"\\n"
+             +"df = pd.read_csv(io.StringIO(csv))\\n"
+             +"df['revenue'] = df['quantity'] * df['unit_price']\\n"
+             +"totals = df.groupby('product')['revenue'].sum()\\n"
+             +"print(totals.to_dict())\\nprint('Mean quantity:', np.mean(df['quantity']))\\n"
+             +"totals.plot(kind='bar', title='Revenue by product', ylabel='Revenue (R)')\\n").replace("\\\\n","\\n")
+    response=studio_response(request,"v4learning/dataset.html",{"starter":starter,"cases":[],
+        "studio_id":"v4-dataset-studio","studio_cases_id":"v4-dataset-cases",
+        "python_target":"v4-dataset-code","plot_enabled":True})
+    response["Content-Security-Policy"]=response["Content-Security-Policy"].replace("img-src 'self';","img-src 'self' blob:;")
+    return response
+
+
+@approved_participant
+@never_cache
+@require_GET
+def dataset_csv(request):
+    if pack_for(request) is None:
+        raise Http404
+    response=HttpResponse(DATASET.read_bytes(),content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"]='attachment; filename="synthetic-retail.csv"'
+    return response
