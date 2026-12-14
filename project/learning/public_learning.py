@@ -72,9 +72,32 @@ def published_lessons():
             (preview and row["status"] == "review_pending")]
 
 
-def indexable():
-    return bool(enabled() and settings.ENVIRONMENT == "production" and origin()
+def production_host(request):
+    # Vercel preview must never inherit indexability from production variables.
+    return (settings.ENVIRONMENT == "production"
+            and (os.environ.get("VERCEL") != "1" or os.environ.get("VERCEL_ENV") == "production")
+            and bool(origin()) and request.get_host().lower() == urlsplit(origin()).netloc)
+
+
+def indexable(request):
+    return bool(enabled() and production_host(request)
                 and flag("BIH_PUBLIC_LEARNING_INDEX") and published_lessons())
+
+
+def breadcrumb_data(context):
+    if not origin():
+        return ""
+    crumbs = [(COURSE, reverse("public_learning:course"))]
+    if context.get("lesson"):
+        item = context["lesson"]
+        crumbs.append((item["module_title"], reverse("public_learning:module",args=[item["module"]])))
+        crumbs.append((item["title"], context["path"]))
+    elif context.get("module"):
+        crumbs.append((context["title"], context["path"]))
+    data={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+        {"@type":"ListItem","position":i,"name":name,"item":origin()+path}
+        for i,(name,path) in enumerate(crumbs,1)]}
+    return mark_safe(json.dumps(data,ensure_ascii=True).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026"))
 
 
 def lesson_url(row):
@@ -83,13 +106,14 @@ def lesson_url(row):
 
 def response(request, context, status=200):
     canonical = origin() + context["path"] if origin() else ""
-    public_index = indexable() and status == 200
+    public_index = indexable(request) and status == 200
     from v4learning.analytics import tracking_context, track_view
     tracking = tracking_context(request)
     track_view(request, context.get("lesson", {}).get("id", "course"))
     result = render(request, "public_learning/course.html", {
         "course": COURSE, "canonical": canonical, "indexable": public_index,
-        "analytics": tracking, **context}, status=status)
+        "analytics": tracking, "breadcrumb_json": breadcrumb_data(context) if public_index else "",
+        "gsc_verification": value("BIH_GSC_VERIFICATION") if production_host(request) else "", **context}, status=status)
     result["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
         "img-src 'self'; connect-src 'self'; object-src 'none'; "
@@ -155,7 +179,7 @@ def lesson(request, module, slug):
 
 @require_safe
 def sitemap(request):
-    if not indexable():
+    if not indexable(request):
         raise Http404
     paths = [reverse("public_learning:course")]
     rows = published_lessons()
@@ -168,6 +192,8 @@ def sitemap(request):
 
 @require_safe
 def robots(request):
-    if not indexable():
+    if not production_host(request):
         return HttpResponse("User-agent: *\nDisallow: /\n", content_type="text/plain")
+    if not indexable(request):
+        return HttpResponse("User-agent: *\nDisallow: /learn/\nDisallow: /learning/\nDisallow: /admin/\nDisallow: /workspace/\n", content_type="text/plain")
     return HttpResponse("User-agent: *\nDisallow: /learning/\nDisallow: /admin/\nDisallow: /workspace/\nDisallow: /login/\nDisallow: /register/\nDisallow: /password-reset/\nSitemap: "+origin()+"/sitemap.xml\n", content_type="text/plain")
