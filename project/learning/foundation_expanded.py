@@ -1,0 +1,161 @@
+"""Render the approved V4 teaching catalogue inside the unchanged V3 workflow."""
+import re
+from django.utils.safestring import mark_safe
+from .public_learning import catalogue, enabled, published_lessons, MODULE_LINKS
+from .public_demos import demos_for
+from .reader import render_lesson
+
+# Stable official unit keys mapped to pinned V4 teaching IDs.
+UNIT_LESSONS = {
+    "lab-01": [
+        "v4-00-data-and-information",
+        "v4-00-quantitative-and-qualitative-data",
+        "v4-00-structure-sources-and-observations",
+        "v4-01-setup-and-first-program",
+        "v4-01-variables-and-types"
+    ],
+    "lab-02": [
+        "v4-01-arithmetic-and-comparisons"
+    ],
+    "lab-03": [
+        "v4-01-conditions-and-logical-operators"
+    ],
+    "lab-04": [
+        "v4-01-loops-and-comprehensions"
+    ],
+    "lab-05": [
+        "v4-01-collections"
+    ],
+    "lab-06": [
+        "v4-01-collections"
+    ],
+    "lab-07": [
+        "v4-01-functions-modules-and-classes",
+        "v4-01-exceptions-and-validation"
+    ],
+    "lab-08": [
+        "v4-01-conditions-and-logical-operators",
+        "v4-01-loops-and-comprehensions",
+        "v4-01-functions-modules-and-classes",
+        "v4-01-exceptions-and-validation"
+    ],
+    "lab-09": [
+        "v4-02-arrays-and-vectorisation",
+        "v4-02-dimensions-and-properties"
+    ],
+    "lab-10": [
+        "v4-02-indexing-slicing-and-filtering"
+    ],
+    "lab-11": [
+        "v4-02-broadcasting"
+    ],
+    "lab-12": [
+        "v4-02-aggregation-and-statistics"
+    ],
+    "lab-13": [
+        "v4-02-dimensions-and-properties",
+        "v4-02-aggregation-and-statistics"
+    ],
+    "lab-14": [
+        "v4-03-series-and-dataframes"
+    ],
+    "lab-15": [
+        "v4-03-loading-and-inspecting-data"
+    ],
+    "lab-16": [
+        "v4-03-loading-and-inspecting-data",
+        "v4-04-data-cleaning"
+    ],
+    "lab-17": [
+        "v4-03-selection-filtering-and-sorting"
+    ],
+    "lab-18": [
+        "v4-03-derived-columns-and-grouping"
+    ],
+    "lab-19": [
+        "v4-03-derived-columns-and-grouping"
+    ],
+    "lab-20": [
+        "v4-04-data-cleaning",
+        "v4-04-types-dates-and-valid-ranges"
+    ],
+    "lab-21": [
+        "v4-04-missing-values"
+    ],
+    "lab-22": [
+        "v4-04-duplicates-and-inconsistent-categories"
+    ],
+    "lab-23": [
+        "v4-04-duplicates-and-inconsistent-categories",
+        "v4-04-types-dates-and-valid-ranges"
+    ],
+    "lab-24": [
+        "v4-05-keys-and-cardinality",
+        "v4-05-merging",
+        "v4-05-concatenation"
+    ],
+    "lab-25": [
+        "v4-04-data-cleaning",
+        "v4-04-missing-values",
+        "v4-04-duplicates-and-inconsistent-categories",
+        "v4-04-types-dates-and-valid-ranges",
+        "v4-04-preserve-raw-data-and-document-decisions"
+    ],
+    "lab-26": [
+        "v4-06-data-visualisation",
+        "v4-06-bar-and-line-charts",
+        "v4-06-honest-charts-and-saving-figures"
+    ],
+    "lab-27": [
+        "v4-06-histograms"
+    ],
+    "lab-28": [
+        "v4-06-scatter-pie-and-box-plots",
+        "v4-07-correlation"
+    ],
+    "lab-29": [
+        "v4-07-exploratory-data-analysis",
+        "v4-07-descriptive-statistics",
+        "v4-07-univariate-bivariate-and-multivariate-analysis",
+        "v4-07-correlation",
+        "v4-07-quartiles-and-outliers"
+    ],
+    "lab-30": [
+        "v4-07-communicating-findings",
+        "v4-06-honest-charts-and-saving-figures"
+    ],
+    "lab-31": [
+        "v4-08-validation-and-documentation",
+        "v4-08-rules-and-testing"
+    ],
+    "lab-32": [
+        "v4-08-rules-and-testing"
+    ],
+    "lab-33": [
+        "v4-08-reproducibility"
+    ],
+    "lab-34": [
+        "v4-08-validation-and-documentation",
+        "v4-08-reproducibility",
+        "v4-09-integrated-data-investigation"
+    ]
+}
+
+def expanded_notes(unit_key):
+    if not enabled():
+        return []
+    ids = UNIT_LESSONS.get(unit_key, ())
+    approved = {row["id"]: row for row in published_lessons()}
+    revision = catalogue()["source_revision"]
+    result = []
+    for lesson_id in ids:
+        item = approved.get(lesson_id)
+        if item is None:
+            continue
+        rendered = render_lesson(item["markdown"], {"path": "DATA SCIENCE/Python For Data.md", "source_revision": revision}, revision, {})
+        # Scope heading anchors to this lesson and keep hierarchy within the Learn panel.
+        html = re.sub(r'<(/?)h([1-6])\b', lambda m: '<'+m[1]+'h'+str(min(6,int(m[2])+3)), rendered["html"])
+        html = re.sub(r'(<h[4-6] id=")([^"]+)(")', lambda m: m[1]+lesson_id+'-'+m[2]+m[3], html)
+        html = re.sub(r'href="#([^"]+)"', lambda m: 'href="#'+lesson_id+'-'+m[1]+'"', html)
+        result.append({"id":lesson_id,"title":item["title"],"body":mark_safe(html),"demos":demos_for(item["demos"]),"references":MODULE_LINKS.get(item["module"],[])})
+    return result
