@@ -149,7 +149,9 @@ def course(request, module=None):
         raise Http404
     title = next(iter(groups.values()))["title"] if module else COURSE
     path = reverse("public_learning:module", args=[module]) if module else reverse("public_learning:course")
-    return response(request, {"title": title, "description": "Learn Python, NumPy, pandas, data cleaning and analysis with BIH's worked examples and public demonstrations.",
+    from .v22_source import source_section
+    overview = source_section("source-overview") if not module and rows else ""
+    return response(request, {"source_overview": overview, "title": title, "description": "Learn Python, NumPy, pandas, data cleaning and analysis with BIH's worked examples and public demonstrations.",
                               "path": path, "groups": list(groups.values()), "module": module, "references": MODULE_LINKS.get(module,[])})
 
 
@@ -177,10 +179,13 @@ def lesson(request, module, slug):
     rendered = render_lesson(item["markdown"],
                              {"path": "DATA SCIENCE/Python For Data.md", "source_revision": revision},
                              revision, {})
+    from .v22_source import source_section
+    source_body = source_section(item["id"])
     pos = rows.index(item)
     return response(request, {
+        "source_body": source_body,
         "title": item["title"], "description": item["description"], "path": lesson_url(item),
-        "lesson": item, "body": mark_safe(rendered["html"]), "demos": demos_for(item["demos"]),
+        "lesson": item, "body": mark_safe(rendered["html"]), "demos": [] if source_body else demos_for(item["demos"]),
         "previous": rows[pos-1] if pos else None, "following": rows[pos+1] if pos+1 < len(rows) else None,
         "related": [r for r in rows if r["module"] == module and r != item][:8], "references": MODULE_LINKS.get(module,[])})
 
