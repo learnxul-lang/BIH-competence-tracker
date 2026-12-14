@@ -221,6 +221,8 @@ def foundation_workspace(request,key):
         "capstone_passed":rows[-1]["complete"],"record":record,"grade":grade,"next_unit":next_unit,"previous":previous,
         "teaching":teaching,"mastery_note":supplement(unit) if reviewed else None, "mastery_pending":ready and not reviewed,"guided":guided,"videos":videos,"visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
         "studio_cases_id":"foundation-cases","python_target":"foundation-code"}
+    from .public_learning import enabled as v4_enabled
+    context["v4_learning_available"]=v4_enabled()
     response = studio_response(request,"foundation_v3_workspace.html",context)
     # The official player is permitted only on teaching pages with curated videos.
     # Do not relax the Python runtime or any other page's content security policy.

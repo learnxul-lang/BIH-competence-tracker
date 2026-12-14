@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'project/learning/**'
+      - 'project/v4learning/**'
       - '.github/workflows/browser-runtime.yml'
   workflow_dispatch:
 permissions:
@@ -22,4 +23,4 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install -r requirements.txt playwright==1.56.0
       - run: python -m playwright install --with-deps chromium
-      - run: python project/manage.py test learning.browser_runtime_smoke --verbosity 2
+      - run: python project/manage.py test learning.browser_runtime_smoke v4learning.browser_smoke --verbosity 2

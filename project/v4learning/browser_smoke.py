@@ -1,0 +1,62 @@
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.test import override_settings
+from django.urls import reverse
+from playwright.sync_api import sync_playwright, expect
+from learning.public_learning import catalogue
+
+
+@override_settings(BIH_PUBLIC_LEARNING_ENABLED=True,BIH_PUBLIC_LEARNING_PREVIEW=True,ENVIRONMENT="test",
+                   BIH_V4_ANALYTICS_ENABLED=False)
+class V4BrowserSmoke(StaticLiveServerTestCase):
+    def test_public_mobile_and_independent_controls(self):
+        row=catalogue()["lessons"][1]
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True)
+            page=browser.new_page(viewport={"width":360,"height":800})
+            errors=[]
+            page.on("pageerror",lambda e: errors.append(str(e)))
+            page.goto(self.live_server_url+reverse("public_learning:lesson",args=[row["module"],row["slug"]]))
+            expect(page.locator("h1")).to_have_text(row["title"])
+            count=page.locator('[data-v4-demo="discrete"]')
+            temp=page.locator('[data-v4-demo="continuous"]')
+            expect(count.locator("output")).to_contain_text("Whole items: 5")
+            expect(temp.locator("output")).to_contain_text("26.75")
+            count.locator("input").fill("12")
+            expect(count.locator("output")).to_contain_text("Whole items: 12")
+            expect(temp.locator("output")).to_contain_text("26.75")
+            count.locator("button").click()
+            expect(count.locator("output")).to_contain_text("Whole items: 5")
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+            self.assertFalse(errors,errors)
+            browser.close()
+
+
+    def test_protected_data_runtime_and_plot(self):
+        from django.contrib.auth import get_user_model
+        from users.models import User_Registration_Table
+        from .models import PracticePack
+        from .packs import validate_pack
+        user=get_user_model().objects.create_user(username="v4-runtime")
+        User_Registration_Table.objects.create(user=user,active_status="approved",study_path="DS")
+        lesson=catalogue()["lessons"][0]["id"]
+        data={"source":"synthetic browser fixture","teaching_blob":catalogue()["blob_sha"],
+              "questions":[{"id":"q","lesson":lesson,"prompt":"Test","kind":"exact","answer":"1","explanation":"Test"}],
+              "laboratories":[{"id":"l","lesson":lesson,"title":"Add","task":"Return a+b","starter":"def add(a,b): pass","tests":[{"name":"simple","function":"add","args":[2,2],"expected":4}]}]}
+        rev=validate_pack(data)
+        PracticePack.objects.create(revision=rev,source="fixture",content=data,approved=True)
+        self.client.force_login(user)
+        with override_settings(BIH_V4_PRACTICE_REVISION=rev),sync_playwright() as p:
+            browser=p.chromium.launch(headless=True)
+            context=browser.new_context()
+            context.add_cookies([{"name":k,"value":m.value,"url":self.live_server_url} for k,m in self.client.cookies.items()])
+            page=context.new_page()
+            page.goto(self.live_server_url+reverse("v4learning:practice")+"?lab=l")
+            page.locator("#v4-code").fill("def add(a,b): return a+b")
+            page.locator("[data-python-test]").click()
+            expect(page.locator("[data-python-results]")).to_contain_text("1 / 1 passed",timeout=190000)
+            page.goto(self.live_server_url+reverse("v4learning:dataset"))
+            page.locator("[data-python-run]").click()
+            expect(page.locator("[data-python-output]")).to_contain_text("Mean quantity:",timeout=190000)
+            page.locator("[data-python-plot]").click()
+            expect(page.locator("[data-python-plot-output] img")).to_be_visible(timeout=190000)
+            browser.close()

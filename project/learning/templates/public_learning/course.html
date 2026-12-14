@@ -1,31 +1,40 @@
 {% load static %}<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }} | Beacon Innovation Hub</title>
-<meta name="description" content="{{ description|default:'Learn Python for data with Beacon Innovation Hub.' }}">
-<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="{{ description }}">
+{% if not indexable %}<meta name="robots" content="noindex,nofollow">{% endif %}
+{% if canonical %}<link rel="canonical" href="{{ canonical }}"><meta property="og:url" content="{{ canonical }}">{% endif %}
+{% if gsc_verification %}<meta name="google-site-verification" content="{{ gsc_verification }}">{% endif %}
+{% if breadcrumb_json %}<script type="application/ld+json">{{ breadcrumb_json }}</script>{% endif %}
+<meta property="og:type" content="website"><meta property="og:title" content="{{ title }} | Beacon Innovation Hub"><meta property="og:description" content="{{ description }}">
+<link rel="stylesheet" href="{% static 'learning/bilm.css' %}">
 <style>
-*{box-sizing:border-box}body{margin:0;font:1rem/1.65 system-ui,sans-serif;color:#172b42;background:#f7f9fc}main,header>div{max-width:850px;margin:auto;padding:1.25rem}header{background:#173b60;color:white}header a{color:white}a{color:#174f9d}h1,h2,h3{line-height:1.25}pre,table{max-width:100%;overflow-x:auto;display:block}pre{padding:1rem;background:#e9eef5}td,th{padding:.5rem;border-bottom:1px solid #cbd5e1;text-align:left}section.demo,aside{padding:1rem;border:1px solid #b6c9db;border-radius:.5rem;background:white;margin:1rem 0}input[type=range]{width:100%}label,output{display:block}a:focus-visible,input:focus-visible{outline:3px solid #b45309;outline-offset:3px}
+*{box-sizing:border-box}body{margin:0;font:1rem/1.65 system-ui,sans-serif;color:#172b42;background:#f7f9fc}main,header>div{max-width:900px;margin:auto;padding:1.25rem}header{background:#173b60;color:white}header a{color:white}a{color:#174f9d}h1,h2,h3{line-height:1.25}pre,table{max-width:100%;overflow-x:auto;display:block}pre{padding:1rem;background:#e9eef5}td,th{padding:.5rem;border-bottom:1px solid #cbd5e1;text-align:left}section.demo,aside{padding:1rem;border:1px solid #b6c9db;border-radius:.5rem;background:white;margin:1rem 0}input[type=range]{width:100%}label,output{display:block}output{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3fa;padding:.7rem}button{padding:.5rem;font:inherit}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #b45309;outline-offset:3px}img,svg{max-width:100%;height:auto}article{overflow-wrap:anywhere}.nav-list{display:flex;flex-wrap:wrap;gap:1rem}
 </style></head><body>
-<header><div><a href="{% url 'public_learning:home' %}">Beacon Innovation Hub · Learning</a></div></header>
+<header><div><a href="{% url 'public_learning:course' %}">Beacon Innovation Hub · Learning</a></div></header>
 <main>
-<nav aria-label="Breadcrumb"><a href="{% url 'public_learning:course' %}">Python for Data</a>{% if lesson %} / Understanding Data{% endif %}</nav>
-{% if unavailable %}<h1>Lesson temporarily unavailable</h1>
-{% elif lesson %}
+<nav aria-label="Breadcrumb"><a href="{% url 'public_learning:course' %}">Python for Data</a>{% if lesson %} / <a href="{% url 'public_learning:module' lesson.module %}">{{ lesson.module_title }}</a> / {{ lesson.title }}{% elif module %} / {{ title }}{% endif %}</nav>
+{% if lesson %}
 <article>{{ body }}</article>
-{% if lesson.demo == 'measurement' %}
-<section class="demo" aria-labelledby="measurement-title">
-<h2 id="measurement-title">Explore counting and measurement</h2>
-<label for="item-count">Sealed boxes (whole items)</label><input id="item-count" type="range" min="0" max="20" step="1" value="5">
-<output id="item-output" for="item-count">5</output>
-<label for="temperature">Temperature (°C, recorded to 2 decimals)</label><input id="temperature" type="range" min="10" max="40" step=".01" value="26.75">
-<output id="temperature-output" for="temperature">26.75 °C</output>
-<p>Counts move between separate values. A continuous quantity can take any value within an interval; a device records it to finite precision.</p>
-<noscript>The controls require JavaScript to update the readings. The worked explanation above remains available.</noscript>
-</section><script src="{% static 'public_learning/measurement.js' %}" defer></script>
-{% endif %}
+{% if demos %}<h2>Explore the concepts</h2>{% for demo in demos %}
+<section class="demo" data-v4-demo="{{ demo.id }}" aria-labelledby="demo-title-{{ forloop.counter }}">
+<h3 id="demo-title-{{ forloop.counter }}">{{ demo.label }}</h3>
+<p>{{ demo.explanation }}</p>
+<label for="demo-input-{{ forloop.counter }}">{{ demo.label }}</label><input id="demo-input-{{ forloop.counter }}" type="range" min="{{ demo.minimum|stringformat:'s' }}" max="{{ demo.maximum|stringformat:'s' }}" step="{{ demo.step|stringformat:'s' }}" value="{{ demo.initial|stringformat:'s' }}">
+<output for="demo-input-{{ forloop.counter }}" aria-live="polite">Initial input: {{ demo.initial }}. Change the input to explore the result.</output>
+<button type="button">Reset</button>
+<noscript>The explanation is available above. Enable JavaScript to change the demonstration.</noscript>
+</section>{% endfor %}<script src="{% static 'public_learning/demos.js' %}" defer></script>{% endif %}
+<nav class="nav-list" aria-label="Lesson sequence">{% if previous %}<a href="{% url 'public_learning:lesson' previous.module previous.slug %}">← {{ previous.title }}</a>{% endif %}{% if following %}<a href="{% url 'public_learning:lesson' following.module following.slug %}">{{ following.title }} →</a>{% endif %}</nav>
+{% if related %}<h2>Related concepts</h2><ul>{% for item in related %}<li><a href="{% url 'public_learning:lesson' item.module item.slug %}">{{ item.title }}</a></li>{% endfor %}</ul>{% endif %}
 {% else %}
-<h1>{{ course }}</h1><p>Learn data and Python with clear explanations, worked examples and teaching demonstrations. Practical activities are reserved for approved eligible BIH members.</p>
-<h2>Available lessons</h2><ul>{% for item in lessons %}<li><a href="{% url 'public_learning:lesson' item.module item.slug %}">{{ item.title }}</a></li>{% empty %}<li>Lessons are awaiting publication review.</li>{% endfor %}</ul>
+<h1>{{ title }}</h1><p>Learn data and Python with clear explanations, worked examples and teaching demonstrations. Practical activities are reserved for approved eligible BIH members.</p>{% if not module %}<p>Beginner to intermediate · Common prerequisite for data analysis, data science and data engineering. Read the explanation, explore the worked examples, then practise independently in the member workspace.</p><p><a href="https://youtu.be/wUSDVGivd-8" rel="noopener noreferrer">Main guided course</a> · <a href="https://youtu.be/b093aqAZiPU" rel="noopener noreferrer">Python beginner tutorial</a>. Videos open on request; nothing is downloaded automatically.</p>{% endif %}
+{% for group in groups %}<section><h2><a href="{% url 'public_learning:module' group.slug %}">{{ group.title }}</a></h2><ul>{% for item in group.lessons %}<li><a href="{% url 'public_learning:lesson' item.module item.slug %}">{{ item.title }}</a></li>{% endfor %}</ul></section>{% empty %}<p>Lessons are awaiting publication review.</p>{% endfor %}
 {% endif %}
-<aside><h2>Apply your knowledge</h2><p>Practice questions, Python Studio, laboratory submissions and personal learning progress require approved membership and applicable course access.</p><p><a href="{% url 'users:register' %}">Apply to join BIH</a> · <a href="{% url 'learning:foundation_v3_home' %}">Member workspace</a></p></aside>
-</main></body></html>
+{% if references %}<section><h2>Further reading and guided videos</h2><ul>{% for label,url in references %}<li><a href="{{ url }}" rel="noopener noreferrer">{{ label }}</a></li>{% endfor %}</ul></section>{% endif %}
+<aside><h2>Apply your knowledge</h2><p>Practice questions, Python Studio, laboratory submissions and personal learning progress require approved membership and applicable course access.</p><p><a href="{% url 'users:register' %}">Apply to join BIH</a> · <a href="{% url 'v4learning:practice' %}{% if lesson %}?lesson={{ lesson.id }}{% endif %}">Member practice</a> · <a href="{% url 'learning:foundation_v3_home' %}">Official foundation workspace</a></p>
+{% if analytics.enabled %}<form method="post" action="{% url 'v4learning:consent' %}" {% if analytics.consented %}data-v4-consented{% endif %}>{% csrf_token %}<input type="hidden" name="return_to" value="{{ path }}"><input type="hidden" name="lesson" value="{% if lesson %}{{ lesson.id }}{% else %}course{% endif %}"><input type="hidden" name="source" value="{{ analytics.source }}">
+<p>Optional first-party analytics measure course discovery and registration. No names, grades or code are sent to marketing services. You can withdraw consent at any time.</p>
+<button name="action" value="{% if analytics.consented %}withdraw{% else %}accept{% endif %}">{% if analytics.consented %}Withdraw analytics consent{% else %}Allow learning analytics{% endif %}</button>
+{% if analytics.consented %}<button name="action" value="register">Continue to registration with attribution</button><button name="action" value="practice">Open member practice with attribution</button>{% endif %}</form>{% endif %}</aside>
+{% if analytics.consented %}<script src="{% static 'public_learning/analytics.js' %}" defer></script>{% endif %}</main><script src="{% static 'learning/bilm.js' %}" defer></script></body></html>

@@ -22,6 +22,7 @@
     <p class="bih-tagline">Learn. Practise. Demonstrate competence.</p>
     
     <div class="bih-actions">
+      {% if public_learning_available %}<a class="bih-action bih-action--secondary" href="{% url 'public_learning:course' %}">Free Python for Data lessons</a>{% endif %}
       {% if user.is_authenticated %}
       <a class="bih-action bih-action--primary" href="{% url 'users:workspace' %}">Open workspace</a>
       {% else %}
