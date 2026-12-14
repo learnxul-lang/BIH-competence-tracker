@@ -22,7 +22,8 @@ User = get_user_model()
 
 @require_GET
 def home(request):
-    return render(request, "home.html")
+    from learning.public_learning import enabled
+    return render(request, "home.html", {"public_learning_available": enabled()})
 
 
 def status_page(request, profile, *, registration_created=False):
