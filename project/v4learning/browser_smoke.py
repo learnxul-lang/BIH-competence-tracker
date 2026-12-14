@@ -77,7 +77,8 @@ class V4BrowserSmoke(StaticLiveServerTestCase):
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             # Use the actual public runtime and stylesheet, without loading the protected pack.
-            page.goto(self.live_server_url + reverse("public_learning:course"))
+            page.route("**/hybrid-test-fixture", lambda route: route.fulfill(status=200, content_type="text/html", body="<html></html>"))
+            page.goto(self.live_server_url + "/hybrid-test-fixture")
             page.set_content('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">'
                              '<main class="v22-reader" style="max-width:960px;margin:auto;min-width:0">'
                              + "".join(f'<div class="v22-demo" data-v22-demo="{demo}"></div>' for demo in public_ids)
