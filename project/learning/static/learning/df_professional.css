@@ -1,0 +1,46 @@
+/* Scoped website-native reconstruction of approved teaching visuals. */
+.df-professional {max-width:960px;margin:0 auto;padding:0 clamp(8px,2vw,20px)}
+.df-professional .academic-note{border-radius:14px}
+.df-course-menu{background:#fff;border:1px solid #dbe3ef;border-radius:10px;margin-bottom:16px;padding:12px;color:#172554}
+.df-course-menu summary{font-weight:700;cursor:pointer}
+.df-course-menu nav,.roadmap-phase nav[aria-label="Professional Data Competency Extension"]{display:grid;gap:6px;padding:10px}
+.df-course-menu nav a,.roadmap-phase nav[aria-label="Professional Data Competency Extension"] a{padding:8px;color:#1e40af;overflow-wrap:anywhere}
+.df-course-menu a[aria-current]{background:#eff6ff;font-weight:700}
+.df-professional .df-prof-card{min-width:0;max-width:100%;padding:clamp(12px,3vw,20px);margin:16px 0;border:1px solid #dbe3ef;border-radius:12px;background:white;color:#172554;overflow:hidden}
+.df-professional .df-prof-card h4{color:white;background:linear-gradient(110deg,#172554,#1e40af);border-bottom:3px solid #fbbf24;margin:calc(-1 * clamp(12px,3vw,20px)) calc(-1 * clamp(12px,3vw,20px)) 14px;padding:14px;font:800 1.1rem/1.4 system-ui,sans-serif}
+.df-prof-card h5{font-size:1rem;margin:12px 0}
+.df-prof-card svg{display:block;width:100%;height:auto;max-height:470px;margin:10px auto;overflow:visible}
+.df-prof-card .df-caption{font-size:.88rem;color:#526480;line-height:1.55;margin:8px 0}
+.df-grid,.df-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.df-grid.two,.df-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.df-grid>div,.df-metric{min-width:0;border:1px solid #dbe3ef;border-radius:8px;padding:10px;text-align:center}
+.df-metric{background:#fff9eb;border-top:3px solid #d97706;text-align:left}
+.df-metric small,.df-metric strong{display:block;overflow-wrap:anywhere}
+.df-metric small{font-size:.8rem;color:#92400e}.df-metric strong{font-size:clamp(1rem,3vw,1.6rem);font-variant-numeric:tabular-nums}
+.df-prof-card .df-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.df-prof-card .df-tabs button{flex:1 1 auto}
+.df-prof-card button{min-height:44px;padding:8px 12px;border-radius:7px;border:1px solid #bfdbfe;cursor:pointer;color:#1e40af;background:#eff6ff}
+.df-prof-card button[aria-pressed=true]{background:#1e40af;color:#fff}
+.df-prof-card button:disabled{cursor:not-allowed;opacity:.5}
+.df-prof-card .df-range{display:block;margin:12px 0;min-width:0}
+.df-range output{float:right;font-weight:800}
+.df-range input[type=range],.df-prof-card progress{display:block;width:100%;accent-color:#1e40af}
+.df-prof-card fieldset{border:0;padding:0;margin:10px 0}
+.df-prof-card .df-radio{display:flex;align-items:center;gap:8px;padding:8px 0;min-height:44px}
+.df-prof-card input[type=radio],.df-prof-card input[type=checkbox]{flex:0 0 auto;width:18px;height:18px;accent-color:#1e40af}
+.df-prof-card :focus-visible,.df-course-menu :focus-visible{outline:3px solid #92400e;outline-offset:3px}
+.df-prof-card .df-table{max-width:100%;overflow:auto}
+.df-prof-card table{font-size:.9rem;display:table;width:100%;margin:8px 0}
+.df-prof-card th,.df-prof-card td{padding:8px;border:1px solid #dbe3ef}
+.df-prof-card th{background:#fef3c7;color:#92400e}
+.df-legend{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;font-size:.8rem}
+.df-legend span{display:flex;align-items:center;gap:4px}.df-legend i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.df-classification{padding:12px;border-radius:8px;text-align:center;margin:8px auto}
+.df-funnel{text-align:center;margin:8px auto}.df-funnel>div{color:white;font-weight:700;border-radius:6px;margin:auto;padding:9px}
+.df-bar-label{display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
+.df-track{height:9px;border-radius:8px;background:#e5e7eb;margin:5px 0 12px}.df-track span{display:block;height:100%;border-radius:8px;background:#5288C8}
+.df-math{display:block;max-width:100%;overflow-x:auto;margin:16px 0;padding:8px 0;text-align:center}
+.df-math math{font-size:1.15em}
+.df-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.df-prof-card pre{overflow-x:auto;background:#142238;color:#a7f3d0}
+@media(max-width:480px){.df-grid{gap:5px}.df-grid>div{padding:5px;font-size:.82rem}.df-metric{padding:8px}.df-professional .academic-note{padding:12px}.df-prof-card svg text{font-size:inherit}}

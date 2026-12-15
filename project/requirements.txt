@@ -5,3 +5,6 @@ psycopg[binary]>=3.2,<4
 # Native learning reader; raw HTML disabled and renderer output constrained.
 markdown-it-py==4.3.0
 Pygments==2.21.0
+
+# Native MathML for approved professional teaching notes.
+latex2mathml==3.81.1
