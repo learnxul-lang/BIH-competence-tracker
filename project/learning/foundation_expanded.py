@@ -4,6 +4,7 @@ from django.utils.safestring import mark_safe
 from .public_learning import catalogue, enabled, published_lessons, MODULE_LINKS
 from .public_demos import demos_for
 from .reader import render_lesson
+from .data_format_addendum import insert_addendum
 
 # Stable official unit keys mapped to pinned V4 teaching IDs.
 UNIT_LESSONS = {
@@ -163,6 +164,7 @@ def expanded_notes(unit_key):
         if use_source:
             body = source_section(lesson_id, member=True, workspace=True)
             if body:
+                body = insert_addendum(lesson_id, body)
                 result.append({"id":lesson_id,"title":item["title"],"body":body,"source":True,"extra":lesson_id.startswith("v4-09-")})
                 continue
         rendered = render_lesson(item["markdown"], {"path": "DATA SCIENCE/Python For Data.md", "source_revision": revision}, revision, {})
@@ -170,7 +172,7 @@ def expanded_notes(unit_key):
         html = re.sub(r'<(/?)h([1-6])\b', lambda m: '<'+m[1]+'h'+str(min(6,int(m[2])+3)), rendered["html"])
         html = re.sub(r'(<h[4-6] id=")([^"]+)(")', lambda m: m[1]+lesson_id+'-'+m[2]+m[3], html)
         html = re.sub(r'href="#([^"]+)"', lambda m: 'href="#'+lesson_id+'-'+m[1]+'"', html)
-        result.append({"id":lesson_id,"title":item["title"],"body":mark_safe(html),"demos":demos_for(item["demos"]),"references":MODULE_LINKS.get(item["module"],[])})
+        result.append({"id":lesson_id,"title":item["title"],"body":insert_addendum(lesson_id, mark_safe(html)),"demos":demos_for(item["demos"]),"references":MODULE_LINKS.get(item["module"],[])})
     if use_source and ids and all(k in approved for k in ids) and private_pack():
         for extra in EXTRAS.get(unit_key, ()):
             if extra == "source-overview":
