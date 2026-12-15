@@ -8,6 +8,6 @@
 <header class="reader-heading"><span class="reader-kicker">Common Data Foundations · {{ current_module.title }}</span><h1>{{ title }}</h1><p>Learning notes and demonstrations.</p></header>
 <details class="df-course-menu"><summary>Course contents</summary>{% include "unified_course_contents.html" %}</details>
 <article class="academic-note v22-reader" aria-label="Professional teaching notes">{{ original }}<hr>{{ extension }}</article>
-<nav class="reader-actions" aria-label="Lesson navigation">{% if previous %}<a class="reader-action" href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}{% if following %}<a class="reader-action" href="{{ following.url }}">{{ following.title }} →</a>{% elif following_locked %}<span aria-disabled="true">Final Capstone Assessment · Locked</span>{% endif %}</nav>
+<nav class="reader-actions" aria-label="Lesson navigation">{% if previous %}<a class="reader-action" href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}{% if following %}<a class="reader-action" href="{{ following.url }}">{{ following.title }} →</a>{% elif following_locked %}<span aria-disabled="true">{{ following_locked.title }} · Locked</span>{% endif %}</nav>
 </main><script src="{% static 'learning/df_professional.js' %}" defer></script>
 {% endblock %}
