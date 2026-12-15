@@ -57,3 +57,77 @@ class BrowserRuntimeSmoke(StaticLiveServerTestCase):
                     page.close()
             browser.close()
             self.assertFalse(errors,"\n".join(errors))
+
+class ProfessionalVisualBrowserSmoke(StaticLiveServerTestCase):
+    def test_approved_professional_visuals(self):
+        import re
+        from .df_professional import KEYS, sections
+        user = User.objects.create_superuser(username="professional-visual-smoke")
+        self.client.force_login(user)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(viewport={"width": 390, "height": 844})
+            context.add_cookies([{"name": k, "value": m.value, "url": self.live_server_url}
+                                 for k, m in self.client.cookies.items()])
+            page = context.new_page()
+            page.set_default_timeout(15000)
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            total = 0
+            for key in KEYS:
+                source = sections("df_original.md")[key] + sections("df_visual_extension.md")[key]
+                ids = re.findall(r"\[\[visual:([a-z0-9-]+)\]\]", source)
+                page.goto(self.live_server_url + reverse("learning:df_professional", args=[key]))
+                expect(page.locator("[data-df-visual]")).to_have_count(len(ids))
+                for visual in ids:
+                    panel = page.locator('[data-df-visual="' + visual + '"]')
+                    expect(panel.locator(".df-prof-card")).to_have_count(1)
+                    expect(panel).not_to_contain_text("This teaching visual could not be rendered.")
+                self.assertFalse(page.locator("article.academic-note").evaluate(
+                    "(el) => el.scrollWidth > el.clientWidth + 3"), key)
+                total += len(ids)
+            self.assertEqual(total, 58)
+            page.goto(self.live_server_url + reverse("learning:df_professional", args=["df001"]))
+            sql = page.locator('[data-df-visual="sql"]')
+            sql.get_by_role("button", name="WHERE", exact=True).click()
+            expect(sql).to_contain_text("3 rows returned")
+            sql.locator('input[data-field="mark"]').fill("90")
+            expect(sql).to_contain_text("1 rows returned")
+            sql.get_by_role("button", name="AVG", exact=True).click()
+            expect(sql).to_contain_text("68.80%")
+            page.goto(self.live_server_url + reverse("learning:df_professional", args=["df004"]))
+            cleaning = page.locator('[data-df-visual="cleaning"]')
+            for field in cleaning.locator('input[type="checkbox"]').all():
+                field.check()
+            expect(cleaning).to_contain_text("Initial cleaning complete")
+            cleaning.get_by_role("button", name="Reset simulation").click()
+            expect(cleaning).to_contain_text("Missing")
+            page.goto(self.live_server_url + reverse("learning:df_professional", args=["df005"]))
+            normal = page.locator('[data-df-visual="normal"]')
+            normal.get_by_role("button", name="±2σ").click()
+            expect(normal).to_contain_text("95.45%")
+            normal.locator('input[data-field="sd"]').fill("15")
+            expect(normal).to_contain_text("30 to 90")
+            sample = page.locator('[data-df-visual="sample-size"]')
+            sample.locator('input[data-field="n"]').fill("100")
+            expect(sample).to_contain_text("1.20 min")
+            z = page.locator('[data-df-visual="zscore"]')
+            z.locator('input[data-field="mark"]').fill("65")
+            expect(z).to_contain_text("0.00")
+            hypothesis = page.locator('[data-df-visual="hypothesis"]')
+            expect(hypothesis).to_contain_text("Reject the null hypothesis")
+            hypothesis.locator('input[data-field="mean"]').fill("100")
+            expect(hypothesis).to_contain_text("Fail to reject the null hypothesis")
+            page.goto(self.live_server_url + reverse("learning:df_professional", args=["df006"]))
+            pipeline = page.locator('[data-df-visual="pipeline"]')
+            for label in ("Extract data", "Transform data", "Load data"):
+                pipeline.get_by_role("button", name=label, exact=True).click()
+            expect(pipeline).to_contain_text("960 validated records stored")
+            page.goto(self.live_server_url + reverse("learning:df_professional", args=["df010"]))
+            quiz = page.locator('[data-df-visual="quiz"]')
+            for idx, answer in enumerate((1, 2, 0, 3, 1)):
+                quiz.locator('input[type="radio"]').nth(answer).check()
+                quiz.get_by_role("button", name="Submit assessment" if idx == 4 else "Next question").click()
+            expect(quiz).to_contain_text("5 out of 5 correct")
+            self.assertFalse(errors, "\\n".join(errors))
+            browser.close()
