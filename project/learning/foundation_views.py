@@ -222,7 +222,12 @@ def foundation_workspace(request,key):
         "teaching":teaching,"mastery_note":supplement(unit) if reviewed else None, "mastery_pending":ready and not reviewed,"guided":guided,"videos":videos,"visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
         "studio_cases_id":"foundation-cases","python_target":"foundation-code"}
     from .public_learning import enabled as v4_enabled
+    from .foundation_expanded import module_zero_links
+    context["module_zero_links"] = module_zero_links()
     context["v4_learning_available"]=v4_enabled()
+    if unit["kind"] == "capstone":
+        import re
+        context["capstone_task_sections"] = re.split(r"(?<=\.)\s+", unit["task"].strip())
     if stage == "learn":
         from .foundation_expanded import expanded_notes
         context["expanded_notes"] = expanded_notes(key)
