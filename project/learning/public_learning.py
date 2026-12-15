@@ -180,7 +180,12 @@ def lesson(request, module, slug):
                              {"path": "DATA SCIENCE/Python For Data.md", "source_revision": revision},
                              revision, {})
     from .v22_source import source_section
+    from .data_format_addendum import insert_addendum
     source_body = source_section(item["id"])
+    if source_body:
+        source_body = insert_addendum(item["id"], source_body)
+    else:
+        rendered["html"] = insert_addendum(item["id"], rendered["html"])
     pos = rows.index(item)
     return response(request, {
         "source_body": source_body,
