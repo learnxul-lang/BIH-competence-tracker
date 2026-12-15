@@ -63,3 +63,51 @@ def decorate_roadmap(context, user, profile):
     context["roadmap_published"] = len(eligible)
     context["roadmap_completed"] = sum(group["completed_count"] for group in groups)
     return context
+
+# Stable display order; official labels and membership come from the catalogue.
+DEPARTMENT_ORDER = ("CYBER", "DS", "DE", "FRT_DEV", "BCK_DEV", "FS_DEV", "CLOUD", "NET", "RESEARCH")
+
+
+def department_cards(context, study_path, all_departments):
+    """Group already authorised, reviewed and filtered resources for display only.
+
+    Overlapping catalogue paths are intentional (e.g. full-stack includes
+    front-end and back-end). Keep global progress on the original unique items.
+    """
+    from .catalog import DEPARTMENTS, PATHS
+    if context["scope"] != "department":
+        return [], []
+    codes = DEPARTMENT_ORDER if all_departments else (
+        (study_path,) if study_path in DEPARTMENTS else ()
+    )
+    cards = []
+    assigned = set()
+    for code in codes:
+        sections = []
+        for group in context["groups"]:
+            items = [item for item in group["items"] if item["path"].startswith(PATHS[code])]
+            if not items:
+                continue
+            assigned.update(item["key"] for item in items)
+            parts = group["name"].split(" / ")
+            # Remove only the enclosing department folder(s), never the topic.
+            skip = 2 if code in {"FRT_DEV", "BCK_DEV"} else 1
+            label = " / ".join(parts[skip:]) or "General"
+            sections.append({"label": label, "items": items})
+        if context["query"] and not sections:
+            continue
+        items = [item for section in sections for item in section["items"]]
+        eligible = [item for item in items if item["review_status"] == "published" and not item["foundation_locked"]]
+        cards.append({"code": code, "label": DEPARTMENTS[code], "sections": sections,
+                      "resource_count": len(items), "published_count": len(eligible),
+                      "completed_count": sum(bool(item["personal"] and item["personal"].progress == "completed") for item in eligible),
+                      "locked_count": sum(item["foundation_locked"] for item in items)})
+    # Do not silently discard a future source folder without a department mapping.
+    # This is an admin-only disclosure, not a tenth department.
+    unassigned = []
+    if all_departments:
+        for group in context["groups"]:
+            items = [item for item in group["items"] if item["key"] not in assigned]
+            if items:
+                unassigned.append({"label": group["name"], "items": items})
+    return cards, unassigned
