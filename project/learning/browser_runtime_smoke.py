@@ -131,3 +131,48 @@ class ProfessionalVisualBrowserSmoke(StaticLiveServerTestCase):
             expect(quiz).to_contain_text("5 out of 5 correct")
             self.assertFalse(errors, "\\n".join(errors))
             browser.close()
+
+
+class UnifiedCourseNavigationBrowserSmoke(StaticLiveServerTestCase):
+    def test_unified_outline_across_views_and_mobile(self):
+        user = User.objects.create_superuser(username="unified-navigation-smoke")
+        self.client.force_login(user)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(viewport={"width": 390, "height": 844})
+            context.add_cookies([{"name": k, "value": m.value, "url": self.live_server_url}
+                                 for k, m in self.client.cookies.items()])
+            page = context.new_page()
+            expected = [f"{n:02}" for n in range(12)] + ["capstone"]
+            paths = (
+                reverse("learning:content_list"),
+                reverse("learning:foundation_v3", args=["lab-01"]) + "?stage=learn",
+                reverse("learning:df_professional", args=["df005"]),
+            )
+            mapping = {"04": ["df004"], "06": ["df002", "df003"],
+                       "07": ["df001"], "08": ["df005"],
+                       "09": ["df006", "df008"], "10": ["df007", "df009"],
+                       "11": ["df010"]}
+            for path in paths:
+                page.goto(self.live_server_url + path)
+                outline = page.locator("[data-course-module]")
+                expect(outline).to_have_count(13)
+                self.assertEqual(outline.evaluate_all(
+                    "(els) => els.map(el => el.dataset.courseModule)"), expected)
+                menu = outline.first.locator("..")
+                if not menu.evaluate("(el) => el.open"):
+                    menu.locator(":scope > summary").click()
+                for module, keys in mapping.items():
+                    group = page.locator('[data-course-module="' + module + '"]')
+                    if not group.evaluate("(el) => el.open"):
+                        group.locator(":scope > summary").click()
+                    for key in keys:
+                        link = group.locator('a[href="' + reverse("learning:df_professional", args=[key]) + '"]')
+                        expect(link).to_be_visible()
+                expect(outline.last.locator("summary")).to_contain_text("Final Capstone Assessment")
+                expect(page.get_by_text("Professional Data Competency Extension", exact=True)).to_have_count(0)
+            page.locator('[data-course-module="11"] a[href="' +
+                         reverse("learning:df_professional", args=["df010"]) + '"]').click()
+            expect(page.locator("article.academic-note [data-df-visual]").first).to_be_visible()
+            expect(page.locator('a[aria-current="page"]').filter(has_text="DF010")).to_have_count(1)
+            browser.close()
