@@ -4,10 +4,10 @@
 {% block body_attributes %} class="bih-classroom-page"{% endblock %}
 {% block content %}
 <main class="academic-reader df-professional">
-<nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'learning:content_list' %}">My Learning</a> / <a href="{% url 'learning:foundation_v3_home' %}">Common Data Foundations</a> / Professional Data Competency Extension</nav>
-<header class="reader-heading"><span class="reader-kicker">Common Data Foundations · V2.3 extension</span><h1>{{ title }}</h1><p>Supplementary learning notes and demonstrations. Existing official laboratories, assessments and progress are unchanged.</p></header>
-<details class="df-course-menu"><summary>Course contents — Professional Data Competency Extension</summary><nav aria-label="Professional competencies">{% for row in navigation %}<a href="{{ row.url }}"{% if row.key == key %} aria-current="page"{% endif %}>{{ row.title }}</a>{% endfor %}<a href="{% url 'learning:foundation_v3_home' %}">Return to original course</a></nav></details>
+<nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'learning:content_list' %}">My Learning</a> / <a href="{% url 'learning:foundation_v3_home' %}">Common Data Foundations</a> / {{ current_module.title }}</nav>
+<header class="reader-heading"><span class="reader-kicker">Common Data Foundations · {{ current_module.title }}</span><h1>{{ title }}</h1><p>Learning notes and demonstrations.</p></header>
+<details class="df-course-menu"><summary>Course contents</summary>{% include "unified_course_contents.html" %}</details>
 <article class="academic-note v22-reader" aria-label="Professional teaching notes">{{ original }}<hr>{{ extension }}</article>
-<nav class="reader-actions" aria-label="Lesson navigation">{% if previous %}<a class="reader-action" href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}{% if following %}<a class="reader-action" href="{{ following.url }}">{{ following.title }} →</a>{% endif %}</nav>
+<nav class="reader-actions" aria-label="Lesson navigation">{% if previous %}<a class="reader-action" href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}{% if following %}<a class="reader-action" href="{{ following.url }}">{{ following.title }} →</a>{% elif following_locked %}<span aria-disabled="true">Final Capstone Assessment · Locked</span>{% endif %}</nav>
 </main><script src="{% static 'learning/df_professional.js' %}" defer></script>
 {% endblock %}
