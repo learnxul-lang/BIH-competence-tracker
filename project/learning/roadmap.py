@@ -46,6 +46,8 @@ def foundation_modules(user, gate):
 def decorate_roadmap(context, user, profile):
     context["level_name"] = "All levels · Superadmin access" if unrestricted_learning(user) else dict(User_Registration_Form.LEVELS).get(profile.level, "Not assigned")
     gate = context.get("foundation_gate")
+    from .foundation_expanded import module_zero_links
+    context["module_zero_links"] = module_zero_links() if gate else []
     context["foundation_modules"] = foundation_modules(user, gate)
     context["foundation_url"] = reverse("learning:foundation_v3_home") if gate else None
     # Published and unlocked only: source links and withheld entries are never counted as progress.

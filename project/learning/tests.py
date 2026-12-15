@@ -2060,3 +2060,38 @@ class OfficialDepartmentLibraryTests(TestCase):
         self.assertNotContains(response, 'data-department="BCK_DEV"')
         self.assertNotContains(response, 'data-department="FS_DEV"')
         self.assertNotContains(response, reverse("learning:reviews"))
+
+
+class FoundationNavigationReadabilityTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(username="foundation-navigation-admin")
+        self.client.force_login(self.admin)
+
+    @patch("learning.foundation_expanded.enabled", return_value=True)
+    @patch("learning.foundation_expanded.published_lessons")
+    def test_module_zero_links_appear_in_both_course_menus(self, published, enabled):
+        from .foundation_expanded import UNIT_LESSONS
+        from .public_learning import catalogue
+        ids = {key for key in UNIT_LESSONS["lab-01"] if key.startswith("v4-00-")}
+        published.return_value = [row for row in catalogue()["lessons"] if row["id"] in ids]
+        self.assertEqual(len(published.return_value), 3)
+        for url in (reverse("learning:content_list"),
+                    reverse("learning:foundation_v3", args=["lab-01"])+"?stage=learn"):
+            response = self.client.get(url)
+            self.assertContains(response, "Module 00 — Introduction to Data")
+            for row in published.return_value:
+                self.assertContains(response, "?stage=learn#"+row["id"])
+        self.assertEqual(len(self.client.get(reverse("learning:content_list")).context["foundation_modules"]), 7)
+
+    def test_capstone_preserves_task_and_rubric_in_readable_layout(self):
+        from .foundation_v3 import curriculum, PASS_MARK
+        response = self.client.get(reverse("learning:foundation_v3", args=["capstone"]), {"stage":"lab"})
+        self.assertContains(response, "capstone-assessment")
+        self.assertContains(response, "capstone-requirements")
+        self.assertEqual(" ".join(response.context["capstone_task_sections"]), curriculum()["capstone"]["task"])
+        self.assertContains(response, "Your investigation and findings")
+        self.assertContains(response, "Official assessment rubric")
+        self.assertContains(response, "Pass mark: "+str(PASS_MARK)+"%")
+        self.assertContains(response, 'name="answer"')
+        self.assertContains(response, 'name="evidence_url"')
+        self.assertContains(response, 'name="action" value="submit"')
