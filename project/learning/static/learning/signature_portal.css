@@ -45,3 +45,9 @@
 .bih-signature-portal .roadmap-content :is(a,button,input,summary):focus-visible{outline:3px solid #92400e;outline-offset:3px}
 @media(max-width:600px){.bih-signature-portal .roadmap-hero{padding:14px 16px}.bih-signature-portal .library-tabs{max-width:none;flex-basis:100%}.bih-signature-portal .portal-foundation{padding:12px;gap:10px}.bih-signature-portal .portal-quick a{padding:8px;font-size:.76rem}.bih-signature-portal .portal-metrics>div{padding:7px 4px}.bih-signature-portal .portal-metrics dd{font-size:1.15rem}.bih-signature-portal .portal-open{grid-column:1/-1}.bih-signature-portal .portal-course-icon{width:40px;height:40px;flex-basis:40px}}
 @media(prefers-reduced-motion:reduce){.bih-signature-portal :is(a,button,.library-tile){transition:none}}
+
+/* Keep the optional ambient effect quiet on the learning page. */
+body.bih-signature-portal .bih-tech-canvas{opacity:.12}
+body.bih-signature-portal .bih-tech-controls button{color:#1e40af}
+.bih-signature-portal .portal-foundation .portal-open{justify-self:end}
+@media(max-width:600px){.bih-signature-portal .portal-foundation .portal-open{justify-self:stretch}}
