@@ -224,6 +224,10 @@ def foundation_workspace(request,key):
     from .public_learning import enabled as v4_enabled
     from .foundation_expanded import module_zero_links
     context["module_zero_links"] = module_zero_links()
+    from .roadmap import foundation_modules
+    from .course_contents import course_contents
+    context["unified_course_contents"] = course_contents(
+        foundation_modules(request.user, True, rows=rows), context["module_zero_links"], key)
     context["v4_learning_available"]=v4_enabled()
     if unit["kind"] == "capstone":
         import re
