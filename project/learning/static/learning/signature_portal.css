@@ -51,3 +51,38 @@ body.bih-signature-portal .bih-tech-canvas{opacity:.12}
 body.bih-signature-portal .bih-tech-controls button{color:#1e40af}
 .bih-signature-portal .portal-foundation .portal-open{justify-self:end}
 @media(max-width:600px){.bih-signature-portal .portal-foundation .portal-open{justify-self:stretch}}
+
+/* Layout 01 — Modern Course Library; no hero or duplicate quick links. */
+.bih-signature-portal .modern-library-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,430px) auto;align-items:center;gap:12px;background:transparent;border:0;padding:0;margin:0 0 16px}
+.bih-signature-portal .modern-library-title{grid-column:1;grid-row:1;min-width:0}
+.bih-signature-portal .modern-library-title h1{font-size:clamp(1.5rem,3vw,2rem);font-weight:800;letter-spacing:-.025em;color:#172554;margin:0;line-height:1.25}
+.bih-signature-portal .modern-library-toolbar .library-search{grid-column:2;grid-row:1;max-width:none;width:100%}
+.bih-signature-portal .modern-library-toolbar .portal-reviews{grid-column:3;grid-row:1}
+.bih-signature-portal .modern-library-toolbar .library-tabs{grid-column:1/-1;grid-row:2;background:transparent;padding:0;max-width:none;width:max-content;gap:6px}
+.bih-signature-portal .modern-library-toolbar .library-tabs a{padding:8px 16px;border-radius:6px}
+.bih-signature-portal .ux-courses{gap:12px;margin:0 0 22px}
+.bih-signature-portal .portal-foundation{border-top:5px solid #1e40af;padding:16px 18px;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.bih-signature-portal .portal-course-title{grid-column:1/-1}
+.bih-signature-portal .portal-course-icon{width:56px;height:56px;flex-basis:56px}
+.bih-signature-portal .modern-course-progress{grid-column:1/-1;min-width:0}
+.bih-signature-portal .modern-course-progress progress{width:100%;height:7px;accent-color:#1e40af;border:0;border-radius:8px;overflow:hidden;background:#e2e8f0;margin:0 0 6px}
+.bih-signature-portal .modern-course-progress progress::-webkit-progress-bar{background:#e2e8f0}
+.bih-signature-portal .modern-course-progress progress::-webkit-progress-value{background:#1e40af}
+.bih-signature-portal .modern-course-progress progress::-moz-progress-bar{background:#1e40af}
+.bih-signature-portal .modern-course-progress p{display:flex;align-items:baseline;gap:4px;font-size:.82rem;margin:0;color:#475569}
+.bih-signature-portal .modern-course-progress p strong{color:#172554}
+.bih-signature-portal .modern-course-progress p span{margin-left:auto;font-variant-numeric:tabular-nums}
+.bih-signature-portal .portal-foundation .portal-open{grid-column:2;grid-row:3;justify-self:end}
+.bih-signature-portal .portal-foundation .ux-disclosure{grid-column:1/-1}
+.bih-signature-portal .portal-foundation .portal-metrics{margin:8px 0}
+.bih-signature-portal .modern-department-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:start}
+.bih-signature-portal .modern-department-grid>.library-group{margin:0;min-width:0}
+.bih-signature-portal .modern-department-grid>.library-group[open],.bih-signature-portal .modern-department-grid>.library-empty{grid-column:1/-1}
+.bih-signature-portal .modern-department-grid>.library-group>summary{min-height:82px;padding:14px;gap:10px}
+.bih-signature-portal .modern-department-grid>.library-group>summary>.modern-department-icon{width:13px;height:13px;border-radius:50%;flex:0 0 13px;background:#fef3c7;border:1px solid #fbbf24}
+.bih-signature-portal .modern-department-label{min-width:0;flex:1}
+.bih-signature-portal .modern-department-label strong{color:#172554;font-weight:800;text-transform:none}
+.bih-signature-portal .modern-department-grid>.library-group>summary:hover{background:#f8fafc;border-radius:12px}
+@media(min-width:720px){.bih-signature-portal .portal-foundation .modern-course-progress{padding-left:68px}.bih-signature-portal .modern-department-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.bih-signature-portal .modern-library-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:8px}.bih-signature-portal .modern-library-toolbar .library-search{grid-row:2;grid-column:1/-1}.bih-signature-portal .modern-library-toolbar .portal-reviews{grid-row:1;grid-column:2}.bih-signature-portal .modern-library-toolbar .library-tabs{grid-row:3;grid-column:1/-1}.bih-signature-portal .portal-foundation{padding:12px}.bih-signature-portal .portal-course-icon{width:44px;height:44px;flex-basis:44px}}
+@media(max-width:480px){.bih-signature-portal .modern-department-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bih-signature-portal .modern-department-grid>.library-group>summary{min-height:72px;padding:10px;gap:7px}.bih-signature-portal .modern-department-label strong{font-size:.85rem}.bih-signature-portal .portal-foundation .portal-open{grid-column:1/-1;justify-self:stretch}}
