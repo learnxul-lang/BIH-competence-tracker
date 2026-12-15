@@ -1,0 +1,139 @@
+{% load static %}
+<section class="df-formats df-reading" data-format-lesson="{{ topic }}" aria-label="Reading data files with Python">
+{% if topic == "python" %}
+<h3>Reading CSV, JSON and XML using Python's standard library</h3>
+<p>In Module 00 we studied how these formats organise information. Now we can use Python modules to read files. Save the fictional sample files in the same folder as your Python script: <a href="{% static 'public_learning/data_formats/participants.csv' %}" download>participants.csv</a>, <a href="{% static 'public_learning/data_formats/participant.json' %}" download>participant.json</a> and <a href="{% static 'public_learning/data_formats/sensor.xml' %}" download>sensor.xml</a>. These examples are local Python examples, not file uploads to the browser studio.</p>
+<h4>CSV: rows and fields</h4>
+<pre><code class="language-python">import csv
+
+with open("participants.csv", encoding="utf-8", newline="") as file:
+    records = list(csv.DictReader(file))
+
+print(records[0]["name"])
+print(int(records[0]["projects_completed"]))</code></pre>
+<pre><code>Ayanda
+3</code></pre>
+<p><code>import csv</code> loads the standard library module. <code>with open(...)</code> opens and automatically closes the file. <code>DictReader</code> uses header names as dictionary keys; <code>list</code> collects the records. CSV fields are initially text, so <code>int()</code> converts the project count. A proper parser handles quoted commas; do not simply split a CSV line at every comma.</p>
+<h4>JSON: objects and arrays</h4>
+<pre><code class="language-python">import json
+
+with open("participant.json", encoding="utf-8") as file:
+    data = json.load(file)
+
+print(data["name"])
+print(data["skills"])</code></pre>
+<pre><code>Ayanda
+['Python', 'SQL', 'Pandas']</code></pre>
+<p><code>json.load()</code> reads and decodes the JSON file. A JSON object becomes a Python dictionary; an array becomes a list. Access the name using its key and the skills using their key. The JSON Boolean values become <code>True</code> or <code>False</code>, and <code>null</code> becomes <code>None</code>.</p>
+<h4>XML: navigating a tree</h4>
+<pre><code class="language-python">import xml.etree.ElementTree as ET
+
+tree = ET.parse("sensor.xml")
+root = tree.getroot()
+
+print(root.find("location").text)
+print(root.find("measurement").text)</code></pre>
+<pre><code>Manufacturing Plant
+85.6</code></pre>
+<p><code>ET.parse()</code> parses the trusted example document; <code>getroot()</code> retrieves its root element. <code>find()</code> locates a child by tag name. <code>.text</code> extracts the text; use <code>float()</code> for numerical calculations. <code>root.find("measurement").get("unit")</code> obtains the unit attribute. Check that an element exists before accessing its text. For untrusted XML, use a hardened parser and enforce input-size limits; do not process arbitrary documents without security checks.</p>
+<p><strong>Common mistake:</strong> a filename extension does not guarantee valid contents. Missing files, malformed JSON/XML and invalid conversions require specific error handling, which we cover in the next lesson.</p>
+{% elif topic == "numpy" %}
+<h3>Reading numerical columns from CSV with NumPy</h3>
+<p>NumPy specialises in numerical arrays. Download <a href="{% static 'public_learning/data_formats/participants.csv' %}" download>participants.csv</a> and select only the fourth column (zero-based index 3), skipping the header.</p>
+<pre><code class="language-python">import numpy as np
+
+projects = np.loadtxt(
+    "participants.csv", delimiter=",", skiprows=1,
+    usecols=3, dtype=int
+)
+
+print(projects)
+print(projects.sum())
+print(round(projects.mean(), 2))</code></pre>
+<pre><code>[3 5 2]
+10
+3.33</code></pre>
+<p><code>delimiter</code> specifies the field separator, <code>skiprows=1</code> skips the header, <code>usecols=3</code> selects the project count, and <code>dtype=int</code> requests integers. NumPy computes the total and mean across the array. For this clean, simple sample the method works; a general mixed-type or quoted CSV is better read with Pandas or Python's CSV module. Use <code>genfromtxt</code> with explicit missing-value handling where appropriate; NumPy is not a general JSON/XML parser.</p>
+{% elif topic == "pandas" %}
+<h3>Loading CSV, JSON and XML as Pandas DataFrames</h3>
+<p>Download <a href="{% static 'public_learning/data_formats/participants.csv' %}" download>participants.csv</a>, <a href="{% static 'public_learning/data_formats/participants.json' %}" download>participants.json</a> and <a href="{% static 'public_learning/data_formats/participants.xml' %}" download>participants.xml</a>. All three describe the same three fictional participants. Use the appropriate reader, then inspect the result.</p>
+<pre><code class="language-python">import pandas as pd
+
+csv_data = pd.read_csv("participants.csv")
+json_data = pd.read_json("participants.json", orient="records")
+xml_data = pd.read_xml(
+    "participants.xml", xpath=".//participant", parser="etree"
+)
+
+print(csv_data.to_string(index=False))
+print(csv_data.shape)
+print(json_data.equals(csv_data))
+print(xml_data.equals(csv_data))</code></pre>
+<pre><code> id   name       department  projects_completed
+101 Ayanda     Data Science                   3
+102  Sipho Data Engineering                   5
+103 Lerato       Networking                   2
+(3, 4)
+True
+True</code></pre>
+<p><code>read_csv</code> uses column headers. <code>read_json(..., orient="records")</code> loads an array of objects. <code>read_xml</code> selects each participant element with the XPath expression; <code>parser="etree"</code> uses Python's built-in XML parser for this trusted flat example. Each produces a DataFrame. The equality checks are expected for these particular sample files with matching inferred data types and column order, not for every arbitrary file.</p>
+<h4>Flattening nested records</h4>
+<pre><code class="language-python">import json
+import pandas as pd
+
+with open("participant.json", encoding="utf-8") as file:
+    participant = json.load(file)
+
+projects = pd.json_normalize(
+    participant, record_path="projects", meta=["name"],
+    meta_prefix="participant_"
+)
+print(projects.to_string(index=False))</code></pre>
+<pre><code>              name    status participant_name
+   Retail Analysis Completed           Ayanda
+Weather Prediction    Active           Ayanda</code></pre>
+<p>Download <a href="{% static 'public_learning/data_formats/participant.json' %}" download>participant.json</a> for this example. <code>record_path</code> selects the nested array; <code>meta</code> retains the participant's name, and <code>meta_prefix</code> distinguishes it from the project's name. The resulting row now represents a project, not a participant. Inspect <code>head()</code>, <code>shape</code>, <code>info()</code>, missing values and data types before assuming data from different sources match.</p>
+{% elif topic == "matplotlib" %}
+<h3>Visualising information after loading a file</h3>
+<p>Matplotlib draws charts; Pandas or a suitable parser reads the data first. Download <a href="{% static 'public_learning/data_formats/participants.csv' %}" download>participants.csv</a>.</p>
+<pre><code class="language-python">import pandas as pd
+import matplotlib.pyplot as plt
+
+data = pd.read_csv("participants.csv")
+plt.bar(data["name"], data["projects_completed"])
+plt.title("Projects completed by participant")
+plt.xlabel("Participant")
+plt.ylabel("Projects completed")
+plt.ylim(bottom=0)
+plt.tight_layout()
+plt.show()</code></pre>
+<figure class="df-card df-diagram"><svg viewBox="0 0 340 220" role="img" aria-label="Bar chart with Ayanda three projects, Sipho five projects, and Lerato two projects">
+<g stroke="#cbd5e1" stroke-width=".7">{% for value in "12345" %}<line x1="48" x2="322" y1="{% if value == '1' %}148{% elif value == '2' %}116{% elif value == '3' %}84{% elif value == '4' %}52{% else %}20{% endif %}" y2="{% if value == '1' %}148{% elif value == '2' %}116{% elif value == '3' %}84{% elif value == '4' %}52{% else %}20{% endif %}"/>{% endfor %}</g>
+<path d="M48 20 V180 H322" stroke="currentColor" fill="none"/><g font-size="10" fill="currentColor" text-anchor="end"><text x="41" y="184">0</text><text x="41" y="152">1</text><text x="41" y="120">2</text><text x="41" y="88">3</text><text x="41" y="56">4</text><text x="41" y="24">5</text></g><g fill="#2563eb"><rect x="68" y="84" width="55" height="96"/><rect x="156" y="20" width="55" height="160"/><rect x="244" y="116" width="55" height="64"/></g><g text-anchor="middle" font-size="11" fill="currentColor"><text x="95" y="78">3</text><text x="183" y="14">5</text><text x="271" y="110">2</text><text x="95" y="196">Ayanda</text><text x="183" y="196">Sipho</text><text x="271" y="196">Lerato</text><text x="185" y="215">Participant</text><text x="12" y="100" transform="rotate(-90 12 100)">Projects completed</text></g>
+</svg><figcaption>Expected chart: three, five and two projects. The chart illustrates the loaded data; it is not generated by the public page executing Python.</figcaption></figure>
+<p><code>plt.bar()</code> uses the name column for categories and the project count for bar heights. If the same records were loaded from JSON or XML into the same DataFrame, the same plotting code would apply. Check missing values and confirm the row definition first.</p>
+{% elif topic == "eda" %}
+<h3>Exploratory data analysis across file formats</h3>
+<p>Download the sample <a href="{% static 'public_learning/data_formats/participants.csv' %}" download>CSV</a>, <a href="{% static 'public_learning/data_formats/participants.json' %}" download>JSON</a> and <a href="{% static 'public_learning/data_formats/participants.xml' %}" download>XML</a>. They contain the same observations, not three independent groups. Compare their contents before analysis; concatenating them would triple-count the participants.</p>
+<pre><code class="language-python">import pandas as pd
+
+csv_data = pd.read_csv("participants.csv")
+json_data = pd.read_json("participants.json", orient="records")
+xml_data = pd.read_xml("participants.xml", xpath=".//participant", parser="etree")
+
+assert csv_data.equals(json_data)
+assert csv_data.equals(xml_data)
+
+print("Rows:", len(csv_data))
+print("Distinct IDs:", csv_data["id"].nunique())
+print("Total projects:", csv_data["projects_completed"].sum())
+print("Mean:", round(csv_data["projects_completed"].mean(), 2))
+print("Missing values:", csv_data.isna().sum().sum())</code></pre>
+<pre><code>Rows: 3
+Distinct IDs: 3
+Total projects: 10
+Mean: 3.33
+Missing values: 0</code></pre>
+<p>Inspect the same three participants once. In this small fictional dataset, Sipho has the largest project count (five), but the data cannot establish a department-wide performance difference or causal relationship. Real datasets may require key reconciliation, normalisation and missing-value treatment before a comparison.</p>
+{% endif %}
+</section>
