@@ -181,3 +181,15 @@ def expanded_notes(unit_key):
             if body:
                 result.append({"id":extra,"title":"Original V2.2 "+extra.replace("source-","").replace("-"," ").title(),"body":body,"source":True,"extra":True})
     return result
+
+
+def module_zero_links():
+    """Approved introductory teaching only; no new assessment or credit."""
+    from django.urls import reverse
+    if not enabled():
+        return []
+    approved = {row["id"]: row for row in published_lessons()}
+    base = reverse("learning:foundation_v3", args=["lab-01"]) + "?stage=learn#"
+    return [{"title": approved[key]["title"], "url": base + key}
+            for key in UNIT_LESSONS["lab-01"]
+            if key.startswith("v4-00-") and key in approved]
