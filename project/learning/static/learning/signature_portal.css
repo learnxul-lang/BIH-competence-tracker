@@ -1,0 +1,53 @@
+/* My Learning — Signature portal, scoped to this page only. */
+.bih-signature-portal .learning-library{--lib-blue:#1e40af;--lib-ink:#172554;--lib-muted:#475569;--lib-border:#dbe3ef;font-family:"Nunito Sans","Segoe UI",system-ui,sans-serif}
+.bih-signature-portal .roadmap-shell{display:block;min-width:0}
+.bih-signature-portal .roadmap-content{max-width:1180px;margin:auto;min-width:0}
+.bih-signature-portal .roadmap-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;margin:0 0 16px;border-radius:12px;background:linear-gradient(115deg,#172554,#1e40af);border-bottom:3px solid #fbbf24}
+.bih-signature-portal .roadmap-hero h1{font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;margin:0 0 4px;letter-spacing:-.02em}
+.bih-signature-portal .roadmap-hero p{font-size:.88rem;color:#dbeafe}
+.bih-signature-portal .portal-search-jump{display:grid;place-items:center;width:44px;height:44px;flex:none;background:#ffffff20;color:white;border-radius:8px}
+.bih-signature-portal .library-toolbar{background:#fff;border:1px solid var(--lib-border);padding:8px;border-radius:10px;gap:8px;margin-bottom:20px}
+.bih-signature-portal .library-tabs{background:#eff6ff;flex:1 1 240px;max-width:360px}
+.bih-signature-portal .library-tabs a{flex:1;color:#172554;white-space:nowrap}
+.bih-signature-portal .library-tabs a[aria-current]{background:#1e40af;color:white;box-shadow:none}
+.bih-signature-portal .library-primary,.bih-signature-portal .library-secondary{font-family:inherit;transition:background-color .15s,color .15s,border-color .15s;filter:none}
+.bih-signature-portal .library-primary{background:#1e40af;color:white}
+.bih-signature-portal .library-secondary{background:white;color:#1e40af}
+.bih-signature-portal .library-primary:hover{background:#172554;color:white;filter:none}
+.bih-signature-portal :is(.library-secondary,.portal-quick a):hover{background:#eff6ff;color:#172554;filter:none}
+.bih-signature-portal .ux-courses{margin:0 0 16px}
+.bih-signature-portal .ux-courses>h2,.bih-signature-portal .roadmap-section-title{font-size:1.12rem;font-weight:800;color:#172554;margin:0 0 10px}
+.bih-signature-portal .ux-course-card{background:#fff;border:1px solid var(--lib-border);border-radius:12px;padding:16px;min-width:0;box-shadow:0 3px 12px #17255408;margin-bottom:12px}
+.bih-signature-portal .portal-foundation{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
+.bih-signature-portal .portal-course-title{display:flex;gap:12px;align-items:center;grid-column:1/-1;min-width:0}
+.bih-signature-portal .portal-course-title>div{min-width:0}
+.bih-signature-portal .portal-course-title h3{font-size:clamp(1rem,2vw,1.25rem);font-weight:800;line-height:1.3;margin:0 0 3px;overflow-wrap:anywhere;color:#172554}
+.bih-signature-portal .portal-course-title p{margin:0;color:#475569;font-size:.84rem}
+.bih-signature-portal .portal-course-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;background:#eff6ff;color:#1e40af;border-radius:10px}
+.bih-signature-portal .portal-course-icon svg{width:30px;height:30px}
+.bih-signature-portal .portal-metrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.bih-signature-portal .portal-metrics>div{min-width:0;background:#fff9eb;border:1px solid #fde68a;border-top:3px solid #d97706;border-radius:8px;padding:9px;text-align:center}
+.bih-signature-portal .portal-metrics dt{color:#92400e;font-size:.75rem;line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+.bih-signature-portal .portal-metrics dd{font-size:1.35rem;color:#172554;font-weight:800;line-height:1.3;margin:3px 0 0;font-variant-numeric:tabular-nums}
+.bih-signature-portal .portal-open{grid-column:2;grid-row:3}
+.bih-signature-portal .portal-foundation .ux-disclosure{grid-column:1/-1;margin:0;border-top:1px solid #e2e8f0;padding:0;min-width:0}
+.bih-signature-portal .portal-foundation .ux-disclosure>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#1e40af;font-weight:700;padding:8px 0}
+.bih-signature-portal .portal-foundation .ux-disclosure>summary::before{content:"›";font-size:1.2rem;margin-right:8px}
+.bih-signature-portal .portal-foundation .ux-disclosure[open]>summary::before{transform:rotate(90deg)}
+.bih-signature-portal .portal-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px}
+.bih-signature-portal .portal-quick a{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#fff;border:1px solid var(--lib-border);border-radius:8px;padding:9px 12px;min-height:44px;font-size:.84rem;color:#1e40af;font-weight:700;overflow-wrap:anywhere}
+.bih-signature-portal .roadmap-resource-group{border-color:var(--lib-border);background:white}
+.bih-signature-portal :is(.roadmap-resource-group,.roadmap-phase) summary::after{border-color:#1e40af}
+.bih-signature-portal .roadmap-phase summary{background:#eff6ff}
+.bih-signature-portal .roadmap-phase li a{color:#1e40af}
+.bih-signature-portal .library-book{background:#eff6ff;color:#1e40af}
+.bih-signature-portal .portal-gate{color:#92400e;background:#fff9eb;border-left:3px solid #d97706;padding:10px 12px;border-radius:5px;font-size:.86rem}
+.bih-signature-portal .roadmap-content :is(a,button,input,summary):focus-visible{outline:3px solid #92400e;outline-offset:3px}
+@media(max-width:600px){.bih-signature-portal .roadmap-hero{padding:14px 16px}.bih-signature-portal .library-tabs{max-width:none;flex-basis:100%}.bih-signature-portal .portal-foundation{padding:12px;gap:10px}.bih-signature-portal .portal-quick a{padding:8px;font-size:.76rem}.bih-signature-portal .portal-metrics>div{padding:7px 4px}.bih-signature-portal .portal-metrics dd{font-size:1.15rem}.bih-signature-portal .portal-open{grid-column:1/-1}.bih-signature-portal .portal-course-icon{width:40px;height:40px;flex-basis:40px}}
+@media(prefers-reduced-motion:reduce){.bih-signature-portal :is(a,button,.library-tile){transition:none}}
+
+/* Keep the optional ambient effect quiet on the learning page. */
+body.bih-signature-portal .bih-tech-canvas{opacity:.12}
+body.bih-signature-portal .bih-tech-controls button{color:#1e40af}
+.bih-signature-portal .portal-foundation .portal-open{justify-self:end}
+@media(max-width:600px){.bih-signature-portal .portal-foundation .portal-open{justify-self:stretch}}

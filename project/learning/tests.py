@@ -25,7 +25,7 @@ class ResourceLibraryTests(TestCase):
 
     def test_frontend_catalog_uses_actual_department_resources(self):
         response = self.client.get(self.url)
-        self.assertContains(response, "Learning resource library")
+        self.assertContains(response, "<h1>My Learning</h1>", html=True)
         self.assertContains(response, "HTML Foundations")
         self.assertNotContains(response, "Advanced Machine Learning")
         self.assertContains(response, "Beacon-Innovation-Hub/LEARNING-RESOURCES/blob/")
@@ -1305,11 +1305,14 @@ class AdaptiveCareerRoadmapTests(TestCase):
     def test_roadmap_uses_catalogue_without_invented_foundation_requirements(self):
         from django.contrib.staticfiles import finders
         response = self.client.get(self.url)
-        self.assertContains(response, "Your learning roadmap")
-        self.assertContains(response, "Front-End Development")
-        self.assertContains(response, "Beginner")
-        self.assertContains(response, "Optional career development and collaboration resources")
-        self.assertContains(response, "Department learning")
+        self.assertContains(response, "<h1>My Learning</h1>", html=True)
+        self.assertEqual(response.context["department_name"], "Front-End Development")
+        self.assertEqual(response.context["level_name"], "Beginner")
+        self.assertContains(response, "Shared resources")
+        self.assertContains(response, "Departments")
+        self.assertNotContains(response, "YOUR STUDY PATHWAY")
+        self.assertContains(response, "learning/signature_portal.css")
+        self.assertIsNotNone(finders.find("learning/signature_portal.css"))
         self.assertContains(response, "Desktop workspace navigation")
         self.assertContains(response, "Mobile workspace navigation")
         self.assertContains(response, 'name="csrfmiddlewaretoken"')
@@ -1356,6 +1359,11 @@ class AdaptiveCareerRoadmapTests(TestCase):
         self.assertContains(response, "Labs submitted")
         self.assertContains(response, "Phases passed")
         self.assertContains(response, "Final capstone")
+        self.assertContains(response, 'class="portal-metrics"')
+        self.assertContains(response, "Course contents")
+        self.assertContains(response, reverse("learning:foundation_v3_home"))
+        self.assertContains(response, "Complete foundations to unlock specialist learning.")
+        self.assertNotContains(response, "Required for specialist access")
         modules = response.context["foundation_modules"]
         self.assertEqual(len(modules), 7)
         activities = [unit for module in modules for unit in module["units"]]
@@ -1680,8 +1688,10 @@ class SuperadminLearningAccessTests(TestCase):
     def test_superadmin_can_open_all_departments_without_profile(self, source):
         from learning.prerequisites import foundation_status
         response=self.client.get(reverse("learning:content_list"))
-        self.assertContains(response,"All departments")
-        self.assertContains(response,"All levels")
+        self.assertEqual(response.context["department_name"],"All departments")
+        self.assertIn("All levels",response.context["level_name"])
+        self.assertContains(response,"My Learning")
+        self.assertNotContains(response,"Superadmin access · no prerequisites")
         self.assertContains(response,self.web["title"])
         self.assertContains(response,self.data["title"])
         for item in (self.data,self.web):
