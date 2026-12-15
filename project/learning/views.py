@@ -2,7 +2,7 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from .catalog import resource_catalog
 from .centre import decorate_library
-from .roadmap import decorate_roadmap
+from .roadmap import decorate_roadmap, department_cards
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from users.access import approved_participant, staff_required, learning_access, unrestricted_learning, learning_profile, learning_study_path
@@ -35,7 +35,10 @@ def content_view(request):
             group["items"].sort(key=lambda item: item["key"] != context["foundation_gate"]["key"])
         groups.sort(key=lambda group: not any(item["key"] == context["foundation_gate"]["key"] for item in group["items"]))
     context["groups"] = groups
-    return render(request, "resource_library.html", decorate_roadmap(context, request.user, profile))
+    context = decorate_roadmap(context, request.user, profile)
+    context["department_cards"], context["unassigned_sections"] = department_cards(
+        context, learning_study_path(request.user), unrestricted_learning(request.user))
+    return render(request, "resource_library.html", context)
 
 @approved_participant
 @require_GET
