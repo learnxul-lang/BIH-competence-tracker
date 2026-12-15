@@ -5,10 +5,10 @@ from users.access import unrestricted_learning
 from users.forms import User_Registration_Form
 
 
-def foundation_modules(user, gate):
+def foundation_modules(user, gate, rows=None):
     if not gate:
         return []
-    rows = snapshot(user)
+    rows = snapshot(user) if rows is None else rows
     opened = [row for row in rows if row["unlocked"]]
     current = next((row for row in opened if not row["complete"]), None)
     current = current or (opened[-1] if opened else None)
@@ -49,6 +49,8 @@ def decorate_roadmap(context, user, profile):
     from .foundation_expanded import module_zero_links
     context["module_zero_links"] = module_zero_links() if gate else []
     context["foundation_modules"] = foundation_modules(user, gate)
+    from .course_contents import course_contents
+    context["unified_course_contents"] = course_contents(context["foundation_modules"], context["module_zero_links"]) if gate else []
     context["foundation_url"] = reverse("learning:foundation_v3_home") if gate else None
     # Published and unlocked only: source links and withheld entries are never counted as progress.
     for group in context["groups"]:
