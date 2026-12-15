@@ -101,5 +101,5 @@ def professional(request, key):
         "unified_course_contents": modules, "current_module": current_module,
         "previous": previous if previous and previous.get("url") else None,
         "following": following if following and following.get("url") else None,
-        "following_locked": bool(following and not following.get("url")),
+        "following_locked": following if following and not following.get("url") else None,
     })
