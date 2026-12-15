@@ -1,0 +1,1898 @@
+[
+  {
+    "id": "df001-l01",
+    "competency": "df001",
+    "title": "Create a relational student database",
+    "task": "Create two SQLite tables in memory, insert supplied student IDs/names and results, and return joined [name, mark] rows sorted by ID. Enable foreign keys.",
+    "review": "Sketch the primary/foreign key relationship; explain why a missing student ID should fail.",
+    "starter": "# Create a relational student database\n# Create two SQLite tables in memory, insert supplied student IDs/names and results, and return joined [name, mark] rows sorted by ID. Enable foreign keys.\ndef joined_students(students, results):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(joined_students([[1, \"Ada\"], [2, \"Thando\"]], [[2, 80], [1, 70]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "joined_students",
+        "args": [
+          [
+            [
+              1,
+              "Ada"
+            ],
+            [
+              2,
+              "Thando"
+            ]
+          ],
+          [
+            [
+              2,
+              80
+            ],
+            [
+              1,
+              70
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "Ada",
+            70
+          ],
+          [
+            "Thando",
+            80
+          ]
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "joined_students",
+        "args": [
+          [
+            [
+              1,
+              "Musa"
+            ]
+          ],
+          []
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "df001-l02",
+    "competency": "df001",
+    "title": "Filter, aggregate and join tables using SQL",
+    "task": "Use SQLite with a parameterised WHERE query to calculate the number and mean mark at or above a given threshold. Return [count, mean rounded to 2 decimals]; empty means null.",
+    "review": "Explain the difference between WHERE and HAVING; extend the previous lab with a JOIN.",
+    "starter": "# Filter, aggregate and join tables using SQL\n# Use SQLite with a parameterised WHERE query to calculate the number and mean mark at or above a given threshold. Return [count, mean rounded to 2 decimals]; empty means null.\ndef sql_summary(marks, threshold):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(sql_summary([40, 60, 80, 90], 60))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "sql_summary",
+        "args": [
+          [
+            40,
+            60,
+            80,
+            90
+          ],
+          60
+        ],
+        "expected": [
+          3,
+          76.67
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "sql_summary",
+        "args": [
+          [
+            20,
+            30
+          ],
+          50
+        ],
+        "expected": [
+          0,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df001-l03",
+    "competency": "df001",
+    "title": "Connect Python and Pandas to SQLite",
+    "task": "Write a DataFrame to an in-memory SQLite database and read it using pandas.read_sql_query. Return the total quantity by product as a dictionary.",
+    "review": "Compare a SQL aggregation with pandas groupby; document one advantage of each.",
+    "starter": "# Connect Python and Pandas to SQLite\n# Write a DataFrame to an in-memory SQLite database and read it using pandas.read_sql_query. Return the total quantity by product as a dictionary.\ndef product_totals(rows):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(product_totals([[\"milk\", 2], [\"bread\", 4], [\"milk\", 3]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "product_totals",
+        "args": [
+          [
+            [
+              "milk",
+              2
+            ],
+            [
+              "bread",
+              4
+            ],
+            [
+              "milk",
+              3
+            ]
+          ]
+        ],
+        "expected": {
+          "milk": 5,
+          "bread": 4
+        }
+      },
+      {
+        "name": "Additional case",
+        "function": "product_totals",
+        "args": [
+          [
+            [
+              "tea",
+              1
+            ]
+          ]
+        ],
+        "expected": {
+          "tea": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "df002-l01",
+    "competency": "df002",
+    "title": "Develop a data dictionary",
+    "task": "Return a dictionary mapping each field name to its declared type and whether it is required. Each field is [name, type, required].",
+    "review": "Add definitions, owners and valid ranges to your written data dictionary.",
+    "starter": "# Develop a data dictionary\n# Return a dictionary mapping each field name to its declared type and whether it is required. Each field is [name, type, required].\ndef dictionary(fields):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(dictionary([[\"student_id\", \"int\", True], [\"mark\", \"float\", False]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "dictionary",
+        "args": [
+          [
+            [
+              "student_id",
+              "int",
+              true
+            ],
+            [
+              "mark",
+              "float",
+              false
+            ]
+          ]
+        ],
+        "expected": {
+          "student_id": {
+            "type": "int",
+            "required": true
+          },
+          "mark": {
+            "type": "float",
+            "required": false
+          }
+        }
+      },
+      {
+        "name": "Additional case",
+        "function": "dictionary",
+        "args": [
+          []
+        ],
+        "expected": {}
+      }
+    ]
+  },
+  {
+    "id": "df002-l02",
+    "competency": "df002",
+    "title": "Design a data life cycle policy",
+    "task": "For synthetic record ages in days, count active records (age <= active_days), archived records (above active_days but <= retention_days), and due-for-review records above retention_days. Return [active, archived, review].",
+    "review": "Draw the lifecycle and explain why review is not automatic deletion; retention requires a lawful policy.",
+    "starter": "# Design a data life cycle policy\n# For synthetic record ages in days, count active records (age <= active_days), archived records (above active_days but <= retention_days), and due-for-review records above retention_days. Return [active, archived, review].\ndef retention(ages, active_days, retention_days):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(retention([10, 30, 31, 100, 101], 30, 100))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "retention",
+        "args": [
+          [
+            10,
+            30,
+            31,
+            100,
+            101
+          ],
+          30,
+          100
+        ],
+        "expected": [
+          2,
+          2,
+          1
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "retention",
+        "args": [
+          [],
+          30,
+          100
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df002-l03",
+    "competency": "df002",
+    "title": "Assign data governance responsibilities",
+    "task": "Given [asset, accountable_role] pairs, return assets with a missing owner (empty string or null), sorted alphabetically.",
+    "review": "Create a RACI table for collection, validation, access and disposal; discuss owner versus custodian.",
+    "starter": "# Assign data governance responsibilities\n# Given [asset, accountable_role] pairs, return assets with a missing owner (empty string or null), sorted alphabetically.\ndef unowned(assets):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(unowned([[\"grades\", \"owner\"], [\"sales\", \"\"], [\"logs\", None]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "unowned",
+        "args": [
+          [
+            [
+              "grades",
+              "owner"
+            ],
+            [
+              "sales",
+              ""
+            ],
+            [
+              "logs",
+              null
+            ]
+          ]
+        ],
+        "expected": [
+          "logs",
+          "sales"
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "unowned",
+        "args": [
+          [
+            [
+              "a",
+              "steward"
+            ]
+          ]
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "df003-l01",
+    "competency": "df003",
+    "title": "Mask sensitive information using Python",
+    "task": "Mask fictional identifiers by retaining only the last four characters. Replace every preceding character with *. Return a list; IDs shorter than four characters are fully masked.",
+    "review": "Explain why masking does not make a record anonymous; never enter real personal data.",
+    "starter": "# Mask sensitive information using Python\n# Mask fictional identifiers by retaining only the last four characters. Replace every preceding character with *. Return a list; IDs shorter than four characters are fully masked.\ndef mask_ids(ids):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(mask_ids([\"ABC123456\", \"AB\"]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "mask_ids",
+        "args": [
+          [
+            "ABC123456",
+            "AB"
+          ]
+        ],
+        "expected": [
+          "*****3456",
+          "**"
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "mask_ids",
+        "args": [
+          [
+            "1234",
+            ""
+          ]
+        ],
+        "expected": [
+          "1234",
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df003-l02",
+    "competency": "df003",
+    "title": "Design role-based access permissions",
+    "task": "Given a mapping from roles to allowed actions and a list of [role,action] requests, return boolean access decisions. Unknown roles are denied.",
+    "review": "Draw a role-permission matrix and discuss least privilege and auditing.",
+    "starter": "# Design role-based access permissions\n# Given a mapping from roles to allowed actions and a list of [role,action] requests, return boolean access decisions. Unknown roles are denied.\ndef authorize(policy, requests):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(authorize({\"student\": [\"read_own\"], \"tutor\": [\"read_class\"]}, [[\"student\", \"read_class\"], [\"tutor\", \"read_class\"], [\"unknown\", \"read_own\"]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "authorize",
+        "args": [
+          {
+            "student": [
+              "read_own"
+            ],
+            "tutor": [
+              "read_class"
+            ]
+          },
+          [
+            [
+              "student",
+              "read_class"
+            ],
+            [
+              "tutor",
+              "read_class"
+            ],
+            [
+              "unknown",
+              "read_own"
+            ]
+          ]
+        ],
+        "expected": [
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "authorize",
+        "args": [
+          {},
+          [
+            [
+              "admin",
+              "delete"
+            ]
+          ]
+        ],
+        "expected": [
+          false
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df003-l03",
+    "competency": "df003",
+    "title": "Conduct a simulated POPIA compliance review",
+    "task": "For synthetic records [id, lawful_basis_documented, retention_reviewed, access_limited], return IDs needing review when any control is false, sorted.",
+    "review": "Document corrective actions and identify which controls need human/legal review. This checklist is not legal certification.",
+    "starter": "# Conduct a simulated POPIA compliance review\n# For synthetic records [id, lawful_basis_documented, retention_reviewed, access_limited], return IDs needing review when any control is false, sorted.\ndef review_records(records):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(review_records([[\"a\", True, True, True], [\"b\", False, True, True], [\"c\", True, False, False]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "review_records",
+        "args": [
+          [
+            [
+              "a",
+              true,
+              true,
+              true
+            ],
+            [
+              "b",
+              false,
+              true,
+              true
+            ],
+            [
+              "c",
+              true,
+              false,
+              false
+            ]
+          ]
+        ],
+        "expected": [
+          "b",
+          "c"
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "review_records",
+        "args": [
+          []
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "df004-l01",
+    "competency": "df004",
+    "title": "Profile a dataset containing quality problems",
+    "task": "Count missing marks (null), invalid marks outside 0–100, and repeated IDs beyond their first occurrence. Return [missing,invalid,duplicates].",
+    "review": "Make a bar chart of problem counts and explain why categories may overlap.",
+    "starter": "# Profile a dataset containing quality problems\n# Count missing marks (null), invalid marks outside 0–100, and repeated IDs beyond their first occurrence. Return [missing,invalid,duplicates].\ndef profile(rows):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(profile([[1, 80], [2, None], [2, 150], [3, -1]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "profile",
+        "args": [
+          [
+            [
+              1,
+              80
+            ],
+            [
+              2,
+              null
+            ],
+            [
+              2,
+              150
+            ],
+            [
+              3,
+              -1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "profile",
+        "args": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              100
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df004-l02",
+    "competency": "df004",
+    "title": "Clean and validate a CSV dataset using Pandas",
+    "task": "Given CSV text with id,mark columns, drop exact duplicate rows and quarantine missing or invalid marks. Return valid IDs in original order as integers. Do not overwrite raw data.",
+    "review": "Report removed duplicates and quarantined records separately.",
+    "starter": "# Clean and validate a CSV dataset using Pandas\n# Given CSV text with id,mark columns, drop exact duplicate rows and quarantine missing or invalid marks. Return valid IDs in original order as integers. Do not overwrite raw data.\ndef clean_csv(csv_text):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(clean_csv(\"id,mark\\n1,80\\n2,\\n1,80\\n3,150\\n4,0\\n\"))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "clean_csv",
+        "args": [
+          "id,mark\n1,80\n2,\n1,80\n3,150\n4,0\n"
+        ],
+        "expected": [
+          1,
+          4
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "clean_csv",
+        "args": [
+          "id,mark\n5,100\n6,-1\n"
+        ],
+        "expected": [
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df004-l03",
+    "competency": "df004",
+    "title": "Generate a data quality report",
+    "task": "Calculate percentage completeness and validity for a list of marks. Completeness is non-null/total; validity is in-range/total. Round to 2 decimals; empty returns [0,0].",
+    "review": "Plot before/after metrics and explain why denominator choice matters.",
+    "starter": "# Generate a data quality report\n# Calculate percentage completeness and validity for a list of marks. Completeness is non-null/total; validity is in-range/total. Round to 2 decimals; empty returns [0,0].\ndef quality(marks):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(quality([70, None, 110, 90]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "quality",
+        "args": [
+          [
+            70,
+            null,
+            110,
+            90
+          ]
+        ],
+        "expected": [
+          75,
+          50
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "quality",
+        "args": [
+          []
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l01",
+    "competency": "df005",
+    "title": "Sampling and confidence intervals",
+    "task": "For a sample of numeric observations and a known population standard deviation, return the mean and 95% normal-approximation confidence interval using 1.96, rounded to 2 decimals. Assume independent sampling.",
+    "review": "Plot intervals for several sample sizes. Explain what a 95% confidence procedure means, and why unknown sigma needs a different approach.",
+    "starter": "# Sampling and confidence intervals\n# For a sample of numeric observations and a known population standard deviation, return the mean and 95% normal-approximation confidence interval using 1.96, rounded to 2 decimals. Assume independent sampling.\ndef confidence(data, sigma):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(confidence([68, 70, 72, 70], 10))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "confidence",
+        "args": [
+          [
+            68,
+            70,
+            72,
+            70
+          ],
+          10
+        ],
+        "expected": [
+          70,
+          60.2,
+          79.8
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "confidence",
+        "args": [
+          [
+            50,
+            50,
+            50,
+            50
+          ],
+          4
+        ],
+        "expected": [
+          50,
+          46.08,
+          53.92
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l02",
+    "competency": "df005",
+    "title": "Hypothesis testing",
+    "task": "Use scipy.stats.norm.sf (or math.erfc) to calculate a two-sided z test for a known sigma. Return [z rounded to 3 decimals, p rounded to 4 decimals, decision] where decision is reject if unrounded p < alpha, otherwise fail to reject.",
+    "review": "Draw a normal curve with both rejection regions. Discuss Type I and Type II errors and practical significance.",
+    "starter": "# Hypothesis testing\n# Use scipy.stats.norm.sf (or math.erfc) to calculate a two-sided z test for a known sigma. Return [z rounded to 3 decimals, p rounded to 4 decimals, decision] where decision is reject if unrounded p < alpha, otherwise fail to reject.\ndef z_test(mean, null, sigma, n, alpha):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(z_test(104, 100, 12, 36, 0.05))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "z_test",
+        "args": [
+          104,
+          100,
+          12,
+          36,
+          0.05
+        ],
+        "expected": [
+          2,
+          0.0455,
+          "reject"
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "z_test",
+        "args": [
+          100,
+          100,
+          12,
+          36,
+          0.05
+        ],
+        "expected": [
+          0,
+          1,
+          "fail to reject"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l03",
+    "competency": "df005",
+    "title": "Correlation and regression",
+    "task": "Fit ordinary least squares for paired x,y values with nonzero x variance. Return [intercept, slope, Pearson r] rounded to 3 decimals. y also has nonzero variance.",
+    "review": "Plot observed points, fitted line and residuals; explain correlation versus causation.",
+    "starter": "# Correlation and regression\n# Fit ordinary least squares for paired x,y values with nonzero x variance. Return [intercept, slope, Pearson r] rounded to 3 decimals. y also has nonzero variance.\ndef fit_line(x, y):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(fit_line([1, 2, 3], [3, 5, 7]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "fit_line",
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            5,
+            7
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "fit_line",
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            6,
+            4,
+            2
+          ]
+        ],
+        "expected": [
+          8,
+          -2,
+          -1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l04",
+    "competency": "df005",
+    "title": "Histograms and probability distributions",
+    "task": "Count observations in equal or unequal bins [left,right), except the final bin includes its right edge. Ignore values outside the edges. Return counts.",
+    "review": "Plot a histogram with touching bars. For unequal widths, use frequency density; identify skewness and limitations.",
+    "starter": "# Histograms and probability distributions\n# Count observations in equal or unequal bins [left,right), except the final bin includes its right edge. Ignore values outside the edges. Return counts.\ndef histogram(data, edges):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(histogram([90, 94, 98, 100, 102, 106, 110], [90, 94, 98, 102, 106, 110]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "histogram",
+        "args": [
+          [
+            90,
+            94,
+            98,
+            100,
+            102,
+            106,
+            110
+          ],
+          [
+            90,
+            94,
+            98,
+            102,
+            106,
+            110
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "histogram",
+        "args": [
+          [
+            -1,
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l05",
+    "competency": "df005",
+    "title": "Accuracy, precision and uncertainty",
+    "task": "Compute mean, bias (mean minus reference), and population standard deviation, rounded to 3 decimals.",
+    "review": "Draw dot plots of accurate and precise versus biased measurements; distinguish sample from population SD.",
+    "starter": "# Accuracy, precision and uncertainty\n# Compute mean, bias (mean minus reference), and population standard deviation, rounded to 3 decimals.\ndef measurements(data, reference):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(measurements([98, 99, 100, 101, 102], 100))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "measurements",
+        "args": [
+          [
+            98,
+            99,
+            100,
+            101,
+            102
+          ],
+          100
+        ],
+        "expected": [
+          100,
+          0,
+          1.414
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "measurements",
+        "args": [
+          [
+            105,
+            105,
+            105
+          ],
+          100
+        ],
+        "expected": [
+          105,
+          5,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l06",
+    "competency": "df005",
+    "title": "Manufacturing quality control",
+    "task": "For a normally distributed fill volume, calculate the probability within inclusive lower and upper specifications using a normal CDF and the expected number of acceptable units. Round probability to 4 decimals and expected count to nearest integer.",
+    "review": "Shade the specification interval on a normal curve and discuss checking normality with actual measurements.",
+    "starter": "# Manufacturing quality control\n# For a normally distributed fill volume, calculate the probability within inclusive lower and upper specifications using a normal CDF and the expected number of acceptable units. Round probability to 4 decimals and expected count to nearest integer.\ndef yield_estimate(mean, sd, low, high, units):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(yield_estimate(500, 5, 490, 510, 10000))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "yield_estimate",
+        "args": [
+          500,
+          5,
+          490,
+          510,
+          10000
+        ],
+        "expected": [
+          0.9545,
+          9545
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "yield_estimate",
+        "args": [
+          100,
+          10,
+          90,
+          110,
+          1000
+        ],
+        "expected": [
+          0.6827,
+          683
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l07",
+    "competency": "df005",
+    "title": "Binomial and Poisson approximations",
+    "task": "Calculate exact binomial P(X=k) and Poisson approximation with lambda=n*p, rounded to six decimal places. Assume 0<p<1 and 0<=k<=n.",
+    "review": "Plot exact and approximate probabilities for k=0–6; compare approximation error for rare and common defects.",
+    "starter": "# Binomial and Poisson approximations\n# Calculate exact binomial P(X=k) and Poisson approximation with lambda=n*p, rounded to six decimal places. Assume 0<p<1 and 0<=k<=n.\ndef probabilities(n, p, k):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(probabilities(10, 0.1, 0))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "probabilities",
+        "args": [
+          10,
+          0.1,
+          0
+        ],
+        "expected": [
+          0.348678,
+          0.367879
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "probabilities",
+        "args": [
+          1000,
+          0.002,
+          0
+        ],
+        "expected": [
+          0.135065,
+          0.135335
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l08",
+    "competency": "df005",
+    "title": "Z-scores and feature standardisation",
+    "task": "Return z-scores of values using a supplied mean and positive SD, rounded to 3 decimals.",
+    "review": "Plot raw and standardised values; compare student scores across different distributions without asserting identical skill.",
+    "starter": "# Z-scores and feature standardisation\n# Return z-scores of values using a supplied mean and positive SD, rounded to 3 decimals.\ndef standardize(values, mean, sd):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(standardize([65, 80, 50], 65, 10))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "standardize",
+        "args": [
+          [
+            65,
+            80,
+            50
+          ],
+          65,
+          10
+        ],
+        "expected": [
+          0,
+          1.5,
+          -1.5
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "standardize",
+        "args": [
+          [
+            85,
+            80
+          ],
+          80,
+          5
+        ],
+        "expected": [
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l09",
+    "competency": "df005",
+    "title": "Outlier detection and box plots",
+    "task": "Given Q1 and Q3, return values outside the 1.5 IQR fences, preserving order. Values on the fence are not flagged.",
+    "review": "Draw a box plot with quartiles, whiskers and flagged observations; investigate before removal.",
+    "starter": "# Outlier detection and box plots\n# Given Q1 and Q3, return values outside the 1.5 IQR fences, preserving order. Values on the fence are not flagged.\ndef outliers(values, q1, q3):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(outliers([10, 30, 40, 60, 70, 80, 90, 110, 111], 60, 80))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "outliers",
+        "args": [
+          [
+            10,
+            30,
+            40,
+            60,
+            70,
+            80,
+            90,
+            110,
+            111
+          ],
+          60,
+          80
+        ],
+        "expected": [
+          10,
+          111
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "outliers",
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          1,
+          3
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "df005-l10",
+    "competency": "df005",
+    "title": "Central limit theorem simulations",
+    "task": "Compute theoretical standard errors for a population SD and sample sizes; round to 3 decimals.",
+    "review": "Use a fixed random seed to sample repeatedly from a skewed population for n=4,16,100; plot three histograms and compare spread with theoretical SE.",
+    "starter": "# Central limit theorem simulations\n# Compute theoretical standard errors for a population SD and sample sizes; round to 3 decimals.\ndef standard_errors(sd, sizes):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(standard_errors(12, [4, 16, 100]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "standard_errors",
+        "args": [
+          12,
+          [
+            4,
+            16,
+            100
+          ]
+        ],
+        "expected": [
+          6,
+          3,
+          1.2
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "standard_errors",
+        "args": [
+          10,
+          [
+            1,
+            25
+          ]
+        ],
+        "expected": [
+          10,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l11",
+    "competency": "df005",
+    "title": "Scientific calibration curves",
+    "task": "Given slope and intercept of a linear calibration, estimate concentrations for absorbance readings rounded to 3 decimals. Assume positive slope and valid linear range.",
+    "review": "Fit and plot the calibration data (0–10 mg/L); report units, residuals, range, and why extrapolation is risky.",
+    "starter": "# Scientific calibration curves\n# Given slope and intercept of a linear calibration, estimate concentrations for absorbance readings rounded to 3 decimals. Assume positive slope and valid linear range.\ndef concentration(absorbances, slope, intercept):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(concentration([0.14, 0.35, 0.7], 0.07, 0))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "concentration",
+        "args": [
+          [
+            0.14,
+            0.35,
+            0.7
+          ],
+          0.07,
+          0
+        ],
+        "expected": [
+          2,
+          5,
+          10
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "concentration",
+        "args": [
+          [
+            0.25,
+            0.45
+          ],
+          0.1,
+          0.05
+        ],
+        "expected": [
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l12",
+    "competency": "df005",
+    "title": "Time series forecasting",
+    "task": "Return a trailing moving-average forecast for the next period, rounded to 2 decimals. Window is positive and no larger than series length.",
+    "review": "Plot the actual series and trailing moving averages. Use a chronological holdout to compare forecast error; do not leak future data.",
+    "starter": "# Time series forecasting\n# Return a trailing moving-average forecast for the next period, rounded to 2 decimals. Window is positive and no larger than series length.\ndef forecast(series, window):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(forecast([100, 120, 110, 150, 140, 170, 160, 200, 190, 230, 220, 270], 3))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "forecast",
+        "args": [
+          [
+            100,
+            120,
+            110,
+            150,
+            140,
+            170,
+            160,
+            200,
+            190,
+            230,
+            220,
+            270
+          ],
+          3
+        ],
+        "expected": 240
+      },
+      {
+        "name": "Additional case",
+        "function": "forecast",
+        "args": [
+          [
+            10,
+            20,
+            30
+          ],
+          2
+        ],
+        "expected": 25
+      }
+    ]
+  },
+  {
+    "id": "df005-l13",
+    "competency": "df005",
+    "title": "Survey analysis and population estimation",
+    "task": "Calculate sample proportion, approximate 95% Wald interval clipped to [0,1], and expected population count. Return [p,lower,upper,count], proportions rounded to 4 decimals and count to nearest integer.",
+    "review": "Show uncertainty on a population estimate; compare the Wald method with Wilson intervals for small counts and discuss response bias.",
+    "starter": "# Survey analysis and population estimation\n# Calculate sample proportion, approximate 95% Wald interval clipped to [0,1], and expected population count. Return [p,lower,upper,count], proportions rounded to 4 decimals and count to nearest integer.\ndef survey(positive, sample, population):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(survey(40, 500, 20000))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "survey",
+        "args": [
+          40,
+          500,
+          20000
+        ],
+        "expected": [
+          0.08,
+          0.0562,
+          0.1038,
+          1600
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "survey",
+        "args": [
+          50,
+          100,
+          1000
+        ],
+        "expected": [
+          0.5,
+          0.402,
+          0.598,
+          500
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df005-l14",
+    "competency": "df005",
+    "title": "Comparing multiple groups",
+    "task": "Compute classical one-way ANOVA F statistic from groups of numeric observations, rounded to 3 decimals. Assume nonzero within-group variation and at least two groups.",
+    "review": "Use SciPy to obtain the p-value; plot groups with box plots; check independence, normality and equal variance; explain post-hoc testing.",
+    "starter": "# Comparing multiple groups\n# Compute classical one-way ANOVA F statistic from groups of numeric observations, rounded to 3 decimals. Assume nonzero within-group variation and at least two groups.\ndef anova_f(groups):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(anova_f([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "anova_f",
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              7,
+              8,
+              9
+            ]
+          ]
+        ],
+        "expected": 27
+      },
+      {
+        "name": "Additional case",
+        "function": "anova_f",
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "id": "df005-l15",
+    "competency": "df005",
+    "title": "Applied statistics competency project",
+    "task": "For paired periods with actual and predicted values, return actual mean, mean absolute error and root mean squared error, each rounded to 3 decimals. Use this as the reporting function in a complete investigation.",
+    "review": "Complete a mini-project with a research question, synthetic dataset, quality check, distribution plot, suitable inference or regression, limitations and evidence-based conclusion. The numerical test covers only the reporting function.",
+    "starter": "# Applied statistics competency project\n# For paired periods with actual and predicted values, return actual mean, mean absolute error and root mean squared error, each rounded to 3 decimals. Use this as the reporting function in a complete investigation.\ndef evaluate(actual, predicted):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(evaluate([10, 20, 30], [12, 18, 30]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "evaluate",
+        "args": [
+          [
+            10,
+            20,
+            30
+          ],
+          [
+            12,
+            18,
+            30
+          ]
+        ],
+        "expected": [
+          20,
+          1.333,
+          1.633
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "evaluate",
+        "args": [
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            5
+          ]
+        ],
+        "expected": [
+          5,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df006-l01",
+    "competency": "df006",
+    "title": "Extract information from CSV, JSON and XML",
+    "task": "Parse one CSV with quantity column, JSON list of quantity objects and XML with quantity elements. Return the combined total quantity.",
+    "review": "Sketch the three source formats and explain schema validation and safe parsing for trusted synthetic inputs.",
+    "starter": "# Extract information from CSV, JSON and XML\n# Parse one CSV with quantity column, JSON list of quantity objects and XML with quantity elements. Return the combined total quantity.\ndef extract_total(csv_text, json_text, xml_text):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(extract_total(\"quantity\\n2\\n3\\n\", \"[{\\\"quantity\\\":4}]\", \"<items><quantity>5</quantity></items>\"))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "extract_total",
+        "args": [
+          "quantity\n2\n3\n",
+          "[{\"quantity\":4}]",
+          "<items><quantity>5</quantity></items>"
+        ],
+        "expected": 14
+      },
+      {
+        "name": "Additional case",
+        "function": "extract_total",
+        "args": [
+          "quantity\n",
+          "[]",
+          "<items/>"
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "id": "df006-l02",
+    "competency": "df006",
+    "title": "Build a Python data transformation pipeline",
+    "task": "Given [id,quantity,price] rows, drop exact duplicates, reject negative quantity or price, and return [id,revenue] for valid records in input order, revenue rounded to 2 decimals.",
+    "review": "Record extracted, duplicate, rejected and loaded counts; explain idempotency.",
+    "starter": "# Build a Python data transformation pipeline\n# Given [id,quantity,price] rows, drop exact duplicates, reject negative quantity or price, and return [id,revenue] for valid records in input order, revenue rounded to 2 decimals.\ndef transform(rows):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(transform([[\"a\", 2, 5], [\"a\", 2, 5], [\"b\", -1, 4], [\"c\", 3, 2]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "transform",
+        "args": [
+          [
+            [
+              "a",
+              2,
+              5
+            ],
+            [
+              "a",
+              2,
+              5
+            ],
+            [
+              "b",
+              -1,
+              4
+            ],
+            [
+              "c",
+              3,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            10
+          ],
+          [
+            "c",
+            6
+          ]
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "transform",
+        "args": [
+          []
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "df006-l03",
+    "competency": "df006",
+    "title": "Develop a logged ETL pipeline with a database destination",
+    "task": "Load [id,value] rows into SQLite with id as primary key, using INSERT OR IGNORE. Run the load twice and return [count,total] from the table.",
+    "review": "Add logging and explain transaction rollback, conflicts and retry behavior.",
+    "starter": "# Develop a logged ETL pipeline with a database destination\n# Load [id,value] rows into SQLite with id as primary key, using INSERT OR IGNORE. Run the load twice and return [count,total] from the table.\ndef load_twice(rows):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(load_twice([[\"a\", 5], [\"b\", 7]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "load_twice",
+        "args": [
+          [
+            [
+              "a",
+              5
+            ],
+            [
+              "b",
+              7
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          12
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "load_twice",
+        "args": [
+          [
+            [
+              "a",
+              3
+            ],
+            [
+              "a",
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df007-l01",
+    "competency": "df007",
+    "title": "Calculate business KPIs using Python",
+    "task": "Given revenue and expenses, return [profit, profit margin percentage] rounded to 2 decimals; margin is null for zero revenue.",
+    "review": "Explain the difference between profit and margin and plot monthly revenue and expenses.",
+    "starter": "# Calculate business KPIs using Python\n# Given revenue and expenses, return [profit, profit margin percentage] rounded to 2 decimals; margin is null for zero revenue.\ndef kpis(revenue, expenses):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(kpis(480000, 360000))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "kpis",
+        "args": [
+          480000,
+          360000
+        ],
+        "expected": [
+          120000,
+          25
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "kpis",
+        "args": [
+          0,
+          100
+        ],
+        "expected": [
+          -100,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df007-l02",
+    "competency": "df007",
+    "title": "Build an interactive analytical dashboard",
+    "task": "Aggregate synthetic [month,category,revenue] rows for a selected category (or 'all'), returning a sorted month-to-total dictionary.",
+    "review": "Build a chart and change the category filter; explain chart choice and accessibility.",
+    "starter": "# Build an interactive analytical dashboard\n# Aggregate synthetic [month,category,revenue] rows for a selected category (or 'all'), returning a sorted month-to-total dictionary.\ndef dashboard(rows, category):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(dashboard([[\"01\", \"food\", 10], [\"01\", \"tea\", 5], [\"02\", \"food\", 20]], \"food\"))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "dashboard",
+        "args": [
+          [
+            [
+              "01",
+              "food",
+              10
+            ],
+            [
+              "01",
+              "tea",
+              5
+            ],
+            [
+              "02",
+              "food",
+              20
+            ]
+          ],
+          "food"
+        ],
+        "expected": {
+          "01": 10,
+          "02": 20
+        }
+      },
+      {
+        "name": "Additional case",
+        "function": "dashboard",
+        "args": [
+          [
+            [
+              "01",
+              "food",
+              10
+            ],
+            [
+              "01",
+              "tea",
+              5
+            ]
+          ],
+          "all"
+        ],
+        "expected": {
+          "01": 15
+        }
+      }
+    ]
+  },
+  {
+    "id": "df007-l03",
+    "competency": "df007",
+    "title": "Create a management performance report",
+    "task": "Return absolute and relative percentage change between two values, rounded to 2 decimals; relative change is null if baseline is zero.",
+    "review": "Write a concise report with a chart, KPI definitions, comparison and limitation.",
+    "starter": "# Create a management performance report\n# Return absolute and relative percentage change between two values, rounded to 2 decimals; relative change is null if baseline is zero.\ndef change(before, after):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(change(58, 82))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "change",
+        "args": [
+          58,
+          82
+        ],
+        "expected": [
+          24,
+          41.38
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "change",
+        "args": [
+          0,
+          10
+        ],
+        "expected": [
+          10,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df008-l01",
+    "competency": "df008",
+    "title": "Design a cloud data architecture",
+    "task": "For each synthetic workload label, choose storage: transactions → database, raw → object storage, analytics → warehouse; other → review.",
+    "review": "Draw a cloud architecture with access control, data residency, backup and monitoring; this is a simplified design exercise.",
+    "starter": "# Design a cloud data architecture\n# For each synthetic workload label, choose storage: transactions → database, raw → object storage, analytics → warehouse; other → review.\ndef architecture(workloads):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(architecture([\"raw\", \"analytics\", \"transactions\", \"unknown\"]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "architecture",
+        "args": [
+          [
+            "raw",
+            "analytics",
+            "transactions",
+            "unknown"
+          ]
+        ],
+        "expected": [
+          "object storage",
+          "warehouse",
+          "database",
+          "review"
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "architecture",
+        "args": [
+          []
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "df008-l02",
+    "competency": "df008",
+    "title": "Simulate uploading and retrieving objects",
+    "task": "Simulate a local object store with [key,value] uploads (last write wins); return requested values, null for missing keys. No network access.",
+    "review": "Explain versioning, encryption and permissions; compare the simulation with actual cloud object storage.",
+    "starter": "# Simulate uploading and retrieving objects\n# Simulate a local object store with [key,value] uploads (last write wins); return requested values, null for missing keys. No network access.\ndef objects(uploads, requests):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(objects([[\"a\", \"one\"], [\"a\", \"two\"], [\"b\", \"three\"]], [\"a\", \"c\"]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "objects",
+        "args": [
+          [
+            [
+              "a",
+              "one"
+            ],
+            [
+              "a",
+              "two"
+            ],
+            [
+              "b",
+              "three"
+            ]
+          ],
+          [
+            "a",
+            "c"
+          ]
+        ],
+        "expected": [
+          "two",
+          null
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "objects",
+        "args": [
+          [],
+          [
+            "x"
+          ]
+        ],
+        "expected": [
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df008-l03",
+    "competency": "df008",
+    "title": "Compare storage solutions, reliability and costs",
+    "task": "Estimate monthly storage-only cost for GB, number of copies and rate per GB, rounded to 2 decimals.",
+    "review": "Compare options with a cost chart; include egress, compute, redundancy and recovery separately.",
+    "starter": "# Compare storage solutions, reliability and costs\n# Estimate monthly storage-only cost for GB, number of copies and rate per GB, rounded to 2 decimals.\ndef storage_cost(gb, copies, rate):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(storage_cost(200, 2, 0.5))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "storage_cost",
+        "args": [
+          200,
+          2,
+          0.5
+        ],
+        "expected": 200
+      },
+      {
+        "name": "Additional case",
+        "function": "storage_cost",
+        "args": [
+          1000,
+          3,
+          0.12
+        ],
+        "expected": 360
+      }
+    ]
+  },
+  {
+    "id": "df009-l01",
+    "competency": "df009",
+    "title": "Identify and correct misleading visualisations",
+    "task": "Calculate true percentage change and apparent ratio of bar heights above a supplied truncated baseline. Return [percentage change, height ratio] rounded to 2 decimals; assume positive denominators.",
+    "review": "Draw both zero-baseline and truncated charts. Explain when a line-chart zoom may be appropriate and how to label it.",
+    "starter": "# Identify and correct misleading visualisations\n# Calculate true percentage change and apparent ratio of bar heights above a supplied truncated baseline. Return [percentage change, height ratio] rounded to 2 decimals; assume positive denominators.\ndef chart_comparison(before, after, baseline):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(chart_comparison(75, 82, 70))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "chart_comparison",
+        "args": [
+          75,
+          82,
+          70
+        ],
+        "expected": [
+          9.33,
+          2.4
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "chart_comparison",
+        "args": [
+          100,
+          120,
+          0
+        ],
+        "expected": [
+          20,
+          1.2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df009-l02",
+    "competency": "df009",
+    "title": "Produce an evidence-based business report",
+    "task": "Given monthly registrations and completions, return monthly completion rates as percentages rounded to 2 decimals, null for a zero denominator.",
+    "review": "Present trends and limitations; avoid implying that monthly completions necessarily belong to the same registration cohort.",
+    "starter": "# Produce an evidence-based business report\n# Given monthly registrations and completions, return monthly completion rates as percentages rounded to 2 decimals, null for a zero denominator.\ndef completion_rates(registered, completed):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(completion_rates([120, 420], [72, 336]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "completion_rates",
+        "args": [
+          [
+            120,
+            420
+          ],
+          [
+            72,
+            336
+          ]
+        ],
+        "expected": [
+          60,
+          80
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "completion_rates",
+        "args": [
+          [
+            0,
+            10
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "expected": [
+          null,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df009-l03",
+    "competency": "df009",
+    "title": "Present analytical findings to management",
+    "task": "Given central forecast and lower/upper scenario values, return [central, downside gap, upside gap].",
+    "review": "Make a forecast chart and a two-minute management summary. Clearly label scenario bounds rather than statistical prediction intervals.",
+    "starter": "# Present analytical findings to management\n# Given central forecast and lower/upper scenario values, return [central, downside gap, upside gap].\ndef scenario(central, lower, upper):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(scenario(400, 340, 460))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "scenario",
+        "args": [
+          400,
+          340,
+          460
+        ],
+        "expected": [
+          400,
+          60,
+          60
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "scenario",
+        "args": [
+          100,
+          80,
+          125
+        ],
+        "expected": [
+          100,
+          20,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df010-l01",
+    "competency": "df010",
+    "title": "Integrated data preparation challenge",
+    "task": "For [id,category,amount] rows, discard missing/negative amounts and exact duplicates, trim/lowercase category, and return category totals.",
+    "review": "Document the cleaning rules, preserve raw data and create an audit table.",
+    "starter": "# Integrated data preparation challenge\n# For [id,category,amount] rows, discard missing/negative amounts and exact duplicates, trim/lowercase category, and return category totals.\ndef prepare(rows):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(prepare([[\"1\", \" Food \", 10], [\"1\", \" Food \", 10], [\"2\", \"food\", 20], [\"3\", \"tea\", None]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "prepare",
+        "args": [
+          [
+            [
+              "1",
+              " Food ",
+              10
+            ],
+            [
+              "1",
+              " Food ",
+              10
+            ],
+            [
+              "2",
+              "food",
+              20
+            ],
+            [
+              "3",
+              "tea",
+              null
+            ]
+          ]
+        ],
+        "expected": {
+          "food": 30
+        }
+      },
+      {
+        "name": "Additional case",
+        "function": "prepare",
+        "args": [
+          []
+        ],
+        "expected": {}
+      }
+    ]
+  },
+  {
+    "id": "df010-l02",
+    "competency": "df010",
+    "title": "Professional analytical investigation",
+    "task": "Return count, mean and median of nonmissing values, rounded to 2 decimals; return [0,null,null] if none remain.",
+    "review": "Choose a suitable visual and statistical method, justify assumptions and communicate limitations.",
+    "starter": "# Professional analytical investigation\n# Return count, mean and median of nonmissing values, rounded to 2 decimals; return [0,null,null] if none remain.\ndef investigate(values):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(investigate([2, 4, None, 10]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "investigate",
+        "args": [
+          [
+            2,
+            4,
+            null,
+            10
+          ]
+        ],
+        "expected": [
+          3,
+          5.33,
+          4
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "investigate",
+        "args": [
+          [
+            null
+          ]
+        ],
+        "expected": [
+          0,
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df010-l03",
+    "competency": "df010",
+    "title": "End-to-end professional competency assessment",
+    "task": "For [product,quantity,price] rows, ignore negative values and return total revenue, total quantity and highest revenue product (alphabetical tie-break), or null if no valid rows.",
+    "review": "Produce an integrated portfolio: pipeline, data governance, charts, statistical interpretation and management report. This is formative, not the official capstone.",
+    "starter": "# End-to-end professional competency assessment\n# For [product,quantity,price] rows, ignore negative values and return total revenue, total quantity and highest revenue product (alphabetical tie-break), or null if no valid rows.\ndef integrated_report(rows):\n    # TODO: implement this function\n    raise NotImplementedError\n\n# Example input (uncomment after implementing):\n# print(integrated_report([[\"milk\", 2, 10], [\"bread\", 4, 5], [\"milk\", 1, 10], [\"tea\", -1, 3]]))\n",
+    "tests": [
+      {
+        "name": "Example case",
+        "function": "integrated_report",
+        "args": [
+          [
+            [
+              "milk",
+              2,
+              10
+            ],
+            [
+              "bread",
+              4,
+              5
+            ],
+            [
+              "milk",
+              1,
+              10
+            ],
+            [
+              "tea",
+              -1,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          50,
+          7,
+          "milk"
+        ]
+      },
+      {
+        "name": "Additional case",
+        "function": "integrated_report",
+        "args": [
+          []
+        ],
+        "expected": [
+          0,
+          0,
+          null
+        ]
+      }
+    ]
+  }
+]

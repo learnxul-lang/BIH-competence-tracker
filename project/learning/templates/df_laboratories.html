@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ title }} laboratories | Common Data Foundations{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/df_professional.css' %}"><link rel="stylesheet" href="{% static 'learning/df_laboratories.css' %}">{% endblock %}
+{% block body_attributes %} class="bih-classroom-page"{% endblock %}
+{% block content %}
+<main class="academic-reader df-professional df-labs">
+<nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'learning:content_list' %}">My Learning</a> / <a href="{% url 'learning:df_professional' key %}">{{ title }}</a> / Laboratories</nav>
+<header class="reader-heading"><span class="reader-kicker">Common Data Foundations · {{ key|upper }}</span><h1>{{ title }} laboratories</h1><p>{{ done }}/{{ labs|length }} self-completed · Optional practice</p><progress value="{{ done }}" max="{{ labs|length }}" aria-label="Self-completed laboratories"></progress></header>
+{% if lab %}
+<section class="academic-note" data-df-laboratory="{{ lab.id }}">
+<a href="{% url 'learning:df_laboratories' key %}">← All laboratories</a>
+<h2>{{ lab.id|upper }} · {{ lab.title }}</h2>
+<h3>1. Practical task</h3><p>{{ lab.task }}</p>
+<h3>2. Implement and test</h3>
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+<label for="df-lab-code">solution.py</label><textarea id="df-lab-code" name="code" rows="12" maxlength="14000" class="python-editor" spellcheck="false">{{ code }}</textarea>
+{% include "python_studio_panel.html" with classroom_open=True %}
+<h3>3. Applied investigation</h3><p>{{ lab.review }}</p>
+<label for="df-lab-reflection">Your findings and limitations</label><textarea id="df-lab-reflection" name="reflection" rows="5" maxlength="1500">{{ reflection }}</textarea>
+<div class="reader-actions"><button class="reader-action" name="action" value="save">Save draft</button><button class="btn btn-primary" name="action" value="complete">Mark self-complete</button></div>
+</form>
+{% if draft %}<p role="status">{% if draft.completed %}Self-completed — not an assessed grade.{% else %}Draft saved.{% endif %}</p>{% endif %}
+<p class="activity-help">Tests check the function only. Review your graphs, interpretation and assumptions independently. This activity does not change official grades or unlock assessed units.</p>
+</section><script src="{% static 'learning/python_studio.js' %}" defer></script>
+{% endif %}
+<section class="reader-panel"><h2>Laboratories</h2><div class="df-lab-list">{% for item in labs %}<a class="df-lab-row" href="{{ item.url }}"{% if lab.id == item.id %} aria-current="page"{% endif %}><span><small>{{ item.id|upper }}</small><strong>{{ item.title }}</strong></span><span class="df-lab-status">{{ item.status }}</span></a>{% endfor %}</div></section>
+</main>{% endblock %}

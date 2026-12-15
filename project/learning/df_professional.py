@@ -42,7 +42,9 @@ def sections(filename):
 
 def links():
     return [{"key": key, "title": key.upper() + " — " + title,
-             "url": reverse("learning:df_professional", args=[key])}
+             "url": reverse("learning:df_professional", args=[key]),
+             "activities_url": reverse("learning:df_laboratories", args=[key]),
+             "activity_count": 15 if key == "df005" else 3}
             for key, title in zip(KEYS, TITLES)]
 
 
