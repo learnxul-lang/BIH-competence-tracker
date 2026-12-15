@@ -2016,3 +2016,47 @@ class MasteryExperienceTests(TestCase):
         self.assertEqual(self.client.get(late).status_code,403)
         MasteryContentReview.objects.create(version=self.version,unit="lab-34",approved=True,notes="Test fixture")
         self.assertEqual(self.client.get(late).status_code,200)
+
+
+class OfficialDepartmentLibraryTests(TestCase):
+    def setUp(self):
+        self.url = reverse("learning:content_list")
+        self.admin = User.objects.create_superuser(username="department-grid-admin")
+        self.client.force_login(self.admin)
+
+    def test_admin_sees_exactly_nine_official_departments(self):
+        from .catalog import DEPARTMENTS, PATHS
+        response = self.client.get(self.url)
+        cards = response.context["department_cards"]
+        self.assertEqual(len(cards), 9)
+        self.assertEqual({card["code"]: card["label"] for card in cards}, DEPARTMENTS)
+        self.assertContains(response, 'class="library-group roadmap-resource-group official-department"', count=9)
+        self.assertFalse(response.context["unassigned_sections"])
+        visible = {item["key"] for group in response.context["groups"] for item in group["items"]}
+        nested = {item["key"] for card in cards for section in card["sections"] for item in section["items"]}
+        self.assertEqual(visible, nested)
+        for card in cards:
+            for section in card["sections"]:
+                self.assertTrue(all(item["path"].startswith(PATHS[card["code"]]) for item in section["items"]))
+        by_code = {card["code"]: card for card in cards}
+        self.assertEqual(by_code["FS_DEV"]["resource_count"],
+                         by_code["FRT_DEV"]["resource_count"] + by_code["BCK_DEV"]["resource_count"])
+
+    def test_search_and_shared_scope_do_not_create_false_departments(self):
+        response = self.client.get(self.url, {"q": "HTML Foundations"})
+        self.assertEqual({card["code"] for card in response.context["department_cards"]},
+                         {"FRT_DEV", "FS_DEV"})
+        self.assertNotContains(response, 'data-department="CYBER"')
+        response = self.client.get(self.url, {"scope": "shared"})
+        self.assertEqual(response.context["department_cards"], [])
+        self.assertNotContains(response, 'data-department=')
+
+    def test_participant_only_sees_assigned_department(self):
+        user = User.objects.create_user(username="department-grid-participant")
+        User_Registration_Table.objects.create(user=user, active_status="approved", study_path="FRT_DEV")
+        self.client.force_login(user)
+        response = self.client.get(self.url)
+        self.assertEqual([card["code"] for card in response.context["department_cards"]], ["FRT_DEV"])
+        self.assertNotContains(response, 'data-department="BCK_DEV"')
+        self.assertNotContains(response, 'data-department="FS_DEV"')
+        self.assertNotContains(response, reverse("learning:reviews"))
