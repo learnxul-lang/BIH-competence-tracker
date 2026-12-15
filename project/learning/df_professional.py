@@ -88,10 +88,18 @@ def professional(request, key):
         raise Http404
     navigation = links()
     idx = KEYS.index(key)
+    from .roadmap import foundation_modules
+    from .foundation_expanded import module_zero_links
+    from .course_contents import course_contents, adjacent_lessons
+    modules = course_contents(foundation_modules(request.user, True), module_zero_links(), key)
+    current_module = next(module for module in modules if any(row.get("key") == key for row in module["units"]))
+    previous, following = adjacent_lessons(modules, key)
     return studio_response(request, "df_professional.html", {
         "title": navigation[idx]["title"], "key": key, "navigation": navigation,
         "original": render_notes(sections("df_original.md")[key]),
         "extension": render_notes(sections("df_visual_extension.md")[key]),
-        "previous": navigation[idx-1] if idx else None,
-        "following": navigation[idx+1] if idx+1 < len(navigation) else None,
+        "unified_course_contents": modules, "current_module": current_module,
+        "previous": previous if previous and previous.get("url") else None,
+        "following": following if following and following.get("url") else None,
+        "following_locked": bool(following and not following.get("url")),
     })
