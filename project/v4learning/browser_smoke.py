@@ -60,3 +60,42 @@ class V4BrowserSmoke(StaticLiveServerTestCase):
             page.locator("[data-python-plot]").click()
             expect(page.locator("[data-python-plot-output] img")).to_be_visible(timeout=190000)
             browser.close()
+
+
+    def test_data_format_explorers_mobile_and_static_fallback(self):
+        url=self.live_server_url+reverse("public_learning:lesson",
+                   args=["understanding-data","structure-sources-and-observations"])
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True)
+            page=browser.new_page(viewport={"width":360,"height":800})
+            errors=[]
+            page.on("pageerror",lambda e: errors.append(str(e)))
+            page.goto(url)
+            csv=page.locator("[data-format-csv]")
+            expect(csv.locator("[data-csv-raw]")).to_have_text("101,Ayanda,Data Science,3")
+            csv.get_by_role("button",name="Record 2").click()
+            expect(csv.locator('[data-csv-field="1"]')).to_have_text("Sipho")
+            expect(csv.locator('[data-csv-field="3"]')).to_have_text("5")
+            csv.get_by_role("button",name="Record 3").click()
+            expect(csv.locator("[data-csv-raw]")).to_have_text("103,Lerato,Networking,2")
+            tree=page.locator("[data-format-tree]")
+            tree.locator("summary").filter(has_text="skills").click()
+            expect(tree.get_by_text('"Pandas"',exact=True)).to_be_visible()
+            tree.locator("summary").filter(has_text="projects").click()
+            tree.locator("summary").filter(has_text="Retail Analysis").click()
+            expect(tree.get_by_text('"Completed"',exact=True)).to_be_visible()
+            converter=page.locator("[data-format-converter]")
+            for name in ("json","xml","csv"):
+                converter.locator('[data-format-choice="'+name+'"]').click()
+                panel=converter.locator('[data-format-panel="'+name+'"]')
+                expect(panel).to_be_visible()
+                expect(converter.locator("[data-format-panel]:visible")).to_have_count(1)
+                expect(converter.locator("[data-format-count]")).to_have_text(str(len(panel.locator("code").text_content())))
+            expect(page.locator("[data-format-diagram] svg")).to_have_count(4)
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+            self.assertFalse(errors,errors)
+            offline=browser.new_page(java_script_enabled=False,viewport={"width":360,"height":800})
+            offline.goto(url)
+            expect(offline.locator("[data-format-panel]:visible")).to_have_count(3)
+            expect(offline.locator("[data-format-diagram] svg")).to_have_count(4)
+            browser.close()
