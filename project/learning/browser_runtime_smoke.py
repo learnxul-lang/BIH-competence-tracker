@@ -176,3 +176,36 @@ class UnifiedCourseNavigationBrowserSmoke(StaticLiveServerTestCase):
             expect(page.locator("article.academic-note [data-df-visual]").first).to_be_visible()
             expect(page.locator('a[aria-current="page"]').filter(has_text="DF010")).to_have_count(1)
             browser.close()
+
+
+class ProfessionalLaboratoryBrowserSmoke(StaticLiveServerTestCase):
+    def test_statistics_laboratory_runtime_and_saved_work(self):
+        import json
+        from pathlib import Path
+        user = User.objects.create_superuser(username="professional-lab-browser")
+        self.client.force_login(user)
+        references = json.loads((Path(__file__).with_name("professional_content") /
+                                 "formative_reference.json").read_text())
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(viewport={"width":390,"height":844})
+            context.add_cookies([{"name": k, "value": m.value, "url":self.live_server_url}
+                                 for k,m in self.client.cookies.items()])
+            page = context.new_page()
+            page.goto(self.live_server_url + reverse("learning:df_professional", args=["df005"]))
+            page.get_by_role("link", name="Open practical laboratories (15) →").click()
+            expect(page.locator(".df-lab-row")).to_have_count(15)
+            page.locator(".df-lab-row").first.click()
+            expect(page.locator("[data-df-laboratory]")).to_have_attribute("data-df-laboratory","df005-l01")
+            page.locator("#df-lab-code").fill(references["df005-l01"])
+            studio = page.locator("[data-python-studio]")
+            studio.locator("[data-python-test]").click()
+            expect(studio.locator("[data-python-results]")).to_contain_text("2 / 2 passed", timeout=190000)
+            page.locator("#df-lab-reflection").fill("Known population standard deviation; independent observations.")
+            page.get_by_role("button",name="Save draft").click()
+            expect(page.get_by_role("status").filter(has_text="Draft saved")).to_be_visible()
+            expect(page.locator("#df-lab-code")).to_have_value(references["df005-l01"])
+            page.get_by_role("button",name="Mark self-complete").click()
+            expect(page.get_by_text("Self-completed — not an assessed grade.")).to_be_visible()
+            expect(page.locator("progress")).to_have_attribute("value","1")
+            browser.close()
