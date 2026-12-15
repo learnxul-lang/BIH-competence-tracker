@@ -1,0 +1,66 @@
+/* BIH Hybrid Signature — Royal Blue & Amber. Presentation only.
+   Scoped to teaching simulations; never changes workspace navigation or grading. */
+:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm){
+ --sig-blue:#1e40af;--sig-navy:#172554;--sig-amber:#92400e;--sig-gold:#fbbf24;
+ --sig-cream:#fff9eb;--sig-soft:#fef3c7;--sig-border:#dbe3ef;
+ --sig-font:"Nunito Sans","Segoe UI",system-ui,sans-serif;
+ --sig-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+ box-sizing:border-box;min-width:0;max-width:100%;font-family:var(--sig-font);
+ font-size:15px;line-height:1.65;color:var(--sig-navy);background:#fff;
+ border:1px solid var(--sig-border);border-radius:12px;padding:clamp(12px,3vw,20px);
+ margin:20px 0;box-shadow:0 3px 12px #1725540b;
+}
+:is(.v22-reader .v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm){
+ border:1px solid var(--sig-border);background:#fff;color:var(--sig-navy);
+}
+:is(.v22-reader .v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo)>:is(h3,h4,h5):first-child,
+.lesson-body .bilm>figcaption:first-child{
+ margin:calc(-1 * clamp(12px,3vw,20px)) calc(-1 * clamp(12px,3vw,20px)) 14px;
+ padding:14px clamp(12px,3vw,20px);background:linear-gradient(110deg,#172554,#1e40af);
+ color:#fff;border:0;border-bottom:3px solid #fbbf24;border-radius:11px 11px 0 0;
+ font:800 clamp(17px,2.8vw,20px)/1.35 var(--sig-font);letter-spacing:.005em;
+ overflow-wrap:anywhere;
+}
+:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) :is(p,label,small,figcaption,summary,output,button,select,input){font-family:var(--sig-font)}
+:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) :is(label,summary){font-weight:700;font-size:14px;color:var(--sig-navy)}
+:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) :is(code,pre,.metric,.bilm-metric output){font-family:var(--sig-mono);font-variant-numeric:tabular-nums}
+:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) :is(button,select,input:not([type=range]):not([type=checkbox]):not([type=radio])){
+ min-height:44px;max-width:100%;border-radius:7px;font-size:14px;font-weight:700;
+}
+:is(.v22-reader .v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) button{
+ background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;padding:8px 13px;
+ transition:background-color 150ms ease,color 150ms ease,border-color 150ms ease;
+}
+:is(.v22-reader .v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) button[aria-pressed=true],
+:is(.v22-reader .v22-demo,section.demo[data-v4-demo],.v4-integrated-demo) button:not([aria-pressed]){
+ background:#1e40af;color:white;border-color:#1e40af;
+}
+@media(hover:hover){
+ :is(.v22-reader .v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) button:not(:disabled):hover{background:#dbeafe;color:#172554;border-color:#93c5fd}
+ :is(.v22-reader .v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) button[aria-pressed=true]:not(:disabled):hover,
+ :is(.v22-reader .v22-demo,section.demo[data-v4-demo],.v4-integrated-demo) button:not([aria-pressed]):not(:disabled):hover{background:#172554;color:#fff;border-color:#172554}
+}
+:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) button:disabled{opacity:.55;cursor:not-allowed}
+:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) :focus-visible{outline:3px solid #92400e;outline-offset:3px}
+:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) :is(input[type=range],input[type=checkbox],input[type=radio],progress){accent-color:#1e40af}
+.df-card .df-tabs{background:#eff6ff;padding:4px;border-radius:9px;gap:4px}
+.df-card .df-tabs button{flex:1 1 auto}
+:is(.v22-reader .v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) :is(.result,.df-fields>div,.bilm-metric,.bilm-chart-grid>div){
+ background:#fff9eb;border:1px solid #fde68a;border-top:3px solid #d97706;border-radius:8px;padding:12px;color:#172554;min-width:0;
+}
+:is(section.demo[data-v4-demo],.v4-integrated-demo)>output{background:#fff9eb;color:#172554;border:1px solid #fde68a;border-top:3px solid #d97706;border-radius:8px;padding:12px}
+.df-card .df-fields small,.df-card .df-meta,.v22-demo .muted{color:#92400e}
+.df-card .df-fields strong,.v22-reader .v22-demo .metric,.bilm .bilm-metric output{color:#172554;font-weight:800;font-size:clamp(16px,3vw,24px);overflow-wrap:anywhere}
+.df-card .df-raw{background:#f1f5f9;border-left:4px solid #1e40af;color:#172554}
+.df-card .df-arrow{color:#92400e}.df-card .df-tree-branch{border-color:#d97706}.df-card .df-tree-branch span{color:#1e40af}
+.v22-reader .v22-demo .tile{background:#eff6ff;border-color:#bfdbfe;color:#172554}
+.v22-reader .v22-demo .tile.selected{background:#1e40af;color:#fff;border-color:#1e40af}
+.v22-reader .v22-demo .bar{background:#1e40af}
+:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) th{background:#fef3c7;color:#92400e}
+:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) svg{font-family:var(--sig-font);max-width:100%;height:auto}
+.lesson-body .bilm{--bilm-ink:#172554;--bilm-blue:#1e40af;--bilm-soft:#eff6ff;--bilm-border:#dbe3ef}
+.bilm .bilm-svg-result{fill:#fef3c7;stroke:#d97706}.bilm .bilm-rubric span:nth-child(3){background:#d97706}
+.df-card[data-format-diagram]{border-top:3px solid #d97706}
+@media(max-width:480px){.df-card .df-fields{gap:6px}.df-card .df-fields>div{padding:8px}.df-card .df-fields strong{font-size:16px}}
+@media(prefers-reduced-motion:reduce){:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm) button{transition:none}}
+@media print{:is(.v22-demo,.df-card,section.demo[data-v4-demo],.v4-integrated-demo,.lesson-body .bilm){box-shadow:none;break-inside:avoid}}
