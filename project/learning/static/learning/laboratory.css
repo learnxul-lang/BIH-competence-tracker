@@ -32,3 +32,31 @@
 .lab-tool-panel .python-console{background:#111827;color:#d6e5fa}
 .bih-engineering-page :is(a,button,summary,textarea,input,select):focus-visible{outline:3px solid #2563eb;outline-offset:3px}
 .bih-classroom-page .adaptive-lab .lab-tabs button[aria-current]{background:#5530cb;color:white;border-color:#5530cb}
+
+/* Written capstone: full-width task, readable prose, and distinct submission areas. */
+.bih-classroom-page .capstone-assessment{--lab-ink:#172554;--lab-border:#dbe3ef;color:#172554;font-family:"Nunito Sans","Segoe UI",system-ui,sans-serif}
+.bih-classroom-page .capstone-assessment .lab-heading{border-bottom:3px solid #fbbf24;background:#172554;color:white;padding:16px;border-radius:10px}
+.bih-classroom-page .capstone-assessment .lab-heading h3{color:white;font-size:1.35rem;line-height:1.3}
+.bih-classroom-page .capstone-assessment .lab-kicker{color:#fde68a}
+.bih-classroom-page .capstone-assessment .lab-badge{background:#fff9eb;color:#92400e}
+.bih-classroom-page .capstone-assessment .lab-layout{grid-template-columns:minmax(0,1fr)}
+.bih-classroom-page .capstone-assessment .lab-task{position:static;max-height:none;overflow:visible}
+.bih-classroom-page .capstone-assessment .lab-card h4{font-size:1.15rem;font-weight:800;color:#172554}
+.bih-classroom-page .capstone-assessment .capstone-requirements{margin:0;padding:0;list-style:none;counter-reset:capstone-step;display:grid;gap:10px}
+.bih-classroom-page .capstone-assessment .capstone-requirements li{counter-increment:capstone-step;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;background:#f8fafc;border:1px solid #dbe3ef;border-radius:8px;padding:12px;font-size:1rem;line-height:1.65;color:#172554}
+.bih-classroom-page .capstone-assessment .capstone-requirements li::before{content:counter(capstone-step);display:grid;place-items:center;background:#1e40af;color:white;border-radius:50%;width:28px;height:28px;font-weight:700;font-size:.85rem}
+.bih-classroom-page .capstone-assessment .lab-rubric{margin-top:18px;padding-top:6px}
+.bih-classroom-page .capstone-assessment .lab-rubric dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bih-classroom-page .capstone-assessment .lab-rubric dl div{display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:12px;background:#fff9eb;border:1px solid #fde68a;border-top:3px solid #d97706;border-radius:8px}
+.bih-classroom-page .capstone-assessment .lab-rubric dt{font-weight:700;color:#92400e;font-size:.85rem}
+.bih-classroom-page .capstone-assessment .lab-rubric dd{font-size:1.4rem;font-weight:800;color:#172554}
+.bih-classroom-page .capstone-assessment .lab-editor-shell{background:white;border:1px solid #94a3b8}
+.bih-classroom-page .capstone-assessment .lab-editor-shell textarea{background:#fff!important;color:#172554!important;font:16px/1.7 "Nunito Sans","Segoe UI",system-ui,sans-serif!important;min-height:280px;resize:vertical}
+.bih-classroom-page .capstone-assessment .lab-editor-heading span{font-family:inherit}
+.bih-classroom-page .capstone-assessment .lab-readonly,.bih-classroom-page .capstone-assessment .lab-review pre{background:#f8fafc;color:#172554;font:16px/1.65 "Nunito Sans","Segoe UI",system-ui,sans-serif}
+.bih-classroom-page .capstone-assessment .lab-review,.bih-classroom-page .capstone-assessment .lab-savebar{background:#f8fafc;border-color:#dbe3ef}
+.bih-classroom-page .capstone-assessment .lab-tabs button[aria-current],.bih-classroom-page .capstone-assessment .btn-primary{background:#1e40af;color:white;border-color:#1e40af}
+.bih-classroom-page .capstone-assessment .btn-primary:hover{background:#172554;color:white}
+.bih-classroom-page .capstone-assessment :is(summary,a){color:#1e40af}
+.bih-classroom-page .capstone-assessment :is(a,button,summary,input,textarea):focus-visible{outline:3px solid #92400e;outline-offset:2px}
+@media(max-width:600px){.bih-classroom-page .capstone-assessment .lab-rubric dl{grid-template-columns:minmax(0,1fr)}.bih-classroom-page .capstone-assessment .lab-rubric dl div{flex-direction:row;align-items:center}.bih-classroom-page .capstone-assessment .capstone-requirements li{padding:9px;gap:8px}}
