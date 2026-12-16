@@ -100,7 +100,7 @@
       controls(true); status.textContent = ready ? "Running Python…" : "Starting Python (first download may take time)…";
       arm(180000);
       if (!frame) makeFrame();
-      if (ready) send({type:"run",id,code});
+      if (ready) send({type:"run",id,code,importSource:original});
     }
     function renderTests(output, job) {
       const marker = output.lastIndexOf(MARKER);
@@ -146,7 +146,7 @@
       if (data.type === "runtime-ready" && !ready) {
         ready = true;
         status.textContent = "Python runtime ready.";
-        if (pending) send({type:"run",id:pending.id,code:pending.code});
+        if (pending) send({type:"run",id:pending.id,code:pending.code,importSource:pending.original});
         return;
       }
       if (data.type === "runtime-status" && pending && typeof data.message === "string") {
