@@ -20,7 +20,7 @@
 </details>{% endif %}
 {% if additional_tasks %}<details><summary>Extended technical practice</summary><ol>{% for task in additional_tasks %}<li>{{ task }}</li>{% endfor %}</ol></details>{% endif %}
 {% if lab.id == "df007-l02" %}{% include "cdf_dashboard_lab.html" %}<script src="{% static 'learning/cdf_dashboard.js' %}" defer></script>{% endif %}
-<h3>1. Practical task</h3><p>{{ lab.task }}</p>
+{% if v5_proposed_lab %}<details class="reader-panel" data-v5-lab-review><summary>V5 proposed laboratory · administrator review</summary><h3>{{ v5_proposed_lab.title }}</h3><p>{{ v5_proposed_lab.proposed_contract }}</p><p>Draft only; existing task and saved work remain unchanged.</p></details>{% endif %}<h3>1. Practical task</h3><p>{{ lab.task }}</p>
 <h3>2. Implement and test</h3>
 <form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
 <label for="df-lab-code">solution.py</label><textarea id="df-lab-code" name="code" rows="12" maxlength="14000" class="python-editor" spellcheck="false">{{ code }}</textarea>
