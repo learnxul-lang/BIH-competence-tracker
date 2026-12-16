@@ -83,8 +83,11 @@ def laboratories(request, key, lab_id=None):
     rows = [{**row, "url": lab_url(key, row["id"]),
              "status": ("Self-complete" if drafts[row["id"]].completed else "Draft saved")
              if row["id"] in drafts else "Not started"} for row in labs]
+    from .sql_mastery import lab_links, LEGACY_PRACTICE
     response = studio_response(request, "df_laboratories.html", {
         "title": TITLES[KEYS.index(key)], "key": key, "labs": rows, "lab": selected,
+        "sql_lab_links": lab_links() if key == "df001" else [],
+        "additional_tasks": LEGACY_PRACTICE.get(lab_id, []),
         "revision": revision, "draft": draft, "code": saved.get("code", selected["starter"] if selected else ""),
         "reflection": saved.get("reflection", ""),
         "done": sum(drafts[row["id"]].completed for row in labs if row["id"] in drafts),

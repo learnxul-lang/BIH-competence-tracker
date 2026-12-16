@@ -1,0 +1,413 @@
+[
+  {
+    "id": "sql-l04",
+    "lesson": "sql-02",
+    "title": "Design a university ERD",
+    "tasks": [
+      "Create student, course and enrolment tables with keys.",
+      "Insert three students and two courses; represent multiple enrolments.",
+      "Try an invalid course ID and explain the foreign-key error.",
+      "Draw an ERD and explain one-to-many and many-to-many relationships."
+    ],
+    "starter": "-- Design your own three related tables.\n",
+    "cases": [],
+    "reference": null
+  },
+  {
+    "id": "sql-l05",
+    "lesson": "sql-03",
+    "title": "Normalise a supermarket dataset to 3NF",
+    "tasks": [
+      "Write an unnormalised order record with two products and repeated supplier details.",
+      "Split repeating values into atomic order-item rows, then isolate product and supplier details.",
+      "Change a supplier's contact details and verify every related product still resolves.",
+      "Submit the final schema and explain insertion, update and deletion anomalies."
+    ],
+    "starter": "-- Create your normalised tables here.\n",
+    "cases": [],
+    "reference": null
+  },
+  {
+    "id": "sql-l06",
+    "lesson": "sql-04",
+    "title": "Create tables with constraints",
+    "tasks": [
+      "Create equipment with an integer primary key, non-null name and nonnegative stock.",
+      "Insert five distinct valid records.",
+      "Try a duplicate ID, missing name and negative stock separately; record errors.",
+      "Explain how these checks protect a fictional inventory."
+    ],
+    "starter": "-- Create equipment and insert valid records.\n",
+    "cases": [],
+    "reference": null
+  },
+  {
+    "id": "sql-l07",
+    "lesson": "sql-04",
+    "title": "Insert, update and delete records",
+    "tasks": [
+      "Inspect product records using SELECT.",
+      "Insert Calculator, change Mouse stock, remove Keyboard; inspect after each operation.",
+      "Use BEGIN and ROLLBACK to undo a separate update; confirm before and after stock.",
+      "Explain why a real purchase must record the transaction and check stock availability."
+    ],
+    "starter": "SELECT * FROM products ORDER BY product_id;",
+    "cases": [],
+    "reference": null
+  },
+  {
+    "id": "sql-l08",
+    "lesson": "sql-05",
+    "title": "Retrieve and filter product information",
+    "tasks": [
+      "Retrieve name and price for all products.",
+      "Return name and price for products between R100 and R500 inclusive, ascending price.",
+      "Find unassigned departments using IS NULL; contrast = NULL.",
+      "Explain how a procurement officer could use price and stock filters."
+    ],
+    "starter": "-- Return product_name, price for prices between 100 and 500.\n",
+    "cases": [
+      {
+        "name": "Independent query — expected rows",
+        "expected": [
+          [
+            "Mouse",
+            180
+          ],
+          [
+            "Thermometer",
+            250
+          ],
+          [
+            "Keyboard",
+            450
+          ]
+        ]
+      }
+    ],
+    "reference": "SELECT product_name,price FROM products WHERE price BETWEEN 100 AND 500 ORDER BY price;"
+  },
+  {
+    "id": "sql-l09",
+    "lesson": "sql-06",
+    "title": "Apply logical operators and sorting",
+    "tasks": [
+      "Compare price<=500 with stock>0 using AND and OR.",
+      "Retrieve products priced at most R500 that are out of stock or in Science, ordered by product ID; return names only.",
+      "Remove parentheses, add a fictional expensive Science product and compare results; reset before testing.",
+      "Document tie-breaking and NULL handling for a stock priority report."
+    ],
+    "starter": "-- SELECT names matching the correctly grouped business rule.\n",
+    "cases": [
+      {
+        "name": "Independent query — expected rows",
+        "expected": [
+          [
+            "Thermometer"
+          ],
+          [
+            "Notebook"
+          ]
+        ]
+      }
+    ],
+    "reference": "SELECT product_name FROM products WHERE price<=500 AND (stock=0 OR department_id=3) ORDER BY product_id;"
+  },
+  {
+    "id": "sql-l10",
+    "lesson": "sql-07",
+    "title": "Analyse sales using aggregate functions",
+    "tasks": [
+      "Use COUNT, SUM, AVG, MIN and MAX on sales.",
+      "Return department and total revenue, ordered by department ascending.",
+      "Compare COUNT(*) and COUNT(revenue) after adding one NULL value to a separate synthetic table.",
+      "Calculate average revenue and discuss the units and denominator."
+    ],
+    "starter": "-- Return department and total revenue in alphabetical order.\n",
+    "cases": [
+      {
+        "name": "Independent query — expected rows",
+        "expected": [
+          [
+            "Accessories",
+            4500
+          ],
+          [
+            "Computing",
+            36000
+          ],
+          [
+            "Science",
+            750
+          ]
+        ]
+      }
+    ],
+    "reference": "SELECT department,SUM(revenue) FROM sales GROUP BY department ORDER BY department;"
+  },
+  {
+    "id": "sql-l11",
+    "lesson": "sql-07",
+    "title": "Group and filter scientific measurements",
+    "tasks": [
+      "Inspect five lab readings and calculate their mean manually.",
+      "Return count, sum, mean, minimum and maximum in that order for lab_readings.",
+      "Add a NULL reading to a scratch table and compare missing data with zero.",
+      "Group a synthetic batch dataset and use HAVING to identify means above a threshold."
+    ],
+    "starter": "-- Return COUNT(*), SUM, AVG, MIN, MAX of concentration.\n",
+    "cases": [
+      {
+        "name": "Independent query — expected rows",
+        "expected": [
+          [
+            5,
+            65,
+            13,
+            11,
+            15
+          ]
+        ]
+      }
+    ],
+    "reference": "SELECT COUNT(*),SUM(concentration),AVG(concentration),MIN(concentration),MAX(concentration) FROM lab_readings;"
+  },
+  {
+    "id": "sql-l12",
+    "lesson": "sql-08",
+    "title": "Implement different SQL joins",
+    "tasks": [
+      "Use INNER JOIN to retrieve products and departments.",
+      "Return department name and total units for every department, including empty departments, ordered by department ID.",
+      "Compare LEFT and INNER results; count multiplication when two many-side tables are joined.",
+      "Create fictional student/submission tables and report average mark, submission count and follow-up status."
+    ],
+    "starter": "-- Return department name and total stock, including departments with zero products.\n",
+    "cases": [
+      {
+        "name": "Independent query — expected rows",
+        "expected": [
+          [
+            "Computing",
+            3
+          ],
+          [
+            "Accessories",
+            42
+          ],
+          [
+            "Science",
+            8
+          ],
+          [
+            "Books",
+            0
+          ]
+        ]
+      }
+    ],
+    "reference": "SELECT d.department_name,COALESCE(SUM(p.stock),0) FROM departments d LEFT JOIN products p ON p.department_id=d.id GROUP BY d.id,d.department_name ORDER BY d.id;"
+  },
+  {
+    "id": "sql-l13",
+    "lesson": "sql-09",
+    "title": "Combine datasets using set operations",
+    "tasks": [
+      "Compare UNION and UNION ALL for python_class and sql_class.",
+      "Return unique names across both classes, alphabetical order.",
+      "Use INTERSECT and EXCEPT; explain why names are not reliable identity keys.",
+      "Create two monthly transaction tables and document how duplicate ingestion differs from legitimate purchases."
+    ],
+    "starter": "-- Return distinct student names from both classes in alphabetical order.\n",
+    "cases": [
+      {
+        "name": "Independent query — expected rows",
+        "expected": [
+          [
+            "Ayanda"
+          ],
+          [
+            "Lerato"
+          ],
+          [
+            "Mika"
+          ],
+          [
+            "Nandi"
+          ],
+          [
+            "Sam"
+          ]
+        ]
+      }
+    ],
+    "reference": "SELECT student_name FROM python_class UNION SELECT student_name FROM sql_class ORDER BY student_name;"
+  },
+  {
+    "id": "sql-l14",
+    "lesson": "sql-10",
+    "title": "Construct nested and correlated queries",
+    "tasks": [
+      "Calculate the overall average price separately.",
+      "Return names of products priced above their department average, ordered by product ID.",
+      "Find departments with no products using NOT EXISTS; explain the NULL issue.",
+      "Analyse readings above their own experimental batch mean."
+    ],
+    "starter": "-- Return product names above their own department average.\n",
+    "cases": [
+      {
+        "name": "Independent query — expected rows",
+        "expected": [
+          [
+            "Keyboard"
+          ]
+        ]
+      }
+    ],
+    "reference": "SELECT p.product_name FROM products p WHERE p.price>(SELECT AVG(q.price) FROM products q WHERE q.department_id=p.department_id) ORDER BY p.product_id;"
+  },
+  {
+    "id": "sql-l15",
+    "lesson": "sql-11",
+    "title": "Standardise text and date fields",
+    "tasks": [
+      "Inspect participant department names before transformation.",
+      "Return canonical department names in ID order: Data Science for both aliases, Cloud for cloud, Needs review otherwise.",
+      "Compare TRIM and LOWER alone; test unknown and NULL cases on a scratch table.",
+      "Extract a monthly date field and explain how to preserve the raw source."
+    ],
+    "starter": "-- Return one clean department column ordered by id.\n",
+    "cases": [
+      {
+        "name": "Independent query — expected rows",
+        "expected": [
+          [
+            "Data Science"
+          ],
+          [
+            "Data Science"
+          ],
+          [
+            "Data Science"
+          ],
+          [
+            "Cloud"
+          ]
+        ]
+      }
+    ],
+    "reference": "SELECT CASE WHEN LOWER(TRIM(department)) IN ('datascience','data science') THEN 'Data Science' WHEN LOWER(TRIM(department))='cloud' THEN 'Cloud' ELSE 'Needs review' END FROM participants ORDER BY id;"
+  },
+  {
+    "id": "sql-l16",
+    "lesson": "sql-12",
+    "title": "Create views, CTEs and temporary tables",
+    "tasks": [
+      "Create an available-products view and query it.",
+      "Use a CTE to return department ID and inventory value for groups worth at least 5000, ordered by ID.",
+      "Create a temporary table and reset the session; explain why it disappears.",
+      "Compare the readability and lifetimes of the three approaches."
+    ],
+    "starter": "-- Write a single WITH query returning department_id and total_value.\n",
+    "cases": [
+      {
+        "name": "Independent query — expected rows",
+        "expected": [
+          [
+            1,
+            36000
+          ],
+          [
+            2,
+            10800
+          ]
+        ]
+      }
+    ],
+    "reference": "WITH summary AS (SELECT department_id,SUM(price*stock) AS total_value FROM products GROUP BY department_id) SELECT department_id,total_value FROM summary WHERE total_value>=5000 ORDER BY department_id;"
+  },
+  {
+    "id": "sql-l17",
+    "lesson": "sql-13",
+    "title": "Compare indexed and non-indexed query plans",
+    "tasks": [
+      "Load the 10,000-row measurements table and inspect its plan for batch_id=42.",
+      "Create an index on batch_id and repeat Explain; record the actual plan.",
+      "Drop the index and compare repeated timings locally; inspect a composite index.",
+      "Explain the effect of selectivity and write costs; distinguish conceptual estimates from actual measurements."
+    ],
+    "starter": "EXPLAIN QUERY PLAN SELECT * FROM measurements WHERE batch_id=42;",
+    "cases": [],
+    "reference": null
+  },
+  {
+    "id": "sql-l18",
+    "lesson": "sql-14",
+    "title": "Troubleshoot incorrect SQL statements",
+    "tasks": [
+      "Correct SELEC and a nonexistent product column.",
+      "Fix a query intended to return the most expensive product name and price.",
+      "Correct SUM(stock) in WHERE and stock=NULL; explain logical versus syntax errors.",
+      "Write a debugging report with original query, correction and verified result."
+    ],
+    "starter": "SELECT product_name,price FROM products ORDER BY price ASC LIMIT 1;",
+    "cases": [
+      {
+        "name": "Independent query — expected rows",
+        "expected": [
+          [
+            "Laptop",
+            12000
+          ]
+        ]
+      }
+    ],
+    "reference": "SELECT product_name,price FROM products ORDER BY price DESC,product_id LIMIT 1;"
+  },
+  {
+    "id": "sql-l19",
+    "lesson": "sql-15",
+    "title": "Implement a SQL-to-Python analytical pipeline",
+    "tasks": [
+      "Use SQL to retrieve grouped sales totals.",
+      "Return department and total revenue ordered by total descending.",
+      "Open Python Studio and recreate the small sales dataset with sqlite3; load using pandas and plot.",
+      "Compare SQL and Python totals, then explain a window function that preserves individual rows."
+    ],
+    "starter": "-- Return department and total revenue ordered by total descending.\n",
+    "cases": [
+      {
+        "name": "Independent query — expected rows",
+        "expected": [
+          [
+            "Computing",
+            36000
+          ],
+          [
+            "Accessories",
+            4500
+          ],
+          [
+            "Science",
+            750
+          ]
+        ]
+      }
+    ],
+    "reference": "SELECT department,SUM(revenue) FROM sales GROUP BY department ORDER BY SUM(revenue) DESC;"
+  },
+  {
+    "id": "sql-l20",
+    "lesson": "sql-16",
+    "title": "Develop the BIH Retail Intelligence System",
+    "tasks": [
+      "Design the schema, ERD and data dictionary with correct keys and historical unit prices.",
+      "Generate the fictional project dataset locally using a fixed seed and write at least 20 analytical SQL queries.",
+      "Validate totals, detect join multiplication, compare query plans and document assumptions.",
+      "Use Python and Matplotlib to produce five charts, README, management report and independent technical defence."
+    ],
+    "starter": "-- Begin with schema design and small synthetic records; use local SQLite/Python for the full dataset.\n",
+    "cases": [],
+    "reference": null
+  }
+]

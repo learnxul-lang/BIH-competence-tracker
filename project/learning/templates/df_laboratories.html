@@ -5,7 +5,7 @@
 {% block content %}
 <main class="academic-reader df-professional df-labs">
 <nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'learning:content_list' %}">My Learning</a> / <a href="{% url 'learning:df_professional' key %}">{{ title }}</a> / Laboratories</nav>
-<header class="reader-heading"><span class="reader-kicker">Common Data Foundations · {{ key|upper }}</span><h1>{{ title }} laboratories</h1><p>{{ done }}/{{ labs|length }} self-completed · Optional practice</p><progress value="{{ done }}" max="{{ labs|length }}" aria-label="Self-completed laboratories"></progress></header>
+<header class="reader-heading"><span class="reader-kicker">Common Data Foundations · {{ key|upper }}</span><h1>{{ title }} laboratories</h1><p>{% if key == "df001" %}20 laboratories · Optional practice · {{ done }}/3 original laboratories self-completed{% else %}{{ done }}/{{ labs|length }} self-completed · Optional practice{% endif %}</p><progress value="{{ done }}" max="{{ labs|length }}" aria-label="Self-completed laboratories"></progress></header>
 {% if lab %}
 <section class="academic-note" data-df-laboratory="{{ lab.id }}">
 <a href="{% url 'learning:df_laboratories' key %}">← All laboratories</a>
@@ -18,6 +18,7 @@
 <p>Example: three synthetic samples [2, 4, 6], [4, 6, 8], [6, 8, 10]. Their means are 4, 6 and 8, with overall mean 6. Between-group sum of squares is 24; within-group sum is 24. The respective degrees of freedom are 2 and 6, so F = 12 / 4 = 3.</p>
 <p>For classical ANOVA, observations should be independent, group residuals approximately normal, and population variances approximately equal. A large F may indicate differences; compare it with the F distribution or use scipy.stats.f_oneway to obtain a p-value. A significant result alone does not identify which group means differ.</p>
 </details>{% endif %}
+{% if additional_tasks %}<details><summary>Extended technical practice</summary><ol>{% for task in additional_tasks %}<li>{{ task }}</li>{% endfor %}</ol></details>{% endif %}
 <h3>1. Practical task</h3><p>{{ lab.task }}</p>
 <h3>2. Implement and test</h3>
 <form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
@@ -32,4 +33,5 @@
 </section><script src="{% static 'learning/python_studio.js' %}" defer></script>
 {% endif %}
 <section class="reader-panel"><h2>Laboratories</h2><div class="df-lab-list">{% for item in labs %}<a class="df-lab-row" href="{{ item.url }}"{% if lab.id == item.id %} aria-current="page"{% endif %}><span><small>{{ item.id|upper }}</small><strong>{{ item.title }}</strong></span><span class="df-lab-status">{{ item.status }}</span></a>{% endfor %}</div></section>
+{% if sql_lab_links %}<section class="reader-panel"><h2>Additional SQL laboratories</h2><p>17 further practical investigations using SQL Studio.</p><div class="df-lab-list">{% for item in sql_lab_links %}<a class="df-lab-row" href="{{ item.url }}"><span><small>{{ item.id|upper }}</small><strong>{{ item.title }}</strong></span></a>{% endfor %}</div></section>{% endif %}
 </main>{% endblock %}
