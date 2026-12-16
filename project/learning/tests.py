@@ -2080,7 +2080,7 @@ class FoundationNavigationReadabilityTests(TestCase):
             response = self.client.get(url)
             self.assertContains(response, "Module 00 — Introduction to Data")
             for row in published.return_value:
-                self.assertContains(response, "?stage=learn#"+row["id"])
+                self.assertContains(response, reverse("learning:foundation_topic", args=[row["id"]]))
         self.assertEqual(len(self.client.get(reverse("learning:content_list")).context["foundation_modules"]), 7)
 
     def test_capstone_preserves_task_and_rubric_in_readable_layout(self):
