@@ -95,6 +95,9 @@ def source_section(key, *, member=False, workspace=False):
     body = "\n".join(p.get("html", "") if "html" in p else
                      protected["blocks"].get(p["private"], "") if protected else ""
                      for p in entries)
+    # Presentation-only branding: retain pinned source bytes and integrity checks.
+    if key == "source-overview":
+        body = body.replace("Python for Data — Common Foundations V2.2", "Common Data Foundations")
     if workspace:
         body = re.sub(r"<(/?)h([123])\b", lambda m: "<"+m[1]+"h"+str(4 if m[2] in {"1","2"} else 5), body)
     else:
