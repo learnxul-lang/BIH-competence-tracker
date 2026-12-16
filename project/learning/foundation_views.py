@@ -249,6 +249,13 @@ def foundation_workspace(request,key):
     if unit["kind"] == "capstone":
         import re
         context["capstone_task_sections"] = re.split(r"(?<=\.)\s+", unit["task"].strip())
+    # Draft V5 material does not enter POST handling, scoring or unlock checks.
+    if unit["kind"] == "lab" and stage in {"practice", "lab"}:
+        from .curriculum_v5 import practice_review, proposed_lab
+        if stage == "practice":
+            context["v5_independent_practice"] = practice_review(key)
+        elif request.user.is_superuser:
+            context["v5_proposed_lab"] = proposed_lab(key)
     if stage == "learn":
         from .foundation_expanded import assessed_notes
         context["expanded_notes"] = assessed_notes(key)
