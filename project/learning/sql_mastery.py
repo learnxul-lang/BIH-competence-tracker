@@ -29,7 +29,9 @@ WITH RECURSIVE numbers(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM numbers WHERE n
 INSERT OR IGNORE INTO measurements SELECT n,n%100,20+(n%50)/10.0 FROM numbers;
 CREATE TABLE IF NOT EXISTS lab_readings(id INTEGER PRIMARY KEY,concentration REAL);
 INSERT OR IGNORE INTO lab_readings VALUES(1,12),(2,14),(3,13),(4,11),(5,15);
-CREATE TABLE IF NOT EXISTS dw_dim_product(product_key INTEGER PRIMARY KEY,product_name TEXT NOT NULL,category TEXT NOT NULL);
+"""
+
+WAREHOUSE_SEED = """CREATE TABLE IF NOT EXISTS dw_dim_product(product_key INTEGER PRIMARY KEY,product_name TEXT NOT NULL,category TEXT NOT NULL);
 INSERT OR IGNORE INTO dw_dim_product VALUES(1,'Mouse','Accessories'),(2,'Keyboard','Accessories'),(3,'Thermometer','Science');
 CREATE TABLE IF NOT EXISTS dw_dim_store(store_key INTEGER PRIMARY KEY,city TEXT NOT NULL);
 INSERT OR IGNORE INTO dw_dim_store VALUES(1,'Durban'),(2,'Pretoria');
@@ -78,6 +80,7 @@ def lesson(request, key):
         "unified_course_contents": course_contents(foundation_modules(request.user, True), module_zero_links(), "df001"),
         "language": "sql", "studio_id": "engineering-runner", "studio_cases_id": "sql-lesson-cases",
         "python_target": "sql-code", "cases": [], "seed": SEED,
+        "warehouse_seed": WAREHOUSE_SEED if key in {"sql-02","sql-03","sql-16"} else "",
     })
 
 
@@ -92,10 +95,20 @@ def lab_catalogue():
     assert [r["id"] for r in rows] == [f"sql-l{i:02}" for i in range(4,21)]
     return hashlib.sha256(raw).hexdigest(), rows
 
+@lru_cache(maxsize=1)
+def alignment_catalogue():
+    import hashlib
+    raw = (ROOT / "sql_alignment_labs.json").read_bytes()
+    rows = json.loads(raw)
+    assert [r["id"] for r in rows] == [f"sql-l{i:02}" for i in range(21,26)]
+    return hashlib.sha256(raw).hexdigest(), rows
+
+ALIGNMENT_SOURCE = "BIH SQL alignment laboratories"
+
 def lab_links():
     return [{"id": row["id"], "title": row["title"],
              "url": reverse("learning:sql_lab", args=[row["id"]])}
-            for row in lab_catalogue()[1]]
+            for row in [*lab_catalogue()[1], *alignment_catalogue()[1]]]
 
 LEGACY_PRACTICE = {
     "df001-l01": ["Design the student/results schema and identify its keys.",
@@ -122,10 +135,14 @@ def laboratory(request, key):
     from v4learning.models import PracticePack, LabDraft
     scoped(request)
     revision, rows = lab_catalogue()
+    source = SQL_LAB_SOURCE
+    if key in {row["id"] for row in alignment_catalogue()[1]}:
+        revision, rows = alignment_catalogue()
+        source = ALIGNMENT_SOURCE
     selected = next((row for row in rows if row["id"] == key), None)
     if not selected:
         raise Http404
-    pack = PracticePack.objects.filter(revision=revision, source=SQL_LAB_SOURCE, approved=True).first()
+    pack = PracticePack.objects.filter(revision=revision, source=source, approved=True).first()
     if request.method == "POST":
         action, code, reflection = (request.POST.get(k, "") for k in ("action","code","reflection"))
         if request.POST.get("revision") != revision or action not in {"save","complete"} or len(code)>8000 or len(reflection)>1500:
@@ -137,9 +154,9 @@ def laboratory(request, key):
             return HttpResponseBadRequest("Saved work exceeds the storage limit.")
         with transaction.atomic():
             pack, _ = PracticePack.objects.get_or_create(revision=revision, defaults={
-                "source":SQL_LAB_SOURCE, "approved":True,
+                "source":source, "approved":True,
                 "content":{"laboratories":[{k:v for k,v in row.items() if k!="reference"} for row in rows]}})
-            if pack.source != SQL_LAB_SOURCE or not pack.approved:
+            if pack.source != source or not pack.approved:
                 return HttpResponseBadRequest("Laboratory pack unavailable.")
             LabDraft.objects.update_or_create(pack=pack,user=request.user,laboratory=key,
                  defaults={"code":saved,"completed":action=="complete"})
@@ -149,8 +166,9 @@ def laboratory(request, key):
     return studio_response(request,"sql_lab.html",{
         "lab":{k:v for k,v in selected.items() if k!="reference"}, "revision":revision,
         "code":saved.get("code",selected["starter"]),"reflection":saved.get("reflection",""),
-        "draft":draft,"language":"sql","studio_id":"engineering-runner",
+        "draft":draft,"language":selected.get("language","sql"),"studio_id":"engineering-runner",
         "studio_cases_id":"sql-lab-cases","python_target":"sql-code",
-        "cases":[{**case,"setup":SEED} for case in selected["cases"]],"seed":SEED,
+        "cases":selected["cases"] if selected.get("language")=="python" else [{**case,"setup":WAREHOUSE_SEED if selected.get("warehouse") else SEED} for case in selected["cases"]],
+        "seed":WAREHOUSE_SEED if selected.get("warehouse") else SEED,
         "sql_lab_navigation":lab_links(),
     })
