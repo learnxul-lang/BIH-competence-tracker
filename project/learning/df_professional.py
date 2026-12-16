@@ -44,7 +44,7 @@ def links():
     return [{"key": key, "title": key.upper() + " — " + title,
              "url": reverse("learning:df_professional", args=[key]),
              "activities_url": reverse("learning:df_laboratories", args=[key]),
-             "activity_count": 20 if key == "df001" else 15 if key == "df005" else 3}
+             "activity_count": 25 if key == "df001" else 15 if key == "df005" else 3}
             for key, title in zip(KEYS, TITLES)]
 
 
