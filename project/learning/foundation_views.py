@@ -286,7 +286,7 @@ def question_bank(request):
 @never_cache
 @require_http_methods(["GET", "HEAD"])
 def foundation_topic(request, topic):
-    """Read-only preparatory page with the same access as the original Lab 01."""
+    """Read-only topic page retaining the source unit’s original access gate."""
     scoped(request)
     from .foundation_expanded import PREPARATORY_KEYS, SETUP_KEY, PROJECT_TOPICS, topic_owner, preparatory_links, expanded_notes, module_zero_links
     if topic not in (*PREPARATORY_KEYS, *PROJECT_TOPICS) or not preparatory_links((topic,)):
@@ -305,7 +305,7 @@ def foundation_topic(request, topic):
     modules = course_contents(foundation_modules(request.user, True, rows=rows), module_zero_links(), topic)
     previous, following = adjacent_lessons(modules, topic)
     response = studio_response(request, "foundation_topic.html", {
-        "key": topic, "title": "Course guide" if topic == "source-overview" else note["title"],
+        "key": topic, "title": preparatory_links((topic,))[0]["title"],
         "module_label": ("Module 11 — Professional Data+ Preparation" if topic in PROJECT_TOPICS else
                          "Module 01 — Python Programming" if topic == SETUP_KEY else "Module 00 — Introduction to Data"),
         "expanded_notes": [note], "unified_course_contents": modules,
