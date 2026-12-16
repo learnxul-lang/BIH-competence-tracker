@@ -19,6 +19,7 @@
 <p>For classical ANOVA, observations should be independent, group residuals approximately normal, and population variances approximately equal. A large F may indicate differences; compare it with the F distribution or use scipy.stats.f_oneway to obtain a p-value. A significant result alone does not identify which group means differ.</p>
 </details>{% endif %}
 {% if additional_tasks %}<details><summary>Extended technical practice</summary><ol>{% for task in additional_tasks %}<li>{{ task }}</li>{% endfor %}</ol></details>{% endif %}
+{% if lab.id == "df007-l02" %}{% include "cdf_dashboard_lab.html" %}<script src="{% static 'learning/cdf_dashboard.js' %}" defer></script>{% endif %}
 <h3>1. Practical task</h3><p>{{ lab.task }}</p>
 <h3>2. Implement and test</h3>
 <form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
