@@ -1,5 +1,46 @@
 {% load static %}
 <section class="df-formats df-reading" data-format-lesson="{{ topic }}" aria-label="Reading data files with Python">
+<details class="df-card"><summary>Browser Studio alternative — use in-memory data</summary><p>Paste the corresponding complete example into Python Studio; it uses synthetic data rather than a downloaded file. Run code or use Preview plot where available. Local-file examples below are retained for real filesystem practice.</p>
+{% if topic == "python" %}
+<pre><code class="language-python">import csv, io, json
+import xml.etree.ElementTree as ET
+
+records = list(csv.DictReader(io.StringIO("id,name,projects_completed\n101,Ayanda,3\n102,Sipho,5")))
+print(records[0]["name"], int(records[0]["projects_completed"]))
+obj = json.loads('{"name":"Ayanda","skills":["Python","SQL"]}')
+print(obj["skills"])
+root = ET.fromstring('&lt;sensor&gt;&lt;measurement unit="C"&gt;85.6&lt;/measurement&gt;&lt;/sensor&gt;')
+print(float(root.find("measurement").text))
+</code></pre><p>Expected: Ayanda 3; ['Python', 'SQL']; 85.6. Only trusted synthetic XML is used.</p>
+{% elif topic == "numpy" %}
+<pre><code class="language-python">import io
+import numpy as np
+source = io.StringIO("id,name,department,projects_completed\n101,Ayanda,Data Science,3\n102,Sipho,Data Engineering,5\n103,Lerato,Networking,2")
+projects = np.loadtxt(source, delimiter=",", skiprows=1, usecols=3, dtype=int)
+print(projects, projects.sum(), round(projects.mean(), 2))</code></pre><p>Expected: [3 5 2] 10 3.33.</p>
+{% elif topic == "pandas" or topic == "eda" %}
+<pre><code class="language-python">import io
+import pandas as pd
+csv_text = "id,name,projects_completed\n101,Ayanda,3\n102,Sipho,5\n103,Lerato,2"
+json_text = '[{"id":101,"name":"Ayanda","projects_completed":3},{"id":102,"name":"Sipho","projects_completed":5},{"id":103,"name":"Lerato","projects_completed":2}]'
+xml_text = '&lt;participants&gt;&lt;participant&gt;&lt;id&gt;101&lt;/id&gt;&lt;name&gt;Ayanda&lt;/name&gt;&lt;projects_completed&gt;3&lt;/projects_completed&gt;&lt;/participant&gt;&lt;participant&gt;&lt;id&gt;102&lt;/id&gt;&lt;name&gt;Sipho&lt;/name&gt;&lt;projects_completed&gt;5&lt;/projects_completed&gt;&lt;/participant&gt;&lt;participant&gt;&lt;id&gt;103&lt;/id&gt;&lt;name&gt;Lerato&lt;/name&gt;&lt;projects_completed&gt;2&lt;/projects_completed&gt;&lt;/participant&gt;&lt;/participants&gt;'
+a = pd.read_csv(io.StringIO(csv_text))
+b = pd.read_json(io.StringIO(json_text), orient="records")
+c = pd.read_xml(io.StringIO(xml_text), xpath=".//participant", parser="etree")
+print(a.equals(b), a.equals(c), a["projects_completed"].sum())</code></pre><p>Expected: True True 10. These files describe the same observations, so do not concatenate them.</p>
+{% elif topic == "matplotlib" %}
+<pre><code class="language-python">import io
+import pandas as pd
+import matplotlib.pyplot as plt
+data = pd.read_csv(io.StringIO("name,projects_completed\nAyanda,3\nSipho,5\nLerato,2"))
+plt.bar(data["name"], data["projects_completed"])
+plt.xlabel("Participant")
+plt.ylabel("Projects completed")
+plt.title("Completed projects")
+plt.ylim(bottom=0)
+plt.tight_layout()
+plt.show()</code></pre><p>Expected bar heights: 3, 5, 2. Use Preview plot if available.</p>
+{% endif %}</details>
 {% if topic == "python" %}
 <h3>Reading CSV, JSON and XML using Python's standard library</h3>
 <p>In Module 00 we studied how these formats organise information. Now we can use Python modules to read files. Save the fictional sample files in the same folder as your Python script: <a href="{% static 'public_learning/data_formats/participants.csv' %}" download>participants.csv</a>, <a href="{% static 'public_learning/data_formats/participant.json' %}" download>participant.json</a> and <a href="{% static 'public_learning/data_formats/sensor.xml' %}" download>sensor.xml</a>. These examples are local Python examples, not file uploads to the browser studio.</p>
