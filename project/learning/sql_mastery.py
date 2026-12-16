@@ -29,6 +29,23 @@ WITH RECURSIVE numbers(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM numbers WHERE n
 INSERT OR IGNORE INTO measurements SELECT n,n%100,20+(n%50)/10.0 FROM numbers;
 CREATE TABLE IF NOT EXISTS lab_readings(id INTEGER PRIMARY KEY,concentration REAL);
 INSERT OR IGNORE INTO lab_readings VALUES(1,12),(2,14),(3,13),(4,11),(5,15);
+CREATE TABLE IF NOT EXISTS dw_dim_product(product_key INTEGER PRIMARY KEY,product_name TEXT NOT NULL,category TEXT NOT NULL);
+INSERT OR IGNORE INTO dw_dim_product VALUES(1,'Mouse','Accessories'),(2,'Keyboard','Accessories'),(3,'Thermometer','Science');
+CREATE TABLE IF NOT EXISTS dw_dim_store(store_key INTEGER PRIMARY KEY,city TEXT NOT NULL);
+INSERT OR IGNORE INTO dw_dim_store VALUES(1,'Durban'),(2,'Pretoria');
+CREATE TABLE IF NOT EXISTS dw_dim_date(date_key INTEGER PRIMARY KEY,calendar_date TEXT NOT NULL,month TEXT NOT NULL);
+INSERT OR IGNORE INTO dw_dim_date VALUES(20270115,'2027-01-15','2027-01'),(20270701,'2027-07-01','2027-07');
+CREATE TABLE IF NOT EXISTS dw_fact_sales(sale_id INTEGER PRIMARY KEY,product_key INTEGER NOT NULL REFERENCES dw_dim_product(product_key),store_key INTEGER NOT NULL REFERENCES dw_dim_store(store_key),date_key INTEGER NOT NULL REFERENCES dw_dim_date(date_key),quantity INTEGER NOT NULL,unit_price_cents INTEGER NOT NULL);
+INSERT OR IGNORE INTO dw_fact_sales VALUES(1,1,1,20270115,2,18000),(2,2,1,20270115,1,45000),(3,3,2,20270701,3,25000),(4,1,2,20270701,1,18000);
+CREATE TABLE IF NOT EXISTS dw_category(category_key INTEGER PRIMARY KEY,category TEXT UNIQUE NOT NULL);
+INSERT OR IGNORE INTO dw_category VALUES(1,'Accessories'),(2,'Science');
+CREATE TABLE IF NOT EXISTS dw_snow_product(product_key INTEGER PRIMARY KEY,product_name TEXT NOT NULL,category_key INTEGER NOT NULL REFERENCES dw_category(category_key));
+INSERT OR IGNORE INTO dw_snow_product VALUES(1,'Mouse',1),(2,'Keyboard',1),(3,'Thermometer',2);
+CREATE TABLE IF NOT EXISTS dw_customer_history(customer_key INTEGER PRIMARY KEY,customer_id TEXT NOT NULL,city TEXT NOT NULL,valid_from TEXT NOT NULL,valid_to TEXT,CHECK(valid_to IS NULL OR valid_from<valid_to),UNIQUE(customer_id,valid_from));
+CREATE UNIQUE INDEX IF NOT EXISTS dw_one_current_customer ON dw_customer_history(customer_id) WHERE valid_to IS NULL;
+INSERT OR IGNORE INTO dw_customer_history VALUES(1,'C001','Durban','2027-01-01','2027-07-01'),(2,'C001','Pretoria','2027-07-01',NULL);
+CREATE TABLE IF NOT EXISTS dw_customer_sales(sale_id INTEGER PRIMARY KEY,customer_key INTEGER NOT NULL REFERENCES dw_customer_history(customer_key),sale_date TEXT NOT NULL,revenue_cents INTEGER NOT NULL);
+INSERT OR IGNORE INTO dw_customer_sales VALUES(1,1,'2027-01-15',36000),(2,2,'2027-07-01',75000);
 """
 
 @lru_cache(maxsize=1)
