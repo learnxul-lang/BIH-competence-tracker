@@ -65,3 +65,50 @@ class ExpandedFoundationTests(TestCase):
         response = self.client.get(self.url, {"stage": "learn"})
         self.assertContains(response, "What you will learn")
         self.assertNotContains(response, "data-v4-lesson=")
+
+
+    def test_lab01_shows_only_corresponding_variables_topic(self):
+        from learning.foundation_expanded import PREPARATORY_KEYS, VARIABLES_KEY
+        response = self.client.get(self.url, {"stage": "learn"})
+        self.assertContains(response, '<h2>Variables and data types</h2>', html=True)
+        self.assertContains(response, 'data-v4-lesson="' + VARIABLES_KEY + '"')
+        for topic in PREPARATORY_KEYS:
+            self.assertNotContains(response, 'data-v4-lesson="' + topic + '"')
+        self.assertContains(response, 'value="learn"')
+        self.assertEqual(FoundationUnitProgress.objects.count(), 0)
+
+    def test_preparatory_topics_are_individually_addressable_and_read_only(self):
+        from learning.foundation_expanded import PREPARATORY_KEYS, module_zero_links, setup_links
+        links = module_zero_links() + setup_links()
+        self.assertEqual({row["key"] for row in links}, set(PREPARATORY_KEYS))
+        for link in links:
+            with self.subTest(topic=link["key"]):
+                response = self.client.get(link["url"])
+                self.assertContains(response, '<h2>' + link["title"] + '</h2>', html=True)
+                self.assertContains(response, 'data-v4-lesson="' + link["key"] + '"')
+                for other in PREPARATORY_KEYS:
+                    if other != link["key"]:
+                        self.assertNotContains(response, 'data-v4-lesson="' + other + '"')
+                self.assertNotContains(response, 'value="learn"')
+                self.assertEqual(self.client.post(link["url"], {"version": VERSION, "action": "learn"}).status_code, 405)
+        self.assertEqual(FoundationUnitProgress.objects.count(), 0)
+        self.assertEqual(FoundationPracticeAttempt.objects.count(), 0)
+        self.assertEqual(LessonSubmission.objects.count(), 0)
+        self.assertEqual(self.client.get(reverse("learning:foundation_topic", args=["v4-01-variables-and-types"])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("learning:foundation_v3", args=["lab-02"])).status_code, 403)
+        self.client.logout()
+        self.assertEqual(self.client.get(links[0]["url"]).status_code, 302)
+
+    def test_preparatory_links_appear_in_correct_modules(self):
+        from learning.foundation_expanded import INTRO_KEYS, SETUP_KEY
+        response = self.client.get(self.url, {"stage": "learn"})
+        modules = {m["number"]: m for m in response.context["unified_course_contents"]}
+        self.assertEqual([r["key"] for r in modules["00"]["units"]],
+                         ["source-overview", *INTRO_KEYS])
+        self.assertEqual([r["key"] for r in modules["01"]["units"]][:2],
+                         [SETUP_KEY, "lab-01"])
+        self.assertEqual(modules["01"]["total"], 9)
+
+    @override_settings(BIH_PUBLIC_LEARNING_ENABLED=False)
+    def test_preparatory_pages_respect_disabled_content(self):
+        self.assertEqual(self.client.get(reverse("learning:foundation_topic", args=["v4-00-data-and-information"])).status_code, 404)
