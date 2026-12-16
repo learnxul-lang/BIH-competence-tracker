@@ -1,0 +1,85 @@
+<section data-cdf-addendum>
+{% if key == 'df004' %}
+<h2>Quality verification after cleaning</h2>
+<p>Flagging a missing or invalid observation is not the same as correcting it. Record the original value, issue, action, responsible person and verification status. Quarantined rows must not enter a calculation unless the applicable rule permits it. For the example dataset, removing one exact duplicate leaves four distinct participant records; two records still require mark verification. Report counts of valid, quarantined and unresolved records separately.</p>
+{% elif key == 'df005' %}
+<h2>Choosing and interpreting statistical tests</h2>
+<p>Start with a question, a sampling plan, a chosen significance level and a model appropriate to the data. A random sample and independent observations support ordinary standard-error formulas; clustered, paired, weighted or nonrandom samples may require different methods. Large samples do not fix selection bias. A 95% frequentist confidence interval uses a procedure with 95% long-run coverage under its assumptions; it is not a 95% probability that the fixed parameter lies within this particular interval.</p>
+<h3>Known versus estimated population spread</h3><p>For an independent random sample with known population SD σ, the mean standard error is σ / √n. If σ is unknown, estimate it with sample SD s. For independent normally distributed observations, use the t critical value with n−1 degrees of freedom: mean ± t* s / √n. For nonnormal data, the approximation depends on sample size, shape and sampling design. Use Wilson intervals rather than relying solely on the simple Wald interval for proportions near zero or one or for small samples.</p>
+<h3>Decision errors and power</h3><table><thead><tr><th>Decision</th><th>Null true</th><th>Specified alternative true</th></tr></thead><tbody><tr><td>Reject H₀</td><td>Type I error (α)</td><td>Correct rejection (power = 1−β)</td></tr><tr><td>Fail to reject H₀</td><td>Correct non-rejection</td><td>Type II error (β)</td></tr></tbody></table>
+<p>A small p-value indicates evidence against the null under the model; it does not measure the probability the null is true. Power depends on sample size, variability, effect size, significance level and test design. Set a practically meaningful effect before collecting data.</p>
+<figure class="df-prof-card"><svg viewBox="0 0 340 190" role="img" aria-label="Two illustrative sampling distributions: null centered at 0 and alternative centered at 2, with a rejection threshold at 1.645"><path d="M15 150H325" stroke="#64748b"/><path d="M15 149 C45 149 48 132 70 86 S115 13 146 60 S184 148 208 149" fill="none" stroke="#2563eb" stroke-width="2"/><path d="M115 149 C145 149 148 132 170 86 S215 13 246 60 S284 148 325 149" fill="none" stroke="#0f766e" stroke-width="2"/><path d="M15 149 C45 149 48 132 70 86 S115 13 146 60" fill="none"/><path d="M192 24V150" stroke="#b45309" stroke-dasharray="4 3" stroke-width="2"/><text x="103" y="16" fill="currentColor" font-size="11" text-anchor="middle">Null distribution</text><text x="249" y="16" fill="currentColor" font-size="11" text-anchor="middle">Alternative distribution</text><text x="188" y="174" font-size="10" text-anchor="end" fill="currentColor">Fail to reject</text><text x="198" y="174" font-size="10" fill="currentColor">Reject →</text><text x="192" y="184" font-size="8" text-anchor="middle" fill="currentColor">Critical threshold</text></svg><figcaption>Conceptual one-sided test, not a numerically scaled distribution or exact probability. Under the null, the right tail represents α; under the alternative, the region to the left of the threshold represents β. Increasing power reduces β for a specified alternative.</figcaption></figure>
+<h3>Test selection and effect sizes</h3>
+<table><thead><tr><th>Question</th><th>Method and assumptions</th></tr></thead><tbody><tr><td>Compare two independent group means</td><td>Welch t-test; independent observations, approximate normality or sufficient sample size. Does not assume equal variances.</td></tr><tr><td>Compare repeated measurements on the same people</td><td>Paired t-test; independent pairs and approximately normal paired differences.</td></tr><tr><td>Association of two categorical variables</td><td>Chi-square independence test; independent counts and sufficiently large expected frequencies. Use an appropriate exact test if sparse.</td></tr><tr><td>Compare means of three or more independent groups</td><td>One-way ANOVA; independent observations, approximately normal residuals and equal variances for classical ANOVA. Follow significant findings with appropriate comparisons.</td></tr></tbody></table>
+<p>Effect size reports the magnitude, not just significance: mean difference in original units, standardised difference (e.g. Cohen's d with a stated SD definition), or Cramér's V for categorical association. Report an appropriate interval and consider practical importance. Never infer causation solely from a test.</p>
+<pre><code class="language-python">import numpy as np
+from scipy.stats import t, ttest_ind, ttest_rel, chi2_contingency, f_oneway
+
+a = np.array([65,70,58,72,68])
+b = np.array([78,82,75,86,80])
+print("Difference:", b.mean() - a.mean())
+print("Welch:", ttest_ind(b, a, equal_var=False))
+before = [50,55,60,65,70]
+after = [55,58,68,67,77]
+print("Paired:", ttest_rel(after, before))
+chi2, p, df, expected = chi2_contingency([[30,20],[20,30]], correction=False)
+print("Chi-square:", chi2, p, "expected", expected)
+print("ANOVA:", f_oneway([2,4,6],[4,6,8],[6,8,10]))
+m = a.mean()
+se = a.std(ddof=1) / np.sqrt(len(a))
+margin = t.ppf(0.975, len(a)-1) * se
+print("95% t interval:", m-margin, m+margin)</code></pre>
+<p>Expected checks: mean difference 13.6 percentage points; chi-square statistic 4 with one degree of freedom, expected counts 25; ANOVA F = 3. Inspect the remaining output, justify assumptions and explain the practical meaning of the effect. The examples are fictional, not evidence that BIH teaching caused higher marks.</p>
+<h3>Independent technical practice</h3><p>Run each test, replace one observation, compare p-values and effect sizes, and explain why the decision can change. For a paired design compare differences, not independent groups. Simulate 1,000 samples with a fixed seed to investigate confidence-interval coverage and power. Report the generating distribution and assumptions; a simulation is not proof for every population.</p>
+{% elif key == 'df006' %}
+<h2>Repeatable loading and conflict handling</h2><p>The introductory append example above demonstrates the three ETL stages. It is not idempotent: rerunning it appends rows again. Use a stable event identifier, a unique constraint and an explicit conflict policy. Identical replays can be ignored; conflicting values must be investigated rather than silently lost. Preserve raw data and log rejected records.</p>
+<pre><code class="language-python">import sqlite3
+
+rows = [(101, 3, 18000), (102, 2, 45000)]
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE sales(event_id INTEGER PRIMARY KEY, quantity INTEGER, price_cents INTEGER)")
+def load(records):
+    inserted = 0
+    with db:
+        for event_id, quantity, price in records:
+            if quantity &lt;= 0 or price &lt; 0:
+                raise ValueError("Invalid sale")
+            old = db.execute("SELECT quantity, price_cents FROM sales WHERE event_id=?", (event_id,)).fetchone()
+            if old is None:
+                db.execute("INSERT INTO sales VALUES (?,?,?)", (event_id, quantity, price))
+                inserted += 1
+            elif old != (quantity, price):
+                raise ValueError("Conflicting event")
+    return inserted
+print(load(rows), load(rows))
+print(db.execute("SELECT COUNT(*),SUM(quantity*price_cents) FROM sales").fetchone())
+db.close()</code></pre>
+<p>Expected: first load inserts 2, replay inserts 0, total 2 records and 144000 cents. Try a changed quantity with the same ID and confirm that the transaction rolls back. A concurrent production pipeline needs its own atomic conflict-handling and locking strategy. Record batch ID, timestamp, row counts and errors in a log.</p>
+{% elif key == 'df008' %}
+<h2>Local object-storage and recovery laboratory</h2>
+<p>Practice storage concepts without a cloud subscription. An object has a key, bytes, metadata and possibly a version. An object store is not a filesystem or a relational DBMS. In this simulation a dictionary stands in for a bucket; real cloud systems require authentication, encryption, permissions, versioning and service-specific APIs.</p>
+<pre><code class="language-python">import hashlib
+bucket = {}
+def put(key, content):
+    versions = bucket.setdefault(key, [])
+    versions.append((content, hashlib.sha256(content).hexdigest()))
+def get(key, version=-1):
+    payload, digest = bucket[key][version]
+    assert hashlib.sha256(payload).hexdigest() == digest
+    return payload
+put("reports/sales.csv", b"id,revenue\n1,180")
+put("reports/sales.csv", b"id,revenue\n1,200")
+print(get("reports/sales.csv"))
+print(get("reports/sales.csv", 0))
+# Restore by creating a new version from the original:
+put("reports/sales.csv", get("reports/sales.csv", 0))
+assert get("reports/sales.csv") == b"id,revenue\n1,180"
+print(len(bucket["reports/sales.csv"]))</code></pre>
+<p>Expected: latest version contains 200, previous contains 180, and the restore creates version 3. Hash checking detects changed bytes only if the expected digest is trusted. Extend this simulation with an authorised reader role and a retention rule, then test denied access and recovery. Do not use real credentials or data.</p>
+<h3>Capacity and availability practice</h3><p>A fictional service stores 200 GB of objects and grows by 10 GB per day. After 30 days it stores 500 GB, ignoring deletion and versioning. At an illustrative R0.40/GB-month, storing 500 GB for a complete month costs R200 before request, egress, replication and tax costs. This is a hypothetical teaching price, not a provider quote. Compare a second storage tier, justify RPO/RTO and document a restore test.</p>
+{% elif key == 'df007' %}
+<h2>Dashboard implementation and validation</h2><p>Define the grain, period, units, denominator and filter for every KPI. Calculate raw totals independently of the chart. A dashboard must update both cards and chart when the category changes. An automated function check verifies calculations, not design or accessibility. The interactive lab provides a live synthetic example and a manual evidence checklist for learner implementations.</p>
+{% elif key == 'df010' %}
+<h2>Professional practice status</h2><p>The 400-item bank and five 80-item timed BIH mocks are available above. Conceptual items are individually authored; scenario and performance families use labelled contextual variations. These are open-response, self-reviewed formative activities rather than secure exams or official certification questions. The professional projects and original capstone remain separate.</p>
+{% endif %}
+</section>
