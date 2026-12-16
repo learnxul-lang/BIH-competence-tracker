@@ -3,6 +3,7 @@ import re
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils.html import escape
 from .foundation_v3 import units, curriculum, json_equal
 from .foundation_expanded import UNIT_LESSONS, assessed_notes, PREPARATORY_KEYS, PROJECT_TOPICS
 from .foundation_teaching import for_unit, guided_for_unit
@@ -75,4 +76,4 @@ class CourseCorrespondenceAuditTests(TestCase):
                 self.assertEqual(result.context["lab"], lab)
                 self.assertEqual(result.context["cases"], lab["tests"])
                 self.assertContains(result, lab["title"])
-                self.assertContains(result, lab["task"])
+                self.assertContains(result, escape(lab["task"]))
