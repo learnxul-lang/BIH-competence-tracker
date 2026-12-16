@@ -1,0 +1,890 @@
+{
+  "version": "5.0-review.1",
+  "status": "proposed-not-graded",
+  "units": [
+    {
+      "unit": "lab-01",
+      "title": "Typed inventory intake",
+      "proposed_contract": "Parse a batch of inventory adjustments with typed quantity, unit price and active flag. Keep valid and rejected rows separate; preserve original names internally.",
+      "acceptance": "Mixed-case booleans, signed adjustments, zero, malformed integer, missing field; reject non-finite prices.",
+      "practice": [
+        {
+          "id": "v5-01-reason",
+          "kind": "reasoning",
+          "prompt": "Explain why bool('false') is True.",
+          "answer": "A nonempty string is truthy; compare normalized text to the allowed tokens."
+        },
+        {
+          "id": "v5-01-predict",
+          "kind": "prediction",
+          "prompt": "Predict the types after int(' 07 '), float('1.50'), str(4).",
+          "answer": "int, float, str."
+        },
+        {
+          "id": "v5-01-repair",
+          "kind": "diagnosis",
+          "prompt": "Repair an importer that converts an unknown Boolean token to False.",
+          "answer": "Check membership in {'true','false'} before conversion; reject unknown tokens."
+        }
+      ]
+    },
+    {
+      "unit": "lab-02",
+      "title": "Invoice processor",
+      "proposed_contract": "Calculate per-line cost, discount, delivery charge and final total for a basket under explicit rounding rules; reject impossible quantities and discounts.",
+      "acceptance": "Empty basket, 0 and 100% discount, fractional price, invalid discount; compare rounding policy.",
+      "practice": [
+        {
+          "id": "v5-02-reason",
+          "kind": "reasoning",
+          "prompt": "Why does 9 // 4 differ from 9 / 4?",
+          "answer": "Floor division returns 2; true division returns 2.25."
+        },
+        {
+          "id": "v5-02-predict",
+          "kind": "prediction",
+          "prompt": "Predict 3 + 2 * 5 and (3 + 2) * 5.",
+          "answer": "13 and 25."
+        },
+        {
+          "id": "v5-02-repair",
+          "kind": "diagnosis",
+          "prompt": "A packing report uses quantity / capacity for full boxes. Repair it.",
+          "answer": "Use quantity // capacity for full boxes and quantity % capacity for remaining items."
+        }
+      ]
+    },
+    {
+      "unit": "lab-03",
+      "title": "Eligibility decision engine",
+      "proposed_contract": "Classify fictional grant applications with age, attendance and documentation constraints; return a reason for rejection and distinguish invalid data.",
+      "acceptance": "Exactly at each threshold, missing documentation, invalid marks, multiple failed rules.",
+      "practice": [
+        {
+          "id": "v5-03-reason",
+          "kind": "reasoning",
+          "prompt": "Why must a more restrictive branch precede a broader one?",
+          "answer": "The first true if/elif branch executes, so a broad branch can shadow a restrictive one."
+        },
+        {
+          "id": "v5-03-predict",
+          "kind": "prediction",
+          "prompt": "If temperature=75, what is 70 <= temperature < 80 and temperature != 75?",
+          "answer": "False."
+        },
+        {
+          "id": "v5-03-repair",
+          "kind": "diagnosis",
+          "prompt": "A condition uses age >= 18 or consent where both are required. Repair it.",
+          "answer": "Use age >= 18 and consent."
+        }
+      ]
+    },
+    {
+      "unit": "lab-04",
+      "title": "Transaction loop report",
+      "proposed_contract": "Process a list of signed transactions once; report credits, debits, net, count and ignored invalid entries. Explain accumulator initialization.",
+      "acceptance": "Empty, all credits, all debits, zero and mixed signs; compare counts versus sums.",
+      "practice": [
+        {
+          "id": "v5-04-reason",
+          "kind": "reasoning",
+          "prompt": "Where should an accumulator be initialized and why?",
+          "answer": "Before the loop so that every iteration contributes to the same total."
+        },
+        {
+          "id": "v5-04-predict",
+          "kind": "prediction",
+          "prompt": "Trace total and count for [4,-1,6] when only positive values are accepted.",
+          "answer": "total=10, count=2."
+        },
+        {
+          "id": "v5-04-repair",
+          "kind": "diagnosis",
+          "prompt": "A loop resets its running total every iteration. How do you repair it?",
+          "answer": "Move initialization before the loop."
+        }
+      ]
+    },
+    {
+      "unit": "lab-05",
+      "title": "Membership reconciliation",
+      "proposed_contract": "Use lists, tuples and sets to compare two attendance rosters; output ordered unique attendees, intersection and one-sided differences.",
+      "acceptance": "Repeated IDs, empty lists, overlaps, disjoint groups; do not mutate input.",
+      "practice": [
+        {
+          "id": "v5-05-reason",
+          "kind": "reasoning",
+          "prompt": "When is a tuple a better choice than a list?",
+          "answer": "When a fixed sequence of related values should not be changed."
+        },
+        {
+          "id": "v5-05-predict",
+          "kind": "prediction",
+          "prompt": "For A={1,4,6}, B={4,7}, find A & B and A - B.",
+          "answer": "{4}; {1,6}."
+        },
+        {
+          "id": "v5-05-repair",
+          "kind": "diagnosis",
+          "prompt": "Why is set(records) unsuitable for deduplicating a list of dictionaries?",
+          "answer": "Dictionaries are unhashable; choose a stable identity key or hashable representation."
+        }
+      ]
+    },
+    {
+      "unit": "lab-06",
+      "title": "Nested departmental report",
+      "proposed_contract": "Process nested project records containing team, tasks and hours; compute per-team counts and hours and report records missing required keys.",
+      "acceptance": "Nested missing key, empty task list, repeated team, zero hours; retain input.",
+      "practice": [
+        {
+          "id": "v5-06-reason",
+          "kind": "reasoning",
+          "prompt": "What is the difference between records[1] and records[1]['team']?",
+          "answer": "The first gets the second record; the second gets its team field."
+        },
+        {
+          "id": "v5-06-predict",
+          "kind": "prediction",
+          "prompt": "For bag={'tools':[{'name':'pen'},{'name':'ruler'}]}, retrieve ruler.",
+          "answer": "bag['tools'][1]['name']"
+        },
+        {
+          "id": "v5-06-repair",
+          "kind": "diagnosis",
+          "prompt": "A missing hours key crashes a report. What is safer than silently using zero?",
+          "answer": "Check for the key; quarantine or explicitly report missing hours under a stated policy."
+        }
+      ]
+    },
+    {
+      "unit": "lab-07",
+      "title": "Reusable registration validation",
+      "proposed_contract": "Implement separate parsers and validators for name, age and attendance; return structured errors; avoid broad exception catches.",
+      "acceptance": "Malformed numeric text, missing fields, boundary age, zero attendance and valid rows.",
+      "practice": [
+        {
+          "id": "v5-07-reason",
+          "kind": "reasoning",
+          "prompt": "What is the difference between return and print?",
+          "answer": "Return sends a value to the caller; print displays text."
+        },
+        {
+          "id": "v5-07-predict",
+          "kind": "prediction",
+          "prompt": "Predict int('4.2') and the exception type.",
+          "answer": "It raises ValueError."
+        },
+        {
+          "id": "v5-07-repair",
+          "kind": "diagnosis",
+          "prompt": "Why avoid except Exception around an entire processing function?",
+          "answer": "It hides unrelated defects; catch the expected exceptions at the conversion boundary."
+        }
+      ]
+    },
+    {
+      "unit": "lab-08",
+      "title": "Participant performance system",
+      "proposed_contract": "Build a modular program using Python only: validate fictional records, aggregate by team, classify scores, report rejects and return summary evidence.",
+      "acceptance": "Empty dataset, invalid marks, duplicate IDs, tied highest values, mixed groups.",
+      "practice": [
+        {
+          "id": "v5-08-reason",
+          "kind": "reasoning",
+          "prompt": "Why separate validation from aggregation?",
+          "answer": "Invalid data can be handled consistently before aggregation, and each function can be tested separately."
+        },
+        {
+          "id": "v5-08-predict",
+          "kind": "prediction",
+          "prompt": "For durations [12,40,28,30], count those at or below 30.",
+          "answer": "3."
+        },
+        {
+          "id": "v5-08-repair",
+          "kind": "diagnosis",
+          "prompt": "What should a report do when a group has zero valid records?",
+          "answer": "Return an explicit missing result for undefined statistics; report the zero count."
+        }
+      ]
+    },
+    {
+      "unit": "lab-09",
+      "title": "Sensor matrix construction",
+      "proposed_contract": "Convert numeric sensor readings into a matrix with defined rows and columns; report shape, dtype, ndim and invalid/ragged inputs.",
+      "acceptance": "Rectangular, single row, one column, ragged, empty and wrong types.",
+      "practice": [
+        {
+          "id": "v5-09-reason",
+          "kind": "reasoning",
+          "prompt": "Distinguish shape, size and ndim.",
+          "answer": "Shape gives axis lengths, size total elements, ndim number of axes."
+        },
+        {
+          "id": "v5-09-predict",
+          "kind": "prediction",
+          "prompt": "What are shape and size of np.zeros((2,4,3))?",
+          "answer": "(2,4,3) and 24."
+        },
+        {
+          "id": "v5-09-repair",
+          "kind": "diagnosis",
+          "prompt": "Can twelve elements reshape to (5,3)? Explain.",
+          "answer": "No; 5*3=15 differs from 12."
+        }
+      ]
+    },
+    {
+      "unit": "lab-10",
+      "title": "Multi-condition quality filter",
+      "proposed_contract": "Select sensor readings by inclusive tolerance and independent status mask; preserve coordinates of rejected readings.",
+      "acceptance": "Threshold equality, empty arrays, multiple conditions, NaN and shape mismatch.",
+      "practice": [
+        {
+          "id": "v5-10-reason",
+          "kind": "reasoning",
+          "prompt": "How do NumPy masks differ from Python's scalar and?",
+          "answer": "Masks use element-wise operators such as & with parentheses; scalar and is not element-wise."
+        },
+        {
+          "id": "v5-10-predict",
+          "kind": "prediction",
+          "prompt": "For [1,4,6,8], apply (a >= 4) & (a < 8).",
+          "answer": "[4,6]."
+        },
+        {
+          "id": "v5-10-repair",
+          "kind": "diagnosis",
+          "prompt": "Repair a mask that uses a > 2 & a < 7.",
+          "answer": "(a > 2) & (a < 7)."
+        }
+      ]
+    },
+    {
+      "unit": "lab-11",
+      "title": "Instrument calibration",
+      "proposed_contract": "Apply column-specific offsets and factors to a measurement matrix, and distinguish valid vector/matrix shapes from incompatible ones.",
+      "acceptance": "Scalar, per-column vector, column vector, incompatible dimensions, empty dimensions.",
+      "practice": [
+        {
+          "id": "v5-11-reason",
+          "kind": "reasoning",
+          "prompt": "What is the broadcasting compatibility rule?",
+          "answer": "Compare trailing dimensions; they must be equal or one must be 1."
+        },
+        {
+          "id": "v5-11-predict",
+          "kind": "prediction",
+          "prompt": "Can shapes (4,3) and (3,) be added? What is the result shape?",
+          "answer": "Yes, (4,3)."
+        },
+        {
+          "id": "v5-11-repair",
+          "kind": "diagnosis",
+          "prompt": "Why do (2,3) and (2,) fail?",
+          "answer": "Trailing dimensions 3 and 2 are incompatible; use (2,1) for row-specific values."
+        }
+      ]
+    },
+    {
+      "unit": "lab-12",
+      "title": "Machine variability report",
+      "proposed_contract": "Compare mean, median, sample/population SD and missingness for two machines; justify reference bias and chosen statistic.",
+      "acceptance": "Constant readings, one observation, NaN, extreme value, unequal group sizes.",
+      "practice": [
+        {
+          "id": "v5-12-reason",
+          "kind": "reasoning",
+          "prompt": "When does ddof=1 make sense for standard deviation?",
+          "answer": "When estimating population variability from a sample, with at least two observations."
+        },
+        {
+          "id": "v5-12-predict",
+          "kind": "prediction",
+          "prompt": "Two machines have the same mean; one has larger SD. What does this mean?",
+          "answer": "Its readings vary more around the mean."
+        },
+        {
+          "id": "v5-12-repair",
+          "kind": "diagnosis",
+          "prompt": "Why not silently use zero for a missing reading?",
+          "answer": "It can bias the mean and spread; decide a missing-value policy explicitly."
+        }
+      ]
+    },
+    {
+      "unit": "lab-13",
+      "title": "Team performance matrix",
+      "proposed_contract": "Analyze team-by-week measurements using both axes, weighted summaries and a mask for incomplete records; interpret totals and means.",
+      "acceptance": "Rectangular matrix, unequal team sizes, missing week, one row, zero eligible observations.",
+      "practice": [
+        {
+          "id": "v5-13-reason",
+          "kind": "reasoning",
+          "prompt": "What does axis=0 aggregate in a 2D array?",
+          "answer": "It reduces the row dimension, giving one result per column."
+        },
+        {
+          "id": "v5-13-predict",
+          "kind": "prediction",
+          "prompt": "For [[3,9,6],[2,4,8]], calculate column totals.",
+          "answer": "[5,13,14]."
+        },
+        {
+          "id": "v5-13-repair",
+          "kind": "diagnosis",
+          "prompt": "Why can averaging team means misrepresent the overall mean?",
+          "answer": "Teams may contain different numbers of observations; weight by counts."
+        }
+      ]
+    },
+    {
+      "unit": "lab-14",
+      "title": "Schema-aware table creation",
+      "proposed_contract": "Construct a DataFrame from heterogeneous records, enforce column types and index identity, report missing and unexpected fields.",
+      "acceptance": "Missing column, inconsistent field type, duplicate index, empty records.",
+      "practice": [
+        {
+          "id": "v5-14-reason",
+          "kind": "reasoning",
+          "prompt": "What is the difference between a Series and DataFrame?",
+          "answer": "A Series is a labelled 1D array; a DataFrame is a labelled 2D table."
+        },
+        {
+          "id": "v5-14-predict",
+          "kind": "prediction",
+          "prompt": "What happens when two Series with different labels are added?",
+          "answer": "They align by labels; unmatched labels generally produce missing values."
+        },
+        {
+          "id": "v5-14-repair",
+          "kind": "diagnosis",
+          "prompt": "Why is an ID column not automatically a valid index?",
+          "answer": "It may contain duplicates or missing values; validate identity first."
+        }
+      ]
+    },
+    {
+      "unit": "lab-15",
+      "title": "Multi-format data import/export",
+      "proposed_contract": "Read independent CSV, JSON and XML samples into a consistent schema; verify counts and types; export CSV/JSON and reload to check integrity.",
+      "acceptance": "Header-only, nested JSON, invalid XML, alternate delimiter, leading-zero ID, malformed row.",
+      "practice": [
+        {
+          "id": "v5-15-reason",
+          "kind": "reasoning",
+          "prompt": "Why specify dtype for an identifier like 0012?",
+          "answer": "To preserve leading zeros and identifier semantics rather than treating it as a number."
+        },
+        {
+          "id": "v5-15-predict",
+          "kind": "prediction",
+          "prompt": "Which format naturally represents nested arrays and named fields?",
+          "answer": "JSON."
+        },
+        {
+          "id": "v5-15-repair",
+          "kind": "diagnosis",
+          "prompt": "An import shows a single unexpected column. What should you investigate?",
+          "answer": "Delimiter, quoting, encoding and header configuration."
+        }
+      ]
+    },
+    {
+      "unit": "lab-16",
+      "title": "Independent dataset profiling",
+      "proposed_contract": "Produce a report of shape, types, missing counts/rates, distinct counts, ranges and duplicate candidate keys without mutating raw data.",
+      "acceptance": "Empty table, all-null column, mixed types, repeated key, valid repeated observations.",
+      "practice": [
+        {
+          "id": "v5-16-reason",
+          "kind": "reasoning",
+          "prompt": "What is the difference between row count and distinct customer count?",
+          "answer": "A customer can appear in multiple rows."
+        },
+        {
+          "id": "v5-16-predict",
+          "kind": "prediction",
+          "prompt": "A column has 7 missing values out of 35. What is its missing rate?",
+          "answer": "20%."
+        },
+        {
+          "id": "v5-16-repair",
+          "kind": "diagnosis",
+          "prompt": "Does an unusual maximum prove an error?",
+          "answer": "No; check units, validity rules and source evidence."
+        }
+      ]
+    },
+    {
+      "unit": "lab-17",
+      "title": "Transaction investigation",
+      "proposed_contract": "Select named columns, filter multiple criteria, handle missing values, sort deterministically by two keys and explain ties.",
+      "acceptance": "No matches, equality, ties, missing value, nonconsecutive index.",
+      "practice": [
+        {
+          "id": "v5-17-reason",
+          "kind": "reasoning",
+          "prompt": "When should loc rather than iloc be used?",
+          "answer": "When selecting by labels instead of positions."
+        },
+        {
+          "id": "v5-17-predict",
+          "kind": "prediction",
+          "prompt": "Index labels [10,20,30]: which row does iloc[1] select?",
+          "answer": "The row labelled 20."
+        },
+        {
+          "id": "v5-17-repair",
+          "kind": "diagnosis",
+          "prompt": "Why does sorting by one metric alone make a top-three result unstable under ties?",
+          "answer": "Tied rows may have unspecified order; add a documented tie-breaker."
+        }
+      ]
+    },
+    {
+      "unit": "lab-18",
+      "title": "Multi-group analysis",
+      "proposed_contract": "Group records by team and month; calculate count, sum, mean, weighted overall result and reconcile totals.",
+      "acceptance": "Unequal group sizes, missing group labels, all-null values, no rows.",
+      "practice": [
+        {
+          "id": "v5-18-reason",
+          "kind": "reasoning",
+          "prompt": "Why report both count and mean?",
+          "answer": "The mean alone hides group size and may obscure reliability."
+        },
+        {
+          "id": "v5-18-predict",
+          "kind": "prediction",
+          "prompt": "Groups: 2 at mean 10, 3 at mean 20. Overall mean?",
+          "answer": "16."
+        },
+        {
+          "id": "v5-18-repair",
+          "kind": "diagnosis",
+          "prompt": "How can missing group labels affect reconciliation?",
+          "answer": "Some groupby configurations drop them; explicitly decide how to retain or report them."
+        }
+      ]
+    },
+    {
+      "unit": "lab-19",
+      "title": "Derived operational variables",
+      "proposed_contract": "Calculate unit-adjusted costs, margin and flags using vectorized transformations; preserve raw fields; document division-by-zero policy.",
+      "acceptance": "Zero denominator, missing input, negative value, mixed units.",
+      "practice": [
+        {
+          "id": "v5-19-reason",
+          "kind": "reasoning",
+          "prompt": "What is a derived column?",
+          "answer": "A variable calculated from other variables."
+        },
+        {
+          "id": "v5-19-predict",
+          "kind": "prediction",
+          "prompt": "Convert 750 g at R40/kg to cost.",
+          "answer": "R30."
+        },
+        {
+          "id": "v5-19-repair",
+          "kind": "diagnosis",
+          "prompt": "Why avoid replacing an undefined margin with zero?",
+          "answer": "Zero is a meaningful margin; undefined indicates no valid denominator."
+        }
+      ]
+    },
+    {
+      "unit": "lab-20",
+      "title": "Data quality rules",
+      "proposed_contract": "Profile a table using validity, completeness, uniqueness and cross-field constraints; return row IDs and failure reasons.",
+      "acceptance": "Missing field, impossible range, duplicate identity, contradictory dates, valid boundary.",
+      "practice": [
+        {
+          "id": "v5-20-reason",
+          "kind": "reasoning",
+          "prompt": "Why separate detection from correction?",
+          "answer": "An invalid value needs investigation before choosing a defensible repair."
+        },
+        {
+          "id": "v5-20-predict",
+          "kind": "prediction",
+          "prompt": "An end date precedes a start date. Which kind of rule is violated?",
+          "answer": "A cross-field consistency rule."
+        },
+        {
+          "id": "v5-20-repair",
+          "kind": "diagnosis",
+          "prompt": "Should a reading of 105% be clamped to 100% automatically?",
+          "answer": "No; preserve the original, flag it and investigate."
+        }
+      ]
+    },
+    {
+      "unit": "lab-21",
+      "title": "Missing-data sensitivity",
+      "proposed_contract": "Compare deletion and suitable imputation on a dataset with missingness indicators; quantify effect on counts and summaries; justify choice.",
+      "acceptance": "All missing, zero versus missing, uneven group missingness, empty data.",
+      "practice": [
+        {
+          "id": "v5-21-reason",
+          "kind": "reasoning",
+          "prompt": "Why is missing not equivalent to zero?",
+          "answer": "Missing indicates unknown, while zero is an observed value."
+        },
+        {
+          "id": "v5-21-predict",
+          "kind": "prediction",
+          "prompt": "For [4,None,8], compare observed mean and zero-filled mean.",
+          "answer": "6 and 4."
+        },
+        {
+          "id": "v5-21-repair",
+          "kind": "diagnosis",
+          "prompt": "If one group has far more missing data, what risk arises?",
+          "answer": "Complete-case results may be biased; investigate missingness and compare sensitivity."
+        }
+      ]
+    },
+    {
+      "unit": "lab-22",
+      "title": "Duplicate investigation",
+      "proposed_contract": "Separate exact duplicates from repeated business entities and conflicting keys; report retained, duplicate and quarantined records.",
+      "acceptance": "Identical rows, legitimate repeat purchase, conflicting same key, missing key.",
+      "practice": [
+        {
+          "id": "v5-22-reason",
+          "kind": "reasoning",
+          "prompt": "Why is a duplicate customer ID not always an error?",
+          "answer": "A customer can legitimately have many transactions."
+        },
+        {
+          "id": "v5-22-predict",
+          "kind": "prediction",
+          "prompt": "Two distinct orders share the same customer ID. Should one be dropped?",
+          "answer": "No, not solely because customer IDs match."
+        },
+        {
+          "id": "v5-22-repair",
+          "kind": "diagnosis",
+          "prompt": "How should conflicting rows with the same unique order ID be handled?",
+          "answer": "Quarantine or resolve with a documented source-of-truth rule; do not arbitrarily discard."
+        }
+      ]
+    },
+    {
+      "unit": "lab-23",
+      "title": "Types, units and category normalization",
+      "proposed_contract": "Normalize categories through documented aliases, convert numeric/date values, harmonize units and log rejected rows.",
+      "acceptance": "Unknown aliases, invalid date, inconsistent units, whitespace and invalid number.",
+      "practice": [
+        {
+          "id": "v5-23-reason",
+          "kind": "reasoning",
+          "prompt": "Why keep a raw category alongside its standardised value?",
+          "answer": "For provenance and auditability."
+        },
+        {
+          "id": "v5-23-predict",
+          "kind": "prediction",
+          "prompt": "Convert 2.5 kg to grams.",
+          "answer": "2500 g."
+        },
+        {
+          "id": "v5-23-repair",
+          "kind": "diagnosis",
+          "prompt": "What should happen to an unrecognised alias?",
+          "answer": "Flag it or leave it unclassified rather than guessing."
+        }
+      ]
+    },
+    {
+      "unit": "lab-24",
+      "title": "Multi-table integration",
+      "proposed_contract": "Join customers, orders and products using documented cardinality; detect duplicate lookup keys and unmatched IDs; reconcile totals.",
+      "acceptance": "Unmatched foreign key, duplicate dimension key, empty lookup, many-to-many multiplication.",
+      "practice": [
+        {
+          "id": "v5-24-reason",
+          "kind": "reasoning",
+          "prompt": "What is join cardinality?",
+          "answer": "The number of matching records on each side of a relationship."
+        },
+        {
+          "id": "v5-24-predict",
+          "kind": "prediction",
+          "prompt": "Two left rows match three right rows on one key. How many joined rows?",
+          "answer": "6."
+        },
+        {
+          "id": "v5-24-repair",
+          "kind": "diagnosis",
+          "prompt": "Why validate lookup uniqueness before a many-to-one join?",
+          "answer": "Duplicate lookup keys can multiply records and inflate totals."
+        }
+      ]
+    },
+    {
+      "unit": "lab-25",
+      "title": "Auditable cleaning pipeline",
+      "proposed_contract": "Preserve raw data; apply documented conversion, normalization, duplicate and validity rules in order; output cleaned records, rejected reasons and count reconciliation.",
+      "acceptance": "Idempotence, duplicate created by normalization, invalid type, missing field, empty input.",
+      "practice": [
+        {
+          "id": "v5-25-reason",
+          "kind": "reasoning",
+          "prompt": "Why normalize before deduplicating equivalent labels?",
+          "answer": "Equivalent labels may differ before normalization."
+        },
+        {
+          "id": "v5-25-predict",
+          "kind": "prediction",
+          "prompt": "100 raw rows, 7 duplicates, 3 rejected after deduplication. Retained?",
+          "answer": "90."
+        },
+        {
+          "id": "v5-25-repair",
+          "kind": "diagnosis",
+          "prompt": "What does idempotent cleaning mean?",
+          "answer": "Applying the same cleaning to its already-cleaned output does not change it further."
+        }
+      ]
+    },
+    {
+      "unit": "lab-26",
+      "title": "Comparative and temporal charts",
+      "proposed_contract": "Create grouped bar and ordered line charts from independent business records; provide labelled axes, units, source period and supporting totals.",
+      "acceptance": "Missing month, unordered categories, negative values, ties and honest baseline.",
+      "practice": [
+        {
+          "id": "v5-26-reason",
+          "kind": "reasoning",
+          "prompt": "When is a line chart inappropriate?",
+          "answer": "When categories have no meaningful order."
+        },
+        {
+          "id": "v5-26-predict",
+          "kind": "prediction",
+          "prompt": "Which chart best compares sales across unrelated branches?",
+          "answer": "Bar chart."
+        },
+        {
+          "id": "v5-26-repair",
+          "kind": "diagnosis",
+          "prompt": "How should a missing month be shown rather than inventing zero sales?",
+          "answer": "Represent it as missing or a gap and disclose the missing period."
+        }
+      ]
+    },
+    {
+      "unit": "lab-27",
+      "title": "Distribution investigation",
+      "proposed_contract": "Compare equal and unequal bin histograms, frequencies and density; explain shape and verify counts against valid observations.",
+      "acceptance": "Bin edges, final endpoint, unequal widths, empty data, out-of-range observations.",
+      "practice": [
+        {
+          "id": "v5-27-reason",
+          "kind": "reasoning",
+          "prompt": "Why use density for unequal-width histogram bins?",
+          "answer": "Area, not raw height, should represent relative frequency."
+        },
+        {
+          "id": "v5-27-predict",
+          "kind": "prediction",
+          "prompt": "With [0,5), [5,10] bins, where does 5 belong?",
+          "answer": "The second bin."
+        },
+        {
+          "id": "v5-27-repair",
+          "kind": "diagnosis",
+          "prompt": "How can a very wide bin hide a pattern?",
+          "answer": "It combines distinct features into one interval and reduces detail."
+        }
+      ]
+    },
+    {
+      "unit": "lab-28",
+      "title": "Relationships and paired observations",
+      "proposed_contract": "Analyze paired records, retain pairing through missing-value filtering, compare Pearson correlation and plots, investigate nonlinearity/confounding.",
+      "acceptance": "Missing pair, constant axis, outlier, nonlinear pattern, small sample.",
+      "practice": [
+        {
+          "id": "v5-28-reason",
+          "kind": "reasoning",
+          "prompt": "Does a near-zero Pearson correlation rule out every relationship?",
+          "answer": "No; nonlinear relationships can have near-zero linear correlation."
+        },
+        {
+          "id": "v5-28-predict",
+          "kind": "prediction",
+          "prompt": "If x is constant, is Pearson r defined?",
+          "answer": "No, its denominator is zero."
+        },
+        {
+          "id": "v5-28-repair",
+          "kind": "diagnosis",
+          "prompt": "Why must missing x or y remove the entire pair?",
+          "answer": "Otherwise observations may become misaligned."
+        }
+      ]
+    },
+    {
+      "unit": "lab-29",
+      "title": "Exploratory investigation",
+      "proposed_contract": "Choose a question about an unfamiliar dataset; profile, compare distributions and groups, examine anomalies and relationships, produce evidence and limitations.",
+      "acceptance": "Small groups, outlier, missingness, inconsistent totals, alternative explanations.",
+      "practice": [
+        {
+          "id": "v5-29-reason",
+          "kind": "reasoning",
+          "prompt": "What distinguishes EDA from reporting a single summary?",
+          "answer": "EDA investigates patterns, anomalies and questions using multiple summaries and plots."
+        },
+        {
+          "id": "v5-29-predict",
+          "kind": "prediction",
+          "prompt": "For [2,3,4,31], compare median and mean.",
+          "answer": "3.5 and 10."
+        },
+        {
+          "id": "v5-29-repair",
+          "kind": "diagnosis",
+          "prompt": "A group difference appears in a small sample. What further evidence is needed?",
+          "answer": "Group sizes, uncertainty, potential confounding and additional representative data."
+        }
+      ]
+    },
+    {
+      "unit": "lab-30",
+      "title": "Analytical communication",
+      "proposed_contract": "Produce a concise report with supported findings, denominators, units, source dates, limitations and an appropriate recommendation.",
+      "acceptance": "Zero denominator, missing observations, relative versus absolute change, uncertainty.",
+      "practice": [
+        {
+          "id": "v5-30-reason",
+          "kind": "reasoning",
+          "prompt": "Why state the denominator of a percentage?",
+          "answer": "It defines the population represented and makes the result interpretable."
+        },
+        {
+          "id": "v5-30-predict",
+          "kind": "prediction",
+          "prompt": "A rate rises from 30% to 45%. Absolute and relative change?",
+          "answer": "15 percentage points and 50%."
+        },
+        {
+          "id": "v5-30-repair",
+          "kind": "diagnosis",
+          "prompt": "Repair the claim 'training caused the improvement' based only on a before/after chart.",
+          "answer": "Describe the observed association and state that causality is not established."
+        }
+      ]
+    },
+    {
+      "unit": "lab-31",
+      "title": "Validation contract",
+      "proposed_contract": "Validate a schema and cross-field business rules; return structured error codes and independently verify uniqueness and types.",
+      "acceptance": "Boolean as integer, missing field, boundary values, duplicate key, conflicting fields.",
+      "practice": [
+        {
+          "id": "v5-31-reason",
+          "kind": "reasoning",
+          "prompt": "Why explicitly exclude bool in an integer identifier check?",
+          "answer": "Python bool is a subclass of int but represents a different semantic type."
+        },
+        {
+          "id": "v5-31-predict",
+          "kind": "prediction",
+          "prompt": "Is 0 valid under a positive integer ID rule?",
+          "answer": "No."
+        },
+        {
+          "id": "v5-31-repair",
+          "kind": "diagnosis",
+          "prompt": "What is the benefit of structured validation errors?",
+          "answer": "They support debugging, quarantine, auditing and consistent downstream handling."
+        }
+      ]
+    },
+    {
+      "unit": "lab-32",
+      "title": "Defect discovery through tests",
+      "proposed_contract": "Write tests for a deliberately faulty processing module; identify defects and demonstrate regression coverage after repair.",
+      "acceptance": "Empty, invalid, boundary, one-row and normal cases; include at least one mutation-revealing test.",
+      "practice": [
+        {
+          "id": "v5-32-reason",
+          "kind": "reasoning",
+          "prompt": "How does a regression test differ from a demonstration?",
+          "answer": "It automatically verifies expected behavior so a fixed defect cannot silently recur."
+        },
+        {
+          "id": "v5-32-predict",
+          "kind": "prediction",
+          "prompt": "For inclusive valid range 10–20, choose four boundary test inputs.",
+          "answer": "9,10,20,21."
+        },
+        {
+          "id": "v5-32-repair",
+          "kind": "diagnosis",
+          "prompt": "Why does testing only ordinary input fail to establish reliability?",
+          "answer": "It misses boundaries, invalid inputs and exceptional cases."
+        }
+      ]
+    },
+    {
+      "unit": "lab-33",
+      "title": "Reproducible modular analysis",
+      "proposed_contract": "Refactor a monolithic script into functions and an entry point; pin dependencies, avoid input mutation, and provide repeatable commands.",
+      "acceptance": "Run twice, input unchanged, missing file, deterministic seed, clean environment.",
+      "practice": [
+        {
+          "id": "v5-33-reason",
+          "kind": "reasoning",
+          "prompt": "What makes a function pure?",
+          "answer": "Its result depends on explicit inputs and it has no observable side effects."
+        },
+        {
+          "id": "v5-33-predict",
+          "kind": "prediction",
+          "prompt": "Why set a random seed in an illustrative analysis?",
+          "answer": "To make the generated sequence reproducible under the stated environment."
+        },
+        {
+          "id": "v5-33-repair",
+          "kind": "diagnosis",
+          "prompt": "Why is a successful run on your laptop insufficient evidence?",
+          "answer": "Another environment may differ; specify dependencies and repeatable instructions."
+        }
+      ]
+    },
+    {
+      "unit": "lab-34",
+      "title": "Professional project documentation",
+      "proposed_contract": "Document an existing data pipeline with README, schema, assumptions, setup, usage, examples and known limitations; verify another reader can reproduce it.",
+      "acceptance": "Clean environment, empty or invalid input, expected output example, outdated dependency.",
+      "practice": [
+        {
+          "id": "v5-34-reason",
+          "kind": "reasoning",
+          "prompt": "What should a docstring specify beyond a function name?",
+          "answer": "Purpose, inputs, outputs, assumptions and relevant errors."
+        },
+        {
+          "id": "v5-34-predict",
+          "kind": "prediction",
+          "prompt": "What belongs in a reproducible README?",
+          "answer": "Setup, dependency versions, run instructions, data expectations and example results."
+        },
+        {
+          "id": "v5-34-repair",
+          "kind": "diagnosis",
+          "prompt": "A documented function changes its return schema. What else must change?",
+          "answer": "Documentation, examples and affected tests or consumers."
+        }
+      ]
+    }
+  ]
+}
