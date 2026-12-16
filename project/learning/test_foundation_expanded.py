@@ -132,7 +132,8 @@ class ExpandedFoundationTests(TestCase):
         self.assertEqual(FoundationUnitProgress.objects.count(), 0)
         documentation = self.client.get(reverse("learning:foundation_v3", args=["lab-34"]), {"stage": "learn"})
         self.assertNotContains(documentation, 'data-v4-lesson="' + PROJECT_KEY + '"')
-        self.assertContains(documentation, 'data-v4-lesson="v4-08-validation-and-documentation"')
+        self.assertContains(documentation, 'data-v4-lesson="focus-lab-34"')
+        self.assertNotContains(documentation, 'data-v4-lesson="v4-08-validation-and-documentation"')
 
 
     def test_learner_facing_course_labels_are_version_neutral(self):
@@ -146,3 +147,47 @@ class ExpandedFoundationTests(TestCase):
         self.assertNotIn("V2.2", source_section("source-overview"))
         self.assertIn("V2.2", source_manifest()["parts"]["source-overview"][0]["html"])
         self.assertNotContains(self.client.get(reverse("learning:content_list")), "V2.2")
+
+
+    def test_primary_source_topics_are_presented_once(self):
+        from collections import Counter
+        from learning.foundation_expanded import assessed_notes, PRIMARY_TOPIC_OWNER, PREPARATORY_KEYS, PROJECT_TOPICS
+        from learning.foundation_progression import FOCUS
+        originals = {r["id"] for r in catalogue()["lessons"]}
+        counts = Counter(note["id"] for unit_key in UNIT_LESSONS
+                         for note in assessed_notes(unit_key) if note["id"] in originals)
+        expected = originals - set(PREPARATORY_KEYS) - set(PROJECT_TOPICS)
+        self.assertEqual(set(counts), expected)
+        self.assertTrue(all(n == 1 for n in counts.values()))
+        self.assertEqual(set(PRIMARY_TOPIC_OWNER), originals)
+        for key in FOCUS:
+            self.assertIn("focus-" + key, [n["id"] for n in assessed_notes(key)])
+
+    def test_integrated_activities_build_on_earlier_content(self):
+        admin = get_user_model().objects.create_superuser(username="progression-admin")
+        self.client.force_login(admin)
+        for key, repeated in {
+            "lab-08": ("v4-01-conditions-and-logical-operators", "v4-01-loops-and-comprehensions",
+                       "v4-01-functions-modules-and-classes", "v4-01-exceptions-and-validation"),
+            "lab-13": ("v4-02-dimensions-and-properties", "v4-02-aggregation-and-statistics"),
+            "lab-25": ("v4-04-data-cleaning", "v4-04-missing-values", "v4-04-duplicates-and-inconsistent-categories",
+                       "v4-04-types-dates-and-valid-ranges"),
+            "lab-34": ("v4-08-validation-and-documentation", "v4-08-reproducibility"),
+        }.items():
+            response = self.client.get(reverse("learning:foundation_v3", args=[key]), {"stage": "learn"})
+            self.assertContains(response, 'data-v4-lesson="focus-' + key + '"')
+            self.assertContains(response, "Review earlier concepts if needed")
+            for topic in repeated:
+                self.assertNotContains(response, 'data-v4-lesson="' + topic + '"')
+        self.assertEqual(FoundationUnitProgress.objects.count(), 0)
+        self.assertEqual(LessonSubmission.objects.count(), 0)
+        self.assertEqual(SubmissionGrade.objects.count(), 0)
+
+    def test_collections_source_split_keeps_dictionary_reference_optional(self):
+        from learning.foundation_expanded import assessed_notes
+        collections = next(n for n in assessed_notes("lab-05") if n["id"] == "v4-01-collections")
+        self.assertNotIn("Dictionaries: keys, values and nested records</h5>", collections["body"])
+        reference = next(n for n in assessed_notes("lab-06") if n["id"] == "dictionary-source-reference")
+        self.assertTrue(reference["reference_only"])
+        self.assertIn("Dictionaries: keys, values and nested records</h5>", reference["body"])
+        self.assertNotIn("Lists: positions, slices and changes</h5>", reference["body"])
