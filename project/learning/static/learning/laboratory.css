@@ -207,3 +207,10 @@
   }
   .bih-classroom-page .adaptive-lab .lab-savebar {align-items:center}
 }
+
+
+/* Preserve the established written-assessment treatment. */
+.bih-classroom-page .adaptive-lab.capstone-assessment .lab-heading h3 {color:#fff}
+.bih-classroom-page .adaptive-lab.capstone-assessment .lab-card h4 {font-size:1.15rem;font-weight:800;color:#172554}
+.bih-classroom-page .adaptive-lab.capstone-assessment .lab-layout {grid-template-columns:minmax(0,1fr)}
+.bih-classroom-page .adaptive-lab .lab-kicker {margin:0}
