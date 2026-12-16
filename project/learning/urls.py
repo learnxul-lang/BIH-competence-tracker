@@ -1,7 +1,7 @@
 from django.urls import path
 from . import views, centre, activity_views, python_runtime, python_views, engineering, engineering_runtime, foundation_views, mastery_views
 
-from . import df_professional, df_laboratories, sql_mastery
+from . import df_professional, df_laboratories, sql_mastery, cdf_review
 
 app_name = 'learning'
 
@@ -9,6 +9,7 @@ urlpatterns = [
     path('learning/foundation/professional/df001/sql/<slug:key>/', sql_mastery.lesson, name='sql_lesson'),
     path('learning/foundation/professional/df001/sql-labs/<slug:key>/', sql_mastery.laboratory, name='sql_lab'),
     path('learning/foundation/topics/<slug:topic>/', foundation_views.foundation_topic, name='foundation_topic'),
+    path('learning/foundation/professional/review/', cdf_review.review, name='cdf_review'),
     path('learning/foundation/professional/<slug:key>/laboratories/', df_laboratories.laboratories, name='df_laboratories'),
     path('learning/foundation/professional/<slug:key>/laboratories/<slug:lab_id>/', df_laboratories.laboratories, name='df_laboratory'),
     path('learning/foundation/professional/<slug:key>/', df_professional.professional, name='df_professional'),
