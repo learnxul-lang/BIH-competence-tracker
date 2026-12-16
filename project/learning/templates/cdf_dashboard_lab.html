@@ -1,0 +1,9 @@
+<details class="reader-panel" open data-cdf-dashboard>
+<summary>Interactive dashboard laboratory — validate every filter</summary>
+<p>This working demonstration uses fictional transactions. Change the category, verify the chart, total and record count manually, then build your own dashboard (HTML/JavaScript or a locally hosted Python dashboard). The existing Python function test verifies aggregation; your dashboard design and interaction require manual evidence.</p>
+<label>Category <select data-cdf-category><option value="all">All categories</option><option value="food">Food</option><option value="tea">Tea</option></select></label>
+<div class="df-metrics"><div class="df-metric"><small>Revenue (R)</small><strong data-cdf-revenue>65</strong></div><div class="df-metric"><small>Transactions</small><strong data-cdf-count>4</strong></div></div>
+<div data-cdf-chart aria-live="polite"></div>
+<details><summary>Source data</summary><table><thead><tr><th>Month</th><th>Category</th><th>Revenue (R)</th></tr></thead><tbody><tr><td>01</td><td>food</td><td>10</td></tr><tr><td>01</td><td>tea</td><td>5</td></tr><tr><td>02</td><td>food</td><td>20</td></tr><tr><td>02</td><td>tea</td><td>30</td></tr></tbody></table></details>
+<h4>Independent dashboard evidence</h4><ol><li>Use the same records initially, then add a third month.</li><li>Build an actual category selector and update cards and a labelled chart from the filtered records.</li><li>Check all categories: all = 65, food = 30, tea = 35; compare monthly values and totals. Include a category with no data; do not present missing data as a measurement.</li><li>Check mobile layout, keyboard operation, chart data, units and colour contrast. Include screenshots of at least two filter states, reproducible code and a brief interpretation in your investigation evidence.</li></ol>
+<p>Manual self-review only; no additional official grade or progression requirement.</p></details>

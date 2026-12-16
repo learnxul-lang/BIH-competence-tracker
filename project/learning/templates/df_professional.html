@@ -9,7 +9,8 @@
 <details class="df-course-menu"><summary>Course contents</summary>{% include "unified_course_contents.html" %}</details>
 <section class="reader-panel"><a class="reader-action" href="{% url 'learning:df_laboratories' key %}">Open practical laboratories ({% if key == 'df001' %}25{% elif key == 'df005' %}15{% else %}3{% endif %}) →</a></section>
 {% if sql_navigation %}<section class="reader-panel"><h2>SQL learning programme</h2><p>Build your understanding through 16 lessons, visual experiments and actual SQLite practice.</p><div class="df-lab-list">{% for item in sql_navigation %}<a class="df-lab-row" href="{{ item.url }}">{{ item.title }}</a>{% endfor %}</div></section>{% endif %}
-<article class="academic-note v22-reader" aria-label="Professional teaching notes">{{ original }}<hr>{{ extension }}</article>
+{% if key == "df010" %}<section class="reader-panel"><h2>Professional exam practice</h2><p>400 review items and five timed formative mocks are now available. The original five-question preview remains below.</p><a class="reader-action" href="{% url 'learning:cdf_review' %}">Open question bank and mock examinations →</a></section>{% endif %}
+<article class="academic-note v22-reader" aria-label="Professional teaching notes">{{ original }}<hr>{{ extension }}{% include "cdf_professional_addendum.html" %}</article>
 <nav class="reader-actions" aria-label="Lesson navigation">{% if previous %}<a class="reader-action" href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}{% if following %}<a class="reader-action" href="{{ following.url }}">{{ following.title }} →</a>{% elif following_locked %}<span aria-disabled="true">{{ following_locked.title }} · Locked</span>{% endif %}</nav>
 </main><script src="{% static 'learning/df_professional.js' %}" defer></script>
 {% endblock %}

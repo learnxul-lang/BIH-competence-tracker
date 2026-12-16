@@ -84,13 +84,16 @@ def laboratories(request, key, lab_id=None):
              "status": ("Self-complete" if drafts[row["id"]].completed else "Draft saved")
              if row["id"] in drafts else "Not started"} for row in labs]
     from .sql_mastery import lab_links, LEGACY_PRACTICE
+    sql_links = lab_links(request.user) if key == "df001" else []
+    done = sum(row["status"] == "Self-complete" for row in rows) + sum(row["status"] == "Self-complete" for row in sql_links)
     response = studio_response(request, "df_laboratories.html", {
         "title": TITLES[KEYS.index(key)], "key": key, "labs": rows, "lab": selected,
-        "sql_lab_links": lab_links() if key == "df001" else [],
+        "sql_lab_links": sql_links,
+        "total_labs": len(rows) + len(sql_links),
         "additional_tasks": LEGACY_PRACTICE.get(lab_id, []),
         "revision": revision, "draft": draft, "code": saved.get("code", selected["starter"] if selected else ""),
         "reflection": saved.get("reflection", ""),
-        "done": sum(drafts[row["id"]].completed for row in labs if row["id"] in drafts),
+        "done": done,
         "cases": selected["tests"] if selected else [], "studio_id": "df-lab-studio",
         "studio_cases_id": "df-lab-cases", "python_target": "df-lab-code",
         "plot_enabled": True,

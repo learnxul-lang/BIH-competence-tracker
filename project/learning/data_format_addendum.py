@@ -17,6 +17,8 @@ TOPICS = {
 
 
 def insert_addendum(lesson_id, body):
+    if lesson_id == "v4-05-merging":
+        return mark_safe(body + "\n" + render_to_string("learning/cdf_join_null.html"))
     topic = TOPICS.get(lesson_id)
     if not topic:
         return body
