@@ -209,3 +209,47 @@ class ProfessionalLaboratoryBrowserSmoke(StaticLiveServerTestCase):
             expect(page.get_by_text("Self-completed — not an assessed grade.")).to_be_visible()
             expect(page.locator("progress")).to_have_attribute("value","1")
             browser.close()
+
+
+class CourseNavigationTypographySmoke(StaticLiveServerTestCase):
+    def test_course_navigation_layout_on_desktop_and_mobile(self):
+        user = User.objects.create_superuser(username="course-typography-smoke")
+        self.client.force_login(user)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            for width in (390, 1280):
+                context = browser.new_context(viewport={"width": width, "height": 900})
+                context.add_cookies([{"name": k, "value": m.value, "url": self.live_server_url}
+                                     for k, m in self.client.cookies.items()])
+                page = context.new_page()
+                paths = (reverse("learning:content_list"),
+                         reverse("learning:foundation_v3", args=["lab-01"]) + "?stage=learn",
+                         reverse("learning:df_professional", args=["df005"]))
+                for path in paths:
+                    page.goto(self.live_server_url + path)
+                    modules = page.locator("[data-course-module]")
+                    expect(modules).to_have_count(13)
+                    menu = modules.first.locator("..")
+                    if not menu.evaluate("(el) => el.open"):
+                        menu.locator(":scope > summary").click()
+                    for row in modules.all():
+                        summary = row.locator(":scope > summary")
+                        expect(summary).to_be_visible()
+                        self.assertEqual(summary.evaluate("(el) => getComputedStyle(el).display"), "grid")
+                        meta = summary.locator(".course-nav-meta")
+                        self.assertEqual(meta.evaluate("(el) => getComputedStyle(el).float"), "none")
+                        self.assertTrue(summary.evaluate("""el => {
+                            const label = el.querySelector('.course-nav-label');
+                            const title = el.querySelector('.course-nav-title');
+                            const meta = el.querySelector('.course-nav-meta');
+                            const a = title.getBoundingClientRect(), b = meta.getBoundingClientRect();
+                            return label.scrollWidth <= label.clientWidth + 2 &&
+                                   b.top >= a.bottom - 1 && el.scrollWidth <= el.clientWidth + 2;
+                        }"""), path)
+                    expect(modules.last.locator(".course-nav-title")).to_have_text("Final Capstone Assessment")
+                    stats = page.locator('[data-course-module="08"]')
+                    if not stats.evaluate("(el) => el.open"):
+                        stats.locator(":scope > summary").click()
+                    expect(stats.get_by_role("link", name="DF005 — Inferential statistics laboratories")).to_be_visible()
+                context.close()
+            browser.close()

@@ -37,6 +37,7 @@ def course_contents(official_modules, introductory_links, current_key=None):
                      for key in keys)
         result.append({
             "number": f"{number:02}", "title": f"Module {number:02} — {title}",
+            "display_title": title,
             "units": units, "done": existing["done"] if existing else 0,
             "total": existing["total"] if existing else 0,
             "open": any(current_key and item.get("key") == current_key for item in units),
@@ -45,6 +46,7 @@ def course_contents(official_modules, introductory_links, current_key=None):
     capstone = assessed[7]
     result.append({
         "number": "capstone", "title": "Final Capstone Assessment",
+        "display_title": "Final Capstone Assessment",
         "units": list(capstone["units"]), "done": capstone["done"],
         "total": capstone["total"],
         "open": current_key == "capstone", "capstone": True,
