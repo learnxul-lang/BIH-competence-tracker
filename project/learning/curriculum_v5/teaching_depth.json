@@ -1,0 +1,122 @@
+[
+  {
+    "key": "v4-00-quantitative-and-qualitative-data",
+    "title": "Measurement scales and numerical meaning",
+    "explanation": "A number is not always a quantity. A student number identifies a person, while a mark measures performance. Nominal categories have no natural order. Ordinal categories have an order but the distance between categories is not necessarily equal. Interval measurements have meaningful differences but no meaningful absolute zero, as with Celsius temperature. Ratio measurements, such as mass, have meaningful differences and a true zero.",
+    "application": "A temperature of 20°C is 10°C warmer than 10°C, but it is not twice as hot on that scale. A mass of 20 kg is twice 10 kg. Choosing the correct scale prevents meaningless calculations.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "v4-00-structure-sources-and-observations",
+    "title": "Grain, provenance and metadata",
+    "explanation": "The grain describes exactly what one record represents. One row in a receipt-line table is one purchased item, not one customer or receipt. A variable is one characteristic recorded about that observation. Metadata describes the source, collection date, units, meaning and expected format of the variables.",
+    "application": "If three receipts contain ten product lines, there are ten line observations and three receipt observations. Counting rows answers a different question from counting unique receipt IDs. Before analysing a source, record its grain and whether it came from direct measurement, an existing system or a secondary report.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "lab-07",
+    "title": "Specific errors and reusable validation",
+    "explanation": "A function should separate conversion errors from business-rule failures. An input such as 'abc' cannot be converted to an integer; '-4' can be converted but may fail a rule requiring a non-negative quantity. Handle the expected exception close to the conversion rather than wrapping unrelated code in a broad exception handler.",
+    "application": "Return an error reason with a failed value so that a caller can decide what to do. Avoid using zero as an error marker when zero is a genuine value. In the example, each result contains either a valid value or a specific failure.",
+    "code": "def parse_quantity(text):\n    try:\n        value = int(text)\n    except (ValueError, TypeError):\n        return None, 'invalid integer'\n    if value < 0:\n        return None, 'negative quantity'\n    return value, None\n\nprint(parse_quantity('0'))\nprint(parse_quantity('-4'))\nprint(parse_quantity('abc'))",
+    "output": "(0, None)\n(None, 'negative quantity')\n(None, 'invalid integer')"
+  },
+  {
+    "key": "lab-11",
+    "title": "Broadcasting across trailing dimensions",
+    "explanation": "NumPy compares array shapes from the last dimension toward the first. Two dimensions are compatible if they are equal or if one of them is 1. A missing leading dimension behaves like 1. This allows one vector to be applied to several rows without writing a Python loop.",
+    "application": "A two-row, three-column matrix can accept a vector of length three to adjust each column. A vector of length two does not match the trailing dimension. To adjust each row separately, reshape a length-two vector into a two-row, one-column array.",
+    "code": "import numpy as np\na = np.array([[10, 20, 30], [40, 50, 60]])\nprint((a + np.array([1, 2, 3])).tolist())\nprint((a + np.array([[1], [2]])).tolist())",
+    "output": "[[11, 22, 33], [41, 52, 63]]\n[[11, 21, 31], [42, 52, 62]]"
+  },
+  {
+    "key": "lab-12",
+    "title": "Population and sample variability",
+    "explanation": "Population standard deviation describes the spread of a complete population using a divisor of n for variance. Sample variance uses n−1 when estimating the population variance under standard sampling assumptions. A sample standard deviation is undefined for fewer than two observations.",
+    "application": "Two machines may have the same mean but different spread. Compare the standard deviation together with the reference value to distinguish repeatability from accuracy. If readings are missing, state the policy and the number of usable observations.",
+    "code": "import numpy as np\nx = np.array([2, 4, 6, 8])\nprint(round(float(x.std(ddof=0)), 3))\nprint(round(float(x.std(ddof=1)), 3))",
+    "output": "2.236\n2.582"
+  },
+  {
+    "key": "lab-14",
+    "title": "Label alignment",
+    "explanation": "A Series has both values and labels. When pandas adds two Series, it normally matches labels rather than positions. This is useful for combining related observations but can produce missing results if labels do not match.",
+    "application": "An identifier used as an index should represent the intended observation. Check whether duplicate or missing identifiers are allowed before relying on alignment. A missing aligned result is not automatically zero.",
+    "code": "import pandas as pd\na = pd.Series({'A': 4, 'B': 6})\nb = pd.Series({'B': 3, 'C': 8})\nprint((a+b).to_dict())",
+    "output": "{'A': nan, 'B': 9.0, 'C': nan}"
+  },
+  {
+    "key": "lab-15",
+    "title": "Import/export integrity",
+    "explanation": "Importing a file involves more than reading its rows. Check the delimiter, encoding, header, schema and column types. An identifier such as 0012 should remain text if its leading zero carries meaning. An empty file and a header-only file are different cases.",
+    "application": "After exporting, reload the file and check record counts, field types and key values. CSV does not preserve nested structures or all data types automatically, so use a documented schema or another format where necessary.",
+    "code": "import pandas as pd\nfrom io import StringIO\nraw = 'id,quantity\\n0012,4\\n0013,6\\n'\ndf = pd.read_csv(StringIO(raw), dtype={'id': 'string'})\nexport = df.to_csv(index=False)\nrestored = pd.read_csv(StringIO(export), dtype={'id': 'string'})\nprint(restored['id'].tolist())\nprint(restored['quantity'].sum())",
+    "output": "['0012', '0013']\n10"
+  },
+  {
+    "key": "lab-17",
+    "title": "Deterministic selection and sorting",
+    "explanation": "Label-based selection and position-based selection solve different problems. A filter should use conditions matching the intended business rule, and each condition in a pandas Boolean mask should be enclosed in parentheses. A sort may have ties, so use a stable secondary identifier when the order matters.",
+    "application": "Missing values need a documented policy before a top-N report. Sorting by score alone may not uniquely identify the first three records when several scores are equal. Adding an ID as the second key makes the choice reproducible.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({'id':[4,2,3,1], 'score':[80,90,90,60]})\nchosen = df.loc[df['score'] >= 80].sort_values(\n    ['score','id'], ascending=[False,True])\nprint(chosen['id'].tolist())",
+    "output": "[2, 3, 4]"
+  },
+  {
+    "key": "lab-19",
+    "title": "Reshaping data",
+    "explanation": "Wide data stores repeated measurements in separate columns; long data puts the measurement name and value in rows. Long format is often easier to group and plot. Melting changes the layout but should not lose the original measurements.",
+    "application": "Pivoting returns a wide representation when each combination of index and column labels is unique. When several rows share the same combination, use a documented aggregation with pivot_table or resolve the underlying grain first.",
+    "code": "import pandas as pd\nwide = pd.DataFrame({'team':['A','B'], 'Jan':[2,4], 'Feb':[3,5]})\nlong = wide.melt(id_vars='team', var_name='month', value_name='tasks')\nprint(len(long))\nprint(long['tasks'].sum())",
+    "output": "4\n14"
+  },
+  {
+    "key": "lab-21",
+    "title": "Missingness and sensitivity",
+    "explanation": "Missing values can arise because a measurement was never collected, a sensor failed, or a participant did not respond. The cause matters because the observed records may differ systematically from the missing ones. Removing all incomplete records can change the population represented by an analysis.",
+    "application": "Compare plausible treatments rather than automatically filling every missing value. Record how many values were originally missing, how many were used and what the treatment did to the result. Replacing missing values with the observed mean can reduce apparent variation and does not recover the actual observations.",
+    "code": "import pandas as pd\nx = pd.Series([4, None, 8, 12])\nprint(x.count(), x.mean())\nprint(x.fillna(0).mean())\nprint(x.fillna(x.mean()).mean())",
+    "output": "3 8.0\n6.0\n8.0"
+  },
+  {
+    "key": "lab-24",
+    "title": "Validate joins and concatenate safely",
+    "explanation": "A join combines rows using keys, while concatenation usually stacks compatible rows. Before joining, identify the relationship: one-to-one, one-to-many, many-to-one or many-to-many. Duplicate lookup keys may multiply records and inflate sums.",
+    "application": "Use a declared cardinality check when the relationship is known, and examine unmatched keys. After concatenation, check field names, types and identity across sources. Do not silently deduplicate legitimate repeated observations.",
+    "code": "import pandas as pd\norders = pd.DataFrame({'id':[1,2,3], 'product':[10,10,20]})\nlookup = pd.DataFrame({'product':[10,20], 'name':['Pen','Book']})\njoined = orders.merge(lookup,on='product',how='left',validate='many_to_one',indicator=True)\nprint(len(joined))\nprint(joined['name'].tolist())",
+    "output": "3\n['Pen', 'Pen', 'Book']"
+  },
+  {
+    "key": "lab-27",
+    "title": "Histogram density with unequal bins",
+    "explanation": "A histogram groups numerical observations into intervals. With equal bin widths, bar heights can represent counts directly. For unequal bin widths, use density so that the area of a bar, rather than its height alone, represents the proportion of observations in the interval.",
+    "application": "For a bin with count c, width w and total valid count N, the density is c/(Nw). A wide bin may have more observations than a narrow bin but the same density. Use explicit boundaries and reconcile the sum of bin counts against the valid data.",
+    "code": "import numpy as np\nx = [0, 1, 2, 3, 4, 5]\ncounts, edges = np.histogram(x, bins=[0,2,6])\ndensity = counts / (counts.sum()*np.diff(edges))\nprint(counts.tolist())\nprint(np.round(density,3).tolist())",
+    "output": "[2, 4]\n[0.167, 0.167]"
+  },
+  {
+    "key": "lab-29",
+    "title": "Multivariate investigation and confounding",
+    "explanation": "Univariate analysis studies one variable; bivariate analysis studies two; multivariate analysis investigates more than two together. An overall relationship can change when data is separated into relevant groups. This is why exploratory analysis should examine sample sizes, distributions and plausible explanations.",
+    "application": "An increase in average performance may reflect a change in the mix of experienced and new participants rather than improvement within either group. Compare group-level findings and the overall summary. Do not claim causation from an observational pattern.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "lab-32",
+    "title": "Tests that discover defects",
+    "explanation": "A test describes expected behaviour and compares it with actual behaviour. Choose ordinary, boundary, empty and invalid inputs based on the contract. A good test can fail for a plausible wrong implementation; it does not only confirm a worked example.",
+    "application": "A regression test preserves the intended behaviour after a defect has been repaired. Test the interface instead of matching the exact implementation so that another correct algorithm can pass.",
+    "code": "def valid_age(age):\n    return 18 <= age <= 65\n\nassert not valid_age(17)\nassert valid_age(18)\nassert valid_age(65)\nassert not valid_age(66)\nprint('Four boundary tests passed')",
+    "output": "Four boundary tests passed"
+  },
+  {
+    "key": "lab-33",
+    "title": "Reproducible execution",
+    "explanation": "A reproducible analysis identifies its raw data, software dependencies, configuration and execution steps. Functions should receive explicit inputs and return results without unexpectedly modifying caller data. Use a documented seed when a teaching example relies on random numbers.",
+    "application": "Record dependency versions in an environment or requirements file, and provide a command that another learner can run. Compare outputs from repeated executions and preserve source data. A seed alone does not guarantee identical results across all software versions.",
+    "code": "def adjusted(values, offset):\n    return [x+offset for x in values]\n\noriginal = [1, 4, 6]\nfirst = adjusted(original, 2)\nsecond = adjusted(original, 2)\nassert original == [1, 4, 6]\nassert first == second\nprint(first)",
+    "output": "[3, 6, 8]"
+  }
+]
