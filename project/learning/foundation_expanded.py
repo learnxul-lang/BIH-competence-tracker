@@ -290,4 +290,8 @@ def assessed_notes(unit_key):
         focus = focused_note(unit_key)
         if focus:
             result.insert(0, focus)
+        from .curriculum_v5 import depth_note
+        depth = depth_note(unit_key)
+        if depth:
+            result.append(depth)
     return result
