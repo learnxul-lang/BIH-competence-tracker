@@ -253,3 +253,33 @@ class CourseNavigationTypographySmoke(StaticLiveServerTestCase):
                     expect(stats.get_by_role("link", name="DF005 — Inferential statistics laboratories")).to_be_visible()
                 context.close()
             browser.close()
+
+
+class FoundationTopicCorrespondenceBrowserSmoke(StaticLiveServerTestCase):
+    def test_introductory_topic_and_assessed_lesson_correspondence(self):
+        from django.test import override_settings
+        user = User.objects.create_superuser(username="topic-correspondence-smoke")
+        self.client.force_login(user)
+        with override_settings(BIH_PUBLIC_LEARNING_ENABLED=True, BIH_PUBLIC_LEARNING_PREVIEW=True, ENVIRONMENT="test"):
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                context = browser.new_context(viewport={"width":390,"height":844})
+                context.add_cookies([{"name": k, "value": m.value, "url": self.live_server_url}
+                                     for k,m in self.client.cookies.items()])
+                page = context.new_page()
+                page.goto(self.live_server_url + reverse("learning:foundation_v3", args=["lab-01"]) + "?stage=learn")
+                expect(page.locator(".fv-unit h2")).to_have_text("Variables and data types")
+                expect(page.locator("[data-v4-lesson]")).to_have_count(1)
+                expect(page.locator("[data-v4-lesson]")).to_have_attribute("data-v4-lesson", "v4-01-variables-and-types")
+                menu = page.locator("[data-fv-contents]")
+                if not menu.evaluate("(el) => el.open"):
+                    menu.locator(":scope > summary").click()
+                module = page.locator('[data-course-module="00"]')
+                if not module.evaluate("(el) => el.open"):
+                    module.locator(":scope > summary").click()
+                module.locator('a[href="' + reverse("learning:foundation_topic", args=["v4-00-data-and-information"]) + '"]').click()
+                expect(page.locator(".fv-unit h2")).to_have_text("Data and information")
+                expect(page.locator("[data-v4-lesson]")).to_have_count(1)
+                expect(page.locator("[data-v4-lesson]")).to_have_attribute("data-v4-lesson", "v4-00-data-and-information")
+                expect(page.locator('button[value="learn"]')).to_have_count(0)
+                browser.close()

@@ -6,6 +6,7 @@ from . import df_professional, df_laboratories
 app_name = 'learning'
 
 urlpatterns = [
+    path('learning/foundation/topics/<slug:topic>/', foundation_views.foundation_topic, name='foundation_topic'),
     path('learning/foundation/professional/<slug:key>/laboratories/', df_laboratories.laboratories, name='df_laboratories'),
     path('learning/foundation/professional/<slug:key>/laboratories/<slug:lab_id>/', df_laboratories.laboratories, name='df_laboratory'),
     path('learning/foundation/professional/<slug:key>/', df_professional.professional, name='df_professional'),

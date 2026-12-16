@@ -183,13 +183,65 @@ def expanded_notes(unit_key):
     return result
 
 
-def module_zero_links():
-    """Approved introductory teaching only; no new assessment or credit."""
+# The original Lab 01 mapping is retained for source fidelity and private runtime
+# access. These presentation keys separate prerequisites from assessed teaching.
+INTRO_KEYS = tuple(k for k in UNIT_LESSONS["lab-01"] if k.startswith("v4-00-"))
+SETUP_KEY = "v4-01-setup-and-first-program"
+VARIABLES_KEY = "v4-01-variables-and-types"
+PREPARATORY_KEYS = ("source-overview", *INTRO_KEYS, SETUP_KEY)
+PROJECT_KEY = "v4-09-integrated-data-investigation"
+PROJECT_TOPICS = (PROJECT_KEY, "source-lab-09")
+
+
+def topic_owner(topic):
+    return "lab-34" if topic in PROJECT_TOPICS else "lab-01"
+
+
+def preparatory_links(keys):
     from django.urls import reverse
     if not enabled():
         return []
     approved = {row["id"]: row for row in published_lessons()}
-    base = reverse("learning:foundation_v3", args=["lab-01"]) + "?stage=learn#"
-    return [{"title": approved[key]["title"], "url": base + key}
-            for key in UNIT_LESSONS["lab-01"]
-            if key.startswith("v4-00-") and key in approved]
+    result = []
+    for key in keys:
+        if key == "source-overview":
+            if not (source_enabled() and all(k in approved for k in UNIT_LESSONS["lab-01"])
+                    and source_section(key)):
+                continue
+            title = "Course guide"
+        elif key == "source-lab-09":
+            if not (source_enabled() and all(k in approved for k in UNIT_LESSONS["lab-34"])
+                    and private_pack() and source_section(key, member=True)):
+                continue
+            title = "Original V2.2 project reference activity"
+        elif key in approved:
+            title = approved[key]["title"]
+        else:
+            continue
+        result.append({"key": key, "title": title,
+                       "url": reverse("learning:foundation_topic", args=[key]),
+                       "status": "Learning notes", "teaching": True})
+    return result
+
+
+def module_zero_links():
+    """Introductory topics have their own matching titles and routes."""
+    return preparatory_links(("source-overview", *INTRO_KEYS))
+
+
+def setup_links():
+    return preparatory_links((SETUP_KEY,))
+
+
+def project_links():
+    return preparatory_links(PROJECT_TOPICS)
+
+
+def assessed_notes(unit_key):
+    """Keep preparatory notes out of the Variables and data types activity."""
+    notes = expanded_notes(unit_key)
+    if unit_key == "lab-01":
+        return [note for note in notes if note["id"] == VARIABLES_KEY]
+    if unit_key == "lab-34":
+        return [note for note in notes if note["id"] not in PROJECT_TOPICS]
+    return notes

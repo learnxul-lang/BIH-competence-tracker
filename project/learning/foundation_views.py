@@ -233,8 +233,8 @@ def foundation_workspace(request,key):
         import re
         context["capstone_task_sections"] = re.split(r"(?<=\.)\s+", unit["task"].strip())
     if stage == "learn":
-        from .foundation_expanded import expanded_notes
-        context["expanded_notes"] = expanded_notes(key)
+        from .foundation_expanded import assessed_notes
+        context["expanded_notes"] = assessed_notes(key)
         context["v22_source_active"] = any(n.get("source") for n in context["expanded_notes"])
         if context["v22_source_active"]:
             from .v22_source import private_pack, unit_private_runtime
@@ -280,3 +280,41 @@ def v22_source_runtime(request, key):
 def question_bank(request):
     # Versioned, reviewed curriculum in Git; no mutable questions in an active course.
     return studio_response(request,"foundation_v3_bank.html",{"labs":curriculum()["labs"],"version":VERSION})
+
+
+@learning_access
+@never_cache
+@require_http_methods(["GET", "HEAD"])
+def foundation_topic(request, topic):
+    """Read-only topic page retaining the source unit’s original access gate."""
+    scoped(request)
+    from .foundation_expanded import PREPARATORY_KEYS, SETUP_KEY, PROJECT_TOPICS, topic_owner, preparatory_links, expanded_notes, module_zero_links
+    if topic not in (*PREPARATORY_KEYS, *PROJECT_TOPICS) or not preparatory_links((topic,)):
+        raise Http404
+    rows = snapshot(request.user)
+    owner = topic_owner(topic)
+    original_unit = locate(rows, owner)
+    if not original_unit or not original_unit["unlocked"]:
+        raise PermissionDenied("Complete preceding activities first.")
+    note = next((n for n in expanded_notes(owner) if n["id"] == topic), None)
+    if note is None:
+        raise Http404
+    from .roadmap import foundation_modules
+    from .course_contents import course_contents, adjacent_lessons
+    from .v22_source import private_pack, unit_private_runtime
+    modules = course_contents(foundation_modules(request.user, True, rows=rows), module_zero_links(), topic)
+    previous, following = adjacent_lessons(modules, topic)
+    response = studio_response(request, "foundation_topic.html", {
+        "key": topic, "title": preparatory_links((topic,))[0]["title"],
+        "module_label": ("Module 11 — Professional Data+ Preparation" if topic in PROJECT_TOPICS else
+                         "Module 01 — Python Programming" if topic == SETUP_KEY else "Module 00 — Introduction to Data"),
+        "expanded_notes": [note], "unified_course_contents": modules,
+        "v22_source_active": bool(note.get("source")), "v22_private_available": bool(private_pack()),
+        "v22_private_runtime": bool(note.get("source") and unit_private_runtime(owner)),
+        "runtime_unit": owner,
+        "standalone_topic": True,
+        "previous": previous if previous and previous.get("url") else None,
+        "following": following if following and following.get("url") else None,
+    })
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
