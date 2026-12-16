@@ -403,3 +403,65 @@ class CDFQualityBrowserSmoke(StaticLiveServerTestCase):
             page.get_by_label("My answer meets the model answer").check()
             expect(page.get_by_text("Self-reviewed score: 1 / 80",exact=False)).to_be_visible()
             browser.close()
+
+
+class LaboratoryTypographyBrowserSmoke(StaticLiveServerTestCase):
+    def test_lab_cards_and_labels_follow_readable_layout(self):
+        user = User.objects.create_superuser(username="lab-typography-smoke")
+        self.client.force_login(user)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            for width in (360,390,768,1024,1280,1366,1440,1920):
+                context = browser.new_context(viewport={"width":width,"height":900})
+                context.add_cookies([{"name":k,"value":m.value,"url":self.live_server_url} for k,m in self.client.cookies.items()])
+                page = context.new_page()
+                for key in ("lab-01","lab-09","capstone"):
+                    page.goto(self.live_server_url + reverse("learning:foundation_v3",args=[key]) + "?stage=lab")
+                    lab = page.locator(".adaptive-lab")
+                    task = lab.locator(".lab-task")
+                    expect(task).to_be_visible()
+                    self.assertEqual(task.evaluate("el => getComputedStyle(el).display"),"block",(width,key))
+                    self.assertTrue(task.evaluate("""el => {
+                        const heading=el.querySelector('h4').getBoundingClientRect();
+                        const text=el.querySelector('.lab-task-text,.capstone-requirements').getBoundingClientRect();
+                        const style=getComputedStyle(el);
+                        return text.top>=heading.bottom-1 && Math.abs(heading.left-text.left)<=2 &&
+                            text.width>=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-8 &&
+                            el.scrollWidth<=el.clientWidth+2;
+                    }"""),(width,key,"task text must occupy the whole card"))
+                    if width<=1100:
+                        lab.locator("[data-lab-tab=editor]").click()
+                    editor=lab.locator(".lab-editor")
+                    expect(editor).to_be_visible()
+                    self.assertEqual(editor.evaluate("el => getComputedStyle(el).display"),"block")
+                    self.assertTrue(editor.evaluate("""el => {
+                        const shell=el.querySelector('.lab-editor-shell').getBoundingClientRect();
+                        const heading=el.querySelector('.lab-editor-heading').getBoundingClientRect();
+                        const help=el.querySelector('.lab-help').getBoundingClientRect();
+                        const style=getComputedStyle(el);
+                        const available=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+                        return shell.width>=available-2 && shell.top>=heading.bottom-1 &&
+                               help.top>=shell.bottom-1 && el.scrollWidth<=el.clientWidth+2;
+                    }"""),(width,key,"editor and help must occupy separate full-width rows"))
+                    if key!="capstone":
+                        studio=lab.locator(".lab-runtime .python-studio")
+                        expect(studio).to_be_visible()
+                        self.assertTrue(studio.evaluate("""el => {
+                            const title=el.querySelector('summary strong').getBoundingClientRect();
+                            const subtitle=el.querySelector('.python-studio-subtitle').getBoundingClientRect();
+                            const parent=el.parentElement,style=getComputedStyle(parent);
+                            return subtitle.top>=title.bottom-1 && el.clientWidth>=parent.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-3;
+                        }"""),(width,key,"runtime must not be squeezed beside its heading"))
+                        expect(studio.locator("[data-python-test]")).to_be_visible()
+                    self.assertTrue(page.locator(".fv-tabs").evaluate("el=>el.scrollWidth<=el.clientWidth+2"))
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),width+3,(width,key))
+                page.goto(self.live_server_url + reverse("learning:df_laboratories",args=["df001"]))
+                for row in page.locator(".df-lab-row").all():
+                    self.assertTrue(row.evaluate("""el=>{
+                        const title=el.querySelector('strong'),status=el.querySelector('.df-lab-status');
+                        if(!title||!status)return false;
+                        const a=title.getBoundingClientRect(),b=status.getBoundingClientRect();
+                        return el.scrollWidth<=el.clientWidth+2 && (b.top>=a.bottom-1||b.left>=a.right-1);
+                    }"""),(width,"laboratory status must not overlap title"))
+                context.close()
+            browser.close()

@@ -87,3 +87,15 @@
 
 .eng-panel iframe{width:100%;min-height:250px;border:1px solid #dce6f1;border-radius:8px;background:white}
 .eng-panel iframe[hidden]{display:none}.eng-panel table{display:block;max-width:100%;overflow:auto;font-size:.82rem}.eng-panel [data-eng-schema]{font-size:.8rem}.eng-panel input[type=file]{max-width:200px;font-size:.75rem}.eng-panel summary{cursor:pointer}
+
+
+/* Studio labels and controls should wrap at word boundaries, not shrink into
+   single-character columns. Applies to classroom and standalone studios. */
+.python-studio > summary {font-size:1rem;line-height:1.45;overflow-wrap:break-word;word-break:normal}
+.python-studio > summary > strong {font-weight:650}
+.python-studio-subtitle {display:block;font-size:.8125rem;font-weight:400;color:#526480;line-height:1.5;margin-top:3px}
+.python-studio .reader-actions {gap:8px;align-items:stretch}
+.python-studio .reader-actions button {flex:0 1 auto;max-width:100%;min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.4}
+.python-studio :is(.activity-help,.activity-feedback,.python-test-summary,.ux-runtime-advanced summary) {line-height:1.55;word-break:normal;overflow-wrap:break-word}
+.python-studio .python-package-row label,.python-studio .python-input-row label {min-width:min(100%,180px);line-height:1.5}
+.python-studio .python-package-row select,.python-studio .python-input-row input {display:block;width:100%;max-width:100%;min-width:0;margin-top:5px}
