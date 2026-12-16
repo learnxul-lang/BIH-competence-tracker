@@ -1486,6 +1486,28 @@ class ImmersiveClassroomTests(TestCase):
         html = response.content.decode()
         self.assertLess(html.index("data-classroom-practice"), html.index("data-practice-feedback"))
 
+    def test_mastery_display_preserves_completion_after_a_lower_retry(self):
+        import json
+        self.post_stage("learn")
+        self.post_stage("demo")
+        initial = self.client.get(self.url, {"stage": "practice"})
+        self.assertNotContains(initial, "Want to go again!")
+        self.assertNotContains(initial, "practice-mastered-badge")
+        answers = {q["id"]: json.dumps(q["answer"]) if q["kind"] == "output" else q["answer"]
+                   for q in self.questions}
+        self.assertEqual(self.post_stage("practice", **answers).status_code, 302)
+        mastered = self.client.get(self.url, {"stage": "practice"})
+        self.assertContains(mastered, "Want to go again!")
+        self.assertContains(mastered, "practice-mastered-badge")
+        self.assertContains(mastered, "practice-score-perfect")
+        self.assertContains(mastered, f"<strong>{len(self.questions)}/{len(self.questions)}</strong>", html=True)
+        retry = {q["id"]: "not-a-valid-answer" for q in self.questions}
+        self.assertEqual(self.post_stage("practice", **retry).status_code, 302)
+        after_retry = self.client.get(self.url, {"stage": "practice"})
+        self.assertContains(after_retry, "Want to go again!")
+        self.assertContains(after_retry, "practice-mastered-badge")
+        self.assertNotContains(after_retry, "practice-score-perfect")
+
     def test_practice_still_requires_csrf(self):
         from django.test import Client
         client = Client(enforce_csrf_checks=True)
