@@ -237,11 +237,57 @@ def project_links():
     return preparatory_links(PROJECT_TOPICS)
 
 
+# Keep the source/access mapping intact. This separate presentation mapping gives
+# every original lesson a single primary owner, without touching the pinned source
+# or access rules for private reinforcement.
+PRIMARY_TOPIC_OWNER = {}
+for _unit, _topics in UNIT_LESSONS.items():
+    for _topic in _topics:
+        PRIMARY_TOPIC_OWNER.setdefault(_topic, _unit)
+PRIMARY_TOPIC_OWNER.update({
+    "v4-04-data-cleaning": "lab-20",
+    "v4-04-types-dates-and-valid-ranges": "lab-23",
+    "v4-08-rules-and-testing": "lab-32",
+})
+
+COLLECTIONS_TOPIC = "v4-01-collections"
+DICTIONARY_HEADING = "<h5>Dictionaries: keys, values and nested records</h5>"
+
+
 def assessed_notes(unit_key):
-    """Keep preparatory notes out of the Variables and data types activity."""
+    """Present primary topics once; integrated units teach application instead."""
+    from .foundation_progression import focused_note
     notes = expanded_notes(unit_key)
-    if unit_key == "lab-01":
-        return [note for note in notes if note["id"] == VARIABLES_KEY]
-    if unit_key == "lab-34":
-        return [note for note in notes if note["id"] not in PROJECT_TOPICS]
-    return notes
+    result = []
+    for note in notes:
+        topic = note["id"]
+        if unit_key == "lab-01" and topic != VARIABLES_KEY:
+            continue
+        if unit_key == "lab-34" and topic in PROJECT_TOPICS:
+            continue
+        if topic == COLLECTIONS_TOPIC and note.get("source") and unit_key in {"lab-05", "lab-06"}:
+            # The pinned source is composed of complete blocks. Split at its
+            # verified dictionary heading, keeping its original private blocks
+            # with the corresponding topic. The approved new Lab 06 lesson is
+            # the main explanation, and legacy dictionary practice is optional.
+            before, separator, after = str(note["body"]).partition(DICTIONARY_HEADING)
+            if separator:
+                if unit_key == "lab-05":
+                    result.append({**note, "title": "Lists, tuples and sets", "body": mark_safe(before)})
+                else:
+                    result.append({**note, "id": "dictionary-source-reference",
+                                   "title": "Additional dictionary examples and practice",
+                                   "body": mark_safe(separator + after), "reference_only": True})
+                continue
+        if topic in PRIMARY_TOPIC_OWNER and PRIMARY_TOPIC_OWNER[topic] != unit_key:
+            continue
+        result.append(note)
+    # Release new teaching only alongside approved source topics. No change to
+    # existing feature flags, unlocks, submissions, marks or assessment content.
+    approved = {row["id"] for row in published_lessons()} if enabled() else set()
+    ids = UNIT_LESSONS.get(unit_key, ())
+    if ids and all(topic in approved for topic in ids):
+        focus = focused_note(unit_key)
+        if focus:
+            result.insert(0, focus)
+    return result
