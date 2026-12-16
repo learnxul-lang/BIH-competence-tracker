@@ -112,3 +112,24 @@ class ExpandedFoundationTests(TestCase):
     @override_settings(BIH_PUBLIC_LEARNING_ENABLED=False)
     def test_preparatory_pages_respect_disabled_content(self):
         self.assertEqual(self.client.get(reverse("learning:foundation_topic", args=["v4-00-data-and-information"])).status_code, 404)
+
+
+    def test_project_preparation_relocated_without_unlocking_assessment(self):
+        from learning.foundation_expanded import PROJECT_KEY, PROJECT_TOPICS, assessed_notes
+        url = reverse("learning:foundation_topic", args=[PROJECT_KEY])
+        self.assertEqual(self.client.get(url).status_code, 403)
+        response = self.client.get(self.url, {"stage": "learn"})
+        module = next(m for m in response.context["unified_course_contents"] if m["number"] == "11")
+        project = next(r for r in module["units"] if r["key"] == PROJECT_KEY)
+        self.assertIsNone(project["url"])
+        self.assertFalse(any(n["id"] in PROJECT_TOPICS for n in assessed_notes("lab-34")))
+        admin = get_user_model().objects.create_superuser(username="project-correspondence-admin")
+        self.client.force_login(admin)
+        response = self.client.get(url)
+        self.assertContains(response, "<h2>Integrated data investigation</h2>", html=True)
+        self.assertContains(response, 'data-v4-lesson="' + PROJECT_KEY + '"')
+        self.assertNotContains(response, 'value="learn"')
+        self.assertEqual(FoundationUnitProgress.objects.count(), 0)
+        documentation = self.client.get(reverse("learning:foundation_v3", args=["lab-34"]), {"stage": "learn"})
+        self.assertNotContains(documentation, 'data-v4-lesson="' + PROJECT_KEY + '"')
+        self.assertContains(documentation, 'data-v4-lesson="v4-08-validation-and-documentation"')
