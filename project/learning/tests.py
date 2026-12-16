@@ -1469,6 +1469,23 @@ class ImmersiveClassroomTests(TestCase):
         self.assertContains(response, "data-fv-reference")
         self.assertContains(response, "Save draft")
 
+    def test_unsuccessful_practice_feedback_is_collapsed_after_questions(self):
+        from learning.models import FoundationPracticeAttempt
+        self.post_stage("learn")
+        self.post_stage("demo")
+        answers = {q["id"]: "not-a-valid-answer" for q in self.questions}
+        self.assertEqual(self.post_stage("practice", **answers).status_code, 302)
+        attempt = FoundationPracticeAttempt.objects.get(user=self.user)
+        self.assertLess(attempt.correct, attempt.total)
+        response = self.client.get(self.url, {"stage": "practice"})
+        self.assertContains(response, '<details class="practice-feedback-panel" data-practice-feedback>')
+        self.assertNotContains(response, '<details open class="practice-feedback-panel"')
+        self.assertContains(response, "Review feedback")
+        self.assertContains(response, "Review this question")
+        self.assertContains(response, "data-practice-entry-status", count=len(self.questions))
+        html = response.content.decode()
+        self.assertLess(html.index("data-classroom-practice"), html.index("data-practice-feedback"))
+
     def test_practice_still_requires_csrf(self):
         from django.test import Client
         client = Client(enforce_csrf_checks=True)
