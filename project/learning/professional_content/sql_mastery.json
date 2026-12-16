@@ -85,7 +85,7 @@
     "id": "sql-02",
     "number": "07.02",
     "title": "Relational database architecture",
-    "notes": "A table is like a carefully structured spreadsheet. Each row is a record; each column describes an attribute. A schema defines table names, columns, data types, constraints and relationships. For example, a thermometer is represented as product ID 104, name Thermometer, price 250 and stock 8.\n\nA primary key uniquely identifies a row. A foreign key references an existing key in another table. Two students may share a name but must have different IDs. A one-to-one relationship connects one employee to one profile; one-to-many connects a customer to orders; many-to-many connects students and courses through enrolments.\n\n| Type | Meaning | Example |\n|---|---|---|\n| INTEGER | Whole number | Stock |\n| DECIMAL | Exact fixed-point in supporting engines | Price |\n| REAL | Approximate numeric value | Temperature |\n| TEXT / VARCHAR | Text | Name |\n| DATE | Calendar date in supporting engines | Sale date |\n| BOOLEAN | Logical value | Active |\n| BLOB | Binary data | Document |\n\nSQLite uses flexible type affinity. DECIMAL does not guarantee exact arithmetic there; use integer cents for money in a real SQLite application.\n\n~~~sql\nCREATE TABLE student_records (\n student_id INTEGER PRIMARY KEY,\n student_name TEXT NOT NULL\n);\nCREATE TABLE results (\n result_id INTEGER PRIMARY KEY,\n student_id INTEGER NOT NULL REFERENCES student_records(student_id),\n subject TEXT NOT NULL,\n mark REAL NOT NULL CHECK(mark BETWEEN 0 AND 100)\n);\n~~~\nForeign keys are enabled in the BIH runtime. A foreign key prevents an academic result referring to a nonexistent student.\n\n## Apply\nDraw an ERD for students, courses and enrolments. Mark primary and foreign keys and the one-to-many relationships. Add fictional records and verify the join.",
+    "notes": "A table is like a carefully structured spreadsheet. Each row is a record; each column describes an attribute. A schema defines table names, columns, data types, constraints and relationships. For example, a thermometer is represented as product ID 104, name Thermometer, price 250 and stock 8.\n\nA primary key uniquely identifies a row. A foreign key references an existing key in another table. Two students may share a name but must have different IDs. A one-to-one relationship connects one employee to one profile; one-to-many connects a customer to orders; many-to-many connects students and courses through enrolments.\n\n| Type | Meaning | Example |\n|---|---|---|\n| INTEGER | Whole number | Stock |\n| DECIMAL | Exact fixed-point in supporting engines | Price |\n| REAL | Approximate numeric value | Temperature |\n| TEXT / VARCHAR | Text | Name |\n| DATE | Calendar date in supporting engines | Sale date |\n| BOOLEAN | Logical value | Active |\n| BLOB | Binary data | Document |\n\nSQLite uses flexible type affinity. DECIMAL does not guarantee exact arithmetic there; use integer cents for money in a real SQLite application.\n\n~~~sql\nCREATE TABLE student_records (\n student_id INTEGER PRIMARY KEY,\n student_name TEXT NOT NULL\n);\nCREATE TABLE results (\n result_id INTEGER PRIMARY KEY,\n student_id INTEGER NOT NULL REFERENCES student_records(student_id),\n subject TEXT NOT NULL,\n mark REAL NOT NULL CHECK(mark BETWEEN 0 AND 100)\n);\n~~~\nForeign keys are enabled in the BIH runtime. A foreign key prevents an academic result referring to a nonexistent student.\n\n## Apply\nDraw an ERD for students, courses and enrolments. Mark primary and foreign keys and the one-to-many relationships. Add fictional records and verify the join.\n\n## Fact and dimension tables\n\nA fact table stores measurable business events. A dimension table provides descriptive context. Imagine a receipt: quantity and the price charged are facts, while product, store, customer and date explain what happened.\n\n| Fact table | Dimension tables |\n|---|---|\n| Sale ID, product key, store key, date key, quantity, unit price in cents | Product name/category, store city, calendar month |\n| One row per order item (grain) | One row per dimension key |\n\nGrain means exactly what one row represents. State the grain before designing the table. A fact table can also contain events with no numeric measure (a factless fact table). Revenue is an additive measure across disjoint sale items; unit price is not additive. Average price must be calculated with a suitable denominator. A dimension surrogate key is a warehouse-generated ID, distinct from a source business key.\n\n~~~sql\nSELECT p.product_name, SUM(f.quantity*f.unit_price_cents) AS revenue_cents\nFROM dw_fact_sales f\nJOIN dw_dim_product p ON p.product_key=f.product_key\nGROUP BY p.product_key,p.product_name ORDER BY p.product_key;\n~~~\nUse the warehouse setup in SQL Studio. Each fact is linked to exactly one matching product, so joining to that dimension does not multiply revenue.\n\n**Technical application:** Create a fact table at order-item grain, identify descriptive dimensions, calculate sales by product and compare the result with the raw fact total.",
     "visuals": [
       {
         "title": "Physical object to record",
@@ -132,6 +132,26 @@
         "caption": "The junction table represents many-to-many membership.",
         "sql": "",
         "id": "sql-s08"
+      },
+      {
+        "id": "sql-s54",
+        "title": "Fact versus dimension explorer",
+        "kind": "factdim",
+        "items": [],
+        "caption": "Choose a sale event and follow its product and store keys.",
+        "sql": ""
+      },
+      {
+        "id": "sql-s55",
+        "title": "Fact measures and grain",
+        "kind": "query",
+        "items": [
+          "Number of line items|SELECT COUNT(*) AS line_items FROM dw_fact_sales;",
+          "Total units|SELECT SUM(quantity) AS units FROM dw_fact_sales;",
+          "Revenue by product|SELECT p.product_name,SUM(f.quantity*f.unit_price_cents) AS cents FROM dw_fact_sales f JOIN dw_dim_product p ON p.product_key=f.product_key GROUP BY p.product_key,p.product_name ORDER BY p.product_key;"
+        ],
+        "caption": "Distinguish event count, units and revenue.",
+        "sql": ""
       }
     ],
     "questions": [
@@ -158,6 +178,26 @@
       {
         "prompt": "What type is appropriate for stock?",
         "answer": "INTEGER, with validation."
+      },
+      {
+        "prompt": "What is a fact table?",
+        "answer": "A table representing measurable events at a defined grain."
+      },
+      {
+        "prompt": "What is a dimension?",
+        "answer": "Descriptive context for a fact."
+      },
+      {
+        "prompt": "What does grain mean?",
+        "answer": "Exactly what one fact row represents."
+      },
+      {
+        "prompt": "Is unit price additive?",
+        "answer": "No; summing prices is generally not meaningful."
+      },
+      {
+        "prompt": "What is a surrogate key?",
+        "answer": "A warehouse-generated identifier."
       }
     ]
   },
@@ -165,7 +205,7 @@
     "id": "sql-03",
     "number": "07.03",
     "title": "Database design and normalisation",
-    "notes": "Normalisation organises data to reduce unnecessary repetition. If a lecturer's contact information is repeated for hundreds of students, one changed phone number can leave inconsistent records. Store the lecturer once and reference the ID. An update anomaly is inconsistent repeated updates; an insertion anomaly prevents adding independent information; a deletion anomaly removes unrelated facts.\n\nFirst normal form (1NF) removes repeating groups and puts one value in each cell. Second normal form (2NF) removes partial dependencies on a candidate key: course details depend on course ID, not the entire student-course composite key. Third normal form (3NF) removes inappropriate transitive dependencies: lecturer name depends on lecturer ID rather than course ID.\n\nStart with student IDs and comma-separated courses. Expand into enrolment rows, separate course information, then separate lecturer information. A learner who deletes an enrolment must not accidentally delete the lecturer. Preserve the enrolments and student tables throughout.\n\n~~~sql\nCREATE TABLE lecturers(id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE courses(id INTEGER PRIMARY KEY, name TEXT, lecturer_id INTEGER REFERENCES lecturers(id));\nCREATE TABLE enrolments(student_id INTEGER, course_id INTEGER REFERENCES courses(id),\n PRIMARY KEY(student_id,course_id));\n~~~\nA complete design also references a student table. Database normalisation is most useful in transactional systems. Some analytical systems deliberately denormalise for performance after considering trade-offs.\n\n## Apply\nNormalise a supermarket order table with repeated supplier phone numbers. Draw the ERD, then update one supplier record and verify consistency.",
+    "notes": "Normalisation organises data to reduce unnecessary repetition. If a lecturer's contact information is repeated for hundreds of students, one changed phone number can leave inconsistent records. Store the lecturer once and reference the ID. An update anomaly is inconsistent repeated updates; an insertion anomaly prevents adding independent information; a deletion anomaly removes unrelated facts.\n\nFirst normal form (1NF) removes repeating groups and puts one value in each cell. Second normal form (2NF) removes partial dependencies on a candidate key: course details depend on course ID, not the entire student-course composite key. Third normal form (3NF) removes inappropriate transitive dependencies: lecturer name depends on lecturer ID rather than course ID.\n\nStart with student IDs and comma-separated courses. Expand into enrolment rows, separate course information, then separate lecturer information. A learner who deletes an enrolment must not accidentally delete the lecturer. Preserve the enrolments and student tables throughout.\n\n~~~sql\nCREATE TABLE lecturers(id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE courses(id INTEGER PRIMARY KEY, name TEXT, lecturer_id INTEGER REFERENCES lecturers(id));\nCREATE TABLE enrolments(student_id INTEGER, course_id INTEGER REFERENCES courses(id),\n PRIMARY KEY(student_id,course_id));\n~~~\nA complete design also references a student table. Database normalisation is most useful in transactional systems. Some analytical systems deliberately denormalise for performance after considering trade-offs.\n\n## Apply\nNormalise a supermarket order table with repeated supplier phone numbers. Draw the ERD, then update one supplier record and verify consistency.\n\n## Star and snowflake schemas\n\nA star schema has a central fact table surrounded by descriptive dimension tables. Imagine a shop receipt at the centre, connected to product, store and date. In a star, product category is stored in the product dimension. A snowflake normalises dimensions into related tables: product links to category, and store can link to region. The fact grain stays unchanged.\n\n| Star | Snowflake |\n|---|---|\n| Dimensions often denormalised | Dimensions split into related tables |\n| Fewer joins for common reports | More joins to retrieve descriptive attributes |\n| May repeat category descriptions | Reduces repeated descriptive values |\n| Often simpler for BI users | Useful when hierarchy reuse or consistency matters |\n\nNeither design is automatically faster; test the actual database and workload. Dimensional modelling is not the same as normalising an operational database.\n\n~~~sql\n-- Star\nSELECT p.category,SUM(f.quantity*f.unit_price_cents) AS cents\nFROM dw_fact_sales f JOIN dw_dim_product p ON p.product_key=f.product_key\nGROUP BY p.category ORDER BY p.category;\n-- Snowflake\nSELECT c.category,SUM(f.quantity*f.unit_price_cents) AS cents\nFROM dw_fact_sales f\nJOIN dw_snow_product p ON p.product_key=f.product_key\nJOIN dw_category c ON c.category_key=p.category_key\nGROUP BY c.category ORDER BY c.category;\n~~~\nThe two queries must return the same category totals for the supplied fixture. A different result suggests mismatched keys or unintended multiplication.\n\n**Technical application:** Draw both ERDs, compare join paths, write equivalent category reports and verify their totals.",
     "visuals": [
       {
         "title": "Normalisation explorer",
@@ -182,6 +222,25 @@
         "caption": "Compare repeated copies of a lecturer phone number against one shared record.",
         "sql": "",
         "id": "sql-s10"
+      },
+      {
+        "id": "sql-s56",
+        "title": "Star versus snowflake schema",
+        "kind": "schema",
+        "items": [],
+        "caption": "Switch designs and inspect the relationships and query path.",
+        "sql": ""
+      },
+      {
+        "id": "sql-s57",
+        "title": "Compare analytical results",
+        "kind": "query",
+        "items": [
+          "Star|SELECT p.category,SUM(f.quantity*f.unit_price_cents) AS cents FROM dw_fact_sales f JOIN dw_dim_product p ON p.product_key=f.product_key GROUP BY p.category ORDER BY p.category;",
+          "Snowflake|SELECT c.category,SUM(f.quantity*f.unit_price_cents) AS cents FROM dw_fact_sales f JOIN dw_snow_product p ON p.product_key=f.product_key JOIN dw_category c ON c.category_key=p.category_key GROUP BY c.category ORDER BY c.category;"
+        ],
+        "caption": "Both designs should yield identical category totals.",
+        "sql": ""
       }
     ],
     "questions": [
@@ -208,6 +267,26 @@
       {
         "prompt": "Why separate lecturers from enrolments?",
         "answer": "Lecturer details belong to lecturer ID, not each enrolment."
+      },
+      {
+        "prompt": "What is at the centre of a star schema?",
+        "answer": "The fact table."
+      },
+      {
+        "prompt": "How does a snowflake differ?",
+        "answer": "Dimensions are normalised into related tables."
+      },
+      {
+        "prompt": "Which typically needs fewer joins for category reporting?",
+        "answer": "Star schema."
+      },
+      {
+        "prompt": "Should the fact grain change between designs?",
+        "answer": "No."
+      },
+      {
+        "prompt": "How do you verify the designs?",
+        "answer": "Compare equivalent results and reconcile totals."
       }
     ]
   },
@@ -690,7 +769,7 @@
     "id": "sql-11",
     "number": "07.11",
     "title": "String, numerical and date functions",
-    "notes": "Raw records may contain inconsistent names and formats. TRIM removes surrounding spaces, LOWER/UPPER change case, LENGTH counts characters and REPLACE substitutes text. SUBSTR extracts text. ROUND controls precision, ABS calculates absolute value, POWER and SQRT are available in supporting engines. COALESCE chooses the first non-NULL value; NULLIF returns NULL if arguments match.\n\n~~~sql\nSELECT LOWER(TRIM(' DATA SCIENCE '));\nSELECT ROUND(36.726,2), ABS(36.72-37);\nSELECT strftime('%Y-%m','2027-03-18');\n~~~\nSQLite uses strftime for dates; PostgreSQL supports EXTRACT(YEAR FROM sale_date). A date stored as text should use a consistent ISO format. LOWER and TRIM alone cannot merge 'datascience' and 'data science'; apply a documented business rule.\n\n~~~sql\nSELECT CASE\n WHEN LOWER(TRIM(department)) IN ('datascience','data science') THEN 'Data Science'\n WHEN LOWER(TRIM(department))='cloud' THEN 'Cloud'\n ELSE 'Needs review' END AS clean_department\nFROM participants;\n~~~\nCASE returns different values depending on a condition, like Python if/elif/else. Missing marks should be explicitly handled before classifying pass/fail.\n\n## Apply\nStandardise names, decimal readings and dates from fictional branches. Compare raw and cleaned values. Preserve original data and document each transformation.",
+    "notes": "Raw records may contain inconsistent names and formats. TRIM removes surrounding spaces, LOWER/UPPER change case, LENGTH counts characters and REPLACE substitutes text. SUBSTR extracts text. ROUND controls precision, ABS calculates absolute value, POWER and SQRT are available in supporting engines. COALESCE chooses the first non-NULL value; NULLIF returns NULL if arguments match.\n\n~~~sql\nSELECT LOWER(TRIM(' DATA SCIENCE '));\nSELECT ROUND(36.726,2), ABS(36.72-37);\nSELECT strftime('%Y-%m','2027-03-18');\n~~~\nSQLite uses strftime for dates; PostgreSQL supports EXTRACT(YEAR FROM sale_date). A date stored as text should use a consistent ISO format. LOWER and TRIM alone cannot merge 'datascience' and 'data science'; apply a documented business rule.\n\n~~~sql\nSELECT CASE\n WHEN LOWER(TRIM(department)) IN ('datascience','data science') THEN 'Data Science'\n WHEN LOWER(TRIM(department))='cloud' THEN 'Cloud'\n ELSE 'Needs review' END AS clean_department\nFROM participants;\n~~~\nCASE returns different values depending on a condition, like Python if/elif/else. Missing marks should be explicitly handled before classifying pass/fail.\n\n## Apply\nStandardise names, decimal readings and dates from fictional branches. Compare raw and cleaned values. Preserve original data and document each transformation.\n\n## Concatenation and missing text\n\nConcatenation means joining text together, like combining a first name and surname into a single display label. In SQLite and PostgreSQL use the || operator; MySQL normally uses CONCAT(). These are not identical across engines. CONCAT in PostgreSQL ignores NULL arguments, while MySQL CONCAT returns NULL if any argument is NULL. SQLite's || produces NULL if either operand is NULL.\n\n~~~sql\nSELECT 'Ayanda' || ' ' || 'Dlamini' AS full_name;\nSELECT 'Ayanda' || ' ' || NULL AS missing_name;\nSELECT TRIM('Ayanda' || ' ' || COALESCE(NULL,'')) AS display_name;\n~~~\nExpected: Ayanda Dlamini, NULL, Ayanda. COALESCE supplies a display fallback, not proof that a missing value is known. Avoid inventing personal data. An empty string and NULL mean different things. Use CASE to choose a display label when both names are absent.\n\n~~~sql\nSELECT product_name || ' — R' || CAST(price AS TEXT) AS label\nFROM products ORDER BY product_id;\n~~~\nConcatenating display values is appropriate; concatenating user input into executable SQL is not. Use bound parameters for that.\n\n**Technical application:** Create synthetic customer names, join the text with a space, handle missing surnames and produce a human-readable inventory label. Verify all five product labels.",
     "visuals": [
       {
         "title": "Text standardisation",
@@ -727,6 +806,26 @@
         "caption": "Do not treat unknown categories as valid without review.",
         "sql": "",
         "id": "sql-s37"
+      },
+      {
+        "id": "sql-s50",
+        "title": "Concatenation and NULL",
+        "kind": "concat",
+        "items": [],
+        "caption": "Change the first name, last name and missing-value policy; compare the output.",
+        "sql": ""
+      },
+      {
+        "id": "sql-s51",
+        "title": "Display label construction",
+        "kind": "query",
+        "items": [
+          "Product labels|SELECT product_name || ' — R' || CAST(price AS TEXT) AS label FROM products ORDER BY product_id;",
+          "Missing value|SELECT 'Ayanda' || ' ' || NULL AS name;",
+          "Fallback|SELECT TRIM('Ayanda' || ' ' || COALESCE(NULL,'')) AS name;"
+        ],
+        "caption": "Run the examples in SQLite and inspect the actual result.",
+        "sql": ""
       }
     ],
     "questions": [
@@ -753,6 +852,26 @@
       {
         "prompt": "Why keep raw data?",
         "answer": "To audit and reproduce transformations."
+      },
+      {
+        "prompt": "What does concatenation do?",
+        "answer": "Joins text values."
+      },
+      {
+        "prompt": "What does SQLite || return if either input is NULL?",
+        "answer": "NULL."
+      },
+      {
+        "prompt": "How can you supply a fallback for a missing surname?",
+        "answer": "COALESCE(surname,'')."
+      },
+      {
+        "prompt": "Why use CAST(price AS TEXT)?",
+        "answer": "Make the conversion to display text explicit."
+      },
+      {
+        "prompt": "Why not concatenate input into SQL commands?",
+        "answer": "Use parameter binding to keep values separate from instructions."
       }
     ]
   },
@@ -891,7 +1010,7 @@
     "id": "sql-14",
     "number": "07.14",
     "title": "SQL troubleshooting",
-    "notes": "Troubleshooting means reading the error, inspecting table and column names, checking syntax, testing individual sections, then verifying actual rows. A syntax error violates grammar, a runtime error occurs during execution and a logical error may return incorrect results without an error.\n\n~~~sql\nPRAGMA table_info(products);\nPRAGMA index_list(products);\nPRAGMA foreign_key_list(products);\n~~~\nThe restricted browser runtime permits these inspection commands, but blocks many administrative PRAGMAs (including changing foreign_keys and integrity_check). On a trusted local SQLite file, PRAGMA integrity_check can inspect integrity.\n\nExamples: SELEC is a typo; product is not product_name; stock=NULL is wrong; SUM in WHERE should be a grouped HAVING condition; CROSS JOIN may unintentionally multiply rows. An average over stock>0 excludes zero-stock products. Always test the business meaning.\n\nUse parameterised queries with Python, not string concatenation:\n~~~python\ncursor.execute(\"SELECT * FROM products WHERE product_id = ?\", (product_id,))\n~~~\nThis separates the instruction from its value and helps prevent SQL injection. Never run learner queries against BIH production.\n\n## Apply\nFor each incorrect statement, submit the original query, correction, explanation and actual output.",
+    "notes": "Troubleshooting means reading the error, inspecting table and column names, checking syntax, testing individual sections, then verifying actual rows. A syntax error violates grammar, a runtime error occurs during execution and a logical error may return incorrect results without an error.\n\n~~~sql\nPRAGMA table_info(products);\nPRAGMA index_list(products);\nPRAGMA foreign_key_list(products);\n~~~\nThe restricted browser runtime permits these inspection commands, but blocks many administrative PRAGMAs (including changing foreign_keys and integrity_check). On a trusted local SQLite file, PRAGMA integrity_check can inspect integrity.\n\nExamples: SELEC is a typo; product is not product_name; stock=NULL is wrong; SUM in WHERE should be a grouped HAVING condition; CROSS JOIN may unintentionally multiply rows. An average over stock>0 excludes zero-stock products. Always test the business meaning.\n\nUse parameterised queries with Python, not string concatenation:\n~~~python\ncursor.execute(\"SELECT * FROM products WHERE product_id = ?\", (product_id,))\n~~~\nThis separates the instruction from its value and helps prevent SQL injection. Never run learner queries against BIH production.\n\n## Apply\nFor each incorrect statement, submit the original query, correction, explanation and actual output.\n\n## Parameterised queries\n\nA parameter is a value supplied separately from the SQL instruction. Think of an order form: the printed form stays the same, while each customer supplies a different value. The database receives the SQL template and bound values separately. The placeholder is not enclosed in quotes.\n\n~~~python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT)\")\ndb.executemany(\"INSERT INTO customers VALUES (?,?)\", [(1,\"Ayanda\"),(2,\"O'Brien\")])\nname = \"O'Brien\"\nrows = db.execute(\"SELECT id,name FROM customers WHERE name = ?\", (name,)).fetchall()\nprint(rows)  # [(2, \"O'Brien\")]\ndb.close()\n~~~\nThe comma in (name,) creates a one-element tuple. Multiple placeholders require the same number of values. A named SQLite parameter uses :name with a dictionary. Driver syntax differs: psycopg uses %s for value placeholders, but never Python string formatting. Binding values does not bind table names or column names; choose identifiers from a fixed allowlist.\n\n~~~python\nrows = db.execute(\n    \"SELECT id,name FROM customers WHERE id >= ? AND name = ?\",\n    (1,\"O'Brien\")\n).fetchall()\n~~~\nRun this before closing the connection. Test a matching name, unknown name, empty string and a name containing an apostrophe. Treat every input as data. Parameter binding protects the query structure; it does not replace authorisation or input validation.\n\n**Technical application:** Build a small fictional inventory search using parameterised price and stock conditions, and verify it with two different parameter sets in the Python laboratory.",
     "visuals": [
       {
         "title": "SQL debugging explorer",
@@ -900,6 +1019,27 @@
         "caption": "Choose an error, predict the correction, then reveal it.",
         "sql": "",
         "id": "sql-s44"
+      },
+      {
+        "id": "sql-s52",
+        "title": "Bound parameter explorer",
+        "kind": "binding",
+        "items": [],
+        "caption": "Observe the fixed SQL template and the separately supplied value.",
+        "sql": ""
+      },
+      {
+        "id": "sql-s53",
+        "title": "Parameter binding workflow",
+        "kind": "flow",
+        "items": [
+          "User provides a value",
+          "Application validates the value",
+          "Driver binds it to a placeholder",
+          "Database executes the fixed query"
+        ],
+        "caption": "The query structure does not change when the value changes.",
+        "sql": ""
       }
     ],
     "questions": [
@@ -926,6 +1066,26 @@
       {
         "prompt": "Why verify results after fixing syntax?",
         "answer": "A valid query may still be logically wrong."
+      },
+      {
+        "prompt": "What is a bound parameter?",
+        "answer": "A value supplied separately from the SQL template."
+      },
+      {
+        "prompt": "Which placeholder does sqlite3 commonly use?",
+        "answer": "?."
+      },
+      {
+        "prompt": "Why is (name,) different from (name)?",
+        "answer": "The comma creates a one-element tuple."
+      },
+      {
+        "prompt": "Can a value placeholder represent a table name?",
+        "answer": "No; use a fixed allowlist for identifiers."
+      },
+      {
+        "prompt": "Does parameter binding replace authorisation?",
+        "answer": "No."
       }
     ]
   },
@@ -992,7 +1152,7 @@
     "id": "sql-16",
     "number": "07.16",
     "title": "Integrated SQL analytical project",
-    "notes": "## BIH Retail Intelligence System\nAct as a junior analyst for a fictional South African retailer. Management needs branch revenue, popular products, returning customers and stock alerts. Create a reproducible synthetic dataset using a fixed seed: 250 customers, 100 products, 8 departments, 5 branches, 15 suppliers, 1000 orders and 3000 order items. Use integer cents for exact money and store unit price at sale time. Define customer, order, product, branch, supplier and order-item keys; connect orders to customers and items to orders/products.\n\nRevenue = quantity × unit_price. Average order value = total revenue / distinct orders. Returning customer rate = customers with more than one order / purchasing customers. Define the time window. Do not multiply revenue by joining to unrelated many-side records. Stock replenishment point = daily demand × lead time + safety stock; it is an illustrative rule, not a guarantee.\n\n~~~sql\nSELECT product_name,stock FROM inventory\nWHERE stock<=daily_demand*lead_time_days+safety_stock;\n~~~\nFor demand 20/day, lead time 4 days and safety stock 15, the point is 95. Current stock 90 is below it. In practice account for incoming stock, variability and service levels.\n\n## Deliverables\nERD, schema, data dictionary, reproducible data generation, cleaning and validation, at least 20 analytical SQL queries, query plans and index comparisons, Python analysis, at least five charts, README, technical report and independent defence. Explain decisions and modify a query independently. Ask: Which branch generates most revenue? Which products sell most frequently? Which customers stopped purchasing? Which departments have low turnover? Which products require replenishment?\n\nThe illustrative dashboard uses fictional revenue R125000, 500 orders, average order value R250 and returning customers 38%; monthly revenue 14000,17000,19000,22000,25000,28000. These demonstration figures are not the generated project dataset. This optional project supplements the official capstone, not replaces it.",
+    "notes": "## BIH Retail Intelligence System\nAct as a junior analyst for a fictional South African retailer. Management needs branch revenue, popular products, returning customers and stock alerts. Create a reproducible synthetic dataset using a fixed seed: 250 customers, 100 products, 8 departments, 5 branches, 15 suppliers, 1000 orders and 3000 order items. Use integer cents for exact money and store unit price at sale time. Define customer, order, product, branch, supplier and order-item keys; connect orders to customers and items to orders/products.\n\nRevenue = quantity × unit_price. Average order value = total revenue / distinct orders. Returning customer rate = customers with more than one order / purchasing customers. Define the time window. Do not multiply revenue by joining to unrelated many-side records. Stock replenishment point = daily demand × lead time + safety stock; it is an illustrative rule, not a guarantee.\n\n~~~sql\nSELECT product_name,stock FROM inventory\nWHERE stock<=daily_demand*lead_time_days+safety_stock;\n~~~\nFor demand 20/day, lead time 4 days and safety stock 15, the point is 95. Current stock 90 is below it. In practice account for incoming stock, variability and service levels.\n\n## Deliverables\nERD, schema, data dictionary, reproducible data generation, cleaning and validation, at least 20 analytical SQL queries, query plans and index comparisons, Python analysis, at least five charts, README, technical report and independent defence. Explain decisions and modify a query independently. Ask: Which branch generates most revenue? Which products sell most frequently? Which customers stopped purchasing? Which departments have low turnover? Which products require replenishment?\n\nThe illustrative dashboard uses fictional revenue R125000, 500 orders, average order value R250 and returning customers 38%; monthly revenue 14000,17000,19000,22000,25000,28000. These demonstration figures are not the generated project dataset. This optional project supplements the official capstone, not replaces it.\n\n## Slowly changing dimensions (SCD)\n\nA slowly changing dimension records descriptive information that changes over time, such as a customer's city or a product's category. A business may want past sales reported using the city at the time of purchase, not today's city.\n\nType 0 retains the original value. Type 1 overwrites the old value (no history). Type 2 creates a new dimension version with a new surrogate key and validity period (full history). Type 3 keeps limited previous values in extra columns. Type 2 is important when reports must preserve historical context.\n\nCustomer C001 lived in Durban before 2027-07-01, then moved to Pretoria. Type 1 would show Pretoria for all sales. Type 2 stores key 1 for Durban valid from 2027-01-01 until 2027-07-01 (exclusive) and key 2 for Pretoria from 2027-07-01 onward. Facts store the key of the version valid when the event happened.\n\n~~~sql\nSELECT f.sale_date,d.city,f.revenue_cents\nFROM dw_customer_sales f JOIN dw_customer_history d\nON f.customer_key=d.customer_key\nORDER BY f.sale_date;\n~~~\nA lookup at load time uses event_date >= valid_from AND (valid_to IS NULL OR event_date < valid_to). Validity intervals are half-open: the end date belongs to the next version. Avoid overlaps and multiple current versions; close the old version and insert the new one atomically. Preserve existing facts.\n\n**Technical application:** Compare historical revenue by city under Types 1 and 2, then create a Type 2 change for a fictional customer in a transaction. Validate one current version, non-overlapping intervals and correct fact keys.",
     "visuals": [
       {
         "title": "Retail database architecture",
@@ -1023,6 +1183,26 @@
         "caption": "Experiment with demand, lead time, safety stock and current stock.",
         "sql": "",
         "id": "sql-s49"
+      },
+      {
+        "id": "sql-s58",
+        "title": "Slowly changing dimension timeline",
+        "kind": "scd",
+        "items": [],
+        "caption": "Switch Type 0, 1, 2 and 3 and inspect the impact on history.",
+        "sql": ""
+      },
+      {
+        "id": "sql-s59",
+        "title": "Historical revenue attribution",
+        "kind": "query",
+        "items": [
+          "Type 1 current city|SELECT 'Pretoria' AS city,SUM(revenue_cents) AS cents FROM dw_customer_sales;",
+          "Type 2 historical city|SELECT d.city,SUM(f.revenue_cents) AS cents FROM dw_customer_sales f JOIN dw_customer_history d ON f.customer_key=d.customer_key GROUP BY d.city ORDER BY d.city;",
+          "As-of lookup|SELECT customer_key,city FROM dw_customer_history WHERE customer_id='C001' AND '2027-07-01'>=valid_from AND (valid_to IS NULL OR '2027-07-01'<valid_to);"
+        ],
+        "caption": "Compare current and historical reporting, including the boundary date.",
+        "sql": ""
       }
     ],
     "questions": [
@@ -1065,6 +1245,26 @@
       {
         "prompt": "What should a technical defence demonstrate?",
         "answer": "Independent understanding and ability to modify a query."
+      },
+      {
+        "prompt": "What does Type 1 do?",
+        "answer": "Overwrites the old value."
+      },
+      {
+        "prompt": "What does Type 2 do?",
+        "answer": "Creates a new dimension version and retains history."
+      },
+      {
+        "prompt": "What is Type 3?",
+        "answer": "Limited previous values in additional columns."
+      },
+      {
+        "prompt": "Which city applies on 2027-07-01?",
+        "answer": "Pretoria, using half-open intervals."
+      },
+      {
+        "prompt": "Why store the historical surrogate key in facts?",
+        "answer": "Preserve the context at the time of the event."
       }
     ]
   }
