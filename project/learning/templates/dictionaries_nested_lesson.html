@@ -1,0 +1,128 @@
+<section class="dn-lesson" data-dn-lesson aria-labelledby="dn-title">
+<h3 id="dn-title">Dictionaries and Nested Data — Interactive Learning</h3>
+<p>We will use everyday objects to understand how data is organised before looking at Python syntax. Think about school lockers, smartphones, stationery shops, backpacks, refrigerators and shopping baskets.</p>
+<h4>1. Understanding a dictionary using a school locker</h4>
+<p>Imagine a school locker that has different labelled compartments. Each compartment stores a particular object.</p>
+<div class="dn-card" data-dn-sim="locker"><h5>Interactive school locker</h5><p class="dn-caption">Select any compartment to retrieve its contents.</p><div data-dn-view></div><div data-dn-controls></div><div data-dn-output aria-live="polite"></div></div>
+<p>The label on each compartment is called a <strong>key</strong>, while the object stored inside the compartment is called a <strong>value</strong>.</p>
+<p>Python represents this locker using a dictionary:</p>
+<pre><code>locker = {
+    "books": "Mathematics textbook",
+    "stationery": "Pencil",
+    "food": "Sandwich",
+    "drink": "Water bottle"
+}</code></pre>
+<p>A dictionary is a collection of data organised into key-value pairs. Curly brackets enclose the dictionary, a colon separates each key from its value, and commas separate pairs. String keys are written in quotation marks. Keys are unique; assigning another value to an existing key replaces its value.</p>
+<p>When we write:</p><pre><code>print(locker["food"])</code></pre>
+<p>Python looks for the compartment labelled <code>"food"</code> and retrieves its contents.</p><p>Output:</p><pre><code>Sandwich</code></pre>
+<p>We do not need to know the position of the compartment. We only need to know its label.</p>
+<h4>2. Understanding keys, values and data types</h4>
+<p>Consider a smartphone. A smartphone has several properties that describe it, and each property can contain a different type of data.</p>
+<div class="dn-card" data-dn-sim="phone"><div data-dn-view></div><p class="dn-caption">One physical object represented by a dictionary containing different data types.</p></div>
+<pre><code>phone = {
+    "brand": "Samsung",
+    "storage": 128,
+    "price": 5999.99,
+    "wifi": True,
+    "colour": "Black"
+}</code></pre>
+<p>Notice that a dictionary does not require every value to have the same data type.</p>
+<table><thead><tr><th>Key</th><th>Value</th><th>Data type</th></tr></thead><tbody><tr><td>brand</td><td>Samsung</td><td>String</td></tr><tr><td>storage</td><td>128</td><td>Integer</td></tr><tr><td>price</td><td>5999.99</td><td>Float</td></tr><tr><td>wifi</td><td>True</td><td>Boolean</td></tr><tr><td>colour</td><td>Black</td><td>String</td></tr></tbody></table>
+<p>This allows us to describe complicated real-world objects using a single data structure. A key can be a string, number or another hashable value, but beginners usually use strings. Values can also be lists or other dictionaries.</p>
+<h4>3. Adding, updating and removing dictionary data</h4>
+<p>Imagine that you own a stationery shop. You need to keep track of how much stock is available. Instead of creating a new dictionary every time someone buys something, you can modify the existing dictionary.</p>
+<div class="dn-card" data-dn-sim="stock"><h5>Interactive stationery shop</h5><div data-dn-view></div><div data-dn-controls></div><div data-dn-output aria-live="polite"></div><button class="dn-button dn-ghost" type="button" data-dn-action="reset">↻ Reset simulation</button></div>
+<h5>Adding a new item</h5><p>When the shop starts selling rulers, we can add a new key-value pair.</p><pre><code>inventory["Rulers"] = 10</code></pre>
+<h5>Updating an existing item</h5><p>If a customer buys five pens:</p><pre><code>inventory["Pens"] = inventory["Pens"] - 5</code></pre>
+<p>Python retrieves the existing quantity, subtracts five and stores the new quantity under the same key.</p>
+<h5>Removing an item</h5><p>If the shop stops selling books:</p><pre><code>del inventory["Books"]</code></pre>
+<p>The key and its associated value are removed. Dictionaries are therefore described as <strong>mutable</strong>, meaning that their contents can be changed after creation.</p>
+<h4>4. Introduction to nested data using a school backpack</h4>
+<p>A school backpack does not only contain individual objects. It can also contain other containers, such as a pencil case or lunchbox. Those smaller containers can have their own contents. That is the basic idea behind <strong>nested data</strong>.</p>
+<div class="dn-card" data-dn-sim="bag"><h5>Explore the contents of a backpack</h5><p class="dn-caption">Open a container inside the backpack, then select an object.</p><div data-dn-view></div><div data-dn-controls></div><div data-dn-output aria-live="polite"></div></div>
+<p>The backpack can be represented as a dictionary containing other dictionaries.</p>
+<pre><code>backpack = {
+    "pencil_case": {
+        "pen": "Blue pen",
+        "pencil": "HB pencil",
+        "eraser": "White eraser"
+    },
+    "lunchbox": {
+        "food": "Sandwich",
+        "fruit": "Apple",
+        "drink": "Orange juice"
+    }
+}</code></pre>
+<p>The outer dictionary is called <code>backpack</code>. The value associated with <code>"pencil_case"</code> is not a single string. It is another dictionary containing three key-value pairs.</p>
+<h5>Why do we need nested data?</h5>
+<p>Imagine trying to represent an entire school using a dictionary that contains only individual values. A school has classrooms, each classroom contains learners, and each learner has subjects and marks. Nested data allows us to organise information according to these real-world relationships.</p>
+<h4>5. Accessing nested dictionaries one level at a time</h4>
+<p>Suppose we want to retrieve the blue pen from the backpack. In real life, we first open the backpack, then open the pencil case, and finally retrieve the pen. Python follows the same process.</p>
+<div class="dn-card" data-dn-sim="nested"><h5>Nested access simulator</h5><div data-dn-view></div><div data-dn-controls></div><div data-dn-output aria-live="polite"></div></div>
+<pre><code>print(backpack["pencil_case"]["pen"])</code></pre><p>Output:</p><pre><code>Blue pen</code></pre>
+<p>Each pair of square brackets in this example takes us one level deeper into the data structure.</p>
+<h4>6. Lists inside dictionaries using a refrigerator</h4>
+<p>A refrigerator contains different compartments. Each compartment can contain several items of the same category. For example, the fruit compartment can contain several different fruits. This is a useful way to understand a <strong>list inside a dictionary</strong>.</p>
+<div class="dn-card" data-dn-sim="fridge"><h5>Interactive refrigerator</h5><div data-dn-view></div><div data-dn-controls></div><div data-dn-output aria-live="polite"></div></div>
+<pre><code>fridge = {
+    "fruits": ["Apple", "Banana", "Orange"],
+    "drinks": ["Milk", "Water", "Juice"],
+    "vegetables": ["Carrot", "Broccoli", "Tomato"]
+}</code></pre>
+<p>To retrieve the banana, we write:</p><pre><code>print(fridge["fruits"][1])</code></pre>
+<p>The first square brackets use a dictionary key because <code>fridge</code> is a dictionary. The second square brackets use an index because the value stored under <code>"fruits"</code> is a list. Remember that Python list indexing begins at zero. Therefore, index <code>1</code> refers to the second item.</p>
+<h4>7. Lists of dictionaries using a supermarket shopping basket</h4>
+<p>Imagine buying three products from a supermarket. Each product has a name, price and quantity. A single product can be represented by a dictionary. However, because we have several products, we can store all those dictionaries inside a list.</p>
+<div class="dn-card" data-dn-sim="basket"><h5>Supermarket basket simulator</h5><div data-dn-view></div><div data-dn-controls></div><div data-dn-output aria-live="polite"></div></div>
+<pre><code>basket = [
+    {"name": "Milk", "price": 24.99, "quantity": 2},
+    {"name": "Bread", "price": 18.50, "quantity": 1},
+    {"name": "Eggs", "price": 39.99, "quantity": 2}
+]</code></pre>
+<p>Notice that the outer structure uses square brackets because it is a list. Each individual product uses curly brackets because it is a dictionary. To get the price of the bread:</p><pre><code>print(basket[1]["price"])</code></pre><p>Output:</p><pre><code>18.5</code></pre>
+<p>Python first retrieves the dictionary at index <code>1</code>. It then looks for the key <code>"price"</code> inside that dictionary.</p>
+<h4>8. Applying nested data in real-world data analysis</h4>
+<p>A data analyst might be asked to calculate the total value of the shopping basket. Instead of manually calculating each product's cost, Python can move through the list of dictionaries using a loop.</p>
+<div class="dn-card" data-dn-sim="checkout"><h5>Supermarket checkout simulation</h5><p class="dn-caption">Process each item to understand how Python loops through nested data.</p><div data-dn-view></div><div data-dn-output aria-live="polite"></div><div data-dn-controls></div></div>
+<p>The corresponding Python program is:</p><pre><code>total = 0
+
+for product in basket:
+    item_total = product["price"] * product["quantity"]
+    total = total + item_total
+
+print(round(total, 2))</code></pre><p>Output:</p><pre><code>148.46</code></pre>
+<p>During each repetition of the loop, <code>product</code> represents one dictionary from the basket. Python retrieves the price and quantity, multiplies them and adds the result to the running total. This is exactly the type of operation performed by data analysts when processing sales, inventory and financial records.</p>
+<h4>9. Understanding deeply nested data</h4>
+<p>We can extend the same principle to an entire school.</p>
+<div class="dn-card" data-dn-sim="school"><h5>School data hierarchy</h5><div data-dn-view></div><p class="dn-caption">Each level contains more information about the level above it.</p></div>
+<pre><code>school = {
+    "grade_10": [
+        {"name": "Ada", "marks": {"maths": 85, "science": 90}},
+        {"name": "Lebo", "marks": {"maths": 78, "science": 81}}
+    ],
+    "grade_11": [
+        {"name": "Sam", "marks": {"maths": 92, "science": 88}},
+        {"name": "Thabo", "marks": {"maths": 70, "science": 84}}
+    ]
+}</code></pre>
+<p>To retrieve Ada's mathematics mark:</p><pre><code>school["grade_10"][0]["marks"]["maths"]</code></pre>
+<p>Python travels through four levels of information after starting with the school dictionary.</p>
+<div class="dn-card" data-dn-school-path><div data-dn-view></div></div>
+<h4>10. Real-world applications and careers</h4>
+<table><thead><tr><th>Career</th><th>Application of nested data</th></tr></thead><tbody><tr><td>Data Analyst</td><td>Sales records and customer information</td></tr><tr><td>Data Scientist</td><td>Structured datasets and model configurations</td></tr><tr><td>Data Engineer</td><td>Processing JSON records and API responses</td></tr><tr><td>Software Developer</td><td>User profiles and application settings</td></tr><tr><td>Cloud Engineer</td><td>Infrastructure configuration files</td></tr><tr><td>Cybersecurity Analyst</td><td>Security events and system logs</td></tr></tbody></table>
+<h4>Useful dictionary methods and common mistakes</h4>
+<p>If a key does not exist, square brackets raise a <code>KeyError</code>. The <code>in</code> operator checks whether a key exists. Use <code>.get()</code> when a value may be missing: it returns <code>None</code> by default, or your chosen fallback.</p>
+<pre><code>print("brand" in phone)              # True
+print(phone.get("model", "Unknown")) # Unknown
+
+for key in phone:
+    print(key)
+
+for value in phone.values():
+    print(value)
+
+for key, value in phone.items():
+    print(key, value)</code></pre>
+<p>Use square brackets, not round brackets, to access a value. When the next structure is a list, use a number; when it is a dictionary, use its key. Do not assume that <code>bool("false")</code> returns <code>False</code>: nonempty strings are truthy. To interpret text that is guaranteed to be true or false, compare <code>text.strip().lower() == "true"</code>.</p>
+<noscript><p>The simulations need JavaScript. All Python examples and explanations remain available above.</p></noscript>
+</section>
