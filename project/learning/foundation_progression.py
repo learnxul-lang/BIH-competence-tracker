@@ -155,5 +155,20 @@ def focused_note(unit_key):
     lesson = FOCUS.get(unit_key)
     if not lesson:
         return None
+    references = {
+        "lab-08": [("lab-03", "Conditions"), ("lab-04", "Loops"), ("lab-07", "Functions and exceptions")],
+        "lab-13": [("lab-09", "Array dimensions"), ("lab-12", "Numerical statistics")],
+        "lab-16": [("lab-15", "Loading datasets")],
+        "lab-19": [("lab-18", "Grouping and aggregation")],
+        "lab-20": [("lab-16", "Inspecting data")],
+        "lab-23": [("lab-22", "Duplicate records")],
+        "lab-25": [("lab-20", "Detect problems"), ("lab-21", "Missing values"), ("lab-22", "Duplicates"), ("lab-23", "Standardisation")],
+        "lab-29": [("lab-28", "Scatter plots and correlation")],
+        "lab-30": [("lab-26", "Honest charts"), ("lab-29", "Exploratory analysis")],
+        "lab-31": [("lab-20", "Quality rules")],
+        "lab-34": [("lab-31", "Validation"), ("lab-33", "Reproducibility")],
+    }
     return {"id": "focus-" + unit_key, "title": lesson["title"],
-            "body": mark_safe(render_to_string("foundation_focused_lesson.html", {"focus": lesson}))}
+            "body": mark_safe(render_to_string("foundation_focused_lesson.html", {
+                "focus": lesson, "review_links": references.get(unit_key, ()),
+            }))}
