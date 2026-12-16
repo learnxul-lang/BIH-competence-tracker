@@ -156,7 +156,7 @@ def expanded_notes(unit_key):
     if use_source and unit_key == "lab-01" and ids and all(k in approved for k in ids):
         overview = source_section("source-overview", member=True, workspace=True)
         if overview:
-            result.append({"id":"source-overview","title":"Original V2.2 course guide","body":overview,"source":True,"extra":True})
+            result.append({"id":"source-overview","title":"Course guide","body":overview,"source":True,"extra":True})
     for lesson_id in ids:
         item = approved.get(lesson_id)
         if item is None:
@@ -179,7 +179,7 @@ def expanded_notes(unit_key):
                 continue
             body = source_section(extra, member=True, workspace=True)
             if body:
-                result.append({"id":extra,"title":"Original V2.2 "+extra.replace("source-","").replace("-"," ").title(),"body":body,"source":True,"extra":True})
+                result.append({"id":extra,"title":"Supplementary "+extra.replace("source-","").replace("-"," ").title(),"body":body,"source":True,"extra":True})
     return result
 
 
@@ -213,7 +213,7 @@ def preparatory_links(keys):
             if not (source_enabled() and all(k in approved for k in UNIT_LESSONS["lab-34"])
                     and private_pack() and source_section(key, member=True)):
                 continue
-            title = "Original V2.2 project reference activity"
+            title = "Project reference activity"
         elif key in approved:
             title = approved[key]["title"]
         else:
