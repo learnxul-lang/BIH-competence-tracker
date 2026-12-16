@@ -60,3 +60,157 @@
 .bih-classroom-page .capstone-assessment :is(summary,a){color:#1e40af}
 .bih-classroom-page .capstone-assessment :is(a,button,summary,input,textarea):focus-visible{outline:3px solid #92400e;outline-offset:2px}
 @media(max-width:600px){.bih-classroom-page .capstone-assessment .lab-rubric dl{grid-template-columns:minmax(0,1fr)}.bih-classroom-page .capstone-assessment .lab-rubric dl div{flex-direction:row;align-items:center}.bih-classroom-page .capstone-assessment .capstone-requirements li{padding:9px;gap:8px}}
+
+
+/* Shared classroom cards must not inherit the legacy dashboard .lab-card
+   two-column grid. All prose, headings and controls are sequential. */
+.bih-classroom-page .adaptive-lab {
+  container-name: lab-workspace;
+  container-type: inline-size;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  color: var(--lab-ink);
+  line-height: 1.55;
+}
+.bih-classroom-page .adaptive-lab .lab-layout {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.bih-classroom-page .adaptive-lab .lab-work {
+  grid-template-columns: minmax(0, 1fr);
+}
+.bih-classroom-page .adaptive-lab .lab-card {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.bih-classroom-page .adaptive-lab .lab-task {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+.bih-classroom-page .adaptive-lab .lab-heading h3 {
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  line-height: 1.35;
+  margin: 4px 0 0;
+}
+.bih-classroom-page .adaptive-lab .lab-heading > div {min-width:0}
+.bih-classroom-page .adaptive-lab .lab-kicker {
+  font-size: .75rem;
+  line-height: 1.5;
+}
+.bih-classroom-page .adaptive-lab .lab-badge {
+  font-size: .8125rem;
+  line-height: 1.45;
+  max-width:100%;
+  white-space:normal;
+}
+.bih-classroom-page .adaptive-lab .lab-card h4 {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  font-weight: 650;
+  margin: 0 0 10px;
+}
+.bih-classroom-page .adaptive-lab .lab-card p {
+  font-size: .9375rem;
+  line-height: 1.65;
+  margin: 0 0 12px;
+}
+.bih-classroom-page .adaptive-lab .lab-task-text {
+  white-space: pre-wrap;
+  max-width: 75ch;
+}
+.bih-classroom-page .adaptive-lab .lab-card summary {
+  display: list-item;
+  font-size: .875rem;
+  line-height: 1.5;
+  font-weight: 600;
+  padding: 10px 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.bih-classroom-page .adaptive-lab .lab-editor-heading {
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+.bih-classroom-page .adaptive-lab .lab-editor-heading label {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  flex: 1 1 180px;
+}
+.bih-classroom-page .adaptive-lab .lab-editor-tools {
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.bih-classroom-page .adaptive-lab .lab-editor-tools button {
+  flex: 0 1 auto;
+  min-height: 40px;
+  font: 600 .8125rem/1.4 "Segoe UI",system-ui,sans-serif;
+  white-space: normal;
+}
+.bih-classroom-page .adaptive-lab .lab-editor-shell {width:100%;box-sizing:border-box}
+.bih-classroom-page .adaptive-lab .lab-help {
+  font-size: .8125rem;
+  line-height: 1.6;
+  margin: 9px 0 0;
+}
+.bih-classroom-page .adaptive-lab .lab-runtime .python-studio {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.bih-classroom-page .adaptive-lab .python-studio > summary {
+  padding: 0 0 6px;
+  min-height: 32px;
+}
+.bih-classroom-page .adaptive-lab .lab-rubric dt {
+  min-width:0;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.bih-classroom-page .adaptive-lab .lab-rubric dd {flex:none}
+.bih-classroom-page .adaptive-lab :is(.lab-savebar,.lab-tabs,.lab-review,.lab-evidence) :is(button,label,span) {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.bih-classroom-page .adaptive-lab .lab-tabs button {
+  font-size: .875rem;
+  min-width: 0;
+  line-height:1.4;
+}
+.bih-classroom-page .adaptive-lab .lab-savebar button {flex:none}
+.bih-classroom-page .adaptive-lab .lab-evidence input[type=url] {min-width:0;width:100%}
+.bih-classroom-page .adaptive-lab .lab-card[hidden] {display:none!important}
+@container lab-workspace (min-width: 900px) {
+  .bih-classroom-page .adaptive-lab:not(.capstone-assessment) .lab-layout {
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 1.85fr);
+  }
+  .bih-classroom-page .adaptive-lab:not(.capstone-assessment) .lab-task {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+  }
+}
+@media(max-width:600px) {
+  .bih-classroom-page .adaptive-lab .lab-heading {align-items:flex-start}
+  .bih-classroom-page .adaptive-lab .lab-editor-heading label {flex-basis:100%}
+  .bih-classroom-page .adaptive-lab .lab-editor-tools button {flex:1 1 112px}
+  .bih-classroom-page .adaptive-lab .lab-code-shell:has(.lab-line-numbers:not([hidden])) {
+    grid-template-columns:2.3rem minmax(0,1fr)
+  }
+  .bih-classroom-page .adaptive-lab .lab-savebar {align-items:center}
+}
+
+
+/* Preserve the established written-assessment treatment. */
+.bih-classroom-page .adaptive-lab.capstone-assessment .lab-heading h3 {color:#fff}
+.bih-classroom-page .adaptive-lab.capstone-assessment .lab-card h4 {font-size:1.15rem;font-weight:800;color:#172554}
+.bih-classroom-page .adaptive-lab.capstone-assessment .lab-layout {grid-template-columns:minmax(0,1fr)}
+.bih-classroom-page .adaptive-lab .lab-kicker {margin:0}

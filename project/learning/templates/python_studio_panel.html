@@ -1,5 +1,5 @@
 <details {% if classroom_open %}open{% endif %} class="python-studio reader-panel" id="{{ studio_id }}" data-python-studio{% if sqlite_required %} data-python-sqlite{% endif %} data-target="{{ python_target }}" data-cases="{{ studio_cases_id }}" data-frame="{% url 'learning:python_frame' %}">
-<summary><strong>Python Studio</strong> · browser-based practice and testing</summary>
+<summary><strong>Python Studio</strong><span class="python-studio-subtitle">Browser-based practice and testing</span></summary>
 {{ cases|json_script:studio_cases_id }}
 <p class="activity-help">Browser runtime. Never enter secrets. Tests are advisory; first run downloads the interpreter.</p>
 <div class="reader-actions"><button class="reader-action" type="button" data-python-run>Run code</button><button class="reader-action" type="button" data-python-test>Run tests</button>{% if trace_enabled %}<button class="reader-action" type="button" data-python-trace>Trace execution</button>{% endif %}{% if plot_enabled %}<button class="reader-action" type="button" data-python-plot>Preview plot</button>{% endif %}<button class="reader-action" type="button" data-python-stop>Stop / reset</button></div>

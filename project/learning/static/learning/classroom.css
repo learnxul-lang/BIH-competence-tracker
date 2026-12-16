@@ -94,6 +94,28 @@
 .v4-integrated-demo button{min-height:44px;margin-top:.5rem}
 
 
+/* Stage labels use whole words and readable text even when the site and
+   course sidebars reduce the available classroom width. */
+.bih-classroom-page .foundation-workspace .fv-main {container-name: classroom-content;container-type:inline-size}
+.bih-classroom-page .foundation-workspace .fv-tabs {
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+.bih-classroom-page .foundation-workspace .fv-tabs > * {
+  min-width:0;line-height:1.4;font-size:.875rem;padding:9px 6px;
+  word-break:normal;overflow-wrap:break-word;
+}
+.bih-classroom-page .foundation-workspace .classroom-lock {
+  flex-basis:100%;font-size:.75rem;line-height:1.4;
+  overflow-wrap:break-word;word-break:normal;
+}
+.bih-classroom-page .foundation-workspace :is(.classroom-stage-heading,.fv-unit,.fv-next) {
+  word-break:normal;overflow-wrap:break-word;
+}
+@container classroom-content (max-width:430px) {
+  .bih-classroom-page .foundation-workspace .fv-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bih-classroom-page .foundation-workspace .fv-tabs > * {font-size:.8125rem;padding:8px 4px}
+}
+
 /* Foundation practice studio: scoped to the practice stage only. */
 .bih-classroom-page .practice-studio{--practice-blue:#2446c4;--practice-ink:#17233b;--practice-border:#dce4f0;color:var(--practice-ink);padding:clamp(14px,3vw,28px)}
 .practice-studio [hidden]{display:none!important}
