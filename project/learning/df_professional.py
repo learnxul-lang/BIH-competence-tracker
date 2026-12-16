@@ -44,7 +44,7 @@ def links():
     return [{"key": key, "title": key.upper() + " — " + title,
              "url": reverse("learning:df_professional", args=[key]),
              "activities_url": reverse("learning:df_laboratories", args=[key]),
-             "activity_count": 15 if key == "df005" else 3}
+             "activity_count": 20 if key == "df001" else 15 if key == "df005" else 3}
             for key, title in zip(KEYS, TITLES)]
 
 
@@ -96,8 +96,10 @@ def professional(request, key):
     modules = course_contents(foundation_modules(request.user, True), module_zero_links(), key)
     current_module = next(module for module in modules if any(row.get("key") == key for row in module["units"]))
     previous, following = adjacent_lessons(modules, key)
+    from .sql_mastery import lesson_links
     return studio_response(request, "df_professional.html", {
         "title": navigation[idx]["title"], "key": key, "navigation": navigation,
+        "sql_navigation": lesson_links() if key == "df001" else [],
         "original": render_notes(sections("df_original.md")[key]),
         "extension": render_notes(sections("df_visual_extension.md")[key]),
         "unified_course_contents": modules, "current_module": current_module,
