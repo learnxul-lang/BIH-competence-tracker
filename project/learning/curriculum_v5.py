@@ -35,3 +35,14 @@ def depth_note(key):
         return None
     return {"id": "depth-" + key, "title": row["title"],
             "body": mark_safe(render_to_string("foundation_depth_note.html", {"depth": row}))}
+
+@lru_cache(maxsize=1)
+def professional_review():
+    data = json.loads((ROOT / "professional_review.json").read_text(encoding="utf-8"))
+    if data["status"] != "proposed-not-graded":
+        raise ValueError("V5 material must remain ungraded")
+    return data
+
+def professional_lab_review(key):
+    data = professional_review()
+    return next((r for r in data["labs"] + data["sql_labs"] if r["id"] == key), None)
