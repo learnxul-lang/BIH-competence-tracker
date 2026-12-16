@@ -24,6 +24,7 @@ def course_contents(official_modules, introductory_links, current_key=None):
     participate in progression, grades, assessment counts or completion.
     """
     from .df_professional import links
+    from .foundation_expanded import setup_links
     teaching = {row["key"]: row for row in links()}
     assessed = {module["number"]: module for module in official_modules}
     result = []
@@ -33,6 +34,8 @@ def course_contents(official_modules, introductory_links, current_key=None):
         if number == 0:
             units = [{**link, "status": "Learning notes", "teaching": True}
                      for link in introductory_links]
+        if number == 1:
+            units = setup_links() + units
         units.extend({**teaching[key], "status": "Learning notes", "teaching": True}
                      for key in keys)
         result.append({
