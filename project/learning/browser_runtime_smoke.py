@@ -403,3 +403,69 @@ class CDFQualityBrowserSmoke(StaticLiveServerTestCase):
             page.get_by_label("My answer meets the model answer").check()
             expect(page.get_by_text("Self-reviewed score: 1 / 80",exact=False)).to_be_visible()
             browser.close()
+
+
+class FoundationPracticeStudioBrowserSmoke(StaticLiveServerTestCase):
+    def test_practice_entry_feedback_and_native_marking(self):
+        import json
+        from learning.foundation_v3 import VERSION, curriculum
+        from learning.models import FoundationPracticeAttempt
+        user = User.objects.create_user(username="practice-studio-smoke")
+        User_Registration_Table.objects.create(user=user, active_status="approved", study_path="DS")
+        self.client.force_login(user)
+        url = reverse("learning:foundation_v3", args=["lab-01"])
+        for action in ("learn", "demo"):
+            self.assertEqual(self.client.post(url, {"version": VERSION, "action": action}).status_code, 302)
+        questions = curriculum()["labs"][0]["questions"]
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+            context.add_cookies([{"name": k, "value": m.value, "url": self.live_server_url}
+                                 for k, m in self.client.cookies.items()])
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(self.live_server_url + url + "?stage=practice")
+            form = page.locator("[data-classroom-practice]")
+            active = form.locator("[data-practice-question]:visible")
+            expect(active).to_have_count(1)
+            expect(form.locator("[data-practice-count]")).to_have_text(f"0 of {len(questions)} answered")
+            form.locator("[data-practice-next]").click()
+            expect(form.locator("[data-practice-error]")).to_be_visible()
+            for i, q in enumerate(questions):
+                expect(active).to_have_count(1)
+                if q["kind"] == "choice":
+                    radios = active.locator('input[type="radio"]')
+                    radios.nth(q["choices"].index(q["answer"])).check()
+                    expect(active.locator(".fv-choice.is-selected")).to_have_count(1)
+                else:
+                    answer = json.dumps(q["answer"]) if q["kind"] == "output" else q["answer"]
+                    active.locator("input").fill(str(answer))
+                expect(active.locator("[data-practice-entry-status]")).to_be_visible()
+                expect(active.locator("[data-practice-entry-status]")).to_have_text("Answer entered")
+                expect(form.locator("[data-practice-count]")).to_have_text(
+                    f"{i + 1} of {len(questions)} answered")
+                self.assertEqual(active.locator("[data-practice-entry-status]").evaluate(
+                    "(el) => getComputedStyle(el).animationName"), "none")
+                form.locator("[data-practice-next]").click()
+                if i == 0 and len(questions) > 1:
+                    form.locator("[data-practice-back]").click()
+                    expect(active.locator("[data-practice-entry-status]")).to_be_visible()
+                    form.locator("[data-practice-next]").click()
+            expect(form.locator("[data-practice-review]")).to_be_visible()
+            form.locator("[data-practice-submit]").click()
+            feedback = page.locator("[data-practice-feedback]")
+            expect(feedback).to_be_visible()
+            self.assertFalse(feedback.evaluate("(el) => el.open"))
+            expect(feedback.locator(".practice-feedback-body")).not_to_be_visible()
+            expect(feedback.locator(".practice-last-score")).to_contain_text(
+                f"{len(questions)}/{len(questions)}")
+            self.assertTrue(form.evaluate("(el) => Boolean(el.compareDocumentPosition(document.querySelector('[data-practice-feedback]')) & Node.DOCUMENT_POSITION_FOLLOWING)"))
+            feedback.locator(":scope > summary").click()
+            expect(feedback.locator(".practice-feedback-item")).to_have_count(len(questions))
+            expect(feedback.locator(".practice-feedback-item").first).to_be_visible()
+            self.assertFalse(errors, "\n".join(errors))
+            browser.close()
+        attempt = FoundationPracticeAttempt.objects.get(user=user)
+        self.assertEqual(attempt.correct, len(questions))
+        self.assertEqual(attempt.total, len(questions))
