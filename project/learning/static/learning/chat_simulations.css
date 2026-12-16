@@ -1,0 +1,101 @@
+/* Common Data Foundations: chat-style teaching cards. Loaded after legacy themes.
+   The nine approved .dn-card designs remain untouched. No assessment styling. */
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo:not(.df-prof-card),.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual,[data-cdf-dashboard]){
+ --sim-ink:#17233b;--sim-muted:#64748b;--sim-blue:#2563eb;--sim-border:#dce4f0;--sim-soft:#f1f5f9;
+ box-sizing:border-box;display:grid;gap:12px;min-width:0;max-width:100%;margin:16px 0 24px;padding:clamp(12px,3vw,20px);
+ border:1px solid var(--sim-border);border-radius:14px;box-shadow:none;background:#fff;color:var(--sim-ink);
+ font:400 .95rem/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere;
+}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual)>:is(h3,h4,h5,figcaption):first-child{
+ margin:0;padding:0;border:0;border-radius:0;background:none;color:#17233b;
+ font:700 1.05rem/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;
+}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual) :is(p,small,figcaption,.df-caption,.muted,.chat-sim-caption){
+ margin:0;font-size:.85rem;line-height:1.5;color:#64748b;font-weight:400;
+}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual) :is(label,summary){
+ font:500 .875rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#334155;min-width:0;
+}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual) :is(button,select,input:not([type=range]):not([type=checkbox]):not([type=radio])){
+ box-sizing:border-box;max-width:100%;min-width:0;min-height:42px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;font:600 .875rem/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:normal;
+}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual) :is(button[aria-pressed=true],button.chat-sim-primary,button[data-fv-next],button[data-fv-play][aria-pressed=true]){
+ background:#2563eb;color:#fff;border-color:#2563eb;
+}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual) button:disabled{opacity:.5;cursor:not-allowed}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual) :focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual) :is(input[type=range],input[type=checkbox],input[type=radio],progress){accent-color:#2563eb}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual) svg{display:block;width:100%;height:auto;max-width:100%;margin:0 auto;font-family:Arial,sans-serif}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual) :is(.controls,.df-tabs,.df-metrics,.df-grid,.sql-controls,.fv-trace-controls){margin:0;gap:8px}
+.v22-reader .v22-demo .control{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.v22-reader .v22-demo .control label{min-width:0;display:grid;gap:6px}
+.v22-reader .v22-demo .control output{min-width:0;align-self:start;padding:0;background:none;color:#1e40af;font-weight:650;font-variant-numeric:tabular-nums}
+.v22-reader .v22-demo .controls>button{justify-self:start}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-card,.bilm,.df-prof-card,.sql-visual) :is(.result,.df-fields>div,.bilm-metric,.bilm-chart-grid>div,.df-metric,.sql-metric){
+ border:1px solid #dce4f0;border-radius:9px;background:#f1f5f9;padding:12px;color:#17233b;min-width:0;
+}
+.v22-reader .v22-demo .result{display:grid;gap:8px;white-space:normal;overflow-wrap:anywhere}
+.v22-reader .v22-demo .metric{font:750 clamp(1.2rem,3vw,1.65rem)/1.3 system-ui,sans-serif;color:#17233b;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.v22-reader .v22-demo .metric+.muted{margin-top:-6px}
+.v22-reader .v22-demo .tile{background:#f1f5f9;color:#334155;border-color:#cbd5e1;border-radius:7px}
+.v22-reader .v22-demo .tile.selected{background:#dbeafe;border-color:#2563eb;color:#1e40af}
+.v22-reader .v22-demo .bar{background:#2563eb;border-radius:4px}
+.v22-reader .v22-demo .good,.df-card .df-tree-branch span{color:#166534}
+.v22-reader .v22-demo .bad{color:#b91c1c}
+.df-professional .df-prof-card h4,.sql-mastery .sql-visual h3{background:none;border:0;padding:0;margin:0;color:#17233b;font:700 1.05rem/1.4 system-ui,sans-serif;border-radius:0}
+.df-professional .df-prof-card .df-metric small,.sql-metric small{color:#64748b}
+.df-professional .df-prof-card .df-metric strong,.sql-metric strong{font-size:clamp(1.2rem,3vw,1.65rem);font-weight:750;color:#17233b;font-variant-numeric:tabular-nums}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-card,.bilm,.df-prof-card,.sql-visual) th{background:#e2e8f0;color:#334155}
+:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-card,.bilm,.df-prof-card,.sql-visual) :is(table,.df-table,.sql-table-wrap){max-width:100%;min-width:0;margin:0;overflow-x:auto}
+.df-card .df-raw{background:#17233b;color:#93c5fd;border:0;border-radius:9px}
+.df-card .df-raw small{color:#cbd5e1}.df-card .df-arrow{color:#64748b}.df-card .df-tree-branch{border-color:#cbd5e1}
+.df-card[data-format-diagram]{border-top:1px solid #dce4f0}
+.df-card .df-tabs{background:#f1f5f9;border-radius:10px;padding:3px;gap:3px}
+.df-card .df-tabs button[aria-pressed=true]{background:#2563eb;color:#fff}
+.fv-trace .fv-trace-frame{border:1px solid #dce4f0;background:#f1f5f9;border-radius:9px;padding:12px}
+.fv-trace .fv-trace-state,.sql-visual .sql-query{background:#17233b;color:#93c5fd;border:0;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;font-family:Consolas,monospace}
+.fv-trace .fv-running{font-size:1.3rem;font-weight:700;color:#15803d}
+.chat-sim-visual:empty{display:none}
+.chat-sim-visual{display:grid;gap:8px;min-width:0}
+.chat-sim-visual svg{max-width:480px!important}
+.chat-sim-reset{justify-self:start}
+.chat-sim-controls{display:grid;gap:8px;min-width:0}
+.chat-sim-controls .chat-sim-control-label{display:flex;justify-content:space-between;gap:8px}
+.chat-sim-control-label output{background:none!important;padding:0!important;color:#1e40af!important;font-weight:650}
+:where(.foundation-workspace,main) :is(section.demo[data-v4-demo],.v4-integrated-demo)>output.chat-sim-output{
+ display:grid;gap:7px;background:#17233b;color:#e2e8f0;border:0;border-radius:9px;padding:12px;margin:0;
+ font:400 .875rem/1.5 Consolas,ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.chat-sim-output .chat-sim-result-label{font:500 .8rem/1.4 system-ui,sans-serif;color:#cbd5e1}
+.chat-sim-output .chat-sim-result-line{display:block;color:#e2e8f0}
+.chat-sim-output .chat-sim-result-line:last-child{color:#86efac}
+.chat-sim-output .chat-sim-result-line:only-of-type{color:#86efac}
+.sql-visual .sql-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.sql-visual .sql-result{margin:0;gap:8px}
+.sql-visual .sql-node{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
+.sql-visual .reader-action{justify-self:start}
+.sql-visual .sql-query{margin:0}
+@media(max-width:480px){:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual){padding:12px;gap:10px}.sql-controls{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){:where(.foundation-workspace,.df-professional,.sql-mastery,main) :is(.v22-demo,.df-formats .df-card,section.demo[data-v4-demo],.v4-integrated-demo,.bilm,.fv-trace,.df-prof-card,.sql-visual) *{animation:none!important;transition:none!important}}
+/* Explicit cascade overrides for the former signature, scoped to these cards only. */
+:is(.v22-reader .v22-demo,.df-formats .df-card,.lesson-body .bilm,.v4-integrated-demo,section.demo[data-v4-demo]){border:1px solid #dce4f0;background:#fff;box-shadow:none;border-radius:14px;color:#17233b}
+:is(.v22-reader .v22-demo,.df-formats .df-card,.lesson-body .bilm,.v4-integrated-demo,section.demo[data-v4-demo])>:is(h3,h4,h5,figcaption):first-child{background:none;border:0;border-radius:0;margin:0;padding:0;color:#17233b;font:700 1.05rem/1.4 system-ui,sans-serif}
+:is(.v22-reader .v22-demo,.df-formats .df-card,.lesson-body .bilm,.v4-integrated-demo,section.demo[data-v4-demo]) button:not([aria-pressed=true]):not(.chat-sim-primary){background:#fff;color:#334155;border:1px solid #cbd5e1}
+:is(.v22-reader .v22-demo,.df-formats .df-card,.lesson-body .bilm,.v4-integrated-demo,section.demo[data-v4-demo]) button[aria-pressed=true]{background:#2563eb;color:#fff;border-color:#2563eb}
+:is(.v22-reader .v22-demo,.df-formats .df-card,.lesson-body .bilm) :is(.result,.df-fields>div,.bilm-metric,.bilm-chart-grid>div){border:1px solid #dce4f0;background:#f1f5f9;color:#17233b}
+.lesson-body .bilm{--bilm-ink:#17233b;--bilm-blue:#2563eb;--bilm-soft:#dbeafe;--bilm-border:#dce4f0}
+.bilm .bilm-svg-result{fill:#dcfce7;stroke:#16a34a}
+.bilm .bilm-rubric span:nth-child(3){background:#64748b}
+
+/* Consistent native selection and reset states, including hover on legacy cards. */
+:is(.v22-reader .v22-demo,.df-formats .df-card,.lesson-body .bilm,.v4-integrated-demo,section.demo[data-v4-demo]) button:not(:disabled):not([aria-pressed=true]):not(.chat-sim-primary):hover{background:#f1f5f9;color:#17233b;border-color:#94a3b8}
+:is(.v22-reader .v22-demo,.df-formats .df-card,.lesson-body .bilm,.v4-integrated-demo,section.demo[data-v4-demo]) button[aria-pressed=true]:not(:disabled):hover{background:#2563eb;color:#fff;border-color:#2563eb}
+:is(.v22-reader .v22-demo,.df-formats .df-card,.lesson-body .bilm,.v4-integrated-demo,section.demo[data-v4-demo]) :is(input[type=range],input[type=checkbox],input[type=radio],progress){accent-color:#2563eb}
+.bih-classroom-page .fv-trace{background:#fff;border:1px solid #dce4f0}
+.bih-classroom-page .fv-trace .fv-trace-state{background:#17233b;color:#93c5fd}
+.chat-sim-control-label{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.chat-sim-input-value{font-variant-numeric:tabular-nums}
+.chat-sim-output .chat-sim-result-line:last-child{color:#e2e8f0}
+.chat-sim-output .chat-sim-result-line:only-of-type{color:#e2e8f0}
+.chat-sim-caption{font-size:.85rem;color:#64748b;line-height:1.5}
+.v22-reader .v22-demo .control output[hidden],.chat-sim-visual[hidden]{display:none!important}

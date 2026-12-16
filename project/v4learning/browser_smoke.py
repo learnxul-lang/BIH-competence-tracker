@@ -20,6 +20,9 @@ class V4BrowserSmoke(StaticLiveServerTestCase):
             count=page.locator('[data-v4-demo="discrete"]')
             temp=page.locator('[data-v4-demo="continuous"]')
             expect(count.locator(".result .metric")).to_have_text("5")
+            expect(count.locator("[data-chat-visual] svg")).to_be_visible()
+            expect(temp.locator("[data-chat-visual] svg")).to_be_visible()
+            expect(count.locator("button")).to_have_text("Reset")
             expect(temp.locator(".result")).to_contain_text("36.72")
             count.locator("input").fill("12")
             expect(count.locator(".result .metric")).to_have_text("12")
@@ -101,7 +104,7 @@ class V4BrowserSmoke(StaticLiveServerTestCase):
             browser.close()
 
 
-    def test_hybrid_signature_simulation_theme(self):
+    def test_chat_style_simulation_theme(self):
         url=self.live_server_url+reverse("public_learning:lesson",
                    args=["understanding-data","structure-sources-and-observations"])
         with sync_playwright() as p:
@@ -111,14 +114,14 @@ class V4BrowserSmoke(StaticLiveServerTestCase):
             csv=page.locator("[data-format-csv]")
             first=csv.get_by_role("button",name="Record 1")
             second=csv.get_by_role("button",name="Record 2")
-            expect(first).to_have_css("background-color","rgb(30, 64, 175)")
-            expect(csv.locator("h5").first).to_have_css("color","rgb(255, 255, 255)")
-            expect(csv.locator(".df-fields > div").first).to_have_css("background-color","rgb(255, 249, 235)")
+            expect(first).to_have_css("background-color","rgb(37, 99, 235)")
+            expect(csv.locator("h5").first).to_have_css("color","rgb(23, 35, 59)")
+            expect(csv.locator(".df-fields > div").first).to_have_css("background-color","rgb(241, 245, 249)")
             second.hover()
-            expect(second).to_have_css("background-color","rgb(219, 234, 254)")
+            expect(second).to_have_css("background-color","rgb(241, 245, 249)")
             second.click()
             expect(second).to_have_attribute("aria-pressed","true")
-            expect(second).to_have_css("background-color","rgb(23, 37, 84)")
+            expect(second).to_have_css("background-color","rgb(37, 99, 235)")
             expect(csv.locator('[data-csv-field="1"]')).to_have_text("Sipho")
             page.set_viewport_size({"width":360,"height":800})
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)

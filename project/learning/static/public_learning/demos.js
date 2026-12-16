@@ -61,7 +61,27 @@
  for(const root of document.querySelectorAll("[data-v4-demo]")){
   const field=root.querySelector("input"),out=root.querySelector("output"),reset=root.querySelector("button");
   if(!field||!out||!reset)continue;
-  const show=()=>{out.textContent=results(root.dataset.v4Demo,Number(field.value)).join("\n");};
+  const id=root.dataset.v4Demo, label=root.querySelector("label");
+  const readout=document.createElement("output");
+  readout.className="chat-sim-input-value";readout.setAttribute("aria-hidden","true");
+  if(label){const row=document.createElement("div");row.className="chat-sim-control-label";label.before(row);row.append(label,readout);}
+  const visual=document.createElement("div");visual.className="chat-sim-visual";visual.setAttribute("data-chat-visual","");
+  if(label)root.querySelector(".chat-sim-control-label").before(visual);else field.before(visual);
+  out.classList.add("chat-sim-output");reset.classList.add("chat-sim-reset");
+  const rect=(x,y,w,h,fill,stroke="#cbd5e1",rx=5)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+  const text=(x,y,v,size=12)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="#334155">'+v+"</text>";
+  function illustration(n){
+   let art="",height=115;
+   if(id==="discrete"){art=Array.from({length:20},(_,i)=>{const x=10+i%10*32,y=8+Math.floor(i/10)*53,on=i<n;return rect(x,y,27,36,on?"#f1d2a9":"#f8fafc",on?"#a16207":"#e2e8f0")+(on?'<path d="M'+(x+13)+' '+y+'v36" stroke="#b45309" stroke-width="3" opacity=".45"/>':'')+text(x+13,y+46,i+1,9);}).join("");}
+   else if(id==="continuous"||id==="precision-compare"){height=150;const y=112-(n-10)/30*76;art=rect(137,8,66,125,"#f1f5f9")+rect(163,19,14,94,"#fff","#94a3b8",7)+rect(165,y,10,113-y,"#dc2626","#dc2626")+'<circle cx="170" cy="120" r="14" fill="#dc2626"/>'+[10,20,30,40].map(t=>{const z=112-(t-10)/30*76;return '<path d="M180 '+z+'h9" stroke="#64748b"/>'+text(213,z+4,t+"°",11);}).join("")+text(77,67,n.toFixed(id==="continuous"?2:3)+" °C",16);}
+   else if(id==="stock"){height=112;art=Array.from({length:20},(_,i)=>{const x=10+i%10*32,y=8+Math.floor(i/10)*51;return rect(x,y,27,37,i<20-n?"#dbeafe":"#f1f5f9",i<20-n?"#2563eb":"#cbd5e1")+text(x+13,y+25,i<20-n?"📦":"✓",14);}).join("");}
+   else if(id==="packing"){const count=Math.ceil(n/6);if(!count)return "";const cols=Math.min(6,count),w=310/cols;height=10+Math.ceil(count/cols)*57;art=Array.from({length:count},(_,i)=>{const x=15+i%cols*w,y=5+Math.floor(i/cols)*57;return rect(x,y,w-5,48,"#fef3c7","#a16207")+text(x+(w-5)/2,y+19,"📦",18)+text(x+(w-5)/2,y+37,Math.min(6,n-i*6)+"/6");}).join("");}
+   else if(id==="conditional"||id==="branch-order"){height=115;art=rect(37,7,266,80,"#17233b","#475569")+rect(48,18,244,58,"#e0edff","#93c5fd")+rect(62,45,216,14,"#e2e8f0")+rect(62,45,216*n/100,14,n>=90?"#dc2626":n>=75?"#d97706":"#16a34a","none")+text(170,37,"CPU "+n+"%",15)+'<path d="M155 87v13h-28m58-13v13h28" stroke="#64748b" stroke-width="5" fill="none"/>';}
+   else if(id==="index"||id==="slice"||id==="loop"){const a=id==="loop"?[100,250,150,300]:values;art=a.map((v,i)=>{const x=12+i*79,on=id==="index"?i===(n<0?n+4:n):i<n;return rect(x,15,70,64,on?"#dbeafe":"#f1f5f9",on?"#2563eb":"#cbd5e1")+text(x+35,39,id==="loop"?"📦":"["+i+"]",16)+text(x+35,63,v,15);}).join("");height=90;}
+   else if(id==="dict-lookup"){const r=[["A",5],["B",8],["C",3]];art=r.map(([key,stock],i)=>{const x=12+i*107;return rect(x,12,99,82,i===n?"#dbeafe":"#f1f5f9",i===n?"#2563eb":"#cbd5e1")+text(x+49,34,"📦",20)+text(x+49,57,"ID: "+key)+text(x+49,77,"Stock: "+stock);}).join("");height=106;}
+   return art?'<svg viewBox="0 0 340 '+height+'" role="img" aria-label="Visual representation of the selected input" xmlns="http://www.w3.org/2000/svg">'+art+"</svg>":"";
+  }
+  const show=()=>{const n=Number(field.value);readout.textContent=field.value;visual.innerHTML=illustration(n);const title=document.createElement("span");title.className="chat-sim-result-label";title.textContent="Output";out.replaceChildren(title);for(const line of results(id,n)){const item=document.createElement("span");item.className="chat-sim-result-line";item.textContent=line;out.append(document.createTextNode("\n"),item);}};
   field.addEventListener("input",show);reset.addEventListener("click",()=>{field.value=field.defaultValue;show();});show();
  }
 })();

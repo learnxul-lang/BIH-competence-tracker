@@ -54,7 +54,43 @@ add('tests','Test a defective average function','Compare division by 3 versus di
 const modules=['Understanding data','Python fundamentals','NumPy','Pandas','Data cleaning','Multiple tables and joins','Data visualisation','EDA','Validation','Integrated assessment'];
 for(let id of ['course-roadmap'])add(id,id==='course-roadmap'?'Learning roadmap':'Self-reported completion','This checklist is saved locally in this browser, not in the official BIH tracker.',[],()=>modules.map((m,i)=>`<div><label><input type="checkbox" data-progress="${i}"> ${String(i).padStart(2,'0')} — ${m}</label></div>`).join('')+'<div class="metric" data-progress-count>0/10</div>');
 function progress(){let done=[];try{done=JSON.parse(sessionStorage.getItem('bih-v22-source-progress')||'[]')}catch{};document.querySelectorAll('.v22-reader [data-progress]').forEach(c=>{c.checked=done.includes(+c.dataset.progress);c.onchange=()=>{let i=+c.dataset.progress;done=c.checked?[...new Set([...done,i])]:done.filter(x=>x!==i);try{sessionStorage.setItem('bih-v22-source-progress',JSON.stringify(done))}catch{};document.querySelectorAll('.v22-reader [data-progress]').forEach(x=>x.checked=done.includes(+x.dataset.progress));document.querySelectorAll('.v22-reader [data-progress-count]').forEach(x=>x.textContent=done.length+'/10')}});document.querySelectorAll('.v22-reader [data-progress-count]').forEach(x=>x.textContent=done.length+'/10')}
-function mount(root){let spec=specs[root.dataset.v22Demo];if(!spec||root.dataset.v22Mounted)return;root.dataset.v22Mounted='true';let s=Object.fromEntries(spec.controls.map(c=>[c.key,c.value]));root.innerHTML=`<h3>${esc(spec.title)}</h3><small>${esc(spec.note)}</small><div class="controls"></div><div class="result" aria-live="polite"></div>`;let controls=root.querySelector('.controls'),result=root.querySelector('.result');function update(){result.innerHTML=spec.fn(s)}for(let c of spec.controls){let div=document.createElement('div');div.className='control';let lab=document.createElement('label');lab.textContent=c.label;let inp=document.createElement(c.options?'select':'input');if(c.options){for(let o of c.options){let el=document.createElement('option');el.value=o;el.textContent=o;inp.append(el)}}else if(c.text){inp.type='text'}else{inp.type='range';inp.min=c.min;inp.max=c.max;inp.step=c.step}inp.value=c.value;let out=document.createElement('output');out.textContent=c.options||c.text?'':c.value;lab.append(inp);div.append(lab,out);controls.append(div);inp.oninput=()=>{s[c.key]=c.options||c.text?inp.value:Number(inp.value);out.textContent=c.options||c.text?'':inp.value;update()}}if(spec.controls.length){let b=document.createElement('button');b.type='button';b.textContent='Reset experiment';b.onclick=()=>{spec.controls.forEach((c,i)=>{s[c.key]=c.value;let d=controls.children[i];d.querySelector('input,select').value=c.value;d.querySelector('output').textContent=c.options||c.text?'':c.value});update()};controls.append(b)}update()}
+// Everyday object illustrations use the same visual language as the chat lesson.
+function teachingVisual(id,s){
+ const svg=(h,label,body)=>'<svg viewBox="0 0 340 '+h+'" role="img" aria-label="'+esc(label)+'">'+body+'</svg>';
+ const text=(x,y,t,size=13,fill="#334155")=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="'+fill+'">'+esc(t)+'</text>';
+ const box=(x,y,w,h,fill,stroke="#cbd5e1",rx=8)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+ if(id==="continuous"){const y=112-(s.t-30)/12*76;return svg(150,"Thermometer at "+s.t.toFixed(2)+" degrees Celsius",box(137,8,66,125,"#f1f5f9")+box(163,19,14,94,"#fff","#94a3b8",7)+box(165,y,10,113-y,"#dc2626","#dc2626",5)+'<circle cx="170" cy="120" r="14" fill="#dc2626"/>'+[30,34,38,42].map(t=>{const z=112-(t-30)/12*76;return '<path d="M180 '+z+'h9" stroke="#64748b"/>'+text(215,z+4,t+"°",11);}).join("")+text(79,66,s.t.toFixed(+s.p)+" °C",20,"#17233b"));}
+ if(id==="stock"){return svg(150,"Ten laptops; "+(10-s.sold)+" remaining",Array.from({length:10},(_,i)=>{const x=12+i%5*65,y=10+Math.floor(i/5)*69,available=i<10-s.sold;return box(x,y,56,61,available?"#dbeafe":"#f1f5f9",available?"#2563eb":"#cbd5e1")+box(x+9,y+8,38,26,available?"#1e3a8a":"#94a3b8","#64748b",3)+'<path d="M'+(x+5)+' '+(y+39)+'h46" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>'+text(x+28,y+54,available?"In stock":"Sold",9);}).join(""));}
+ if(id==="discrete"){return svg(130,s.n+" individual warehouse boxes",Array.from({length:20},(_,i)=>{const x=10+i%10*32,y=12+Math.floor(i/10)*56,on=i<s.n;return box(x,y,27,37,on?"#f1d2a9":"#f8fafc",on?"#a16207":"#e2e8f0",4)+(on?'<path d="M'+(x+13)+' '+y+'v37" stroke="#b45309" stroke-width="3" opacity=".45"/>':'')+text(x+13,y+49,i+1,9);}).join(""));}
+ if(id==="packing"){const count=Math.ceil(s.n/s.c),cols=Math.min(6,count),w=310/cols;return svg(12+Math.ceil(count/cols)*58,count+" boxes holding "+s.n+" products",Array.from({length:count},(_,i)=>{const x=15+(i%cols)*w,y=7+Math.floor(i/cols)*58,n=Math.min(s.c,s.n-i*s.c);return box(x,y,w-5,47,"#fef3c7","#a16207",5)+text(x+(w-5)/2,y+19,"📦",18)+text(x+(w-5)/2,y+37,n+"/"+s.c,12);}).join(""));}
+ if(id==="conditional"||id==="branch-order"){const cpu=s.cpu;return svg(117,"CPU usage "+cpu+" percent",box(37,7,266,80,"#17233b","#475569")+box(48,18,244,58,"#e0edff","#93c5fd")+box(62,45,216,14,"#e2e8f0","#cbd5e1",5)+box(62,45,Math.max(0,216*cpu/100),14,cpu>=90?"#dc2626":cpu>=75?"#d97706":"#16a34a","none",5)+text(170,37,"CPU "+cpu+"%",15)+ '<path d="M155 87v13h-28m58-13v13h28" stroke="#64748b" stroke-width="5" fill="none"/>');}
+ return "";
+}
+function mount(root){
+ const id=root.dataset.v22Demo,spec=specs[id];if(!spec||root.dataset.v22Mounted)return;
+ root.dataset.v22Mounted='true';
+ const s=Object.fromEntries(spec.controls.map(c=>[c.key,c.value]));
+ const shortNotes={discrete:"Move the slider to count whole products.",stock:"Change the number sold.",packing:"Choose the quantity and box capacity.",continuous:"Change the temperature and display precision.","branch-order":"Compare the branch order at 74, 75, 89 and 90%.","weighted-groups":"Change each group’s size and mean.","type-predict":"Choose text and a conversion."};
+ root.innerHTML='<h3>'+esc(spec.title)+'</h3>'+(spec.note?'<small class="chat-sim-caption">'+esc(shortNotes[id]||spec.note)+'</small>':'')+'<div class="chat-sim-visual" data-chat-visual></div><div class="controls chat-sim-controls"></div><div class="result" aria-live="polite"></div>';
+ const controls=root.querySelector('.controls'),result=root.querySelector('.result'),visual=root.querySelector('[data-chat-visual]');
+ const fields=[];
+ function update(){visual.innerHTML=teachingVisual(id,s);result.innerHTML=spec.fn(s);}
+ for(const c of spec.controls){
+  const div=document.createElement('div');div.className='control';
+  const lab=document.createElement('label');lab.textContent=c.label;
+  const inp=document.createElement(c.options?'select':'input');
+  if(c.options){for(const o of c.options){const el=document.createElement('option');el.value=o;el.textContent=o;inp.append(el);}}
+  else if(c.text){inp.type='text';}
+  else{inp.type='range';inp.min=c.min;inp.max=c.max;inp.step=c.step;}
+  inp.value=c.value;const out=document.createElement('output');out.textContent=c.options||c.text?'':c.value;
+  if(c.options||c.text)out.hidden=true;
+  lab.append(inp);div.append(lab,out);controls.append(div);fields.push({c,inp,out});
+  inp.oninput=()=>{s[c.key]=c.options||c.text?inp.value:Number(inp.value);out.textContent=c.options||c.text?'':inp.value;update();};
+ }
+ if(fields.length){const b=document.createElement('button');b.type='button';b.className='chat-sim-reset';b.textContent='Reset';b.onclick=()=>{fields.forEach(({c,inp,out})=>{s[c.key]=c.value;inp.value=c.value;out.textContent=c.options||c.text?'':c.value;});update();};root.append(b);}
+ else controls.hidden=true;
+ update();
+}
 
 add('precision-compare','Same measurement, different precision','Change a physical reading and compare three instrument displays.',[R('m','Mass in grams',5,6,5.234,.001)],s=>table(['Instrument precision','Recorded mass'],[0,1,2,3].map(d=>[d+' decimal places',s.m.toFixed(d)+' g']))+metric(s.m.toFixed(3),'Selected underlying model value (g)'));
 add('type-predict','Choose a Python representation','Try text, integer conversion, or Boolean conversion. Predict first.',[S('v','Input text',['007','25','False','0','']),S('op','Operation',['Keep as text','Convert to int','Convert to bool'])],s=>{let value=s.op==='Keep as text'?JSON.stringify(s.v):s.op==='Convert to bool'?(s.v.length?'True':'False'):/^[+-]?\d+$/.test(s.v)?String(Number(s.v)):'ValueError';return metric(value,'Simulated Python result')});

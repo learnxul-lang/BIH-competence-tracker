@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}{{ lesson.title }} | Common Data Foundations{% endblock %}
-{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}"><link rel="stylesheet" href="{% static 'learning/df_professional.css' %}"><link rel="stylesheet" href="{% static 'learning/course_navigation.css' %}"><link rel="stylesheet" href="{% static 'learning/engineering.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/sql_mastery.css' %}">{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}"><link rel="stylesheet" href="{% static 'learning/df_professional.css' %}"><link rel="stylesheet" href="{% static 'learning/course_navigation.css' %}"><link rel="stylesheet" href="{% static 'learning/engineering.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/sql_mastery.css' %}"><link rel="stylesheet" href="{% static 'learning/chat_simulations.css' %}">{% endblock %}
 {% block body_attributes %} class="bih-classroom-page"{% endblock %}
 {% block content %}
 <main class="academic-reader df-professional sql-mastery">
@@ -9,7 +9,7 @@
 <details class="df-course-menu"><summary>Course contents</summary>{% include "unified_course_contents.html" %}</details>
 <details class="reader-panel"><summary>SQL lessons</summary><nav class="sql-nav" aria-label="SQL lessons">{% for item in sql_navigation %}<a href="{{ item.url }}"{% if item.key == lesson.id %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}</nav></details>
 <article class="academic-note" aria-label="Teaching notes">{{ notes }}</article>
-<section aria-label="Interactive visual learning"><h2>Explore the concepts</h2>{{ lesson.visuals|json_script:"sql-visuals" }}<div id="sql-visual-cards"></div><noscript>Enable JavaScript to explore the diagrams.</noscript></section>
+<section aria-label="Interactive visual learning"><h2>Explore the concepts</h2><p class="chat-sim-caption">Visuals use example data. Load the matching setup in SQL Studio to run the query independently.</p>{{ lesson.visuals|json_script:"sql-visuals" }}<div id="sql-visual-cards"></div><noscript>Enable JavaScript to explore the diagrams.</noscript></section>
 <section class="reader-panel" id="sql-studio"><h2>SQL Studio</h2><p>Load and run the appropriate setup once (warehouse setup for dimensional examples), then try a query. Each page has its own fictional in-memory database. Reset discards changes. No query touches the BIH production database.</p>
 {{ seed|json_script:"sql-seed" }}{% if warehouse_seed %}{{ warehouse_seed|json_script:"sql-warehouse-seed" }}{% endif %}
 <div class="reader-actions"><button type="button" class="reader-action" data-sql-seed>Load practice database</button>{% if warehouse_seed %}<button type="button" class="reader-action" data-sql-warehouse>Load warehouse setup</button>{% endif %}<a class="reader-action" href="{% url 'learning:python_studio' %}">Python Studio</a><a class="reader-action" href="{% url 'learning:df_laboratories' 'df001' %}">Practical laboratories</a></div>

@@ -11,7 +11,7 @@
 {% if lesson %}<link rel="stylesheet" href="{% static 'public_learning/data_formats.css' %}">{% endif %}
 <style>
 *{box-sizing:border-box}body{margin:0;font:1rem/1.65 system-ui,sans-serif;color:#172b42;background:#f7f9fc}main,header>div{max-width:900px;margin:auto;padding:1.25rem}header{background:#173b60;color:white}header a{color:white}a{color:#174f9d}h1,h2,h3{line-height:1.25}pre,table{max-width:100%;overflow-x:auto;display:block}pre{padding:1rem;background:#e9eef5}td,th{padding:.5rem;border-bottom:1px solid #cbd5e1;text-align:left}section.demo,aside{padding:1rem;border:1px solid #b6c9db;border-radius:.5rem;background:white;margin:1rem 0}input[type=range]{width:100%}label,output{display:block}output{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3fa;padding:.7rem}button{padding:.5rem;font:inherit}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #b45309;outline-offset:3px}img,svg{max-width:100%;height:auto}article{overflow-wrap:anywhere}.nav-list{display:flex;flex-wrap:wrap;gap:1rem}
-</style><link rel="stylesheet" href="{% static 'learning/bih_signature.css' %}"></head><body>
+</style><link rel="stylesheet" href="{% static 'learning/bih_signature.css' %}"><link rel="stylesheet" href="{% static 'learning/chat_simulations.css' %}"></head><body>
 <header><div><a href="{% url 'public_learning:course' %}">Beacon Innovation Hub · Learning</a></div></header>
 <main>
 <nav aria-label="Breadcrumb"><a href="{% url 'public_learning:course' %}">Python for Data</a>{% if lesson %} / <a href="{% url 'public_learning:module' lesson.module %}">{{ lesson.module_title }}</a> / {{ lesson.title }}{% elif module %} / {{ title }}{% endif %}</nav>
