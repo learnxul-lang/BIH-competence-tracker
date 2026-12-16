@@ -288,14 +288,15 @@ def question_bank(request):
 def foundation_topic(request, topic):
     """Read-only preparatory page with the same access as the original Lab 01."""
     scoped(request)
-    from .foundation_expanded import PREPARATORY_KEYS, SETUP_KEY, preparatory_links, expanded_notes, module_zero_links
-    if topic not in PREPARATORY_KEYS or not preparatory_links((topic,)):
+    from .foundation_expanded import PREPARATORY_KEYS, SETUP_KEY, PROJECT_TOPICS, topic_owner, preparatory_links, expanded_notes, module_zero_links
+    if topic not in (*PREPARATORY_KEYS, *PROJECT_TOPICS) or not preparatory_links((topic,)):
         raise Http404
     rows = snapshot(request.user)
-    original_unit = locate(rows, "lab-01")
+    owner = topic_owner(topic)
+    original_unit = locate(rows, owner)
     if not original_unit or not original_unit["unlocked"]:
         raise PermissionDenied("Complete preceding activities first.")
-    note = next((n for n in expanded_notes("lab-01") if n["id"] == topic), None)
+    note = next((n for n in expanded_notes(owner) if n["id"] == topic), None)
     if note is None:
         raise Http404
     from .roadmap import foundation_modules
@@ -305,10 +306,12 @@ def foundation_topic(request, topic):
     previous, following = adjacent_lessons(modules, topic)
     response = studio_response(request, "foundation_topic.html", {
         "key": topic, "title": "Course guide" if topic == "source-overview" else note["title"],
-        "module_label": "Module 01 — Python Programming" if topic == SETUP_KEY else "Module 00 — Introduction to Data",
+        "module_label": ("Module 11 — Professional Data+ Preparation" if topic in PROJECT_TOPICS else
+                         "Module 01 — Python Programming" if topic == SETUP_KEY else "Module 00 — Introduction to Data"),
         "expanded_notes": [note], "unified_course_contents": modules,
         "v22_source_active": bool(note.get("source")), "v22_private_available": bool(private_pack()),
-        "v22_private_runtime": bool(note.get("source") and unit_private_runtime("lab-01")),
+        "v22_private_runtime": bool(note.get("source") and unit_private_runtime(owner)),
+        "runtime_unit": owner,
         "standalone_topic": True,
         "previous": previous if previous and previous.get("url") else None,
         "following": following if following and following.get("url") else None,
