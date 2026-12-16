@@ -1,0 +1,2802 @@
+[
+  {
+    "id": "cdf-q001",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is data?",
+    "answer": "Recorded facts, observations or measurements."
+  },
+  {
+    "id": "cdf-q002",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is information?",
+    "answer": "Data organised or interpreted in context."
+  },
+  {
+    "id": "cdf-q003",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is structured data?",
+    "answer": "Data arranged according to a defined schema."
+  },
+  {
+    "id": "cdf-q004",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is semi-structured data?",
+    "answer": "Data with tags or keys but potentially flexible structure."
+  },
+  {
+    "id": "cdf-q005",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is unstructured data?",
+    "answer": "Data without a predefined tabular structure, such as free text."
+  },
+  {
+    "id": "cdf-q006",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is discrete quantitative data?",
+    "answer": "Countable numerical values, such as number of orders."
+  },
+  {
+    "id": "cdf-q007",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is continuous quantitative data?",
+    "answer": "Measurements that can vary continuously over a range."
+  },
+  {
+    "id": "cdf-q008",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is nominal data?",
+    "answer": "Categories without an inherent order."
+  },
+  {
+    "id": "cdf-q009",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is ordinal data?",
+    "answer": "Ordered categories without necessarily equal intervals."
+  },
+  {
+    "id": "cdf-q010",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a ratio scale?",
+    "answer": "Numeric scale with meaningful zero and meaningful ratios."
+  },
+  {
+    "id": "cdf-q011",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is an interval scale?",
+    "answer": "Equal differences but no meaningful absolute zero, such as Celsius."
+  },
+  {
+    "id": "cdf-q012",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What does CSV represent?",
+    "answer": "Delimited text records, typically with consistent fields."
+  },
+  {
+    "id": "cdf-q013",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What does a JSON array represent?",
+    "answer": "An ordered sequence of values."
+  },
+  {
+    "id": "cdf-q014",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What does an XML element contain?",
+    "answer": "Tagged content or nested elements, possibly with attributes."
+  },
+  {
+    "id": "cdf-q015",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a database schema?",
+    "answer": "The definition of tables, fields, types, constraints and relationships."
+  },
+  {
+    "id": "cdf-q016",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a primary key?",
+    "answer": "A key that uniquely identifies a row."
+  },
+  {
+    "id": "cdf-q017",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a foreign key?",
+    "answer": "A reference to an eligible key in a related table."
+  },
+  {
+    "id": "cdf-q018",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a composite key?",
+    "answer": "A key formed from multiple columns."
+  },
+  {
+    "id": "cdf-q019",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is cardinality in relationships?",
+    "answer": "The permitted number of related records on either side."
+  },
+  {
+    "id": "cdf-q020",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a junction table?",
+    "answer": "A table linking entities in a many-to-many relationship."
+  },
+  {
+    "id": "cdf-q021",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a relational DBMS?",
+    "answer": "Software for managing data organised as related tables."
+  },
+  {
+    "id": "cdf-q022",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a document database?",
+    "answer": "A database storing document-like records."
+  },
+  {
+    "id": "cdf-q023",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a key-value store?",
+    "answer": "Storage organised by keys associated with values."
+  },
+  {
+    "id": "cdf-q024",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a graph database?",
+    "answer": "Storage organised around entities and relationships."
+  },
+  {
+    "id": "cdf-q025",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a column-oriented analytical store?",
+    "answer": "Storage optimised around columns for analytical access."
+  },
+  {
+    "id": "cdf-q026",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is an operational database?",
+    "answer": "A database supporting everyday transactions."
+  },
+  {
+    "id": "cdf-q027",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a data warehouse?",
+    "answer": "An integrated analytical data environment."
+  },
+  {
+    "id": "cdf-q028",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a data lake?",
+    "answer": "Storage for large volumes of varied data formats."
+  },
+  {
+    "id": "cdf-q029",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a lakehouse?",
+    "answer": "An architecture combining lake-style storage and warehouse-like management."
+  },
+  {
+    "id": "cdf-q030",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a data mart?",
+    "answer": "An analytical subset serving a particular business area."
+  },
+  {
+    "id": "cdf-q031",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What does fact grain describe?",
+    "answer": "Exactly what one fact row represents."
+  },
+  {
+    "id": "cdf-q032",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a dimension table?",
+    "answer": "Descriptive context such as product, store or date."
+  },
+  {
+    "id": "cdf-q033",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a surrogate key?",
+    "answer": "A generated identifier distinct from a business key."
+  },
+  {
+    "id": "cdf-q034",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a star schema?",
+    "answer": "A central fact table joined to dimensions."
+  },
+  {
+    "id": "cdf-q035",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is a snowflake schema?",
+    "answer": "A dimensional design with normalised dimension hierarchies."
+  },
+  {
+    "id": "cdf-q036",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is SCD Type 1?",
+    "answer": "Overwrite the old dimension value without keeping history."
+  },
+  {
+    "id": "cdf-q037",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is SCD Type 2?",
+    "answer": "Create a new version with a new key to retain history."
+  },
+  {
+    "id": "cdf-q038",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is IaaS?",
+    "answer": "Infrastructure resources delivered as a service."
+  },
+  {
+    "id": "cdf-q039",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is PaaS?",
+    "answer": "A managed platform for deploying or building applications."
+  },
+  {
+    "id": "cdf-q040",
+    "type": "Conceptual",
+    "domain": "Data concepts and environments",
+    "prompt": "What is SaaS?",
+    "answer": "A complete software application delivered as a service."
+  },
+  {
+    "id": "cdf-q041",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is data acquisition?",
+    "answer": "Obtaining data from a source for analysis."
+  },
+  {
+    "id": "cdf-q042",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is an API?",
+    "answer": "A defined interface for software to request or exchange data."
+  },
+  {
+    "id": "cdf-q043",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is an extract?",
+    "answer": "A selected copy or retrieval of source data."
+  },
+  {
+    "id": "cdf-q044",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is an ETL process?",
+    "answer": "Extract, transform, then load."
+  },
+  {
+    "id": "cdf-q045",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is an ELT process?",
+    "answer": "Extract, load, then transform in the target."
+  },
+  {
+    "id": "cdf-q046",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is batch processing?",
+    "answer": "Processing collected records together at intervals."
+  },
+  {
+    "id": "cdf-q047",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is stream processing?",
+    "answer": "Processing records as they arrive or in near-real time."
+  },
+  {
+    "id": "cdf-q048",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is incremental loading?",
+    "answer": "Loading new or changed records rather than reloading everything."
+  },
+  {
+    "id": "cdf-q049",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is idempotence?",
+    "answer": "Repeating the same operation has the same intended effect."
+  },
+  {
+    "id": "cdf-q050",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is data profiling?",
+    "answer": "Inspecting structure, types, missingness, distributions and quality."
+  },
+  {
+    "id": "cdf-q051",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is completeness?",
+    "answer": "Whether required observations or fields are present."
+  },
+  {
+    "id": "cdf-q052",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is validity?",
+    "answer": "Whether data satisfies the defined rules."
+  },
+  {
+    "id": "cdf-q053",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is consistency?",
+    "answer": "Whether records agree with related records or standards."
+  },
+  {
+    "id": "cdf-q054",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is uniqueness?",
+    "answer": "Whether the intended identifier has unnecessary duplicates."
+  },
+  {
+    "id": "cdf-q055",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is timeliness?",
+    "answer": "Whether information is sufficiently current for the purpose."
+  },
+  {
+    "id": "cdf-q056",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is accuracy in data quality?",
+    "answer": "Whether a value correctly represents what it measures."
+  },
+  {
+    "id": "cdf-q057",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is missingness?",
+    "answer": "Absence of an expected observation or value."
+  },
+  {
+    "id": "cdf-q058",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is imputation?",
+    "answer": "Replacing missing values using a justified estimation rule."
+  },
+  {
+    "id": "cdf-q059",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is standardisation in cleaning?",
+    "answer": "Making equivalent formats or categories consistent."
+  },
+  {
+    "id": "cdf-q060",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is data validation?",
+    "answer": "Checking values against explicit rules."
+  },
+  {
+    "id": "cdf-q061",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is a rejected record log?",
+    "answer": "Evidence of records failing validation and the reason."
+  },
+  {
+    "id": "cdf-q062",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is schema drift?",
+    "answer": "A change in expected source structure or field types."
+  },
+  {
+    "id": "cdf-q063",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is data lineage?",
+    "answer": "The recorded origin and transformations of data."
+  },
+  {
+    "id": "cdf-q064",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does SELECT do?",
+    "answer": "Returns selected columns or expressions."
+  },
+  {
+    "id": "cdf-q065",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does WHERE do?",
+    "answer": "Filters individual rows."
+  },
+  {
+    "id": "cdf-q066",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does HAVING do?",
+    "answer": "Filters groups after aggregation."
+  },
+  {
+    "id": "cdf-q067",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does GROUP BY do?",
+    "answer": "Groups rows by specified values for summarisation."
+  },
+  {
+    "id": "cdf-q068",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does ORDER BY do?",
+    "answer": "Specifies result ordering."
+  },
+  {
+    "id": "cdf-q069",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does DISTINCT do?",
+    "answer": "Removes identical result rows."
+  },
+  {
+    "id": "cdf-q070",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does INNER JOIN return?",
+    "answer": "Matching records from both inputs."
+  },
+  {
+    "id": "cdf-q071",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does LEFT JOIN return?",
+    "answer": "All left rows plus matching right data, with NULL for unmatched right values."
+  },
+  {
+    "id": "cdf-q072",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does UNION ALL return?",
+    "answer": "Combined rows including duplicates."
+  },
+  {
+    "id": "cdf-q073",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does INTERSECT return?",
+    "answer": "Rows present in both result sets."
+  },
+  {
+    "id": "cdf-q074",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does IS NULL test?",
+    "answer": "Whether a value is SQL NULL."
+  },
+  {
+    "id": "cdf-q075",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What does COALESCE return?",
+    "answer": "The first non-NULL argument."
+  },
+  {
+    "id": "cdf-q076",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is a parameterised query?",
+    "answer": "A query with values bound separately from its instruction."
+  },
+  {
+    "id": "cdf-q077",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is a query execution plan?",
+    "answer": "The operations chosen by the engine to execute a query."
+  },
+  {
+    "id": "cdf-q078",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is an index?",
+    "answer": "An auxiliary structure supporting efficient lookup."
+  },
+  {
+    "id": "cdf-q079",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is a temporary table?",
+    "answer": "A table with a limited connection or session lifetime in supporting engines."
+  },
+  {
+    "id": "cdf-q080",
+    "type": "Conceptual",
+    "domain": "Data acquisition and preparation",
+    "prompt": "What is a CTE?",
+    "answer": "A named intermediate result scoped to a SQL statement."
+  },
+  {
+    "id": "cdf-q081",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is descriptive analytics?",
+    "answer": "Summarising what has happened."
+  },
+  {
+    "id": "cdf-q082",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is diagnostic analytics?",
+    "answer": "Investigating why an observed outcome occurred."
+  },
+  {
+    "id": "cdf-q083",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is predictive analytics?",
+    "answer": "Estimating future or unknown outcomes."
+  },
+  {
+    "id": "cdf-q084",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is prescriptive analytics?",
+    "answer": "Recommending actions based on analysis and constraints."
+  },
+  {
+    "id": "cdf-q085",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is EDA?",
+    "answer": "Exploratory data analysis: inspecting data for patterns, quality and questions."
+  },
+  {
+    "id": "cdf-q086",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is an arithmetic mean?",
+    "answer": "Sum of observations divided by their count."
+  },
+  {
+    "id": "cdf-q087",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a median?",
+    "answer": "Middle ordered value or mean of the two middle values."
+  },
+  {
+    "id": "cdf-q088",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a mode?",
+    "answer": "A most frequently occurring value."
+  },
+  {
+    "id": "cdf-q089",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a range?",
+    "answer": "Maximum minus minimum."
+  },
+  {
+    "id": "cdf-q090",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is variance?",
+    "answer": "Mean squared deviation, with the appropriate population or sample denominator."
+  },
+  {
+    "id": "cdf-q091",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is standard deviation?",
+    "answer": "The square root of variance."
+  },
+  {
+    "id": "cdf-q092",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is an interquartile range?",
+    "answer": "Third quartile minus first quartile."
+  },
+  {
+    "id": "cdf-q093",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is an outlier?",
+    "answer": "An unusually distant observation that requires investigation."
+  },
+  {
+    "id": "cdf-q094",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a population?",
+    "answer": "The entire group of interest."
+  },
+  {
+    "id": "cdf-q095",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a sample?",
+    "answer": "A subset of the population."
+  },
+  {
+    "id": "cdf-q096",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a parameter in statistics?",
+    "answer": "A numerical characteristic of the population."
+  },
+  {
+    "id": "cdf-q097",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a statistic?",
+    "answer": "A numerical characteristic calculated from a sample."
+  },
+  {
+    "id": "cdf-q098",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a sampling frame?",
+    "answer": "The list or mechanism from which a sample is drawn."
+  },
+  {
+    "id": "cdf-q099",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is sampling bias?",
+    "answer": "Systematic distortion caused by the sampling process."
+  },
+  {
+    "id": "cdf-q100",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a standard error?",
+    "answer": "Sampling variability of an estimator."
+  },
+  {
+    "id": "cdf-q101",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a confidence interval?",
+    "answer": "An interval procedure with stated long-run coverage under assumptions."
+  },
+  {
+    "id": "cdf-q102",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a null hypothesis?",
+    "answer": "A specified statistical claim tested against data."
+  },
+  {
+    "id": "cdf-q103",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is an alternative hypothesis?",
+    "answer": "The competing claim."
+  },
+  {
+    "id": "cdf-q104",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a p-value?",
+    "answer": "Probability under the null of a test statistic at least as extreme in the specified direction or directions."
+  },
+  {
+    "id": "cdf-q105",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is significance level alpha?",
+    "answer": "The chosen long-run Type I error rate under the null for a valid test."
+  },
+  {
+    "id": "cdf-q106",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a Type I error?",
+    "answer": "Rejecting a true null hypothesis."
+  },
+  {
+    "id": "cdf-q107",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a Type II error?",
+    "answer": "Failing to reject a false null hypothesis."
+  },
+  {
+    "id": "cdf-q108",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is statistical power?",
+    "answer": "Probability of rejecting the null for a specified alternative."
+  },
+  {
+    "id": "cdf-q109",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is effect size?",
+    "answer": "A measure of the magnitude of a difference or association."
+  },
+  {
+    "id": "cdf-q110",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What does Pearson correlation measure?",
+    "answer": "Strength and direction of linear association."
+  },
+  {
+    "id": "cdf-q111",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a regression residual?",
+    "answer": "Observed response minus fitted response."
+  },
+  {
+    "id": "cdf-q112",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is simple linear regression?",
+    "answer": "A model estimating a linear relationship with one predictor."
+  },
+  {
+    "id": "cdf-q113",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a z-score?",
+    "answer": "Distance from the mean expressed in standard deviations."
+  },
+  {
+    "id": "cdf-q114",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a normal distribution?",
+    "answer": "A symmetric continuous probability distribution defined by mean and variance."
+  },
+  {
+    "id": "cdf-q115",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a binomial distribution?",
+    "answer": "Number of successes in fixed independent trials of common success probability."
+  },
+  {
+    "id": "cdf-q116",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a Poisson distribution?",
+    "answer": "A count model with nonnegative rate parameter under suitable assumptions."
+  },
+  {
+    "id": "cdf-q117",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is a moving average?",
+    "answer": "An average over a moving window of consecutive observations."
+  },
+  {
+    "id": "cdf-q118",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is seasonality?",
+    "answer": "A repeated pattern at a regular calendar or temporal frequency."
+  },
+  {
+    "id": "cdf-q119",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is MAE?",
+    "answer": "Mean absolute prediction error."
+  },
+  {
+    "id": "cdf-q120",
+    "type": "Conceptual",
+    "domain": "Data analysis",
+    "prompt": "What is RMSE?",
+    "answer": "Square root of mean squared prediction error."
+  },
+  {
+    "id": "cdf-q121",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a dashboard?",
+    "answer": "An interface bringing together relevant measurements and visualisations."
+  },
+  {
+    "id": "cdf-q122",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a KPI?",
+    "answer": "A measurable indicator of progress towards a specific objective."
+  },
+  {
+    "id": "cdf-q123",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a bar chart used for?",
+    "answer": "Comparing distinct categories."
+  },
+  {
+    "id": "cdf-q124",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a line chart used for?",
+    "answer": "Showing values along an ordered variable, often time."
+  },
+  {
+    "id": "cdf-q125",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a histogram used for?",
+    "answer": "Showing a numerical distribution across intervals."
+  },
+  {
+    "id": "cdf-q126",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a scatter plot used for?",
+    "answer": "Showing paired numeric observations and relationships."
+  },
+  {
+    "id": "cdf-q127",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a box plot used for?",
+    "answer": "Summarising a distribution by median, quartiles and whiskers."
+  },
+  {
+    "id": "cdf-q128",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a heat map used for?",
+    "answer": "Showing values or intensity across two dimensions."
+  },
+  {
+    "id": "cdf-q129",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a pie chart used for?",
+    "answer": "Displaying parts of a meaningful whole."
+  },
+  {
+    "id": "cdf-q130",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a chart axis label?",
+    "answer": "Text identifying the variable and unit shown on an axis."
+  },
+  {
+    "id": "cdf-q131",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a chart legend?",
+    "answer": "A key explaining visual series or categories."
+  },
+  {
+    "id": "cdf-q132",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a chart data table?",
+    "answer": "The underlying numerical values available to readers."
+  },
+  {
+    "id": "cdf-q133",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a bin?",
+    "answer": "A numerical interval containing observations."
+  },
+  {
+    "id": "cdf-q134",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What does histogram density account for?",
+    "answer": "Frequency or proportion per unit of interval width."
+  },
+  {
+    "id": "cdf-q135",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a truncated axis?",
+    "answer": "An axis that starts away from a natural or expected baseline."
+  },
+  {
+    "id": "cdf-q136",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a log scale?",
+    "answer": "An axis where equal distances represent equal multiplicative ratios."
+  },
+  {
+    "id": "cdf-q137",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is chart accessibility?",
+    "answer": "Making visual information usable via labels, contrast and alternatives."
+  },
+  {
+    "id": "cdf-q138",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "Why should ordinary bar charts start at zero?",
+    "answer": "So bar lengths accurately represent relative magnitudes."
+  },
+  {
+    "id": "cdf-q139",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "Why avoid a line for unordered categories?",
+    "answer": "It falsely suggests continuity or meaningful order."
+  },
+  {
+    "id": "cdf-q140",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a stacked bar chart?",
+    "answer": "A chart showing category totals composed of segments."
+  },
+  {
+    "id": "cdf-q141",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a grouped bar chart?",
+    "answer": "Side-by-side bars for comparing multiple series across categories."
+  },
+  {
+    "id": "cdf-q142",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a dashboard filter?",
+    "answer": "A control restricting data shown to specified records."
+  },
+  {
+    "id": "cdf-q143",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a drill-down?",
+    "answer": "Moving from a summary into more detailed observations."
+  },
+  {
+    "id": "cdf-q144",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a calculated metric?",
+    "answer": "A measure derived from existing values by a documented formula."
+  },
+  {
+    "id": "cdf-q145",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a denominator?",
+    "answer": "The eligible total or reference quantity used for a ratio."
+  },
+  {
+    "id": "cdf-q146",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a percentage point change?",
+    "answer": "Difference between two percentages."
+  },
+  {
+    "id": "cdf-q147",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is relative percentage change?",
+    "answer": "Change divided by the original value, multiplied by 100."
+  },
+  {
+    "id": "cdf-q148",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is average order value?",
+    "answer": "Revenue divided by the count of distinct orders for the period."
+  },
+  {
+    "id": "cdf-q149",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is conversion rate?",
+    "answer": "Qualifying conversions divided by eligible opportunities."
+  },
+  {
+    "id": "cdf-q150",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is gross profit?",
+    "answer": "Revenue minus cost of goods sold."
+  },
+  {
+    "id": "cdf-q151",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is operating margin?",
+    "answer": "Operating profit divided by revenue."
+  },
+  {
+    "id": "cdf-q152",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is report granularity?",
+    "answer": "The detail level represented in each reported row or metric."
+  },
+  {
+    "id": "cdf-q153",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is data storytelling?",
+    "answer": "Communicating evidence, interpretation and implications in context."
+  },
+  {
+    "id": "cdf-q154",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is an executive summary?",
+    "answer": "Concise account of important findings, limitations and recommendations."
+  },
+  {
+    "id": "cdf-q155",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a confounding variable?",
+    "answer": "A variable that can distort a causal comparison because of relevant causal relationships."
+  },
+  {
+    "id": "cdf-q156",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a forecast scenario?",
+    "answer": "An illustrative possible outcome under specified assumptions."
+  },
+  {
+    "id": "cdf-q157",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is a prediction interval?",
+    "answer": "An interval for a future observation with model-based coverage assumptions."
+  },
+  {
+    "id": "cdf-q158",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "Why include a source and date on a report?",
+    "answer": "To make provenance and currency clear."
+  },
+  {
+    "id": "cdf-q159",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "Why avoid unsupported causal claims?",
+    "answer": "Observed association alone does not establish causal effect."
+  },
+  {
+    "id": "cdf-q160",
+    "type": "Conceptual",
+    "domain": "Visualisation and reporting",
+    "prompt": "What is reproducible reporting?",
+    "answer": "Reports generated from documented inputs, code and dependencies."
+  },
+  {
+    "id": "cdf-q161",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is data governance?",
+    "answer": "Policies, roles and processes controlling how data is managed."
+  },
+  {
+    "id": "cdf-q162",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a data owner?",
+    "answer": "A person accountable for a defined data asset."
+  },
+  {
+    "id": "cdf-q163",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a data steward?",
+    "answer": "A person maintaining data standards and quality."
+  },
+  {
+    "id": "cdf-q164",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a data custodian?",
+    "answer": "A person or team maintaining technical storage and protection."
+  },
+  {
+    "id": "cdf-q165",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is metadata?",
+    "answer": "Information describing data."
+  },
+  {
+    "id": "cdf-q166",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a data dictionary?",
+    "answer": "Documentation of field meanings, types and validation rules."
+  },
+  {
+    "id": "cdf-q167",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a data catalogue?",
+    "answer": "An organised inventory of data assets and metadata."
+  },
+  {
+    "id": "cdf-q168",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is data classification?",
+    "answer": "Grouping data according to sensitivity or handling requirements."
+  },
+  {
+    "id": "cdf-q169",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a retention policy?",
+    "answer": "Rules specifying how long data is kept and when it is disposed of."
+  },
+  {
+    "id": "cdf-q170",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is an audit trail?",
+    "answer": "A record of relevant actions and changes."
+  },
+  {
+    "id": "cdf-q171",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is confidentiality?",
+    "answer": "Protection against unauthorised disclosure."
+  },
+  {
+    "id": "cdf-q172",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is integrity in security?",
+    "answer": "Protection against improper modification or destruction."
+  },
+  {
+    "id": "cdf-q173",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is availability?",
+    "answer": "Reliable authorised access when needed."
+  },
+  {
+    "id": "cdf-q174",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is authentication?",
+    "answer": "Verifying an identity."
+  },
+  {
+    "id": "cdf-q175",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is authorisation?",
+    "answer": "Determining permitted actions for an identity."
+  },
+  {
+    "id": "cdf-q176",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is role-based access control?",
+    "answer": "Assigning permissions through roles."
+  },
+  {
+    "id": "cdf-q177",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is least privilege?",
+    "answer": "Granting only the access required for a task."
+  },
+  {
+    "id": "cdf-q178",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is encryption?",
+    "answer": "Converting data using cryptography so authorised decryption is required."
+  },
+  {
+    "id": "cdf-q179",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is hashing?",
+    "answer": "Producing a digest using a hash function; not reversible encryption."
+  },
+  {
+    "id": "cdf-q180",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is data masking?",
+    "answer": "Concealing sensitive parts of a value."
+  },
+  {
+    "id": "cdf-q181",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is pseudonymisation?",
+    "answer": "Replacing identifiers while retaining possible linkage under controls."
+  },
+  {
+    "id": "cdf-q182",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is anonymisation?",
+    "answer": "Removing reasonable identifiability under applicable context and standards."
+  },
+  {
+    "id": "cdf-q183",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a backup?",
+    "answer": "A recoverable copy of data."
+  },
+  {
+    "id": "cdf-q184",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a restore test?",
+    "answer": "Checking that backup data can actually be recovered."
+  },
+  {
+    "id": "cdf-q185",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a disaster recovery plan?",
+    "answer": "A plan for restoring essential systems after a disruption."
+  },
+  {
+    "id": "cdf-q186",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a recovery point objective?",
+    "answer": "Target maximum tolerable data loss measured in time."
+  },
+  {
+    "id": "cdf-q187",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a recovery time objective?",
+    "answer": "Target time to restore a service."
+  },
+  {
+    "id": "cdf-q188",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What does POPIA regulate?",
+    "answer": "Processing of personal information in South Africa."
+  },
+  {
+    "id": "cdf-q189",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is purpose specification?",
+    "answer": "Defining a legitimate and explicit purpose for processing."
+  },
+  {
+    "id": "cdf-q190",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is processing limitation?",
+    "answer": "Lawful and proportionate processing for the purpose."
+  },
+  {
+    "id": "cdf-q191",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is data minimisation?",
+    "answer": "Collecting only the data needed for a specified purpose."
+  },
+  {
+    "id": "cdf-q192",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is accountability?",
+    "answer": "Taking responsibility for complying with governance obligations."
+  },
+  {
+    "id": "cdf-q193",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is information quality under POPIA?",
+    "answer": "Taking appropriate steps to maintain accurate, complete and up-to-date information."
+  },
+  {
+    "id": "cdf-q194",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is openness?",
+    "answer": "Transparency about processing personal information."
+  },
+  {
+    "id": "cdf-q195",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a security safeguard?",
+    "answer": "An appropriate measure protecting personal information."
+  },
+  {
+    "id": "cdf-q196",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is data subject participation?",
+    "answer": "Respecting relevant rights of individuals concerning their information."
+  },
+  {
+    "id": "cdf-q197",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is a security incident response plan?",
+    "answer": "Documented steps to identify, contain, investigate and recover from incidents."
+  },
+  {
+    "id": "cdf-q198",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is ethical data use?",
+    "answer": "Responsible use considering fairness, harm, consent or lawful grounds and context."
+  },
+  {
+    "id": "cdf-q199",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "What is model bias?",
+    "answer": "Systematic unfairness or distortion in model outputs or decisions."
+  },
+  {
+    "id": "cdf-q200",
+    "type": "Conceptual",
+    "domain": "Data governance",
+    "prompt": "Why review AI-generated insights?",
+    "answer": "They may contain errors, unsupported conclusions or biased recommendations."
+  },
+  {
+    "id": "cdf-q201",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A retail team records 20 transactions per day. Each has an ID, timestamp and amount. What data model and grain would suit reporting?",
+    "answer": "A relational fact table at one row per transaction, linked to relevant descriptive dimensions; use a unique ID."
+  },
+  {
+    "id": "cdf-q202",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A retail warehouse must report a location before and after a change on 2027-01-15. Which dimension strategy preserves history?",
+    "answer": "SCD Type 2: close the old validity interval, insert a new surrogate-key version, and link facts to their event-time version."
+  },
+  {
+    "id": "cdf-q203",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A retail application stores 3 related products per order. Which table design avoids repeated product descriptions?",
+    "answer": "Orders, products and an order-items junction/fact table with keys and quantity; one row per item."
+  },
+  {
+    "id": "cdf-q204",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A retail import has 100 rows and 5 exact duplicate rows beyond the originals. How many remain after removing only confirmed duplicates?",
+    "answer": "95 rows; retain raw input and document the duplicate rule."
+  },
+  {
+    "id": "cdf-q205",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A retail report has 10 missing category values. How should SQL find them without treating unknown as zero?",
+    "answer": "Use WHERE category IS NULL. Review the missing categories before imputation."
+  },
+  {
+    "id": "cdf-q206",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A retail pipeline loads 50 unique IDs twice with identical payloads. How can it avoid doubling the totals?",
+    "answer": "Use stable unique IDs and a documented conflict policy; enforce a key and make identical replays idempotent. Expect 50 rows."
+  },
+  {
+    "id": "cdf-q207",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A retail study measures 40 independent observations with population SD 12. Calculate the standard error of the mean.",
+    "answer": "1.897 units, using sigma/sqrt(n)."
+  },
+  {
+    "id": "cdf-q208",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A retail team reports p=0.01 at alpha=0.05. What is the decision if rejection is defined by p < alpha?",
+    "answer": "Reject H0 under the stated rule; do not infer practical importance or certainty."
+  },
+  {
+    "id": "cdf-q209",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A retail analyst observes predicted value 80 and actual value 75. What is the residual?",
+    "answer": "-5 units (observed minus predicted)."
+  },
+  {
+    "id": "cdf-q210",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A retail dashboard changes completion from 40% to 50%. Report absolute and relative change.",
+    "answer": "10 percentage points; 25.00% relative increase."
+  },
+  {
+    "id": "cdf-q211",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A retail dashboard records 100 orders and R15000 revenue in the same period. Calculate average order value.",
+    "answer": "R150; divide total revenue by distinct order count."
+  },
+  {
+    "id": "cdf-q212",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A retail report compares 4 unordered categories with ordinary bars. What axis and chart checks improve honesty?",
+    "answer": "Use a bar chart with zero baseline, meaningful labels, units, accessible contrast and a data table; do not imply chronological order."
+  },
+  {
+    "id": "cdf-q213",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A retail team wants to share 20 confidential records with analysts who need only totals. What is the appropriate access strategy?",
+    "answer": "Minimise disclosure; provide authorised aggregates or appropriately protected data under a defined purpose and least privilege. Check small-group reidentification risk."
+  },
+  {
+    "id": "cdf-q214",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A retail service must restore within 2 hours and tolerate at most 10 minutes of data loss. Identify RTO and RPO.",
+    "answer": "RTO 2 hours; RPO 10 minutes. Test recovery and backup frequency against both."
+  },
+  {
+    "id": "cdf-q215",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A retail report contains 10 synthetic identifiers and confidential real names. How should the demonstration be prepared?",
+    "answer": "Remove the real names and use fully synthetic records. Do not assume replacing names alone anonymises personal data."
+  },
+  {
+    "id": "cdf-q216",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A university team records 21 transactions per day. Each has an ID, timestamp and amount. What data model and grain would suit reporting?",
+    "answer": "A relational fact table at one row per transaction, linked to relevant descriptive dimensions; use a unique ID."
+  },
+  {
+    "id": "cdf-q217",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A university warehouse must report a location before and after a change on 2027-02-15. Which dimension strategy preserves history?",
+    "answer": "SCD Type 2: close the old validity interval, insert a new surrogate-key version, and link facts to their event-time version."
+  },
+  {
+    "id": "cdf-q218",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A university application stores 4 related products per order. Which table design avoids repeated product descriptions?",
+    "answer": "Orders, products and an order-items junction/fact table with keys and quantity; one row per item."
+  },
+  {
+    "id": "cdf-q219",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A university import has 110 rows and 6 exact duplicate rows beyond the originals. How many remain after removing only confirmed duplicates?",
+    "answer": "104 rows; retain raw input and document the duplicate rule."
+  },
+  {
+    "id": "cdf-q220",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A university report has 11 missing category values. How should SQL find them without treating unknown as zero?",
+    "answer": "Use WHERE category IS NULL. Review the missing categories before imputation."
+  },
+  {
+    "id": "cdf-q221",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A university pipeline loads 55 unique IDs twice with identical payloads. How can it avoid doubling the totals?",
+    "answer": "Use stable unique IDs and a documented conflict policy; enforce a key and make identical replays idempotent. Expect 55 rows."
+  },
+  {
+    "id": "cdf-q222",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A university study measures 50 independent observations with population SD 13. Calculate the standard error of the mean.",
+    "answer": "1.838 units, using sigma/sqrt(n)."
+  },
+  {
+    "id": "cdf-q223",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A university team reports p=0.02 at alpha=0.05. What is the decision if rejection is defined by p < alpha?",
+    "answer": "Reject H0 under the stated rule; do not infer practical importance or certainty."
+  },
+  {
+    "id": "cdf-q224",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A university analyst observes predicted value 82 and actual value 78. What is the residual?",
+    "answer": "-4 units (observed minus predicted)."
+  },
+  {
+    "id": "cdf-q225",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A university dashboard changes completion from 41% to 52%. Report absolute and relative change.",
+    "answer": "11 percentage points; 26.83% relative increase."
+  },
+  {
+    "id": "cdf-q226",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A university dashboard records 120 orders and R19200 revenue in the same period. Calculate average order value.",
+    "answer": "R160; divide total revenue by distinct order count."
+  },
+  {
+    "id": "cdf-q227",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A university report compares 5 unordered categories with ordinary bars. What axis and chart checks improve honesty?",
+    "answer": "Use a bar chart with zero baseline, meaningful labels, units, accessible contrast and a data table; do not imply chronological order."
+  },
+  {
+    "id": "cdf-q228",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A university team wants to share 21 confidential records with analysts who need only totals. What is the appropriate access strategy?",
+    "answer": "Minimise disclosure; provide authorised aggregates or appropriately protected data under a defined purpose and least privilege. Check small-group reidentification risk."
+  },
+  {
+    "id": "cdf-q229",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A university service must restore within 3 hours and tolerate at most 15 minutes of data loss. Identify RTO and RPO.",
+    "answer": "RTO 3 hours; RPO 15 minutes. Test recovery and backup frequency against both."
+  },
+  {
+    "id": "cdf-q230",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A university report contains 11 synthetic identifiers and confidential real names. How should the demonstration be prepared?",
+    "answer": "Remove the real names and use fully synthetic records. Do not assume replacing names alone anonymises personal data."
+  },
+  {
+    "id": "cdf-q231",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A laboratory team records 22 transactions per day. Each has an ID, timestamp and amount. What data model and grain would suit reporting?",
+    "answer": "A relational fact table at one row per transaction, linked to relevant descriptive dimensions; use a unique ID."
+  },
+  {
+    "id": "cdf-q232",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A laboratory warehouse must report a location before and after a change on 2027-03-15. Which dimension strategy preserves history?",
+    "answer": "SCD Type 2: close the old validity interval, insert a new surrogate-key version, and link facts to their event-time version."
+  },
+  {
+    "id": "cdf-q233",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A laboratory application stores 5 related products per order. Which table design avoids repeated product descriptions?",
+    "answer": "Orders, products and an order-items junction/fact table with keys and quantity; one row per item."
+  },
+  {
+    "id": "cdf-q234",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A laboratory import has 120 rows and 7 exact duplicate rows beyond the originals. How many remain after removing only confirmed duplicates?",
+    "answer": "113 rows; retain raw input and document the duplicate rule."
+  },
+  {
+    "id": "cdf-q235",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A laboratory report has 12 missing category values. How should SQL find them without treating unknown as zero?",
+    "answer": "Use WHERE category IS NULL. Review the missing categories before imputation."
+  },
+  {
+    "id": "cdf-q236",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A laboratory pipeline loads 60 unique IDs twice with identical payloads. How can it avoid doubling the totals?",
+    "answer": "Use stable unique IDs and a documented conflict policy; enforce a key and make identical replays idempotent. Expect 60 rows."
+  },
+  {
+    "id": "cdf-q237",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A laboratory study measures 60 independent observations with population SD 14. Calculate the standard error of the mean.",
+    "answer": "1.807 units, using sigma/sqrt(n)."
+  },
+  {
+    "id": "cdf-q238",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A laboratory team reports p=0.03 at alpha=0.05. What is the decision if rejection is defined by p < alpha?",
+    "answer": "Reject H0 under the stated rule; do not infer practical importance or certainty."
+  },
+  {
+    "id": "cdf-q239",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A laboratory analyst observes predicted value 84 and actual value 81. What is the residual?",
+    "answer": "-3 units (observed minus predicted)."
+  },
+  {
+    "id": "cdf-q240",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A laboratory dashboard changes completion from 42% to 54%. Report absolute and relative change.",
+    "answer": "12 percentage points; 28.57% relative increase."
+  },
+  {
+    "id": "cdf-q241",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A laboratory dashboard records 140 orders and R23800 revenue in the same period. Calculate average order value.",
+    "answer": "R170; divide total revenue by distinct order count."
+  },
+  {
+    "id": "cdf-q242",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A laboratory report compares 6 unordered categories with ordinary bars. What axis and chart checks improve honesty?",
+    "answer": "Use a bar chart with zero baseline, meaningful labels, units, accessible contrast and a data table; do not imply chronological order."
+  },
+  {
+    "id": "cdf-q243",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A laboratory team wants to share 22 confidential records with analysts who need only totals. What is the appropriate access strategy?",
+    "answer": "Minimise disclosure; provide authorised aggregates or appropriately protected data under a defined purpose and least privilege. Check small-group reidentification risk."
+  },
+  {
+    "id": "cdf-q244",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A laboratory service must restore within 4 hours and tolerate at most 20 minutes of data loss. Identify RTO and RPO.",
+    "answer": "RTO 4 hours; RPO 20 minutes. Test recovery and backup frequency against both."
+  },
+  {
+    "id": "cdf-q245",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A laboratory report contains 12 synthetic identifiers and confidential real names. How should the demonstration be prepared?",
+    "answer": "Remove the real names and use fully synthetic records. Do not assume replacing names alone anonymises personal data."
+  },
+  {
+    "id": "cdf-q246",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A logistics team records 23 transactions per day. Each has an ID, timestamp and amount. What data model and grain would suit reporting?",
+    "answer": "A relational fact table at one row per transaction, linked to relevant descriptive dimensions; use a unique ID."
+  },
+  {
+    "id": "cdf-q247",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A logistics warehouse must report a location before and after a change on 2027-04-15. Which dimension strategy preserves history?",
+    "answer": "SCD Type 2: close the old validity interval, insert a new surrogate-key version, and link facts to their event-time version."
+  },
+  {
+    "id": "cdf-q248",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A logistics application stores 6 related products per order. Which table design avoids repeated product descriptions?",
+    "answer": "Orders, products and an order-items junction/fact table with keys and quantity; one row per item."
+  },
+  {
+    "id": "cdf-q249",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A logistics import has 130 rows and 8 exact duplicate rows beyond the originals. How many remain after removing only confirmed duplicates?",
+    "answer": "122 rows; retain raw input and document the duplicate rule."
+  },
+  {
+    "id": "cdf-q250",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A logistics report has 13 missing category values. How should SQL find them without treating unknown as zero?",
+    "answer": "Use WHERE category IS NULL. Review the missing categories before imputation."
+  },
+  {
+    "id": "cdf-q251",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A logistics pipeline loads 65 unique IDs twice with identical payloads. How can it avoid doubling the totals?",
+    "answer": "Use stable unique IDs and a documented conflict policy; enforce a key and make identical replays idempotent. Expect 65 rows."
+  },
+  {
+    "id": "cdf-q252",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A logistics study measures 70 independent observations with population SD 15. Calculate the standard error of the mean.",
+    "answer": "1.793 units, using sigma/sqrt(n)."
+  },
+  {
+    "id": "cdf-q253",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A logistics team reports p=0.04 at alpha=0.05. What is the decision if rejection is defined by p < alpha?",
+    "answer": "Reject H0 under the stated rule; do not infer practical importance or certainty."
+  },
+  {
+    "id": "cdf-q254",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A logistics analyst observes predicted value 86 and actual value 84. What is the residual?",
+    "answer": "-2 units (observed minus predicted)."
+  },
+  {
+    "id": "cdf-q255",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A logistics dashboard changes completion from 43% to 56%. Report absolute and relative change.",
+    "answer": "13 percentage points; 30.23% relative increase."
+  },
+  {
+    "id": "cdf-q256",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A logistics dashboard records 160 orders and R28800 revenue in the same period. Calculate average order value.",
+    "answer": "R180; divide total revenue by distinct order count."
+  },
+  {
+    "id": "cdf-q257",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A logistics report compares 7 unordered categories with ordinary bars. What axis and chart checks improve honesty?",
+    "answer": "Use a bar chart with zero baseline, meaningful labels, units, accessible contrast and a data table; do not imply chronological order."
+  },
+  {
+    "id": "cdf-q258",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A logistics team wants to share 23 confidential records with analysts who need only totals. What is the appropriate access strategy?",
+    "answer": "Minimise disclosure; provide authorised aggregates or appropriately protected data under a defined purpose and least privilege. Check small-group reidentification risk."
+  },
+  {
+    "id": "cdf-q259",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A logistics service must restore within 5 hours and tolerate at most 25 minutes of data loss. Identify RTO and RPO.",
+    "answer": "RTO 5 hours; RPO 25 minutes. Test recovery and backup frequency against both."
+  },
+  {
+    "id": "cdf-q260",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A logistics report contains 13 synthetic identifiers and confidential real names. How should the demonstration be prepared?",
+    "answer": "Remove the real names and use fully synthetic records. Do not assume replacing names alone anonymises personal data."
+  },
+  {
+    "id": "cdf-q261",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A hospital team records 24 transactions per day. Each has an ID, timestamp and amount. What data model and grain would suit reporting?",
+    "answer": "A relational fact table at one row per transaction, linked to relevant descriptive dimensions; use a unique ID."
+  },
+  {
+    "id": "cdf-q262",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A hospital warehouse must report a location before and after a change on 2027-05-15. Which dimension strategy preserves history?",
+    "answer": "SCD Type 2: close the old validity interval, insert a new surrogate-key version, and link facts to their event-time version."
+  },
+  {
+    "id": "cdf-q263",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A hospital application stores 7 related products per order. Which table design avoids repeated product descriptions?",
+    "answer": "Orders, products and an order-items junction/fact table with keys and quantity; one row per item."
+  },
+  {
+    "id": "cdf-q264",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A hospital import has 140 rows and 9 exact duplicate rows beyond the originals. How many remain after removing only confirmed duplicates?",
+    "answer": "131 rows; retain raw input and document the duplicate rule."
+  },
+  {
+    "id": "cdf-q265",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A hospital report has 14 missing category values. How should SQL find them without treating unknown as zero?",
+    "answer": "Use WHERE category IS NULL. Review the missing categories before imputation."
+  },
+  {
+    "id": "cdf-q266",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A hospital pipeline loads 70 unique IDs twice with identical payloads. How can it avoid doubling the totals?",
+    "answer": "Use stable unique IDs and a documented conflict policy; enforce a key and make identical replays idempotent. Expect 70 rows."
+  },
+  {
+    "id": "cdf-q267",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A hospital study measures 80 independent observations with population SD 16. Calculate the standard error of the mean.",
+    "answer": "1.789 units, using sigma/sqrt(n)."
+  },
+  {
+    "id": "cdf-q268",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A hospital team reports p=0.05 at alpha=0.05. What is the decision if rejection is defined by p < alpha?",
+    "answer": "Fail to reject H0 under the stated rule; do not infer practical importance or certainty."
+  },
+  {
+    "id": "cdf-q269",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A hospital analyst observes predicted value 88 and actual value 87. What is the residual?",
+    "answer": "-1 units (observed minus predicted)."
+  },
+  {
+    "id": "cdf-q270",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A hospital dashboard changes completion from 44% to 58%. Report absolute and relative change.",
+    "answer": "14 percentage points; 31.82% relative increase."
+  },
+  {
+    "id": "cdf-q271",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A hospital dashboard records 180 orders and R34200 revenue in the same period. Calculate average order value.",
+    "answer": "R190; divide total revenue by distinct order count."
+  },
+  {
+    "id": "cdf-q272",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A hospital report compares 8 unordered categories with ordinary bars. What axis and chart checks improve honesty?",
+    "answer": "Use a bar chart with zero baseline, meaningful labels, units, accessible contrast and a data table; do not imply chronological order."
+  },
+  {
+    "id": "cdf-q273",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A hospital team wants to share 24 confidential records with analysts who need only totals. What is the appropriate access strategy?",
+    "answer": "Minimise disclosure; provide authorised aggregates or appropriately protected data under a defined purpose and least privilege. Check small-group reidentification risk."
+  },
+  {
+    "id": "cdf-q274",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A hospital service must restore within 6 hours and tolerate at most 30 minutes of data loss. Identify RTO and RPO.",
+    "answer": "RTO 6 hours; RPO 30 minutes. Test recovery and backup frequency against both."
+  },
+  {
+    "id": "cdf-q275",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A hospital report contains 14 synthetic identifiers and confidential real names. How should the demonstration be prepared?",
+    "answer": "Remove the real names and use fully synthetic records. Do not assume replacing names alone anonymises personal data."
+  },
+  {
+    "id": "cdf-q276",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A manufacturing team records 25 transactions per day. Each has an ID, timestamp and amount. What data model and grain would suit reporting?",
+    "answer": "A relational fact table at one row per transaction, linked to relevant descriptive dimensions; use a unique ID."
+  },
+  {
+    "id": "cdf-q277",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A manufacturing warehouse must report a location before and after a change on 2027-06-15. Which dimension strategy preserves history?",
+    "answer": "SCD Type 2: close the old validity interval, insert a new surrogate-key version, and link facts to their event-time version."
+  },
+  {
+    "id": "cdf-q278",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A manufacturing application stores 8 related products per order. Which table design avoids repeated product descriptions?",
+    "answer": "Orders, products and an order-items junction/fact table with keys and quantity; one row per item."
+  },
+  {
+    "id": "cdf-q279",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A manufacturing import has 150 rows and 10 exact duplicate rows beyond the originals. How many remain after removing only confirmed duplicates?",
+    "answer": "140 rows; retain raw input and document the duplicate rule."
+  },
+  {
+    "id": "cdf-q280",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A manufacturing report has 15 missing category values. How should SQL find them without treating unknown as zero?",
+    "answer": "Use WHERE category IS NULL. Review the missing categories before imputation."
+  },
+  {
+    "id": "cdf-q281",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A manufacturing pipeline loads 75 unique IDs twice with identical payloads. How can it avoid doubling the totals?",
+    "answer": "Use stable unique IDs and a documented conflict policy; enforce a key and make identical replays idempotent. Expect 75 rows."
+  },
+  {
+    "id": "cdf-q282",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A manufacturing study measures 90 independent observations with population SD 17. Calculate the standard error of the mean.",
+    "answer": "1.792 units, using sigma/sqrt(n)."
+  },
+  {
+    "id": "cdf-q283",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A manufacturing team reports p=0.06 at alpha=0.05. What is the decision if rejection is defined by p < alpha?",
+    "answer": "Fail to reject H0 under the stated rule; do not infer practical importance or certainty."
+  },
+  {
+    "id": "cdf-q284",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A manufacturing analyst observes predicted value 90 and actual value 90. What is the residual?",
+    "answer": "0 units (observed minus predicted)."
+  },
+  {
+    "id": "cdf-q285",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A manufacturing dashboard changes completion from 45% to 60%. Report absolute and relative change.",
+    "answer": "15 percentage points; 33.33% relative increase."
+  },
+  {
+    "id": "cdf-q286",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A manufacturing dashboard records 200 orders and R40000 revenue in the same period. Calculate average order value.",
+    "answer": "R200; divide total revenue by distinct order count."
+  },
+  {
+    "id": "cdf-q287",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A manufacturing report compares 9 unordered categories with ordinary bars. What axis and chart checks improve honesty?",
+    "answer": "Use a bar chart with zero baseline, meaningful labels, units, accessible contrast and a data table; do not imply chronological order."
+  },
+  {
+    "id": "cdf-q288",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A manufacturing team wants to share 25 confidential records with analysts who need only totals. What is the appropriate access strategy?",
+    "answer": "Minimise disclosure; provide authorised aggregates or appropriately protected data under a defined purpose and least privilege. Check small-group reidentification risk."
+  },
+  {
+    "id": "cdf-q289",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A manufacturing service must restore within 7 hours and tolerate at most 35 minutes of data loss. Identify RTO and RPO.",
+    "answer": "RTO 7 hours; RPO 35 minutes. Test recovery and backup frequency against both."
+  },
+  {
+    "id": "cdf-q290",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A manufacturing report contains 15 synthetic identifiers and confidential real names. How should the demonstration be prepared?",
+    "answer": "Remove the real names and use fully synthetic records. Do not assume replacing names alone anonymises personal data."
+  },
+  {
+    "id": "cdf-q291",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A cloud operations team records 26 transactions per day. Each has an ID, timestamp and amount. What data model and grain would suit reporting?",
+    "answer": "A relational fact table at one row per transaction, linked to relevant descriptive dimensions; use a unique ID."
+  },
+  {
+    "id": "cdf-q292",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A cloud operations warehouse must report a location before and after a change on 2027-07-15. Which dimension strategy preserves history?",
+    "answer": "SCD Type 2: close the old validity interval, insert a new surrogate-key version, and link facts to their event-time version."
+  },
+  {
+    "id": "cdf-q293",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A cloud operations application stores 9 related products per order. Which table design avoids repeated product descriptions?",
+    "answer": "Orders, products and an order-items junction/fact table with keys and quantity; one row per item."
+  },
+  {
+    "id": "cdf-q294",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A cloud operations import has 160 rows and 11 exact duplicate rows beyond the originals. How many remain after removing only confirmed duplicates?",
+    "answer": "149 rows; retain raw input and document the duplicate rule."
+  },
+  {
+    "id": "cdf-q295",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A cloud operations report has 16 missing category values. How should SQL find them without treating unknown as zero?",
+    "answer": "Use WHERE category IS NULL. Review the missing categories before imputation."
+  },
+  {
+    "id": "cdf-q296",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A cloud operations pipeline loads 80 unique IDs twice with identical payloads. How can it avoid doubling the totals?",
+    "answer": "Use stable unique IDs and a documented conflict policy; enforce a key and make identical replays idempotent. Expect 80 rows."
+  },
+  {
+    "id": "cdf-q297",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A cloud operations study measures 100 independent observations with population SD 18. Calculate the standard error of the mean.",
+    "answer": "1.800 units, using sigma/sqrt(n)."
+  },
+  {
+    "id": "cdf-q298",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A cloud operations team reports p=0.07 at alpha=0.05. What is the decision if rejection is defined by p < alpha?",
+    "answer": "Fail to reject H0 under the stated rule; do not infer practical importance or certainty."
+  },
+  {
+    "id": "cdf-q299",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A cloud operations analyst observes predicted value 92 and actual value 93. What is the residual?",
+    "answer": "1 units (observed minus predicted)."
+  },
+  {
+    "id": "cdf-q300",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A cloud operations dashboard changes completion from 46% to 62%. Report absolute and relative change.",
+    "answer": "16 percentage points; 34.78% relative increase."
+  },
+  {
+    "id": "cdf-q301",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A cloud operations dashboard records 220 orders and R46200 revenue in the same period. Calculate average order value.",
+    "answer": "R210; divide total revenue by distinct order count."
+  },
+  {
+    "id": "cdf-q302",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A cloud operations report compares 10 unordered categories with ordinary bars. What axis and chart checks improve honesty?",
+    "answer": "Use a bar chart with zero baseline, meaningful labels, units, accessible contrast and a data table; do not imply chronological order."
+  },
+  {
+    "id": "cdf-q303",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A cloud operations team wants to share 26 confidential records with analysts who need only totals. What is the appropriate access strategy?",
+    "answer": "Minimise disclosure; provide authorised aggregates or appropriately protected data under a defined purpose and least privilege. Check small-group reidentification risk."
+  },
+  {
+    "id": "cdf-q304",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A cloud operations service must restore within 8 hours and tolerate at most 40 minutes of data loss. Identify RTO and RPO.",
+    "answer": "RTO 8 hours; RPO 40 minutes. Test recovery and backup frequency against both."
+  },
+  {
+    "id": "cdf-q305",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A cloud operations report contains 16 synthetic identifiers and confidential real names. How should the demonstration be prepared?",
+    "answer": "Remove the real names and use fully synthetic records. Do not assume replacing names alone anonymises personal data."
+  },
+  {
+    "id": "cdf-q306",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A energy team records 27 transactions per day. Each has an ID, timestamp and amount. What data model and grain would suit reporting?",
+    "answer": "A relational fact table at one row per transaction, linked to relevant descriptive dimensions; use a unique ID."
+  },
+  {
+    "id": "cdf-q307",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A energy warehouse must report a location before and after a change on 2027-08-15. Which dimension strategy preserves history?",
+    "answer": "SCD Type 2: close the old validity interval, insert a new surrogate-key version, and link facts to their event-time version."
+  },
+  {
+    "id": "cdf-q308",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A energy application stores 10 related products per order. Which table design avoids repeated product descriptions?",
+    "answer": "Orders, products and an order-items junction/fact table with keys and quantity; one row per item."
+  },
+  {
+    "id": "cdf-q309",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A energy import has 170 rows and 12 exact duplicate rows beyond the originals. How many remain after removing only confirmed duplicates?",
+    "answer": "158 rows; retain raw input and document the duplicate rule."
+  },
+  {
+    "id": "cdf-q310",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A energy report has 17 missing category values. How should SQL find them without treating unknown as zero?",
+    "answer": "Use WHERE category IS NULL. Review the missing categories before imputation."
+  },
+  {
+    "id": "cdf-q311",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A energy pipeline loads 85 unique IDs twice with identical payloads. How can it avoid doubling the totals?",
+    "answer": "Use stable unique IDs and a documented conflict policy; enforce a key and make identical replays idempotent. Expect 85 rows."
+  },
+  {
+    "id": "cdf-q312",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A energy study measures 110 independent observations with population SD 19. Calculate the standard error of the mean.",
+    "answer": "1.812 units, using sigma/sqrt(n)."
+  },
+  {
+    "id": "cdf-q313",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A energy team reports p=0.08 at alpha=0.05. What is the decision if rejection is defined by p < alpha?",
+    "answer": "Fail to reject H0 under the stated rule; do not infer practical importance or certainty."
+  },
+  {
+    "id": "cdf-q314",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A energy analyst observes predicted value 94 and actual value 96. What is the residual?",
+    "answer": "2 units (observed minus predicted)."
+  },
+  {
+    "id": "cdf-q315",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A energy dashboard changes completion from 47% to 64%. Report absolute and relative change.",
+    "answer": "17 percentage points; 36.17% relative increase."
+  },
+  {
+    "id": "cdf-q316",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A energy dashboard records 240 orders and R52800 revenue in the same period. Calculate average order value.",
+    "answer": "R220; divide total revenue by distinct order count."
+  },
+  {
+    "id": "cdf-q317",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A energy report compares 11 unordered categories with ordinary bars. What axis and chart checks improve honesty?",
+    "answer": "Use a bar chart with zero baseline, meaningful labels, units, accessible contrast and a data table; do not imply chronological order."
+  },
+  {
+    "id": "cdf-q318",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A energy team wants to share 27 confidential records with analysts who need only totals. What is the appropriate access strategy?",
+    "answer": "Minimise disclosure; provide authorised aggregates or appropriately protected data under a defined purpose and least privilege. Check small-group reidentification risk."
+  },
+  {
+    "id": "cdf-q319",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A energy service must restore within 9 hours and tolerate at most 45 minutes of data loss. Identify RTO and RPO.",
+    "answer": "RTO 9 hours; RPO 45 minutes. Test recovery and backup frequency against both."
+  },
+  {
+    "id": "cdf-q320",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A energy report contains 17 synthetic identifiers and confidential real names. How should the demonstration be prepared?",
+    "answer": "Remove the real names and use fully synthetic records. Do not assume replacing names alone anonymises personal data."
+  },
+  {
+    "id": "cdf-q321",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A library team records 28 transactions per day. Each has an ID, timestamp and amount. What data model and grain would suit reporting?",
+    "answer": "A relational fact table at one row per transaction, linked to relevant descriptive dimensions; use a unique ID."
+  },
+  {
+    "id": "cdf-q322",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A library warehouse must report a location before and after a change on 2027-09-15. Which dimension strategy preserves history?",
+    "answer": "SCD Type 2: close the old validity interval, insert a new surrogate-key version, and link facts to their event-time version."
+  },
+  {
+    "id": "cdf-q323",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A library application stores 11 related products per order. Which table design avoids repeated product descriptions?",
+    "answer": "Orders, products and an order-items junction/fact table with keys and quantity; one row per item."
+  },
+  {
+    "id": "cdf-q324",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A library import has 180 rows and 13 exact duplicate rows beyond the originals. How many remain after removing only confirmed duplicates?",
+    "answer": "167 rows; retain raw input and document the duplicate rule."
+  },
+  {
+    "id": "cdf-q325",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A library report has 18 missing category values. How should SQL find them without treating unknown as zero?",
+    "answer": "Use WHERE category IS NULL. Review the missing categories before imputation."
+  },
+  {
+    "id": "cdf-q326",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A library pipeline loads 90 unique IDs twice with identical payloads. How can it avoid doubling the totals?",
+    "answer": "Use stable unique IDs and a documented conflict policy; enforce a key and make identical replays idempotent. Expect 90 rows."
+  },
+  {
+    "id": "cdf-q327",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A library study measures 120 independent observations with population SD 20. Calculate the standard error of the mean.",
+    "answer": "1.826 units, using sigma/sqrt(n)."
+  },
+  {
+    "id": "cdf-q328",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A library team reports p=0.09 at alpha=0.05. What is the decision if rejection is defined by p < alpha?",
+    "answer": "Fail to reject H0 under the stated rule; do not infer practical importance or certainty."
+  },
+  {
+    "id": "cdf-q329",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A library analyst observes predicted value 96 and actual value 99. What is the residual?",
+    "answer": "3 units (observed minus predicted)."
+  },
+  {
+    "id": "cdf-q330",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A library dashboard changes completion from 48% to 66%. Report absolute and relative change.",
+    "answer": "18 percentage points; 37.50% relative increase."
+  },
+  {
+    "id": "cdf-q331",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A library dashboard records 260 orders and R59800 revenue in the same period. Calculate average order value.",
+    "answer": "R230; divide total revenue by distinct order count."
+  },
+  {
+    "id": "cdf-q332",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A library report compares 12 unordered categories with ordinary bars. What axis and chart checks improve honesty?",
+    "answer": "Use a bar chart with zero baseline, meaningful labels, units, accessible contrast and a data table; do not imply chronological order."
+  },
+  {
+    "id": "cdf-q333",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A library team wants to share 28 confidential records with analysts who need only totals. What is the appropriate access strategy?",
+    "answer": "Minimise disclosure; provide authorised aggregates or appropriately protected data under a defined purpose and least privilege. Check small-group reidentification risk."
+  },
+  {
+    "id": "cdf-q334",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A library service must restore within 10 hours and tolerate at most 50 minutes of data loss. Identify RTO and RPO.",
+    "answer": "RTO 10 hours; RPO 50 minutes. Test recovery and backup frequency against both."
+  },
+  {
+    "id": "cdf-q335",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A library report contains 18 synthetic identifiers and confidential real names. How should the demonstration be prepared?",
+    "answer": "Remove the real names and use fully synthetic records. Do not assume replacing names alone anonymises personal data."
+  },
+  {
+    "id": "cdf-q336",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A telecommunications team records 29 transactions per day. Each has an ID, timestamp and amount. What data model and grain would suit reporting?",
+    "answer": "A relational fact table at one row per transaction, linked to relevant descriptive dimensions; use a unique ID."
+  },
+  {
+    "id": "cdf-q337",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A telecommunications warehouse must report a location before and after a change on 2027-10-15. Which dimension strategy preserves history?",
+    "answer": "SCD Type 2: close the old validity interval, insert a new surrogate-key version, and link facts to their event-time version."
+  },
+  {
+    "id": "cdf-q338",
+    "type": "Scenario-based",
+    "domain": "Data concepts and environments",
+    "prompt": "A telecommunications application stores 12 related products per order. Which table design avoids repeated product descriptions?",
+    "answer": "Orders, products and an order-items junction/fact table with keys and quantity; one row per item."
+  },
+  {
+    "id": "cdf-q339",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A telecommunications import has 190 rows and 14 exact duplicate rows beyond the originals. How many remain after removing only confirmed duplicates?",
+    "answer": "176 rows; retain raw input and document the duplicate rule."
+  },
+  {
+    "id": "cdf-q340",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A telecommunications report has 19 missing category values. How should SQL find them without treating unknown as zero?",
+    "answer": "Use WHERE category IS NULL. Review the missing categories before imputation."
+  },
+  {
+    "id": "cdf-q341",
+    "type": "Scenario-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "A telecommunications pipeline loads 95 unique IDs twice with identical payloads. How can it avoid doubling the totals?",
+    "answer": "Use stable unique IDs and a documented conflict policy; enforce a key and make identical replays idempotent. Expect 95 rows."
+  },
+  {
+    "id": "cdf-q342",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A telecommunications study measures 130 independent observations with population SD 21. Calculate the standard error of the mean.",
+    "answer": "1.842 units, using sigma/sqrt(n)."
+  },
+  {
+    "id": "cdf-q343",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A telecommunications team reports p=0.10 at alpha=0.05. What is the decision if rejection is defined by p < alpha?",
+    "answer": "Fail to reject H0 under the stated rule; do not infer practical importance or certainty."
+  },
+  {
+    "id": "cdf-q344",
+    "type": "Scenario-based",
+    "domain": "Data analysis",
+    "prompt": "A telecommunications analyst observes predicted value 98 and actual value 102. What is the residual?",
+    "answer": "4 units (observed minus predicted)."
+  },
+  {
+    "id": "cdf-q345",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A telecommunications dashboard changes completion from 49% to 68%. Report absolute and relative change.",
+    "answer": "19 percentage points; 38.78% relative increase."
+  },
+  {
+    "id": "cdf-q346",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A telecommunications dashboard records 280 orders and R67200 revenue in the same period. Calculate average order value.",
+    "answer": "R240; divide total revenue by distinct order count."
+  },
+  {
+    "id": "cdf-q347",
+    "type": "Scenario-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "A telecommunications report compares 13 unordered categories with ordinary bars. What axis and chart checks improve honesty?",
+    "answer": "Use a bar chart with zero baseline, meaningful labels, units, accessible contrast and a data table; do not imply chronological order."
+  },
+  {
+    "id": "cdf-q348",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A telecommunications team wants to share 29 confidential records with analysts who need only totals. What is the appropriate access strategy?",
+    "answer": "Minimise disclosure; provide authorised aggregates or appropriately protected data under a defined purpose and least privilege. Check small-group reidentification risk."
+  },
+  {
+    "id": "cdf-q349",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A telecommunications service must restore within 11 hours and tolerate at most 55 minutes of data loss. Identify RTO and RPO.",
+    "answer": "RTO 11 hours; RPO 55 minutes. Test recovery and backup frequency against both."
+  },
+  {
+    "id": "cdf-q350",
+    "type": "Scenario-based",
+    "domain": "Data governance",
+    "prompt": "A telecommunications report contains 19 synthetic identifiers and confidential real names. How should the demonstration be prepared?",
+    "answer": "Remove the real names and use fully synthetic records. Do not assume replacing names alone anonymises personal data."
+  },
+  {
+    "id": "cdf-q351",
+    "type": "Performance-based",
+    "domain": "Data concepts and environments",
+    "prompt": "Design a retail star schema for 2 product categories and two branches. State the fact grain, keys and three dimensions; give the snowflake alternative.",
+    "answer": "Fact: one row per sale item (sale/item key, product/store/date keys, quantity and sale-time price). Product, branch and date dimensions. Snowflake product category into a referenced category dimension; grain unchanged."
+  },
+  {
+    "id": "cdf-q352",
+    "type": "Performance-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "Write SQL returning each department and total stock, retaining empty departments. Tables: departments(id,name), products(id,dept_id,stock). An empty department has ID 10.",
+    "answer": "SELECT d.name, COALESCE(SUM(p.stock),0) FROM departments d LEFT JOIN products p ON p.dept_id=d.id GROUP BY d.id,d.name; The empty department has total zero."
+  },
+  {
+    "id": "cdf-q353",
+    "type": "Performance-based",
+    "domain": "Data analysis",
+    "prompt": "Calculate mean and population SD for a retail sample of [10,12,14,16]. Treat these four records as the complete illustrative population.",
+    "answer": "Mean 13; population SD sqrt(5) = 2.236 units. Population variance is 5."
+  },
+  {
+    "id": "cdf-q354",
+    "type": "Performance-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "Create a retail performance report from visits 1000, conversions 50, revenue R15000 and expenses R12000. Calculate conversion and operating margin (assume expenses include all operating costs).",
+    "answer": "Conversion 5.00%; operating profit R3000; margin 20.00%. Use labelled KPI cards and report period."
+  },
+  {
+    "id": "cdf-q355",
+    "type": "Performance-based",
+    "domain": "Data governance",
+    "prompt": "Prepare a protection checklist for a retail synthetic research dataset with 30 records. Include access, retention, validation, backup and review evidence.",
+    "answer": "Document purpose and owner; classify data; grant least privilege; use appropriate encryption; validate fields and provenance; set retention/disposal schedule; test backup restore; record access and review; never use real confidential data in the exercise."
+  },
+  {
+    "id": "cdf-q356",
+    "type": "Performance-based",
+    "domain": "Data concepts and environments",
+    "prompt": "Design a university star schema for 3 product categories and two branches. State the fact grain, keys and three dimensions; give the snowflake alternative.",
+    "answer": "Fact: one row per sale item (sale/item key, product/store/date keys, quantity and sale-time price). Product, branch and date dimensions. Snowflake product category into a referenced category dimension; grain unchanged."
+  },
+  {
+    "id": "cdf-q357",
+    "type": "Performance-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "Write SQL returning each department and total stock, retaining empty departments. Tables: departments(id,name), products(id,dept_id,stock). An empty department has ID 11.",
+    "answer": "SELECT d.name, COALESCE(SUM(p.stock),0) FROM departments d LEFT JOIN products p ON p.dept_id=d.id GROUP BY d.id,d.name; The empty department has total zero."
+  },
+  {
+    "id": "cdf-q358",
+    "type": "Performance-based",
+    "domain": "Data analysis",
+    "prompt": "Calculate mean and population SD for a university sample of [11,13,15,17]. Treat these four records as the complete illustrative population.",
+    "answer": "Mean 14; population SD sqrt(5) = 2.236 units. Population variance is 5."
+  },
+  {
+    "id": "cdf-q359",
+    "type": "Performance-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "Create a university performance report from visits 1100, conversions 60, revenue R16000 and expenses R12500. Calculate conversion and operating margin (assume expenses include all operating costs).",
+    "answer": "Conversion 5.45%; operating profit R3500; margin 21.88%. Use labelled KPI cards and report period."
+  },
+  {
+    "id": "cdf-q360",
+    "type": "Performance-based",
+    "domain": "Data governance",
+    "prompt": "Prepare a protection checklist for a university synthetic research dataset with 31 records. Include access, retention, validation, backup and review evidence.",
+    "answer": "Document purpose and owner; classify data; grant least privilege; use appropriate encryption; validate fields and provenance; set retention/disposal schedule; test backup restore; record access and review; never use real confidential data in the exercise."
+  },
+  {
+    "id": "cdf-q361",
+    "type": "Performance-based",
+    "domain": "Data concepts and environments",
+    "prompt": "Design a laboratory star schema for 4 product categories and two branches. State the fact grain, keys and three dimensions; give the snowflake alternative.",
+    "answer": "Fact: one row per sale item (sale/item key, product/store/date keys, quantity and sale-time price). Product, branch and date dimensions. Snowflake product category into a referenced category dimension; grain unchanged."
+  },
+  {
+    "id": "cdf-q362",
+    "type": "Performance-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "Write SQL returning each department and total stock, retaining empty departments. Tables: departments(id,name), products(id,dept_id,stock). An empty department has ID 12.",
+    "answer": "SELECT d.name, COALESCE(SUM(p.stock),0) FROM departments d LEFT JOIN products p ON p.dept_id=d.id GROUP BY d.id,d.name; The empty department has total zero."
+  },
+  {
+    "id": "cdf-q363",
+    "type": "Performance-based",
+    "domain": "Data analysis",
+    "prompt": "Calculate mean and population SD for a laboratory sample of [12,14,16,18]. Treat these four records as the complete illustrative population.",
+    "answer": "Mean 15; population SD sqrt(5) = 2.236 units. Population variance is 5."
+  },
+  {
+    "id": "cdf-q364",
+    "type": "Performance-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "Create a laboratory performance report from visits 1200, conversions 70, revenue R17000 and expenses R13000. Calculate conversion and operating margin (assume expenses include all operating costs).",
+    "answer": "Conversion 5.83%; operating profit R4000; margin 23.53%. Use labelled KPI cards and report period."
+  },
+  {
+    "id": "cdf-q365",
+    "type": "Performance-based",
+    "domain": "Data governance",
+    "prompt": "Prepare a protection checklist for a laboratory synthetic research dataset with 32 records. Include access, retention, validation, backup and review evidence.",
+    "answer": "Document purpose and owner; classify data; grant least privilege; use appropriate encryption; validate fields and provenance; set retention/disposal schedule; test backup restore; record access and review; never use real confidential data in the exercise."
+  },
+  {
+    "id": "cdf-q366",
+    "type": "Performance-based",
+    "domain": "Data concepts and environments",
+    "prompt": "Design a logistics star schema for 5 product categories and two branches. State the fact grain, keys and three dimensions; give the snowflake alternative.",
+    "answer": "Fact: one row per sale item (sale/item key, product/store/date keys, quantity and sale-time price). Product, branch and date dimensions. Snowflake product category into a referenced category dimension; grain unchanged."
+  },
+  {
+    "id": "cdf-q367",
+    "type": "Performance-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "Write SQL returning each department and total stock, retaining empty departments. Tables: departments(id,name), products(id,dept_id,stock). An empty department has ID 13.",
+    "answer": "SELECT d.name, COALESCE(SUM(p.stock),0) FROM departments d LEFT JOIN products p ON p.dept_id=d.id GROUP BY d.id,d.name; The empty department has total zero."
+  },
+  {
+    "id": "cdf-q368",
+    "type": "Performance-based",
+    "domain": "Data analysis",
+    "prompt": "Calculate mean and population SD for a logistics sample of [13,15,17,19]. Treat these four records as the complete illustrative population.",
+    "answer": "Mean 16; population SD sqrt(5) = 2.236 units. Population variance is 5."
+  },
+  {
+    "id": "cdf-q369",
+    "type": "Performance-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "Create a logistics performance report from visits 1300, conversions 80, revenue R18000 and expenses R13500. Calculate conversion and operating margin (assume expenses include all operating costs).",
+    "answer": "Conversion 6.15%; operating profit R4500; margin 25.00%. Use labelled KPI cards and report period."
+  },
+  {
+    "id": "cdf-q370",
+    "type": "Performance-based",
+    "domain": "Data governance",
+    "prompt": "Prepare a protection checklist for a logistics synthetic research dataset with 33 records. Include access, retention, validation, backup and review evidence.",
+    "answer": "Document purpose and owner; classify data; grant least privilege; use appropriate encryption; validate fields and provenance; set retention/disposal schedule; test backup restore; record access and review; never use real confidential data in the exercise."
+  },
+  {
+    "id": "cdf-q371",
+    "type": "Performance-based",
+    "domain": "Data concepts and environments",
+    "prompt": "Design a hospital star schema for 6 product categories and two branches. State the fact grain, keys and three dimensions; give the snowflake alternative.",
+    "answer": "Fact: one row per sale item (sale/item key, product/store/date keys, quantity and sale-time price). Product, branch and date dimensions. Snowflake product category into a referenced category dimension; grain unchanged."
+  },
+  {
+    "id": "cdf-q372",
+    "type": "Performance-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "Write SQL returning each department and total stock, retaining empty departments. Tables: departments(id,name), products(id,dept_id,stock). An empty department has ID 14.",
+    "answer": "SELECT d.name, COALESCE(SUM(p.stock),0) FROM departments d LEFT JOIN products p ON p.dept_id=d.id GROUP BY d.id,d.name; The empty department has total zero."
+  },
+  {
+    "id": "cdf-q373",
+    "type": "Performance-based",
+    "domain": "Data analysis",
+    "prompt": "Calculate mean and population SD for a hospital sample of [14,16,18,20]. Treat these four records as the complete illustrative population.",
+    "answer": "Mean 17; population SD sqrt(5) = 2.236 units. Population variance is 5."
+  },
+  {
+    "id": "cdf-q374",
+    "type": "Performance-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "Create a hospital performance report from visits 1400, conversions 90, revenue R19000 and expenses R14000. Calculate conversion and operating margin (assume expenses include all operating costs).",
+    "answer": "Conversion 6.43%; operating profit R5000; margin 26.32%. Use labelled KPI cards and report period."
+  },
+  {
+    "id": "cdf-q375",
+    "type": "Performance-based",
+    "domain": "Data governance",
+    "prompt": "Prepare a protection checklist for a hospital synthetic research dataset with 34 records. Include access, retention, validation, backup and review evidence.",
+    "answer": "Document purpose and owner; classify data; grant least privilege; use appropriate encryption; validate fields and provenance; set retention/disposal schedule; test backup restore; record access and review; never use real confidential data in the exercise."
+  },
+  {
+    "id": "cdf-q376",
+    "type": "Performance-based",
+    "domain": "Data concepts and environments",
+    "prompt": "Design a manufacturing star schema for 7 product categories and two branches. State the fact grain, keys and three dimensions; give the snowflake alternative.",
+    "answer": "Fact: one row per sale item (sale/item key, product/store/date keys, quantity and sale-time price). Product, branch and date dimensions. Snowflake product category into a referenced category dimension; grain unchanged."
+  },
+  {
+    "id": "cdf-q377",
+    "type": "Performance-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "Write SQL returning each department and total stock, retaining empty departments. Tables: departments(id,name), products(id,dept_id,stock). An empty department has ID 15.",
+    "answer": "SELECT d.name, COALESCE(SUM(p.stock),0) FROM departments d LEFT JOIN products p ON p.dept_id=d.id GROUP BY d.id,d.name; The empty department has total zero."
+  },
+  {
+    "id": "cdf-q378",
+    "type": "Performance-based",
+    "domain": "Data analysis",
+    "prompt": "Calculate mean and population SD for a manufacturing sample of [15,17,19,21]. Treat these four records as the complete illustrative population.",
+    "answer": "Mean 18; population SD sqrt(5) = 2.236 units. Population variance is 5."
+  },
+  {
+    "id": "cdf-q379",
+    "type": "Performance-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "Create a manufacturing performance report from visits 1500, conversions 100, revenue R20000 and expenses R14500. Calculate conversion and operating margin (assume expenses include all operating costs).",
+    "answer": "Conversion 6.67%; operating profit R5500; margin 27.50%. Use labelled KPI cards and report period."
+  },
+  {
+    "id": "cdf-q380",
+    "type": "Performance-based",
+    "domain": "Data governance",
+    "prompt": "Prepare a protection checklist for a manufacturing synthetic research dataset with 35 records. Include access, retention, validation, backup and review evidence.",
+    "answer": "Document purpose and owner; classify data; grant least privilege; use appropriate encryption; validate fields and provenance; set retention/disposal schedule; test backup restore; record access and review; never use real confidential data in the exercise."
+  },
+  {
+    "id": "cdf-q381",
+    "type": "Performance-based",
+    "domain": "Data concepts and environments",
+    "prompt": "Design a cloud operations star schema for 8 product categories and two branches. State the fact grain, keys and three dimensions; give the snowflake alternative.",
+    "answer": "Fact: one row per sale item (sale/item key, product/store/date keys, quantity and sale-time price). Product, branch and date dimensions. Snowflake product category into a referenced category dimension; grain unchanged."
+  },
+  {
+    "id": "cdf-q382",
+    "type": "Performance-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "Write SQL returning each department and total stock, retaining empty departments. Tables: departments(id,name), products(id,dept_id,stock). An empty department has ID 16.",
+    "answer": "SELECT d.name, COALESCE(SUM(p.stock),0) FROM departments d LEFT JOIN products p ON p.dept_id=d.id GROUP BY d.id,d.name; The empty department has total zero."
+  },
+  {
+    "id": "cdf-q383",
+    "type": "Performance-based",
+    "domain": "Data analysis",
+    "prompt": "Calculate mean and population SD for a cloud operations sample of [16,18,20,22]. Treat these four records as the complete illustrative population.",
+    "answer": "Mean 19; population SD sqrt(5) = 2.236 units. Population variance is 5."
+  },
+  {
+    "id": "cdf-q384",
+    "type": "Performance-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "Create a cloud operations performance report from visits 1600, conversions 110, revenue R21000 and expenses R15000. Calculate conversion and operating margin (assume expenses include all operating costs).",
+    "answer": "Conversion 6.88%; operating profit R6000; margin 28.57%. Use labelled KPI cards and report period."
+  },
+  {
+    "id": "cdf-q385",
+    "type": "Performance-based",
+    "domain": "Data governance",
+    "prompt": "Prepare a protection checklist for a cloud operations synthetic research dataset with 36 records. Include access, retention, validation, backup and review evidence.",
+    "answer": "Document purpose and owner; classify data; grant least privilege; use appropriate encryption; validate fields and provenance; set retention/disposal schedule; test backup restore; record access and review; never use real confidential data in the exercise."
+  },
+  {
+    "id": "cdf-q386",
+    "type": "Performance-based",
+    "domain": "Data concepts and environments",
+    "prompt": "Design a energy star schema for 9 product categories and two branches. State the fact grain, keys and three dimensions; give the snowflake alternative.",
+    "answer": "Fact: one row per sale item (sale/item key, product/store/date keys, quantity and sale-time price). Product, branch and date dimensions. Snowflake product category into a referenced category dimension; grain unchanged."
+  },
+  {
+    "id": "cdf-q387",
+    "type": "Performance-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "Write SQL returning each department and total stock, retaining empty departments. Tables: departments(id,name), products(id,dept_id,stock). An empty department has ID 17.",
+    "answer": "SELECT d.name, COALESCE(SUM(p.stock),0) FROM departments d LEFT JOIN products p ON p.dept_id=d.id GROUP BY d.id,d.name; The empty department has total zero."
+  },
+  {
+    "id": "cdf-q388",
+    "type": "Performance-based",
+    "domain": "Data analysis",
+    "prompt": "Calculate mean and population SD for a energy sample of [17,19,21,23]. Treat these four records as the complete illustrative population.",
+    "answer": "Mean 20; population SD sqrt(5) = 2.236 units. Population variance is 5."
+  },
+  {
+    "id": "cdf-q389",
+    "type": "Performance-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "Create a energy performance report from visits 1700, conversions 120, revenue R22000 and expenses R15500. Calculate conversion and operating margin (assume expenses include all operating costs).",
+    "answer": "Conversion 7.06%; operating profit R6500; margin 29.55%. Use labelled KPI cards and report period."
+  },
+  {
+    "id": "cdf-q390",
+    "type": "Performance-based",
+    "domain": "Data governance",
+    "prompt": "Prepare a protection checklist for a energy synthetic research dataset with 37 records. Include access, retention, validation, backup and review evidence.",
+    "answer": "Document purpose and owner; classify data; grant least privilege; use appropriate encryption; validate fields and provenance; set retention/disposal schedule; test backup restore; record access and review; never use real confidential data in the exercise."
+  },
+  {
+    "id": "cdf-q391",
+    "type": "Performance-based",
+    "domain": "Data concepts and environments",
+    "prompt": "Design a library star schema for 10 product categories and two branches. State the fact grain, keys and three dimensions; give the snowflake alternative.",
+    "answer": "Fact: one row per sale item (sale/item key, product/store/date keys, quantity and sale-time price). Product, branch and date dimensions. Snowflake product category into a referenced category dimension; grain unchanged."
+  },
+  {
+    "id": "cdf-q392",
+    "type": "Performance-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "Write SQL returning each department and total stock, retaining empty departments. Tables: departments(id,name), products(id,dept_id,stock). An empty department has ID 18.",
+    "answer": "SELECT d.name, COALESCE(SUM(p.stock),0) FROM departments d LEFT JOIN products p ON p.dept_id=d.id GROUP BY d.id,d.name; The empty department has total zero."
+  },
+  {
+    "id": "cdf-q393",
+    "type": "Performance-based",
+    "domain": "Data analysis",
+    "prompt": "Calculate mean and population SD for a library sample of [18,20,22,24]. Treat these four records as the complete illustrative population.",
+    "answer": "Mean 21; population SD sqrt(5) = 2.236 units. Population variance is 5."
+  },
+  {
+    "id": "cdf-q394",
+    "type": "Performance-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "Create a library performance report from visits 1800, conversions 130, revenue R23000 and expenses R16000. Calculate conversion and operating margin (assume expenses include all operating costs).",
+    "answer": "Conversion 7.22%; operating profit R7000; margin 30.43%. Use labelled KPI cards and report period."
+  },
+  {
+    "id": "cdf-q395",
+    "type": "Performance-based",
+    "domain": "Data governance",
+    "prompt": "Prepare a protection checklist for a library synthetic research dataset with 38 records. Include access, retention, validation, backup and review evidence.",
+    "answer": "Document purpose and owner; classify data; grant least privilege; use appropriate encryption; validate fields and provenance; set retention/disposal schedule; test backup restore; record access and review; never use real confidential data in the exercise."
+  },
+  {
+    "id": "cdf-q396",
+    "type": "Performance-based",
+    "domain": "Data concepts and environments",
+    "prompt": "Design a telecommunications star schema for 11 product categories and two branches. State the fact grain, keys and three dimensions; give the snowflake alternative.",
+    "answer": "Fact: one row per sale item (sale/item key, product/store/date keys, quantity and sale-time price). Product, branch and date dimensions. Snowflake product category into a referenced category dimension; grain unchanged."
+  },
+  {
+    "id": "cdf-q397",
+    "type": "Performance-based",
+    "domain": "Data acquisition and preparation",
+    "prompt": "Write SQL returning each department and total stock, retaining empty departments. Tables: departments(id,name), products(id,dept_id,stock). An empty department has ID 19.",
+    "answer": "SELECT d.name, COALESCE(SUM(p.stock),0) FROM departments d LEFT JOIN products p ON p.dept_id=d.id GROUP BY d.id,d.name; The empty department has total zero."
+  },
+  {
+    "id": "cdf-q398",
+    "type": "Performance-based",
+    "domain": "Data analysis",
+    "prompt": "Calculate mean and population SD for a telecommunications sample of [19,21,23,25]. Treat these four records as the complete illustrative population.",
+    "answer": "Mean 22; population SD sqrt(5) = 2.236 units. Population variance is 5."
+  },
+  {
+    "id": "cdf-q399",
+    "type": "Performance-based",
+    "domain": "Visualisation and reporting",
+    "prompt": "Create a telecommunications performance report from visits 1900, conversions 140, revenue R24000 and expenses R16500. Calculate conversion and operating margin (assume expenses include all operating costs).",
+    "answer": "Conversion 7.37%; operating profit R7500; margin 31.25%. Use labelled KPI cards and report period."
+  },
+  {
+    "id": "cdf-q400",
+    "type": "Performance-based",
+    "domain": "Data governance",
+    "prompt": "Prepare a protection checklist for a telecommunications synthetic research dataset with 39 records. Include access, retention, validation, backup and review evidence.",
+    "answer": "Document purpose and owner; classify data; grant least privilege; use appropriate encryption; validate fields and provenance; set retention/disposal schedule; test backup restore; record access and review; never use real confidential data in the exercise."
+  }
+]
