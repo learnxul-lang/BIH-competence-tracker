@@ -133,3 +133,16 @@ class ExpandedFoundationTests(TestCase):
         documentation = self.client.get(reverse("learning:foundation_v3", args=["lab-34"]), {"stage": "learn"})
         self.assertNotContains(documentation, 'data-v4-lesson="' + PROJECT_KEY + '"')
         self.assertContains(documentation, 'data-v4-lesson="v4-08-validation-and-documentation"')
+
+
+    def test_learner_facing_course_labels_are_version_neutral(self):
+        from learning.v22_source import source_manifest, source_section
+        response = self.client.get(self.url, {"stage": "learn"})
+        self.assertContains(response, "<h4>Learning notes</h4>", html=True)
+        self.assertNotContains(response, "V2.2")
+        guide = self.client.get(reverse("learning:foundation_topic", args=["source-overview"]))
+        self.assertContains(guide, "Common Data Foundations")
+        self.assertNotContains(guide, "V2.2")
+        self.assertNotIn("V2.2", source_section("source-overview"))
+        self.assertIn("V2.2", source_manifest()["parts"]["source-overview"][0]["html"])
+        self.assertNotContains(self.client.get(reverse("learning:content_list")), "V2.2")
