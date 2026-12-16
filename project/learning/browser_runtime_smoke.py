@@ -283,3 +283,41 @@ class FoundationTopicCorrespondenceBrowserSmoke(StaticLiveServerTestCase):
                 expect(page.locator("[data-v4-lesson]")).to_have_attribute("data-v4-lesson", "v4-00-data-and-information")
                 expect(page.locator('button[value="learn"]')).to_have_count(0)
                 browser.close()
+
+
+class SQLMasteryBrowserSmoke(StaticLiveServerTestCase):
+    def test_sql_visuals_and_runtime(self):
+        from .sql_mastery import lessons, lab_catalogue
+        user=User.objects.create_superuser(username="sql-mastery-browser")
+        self.client.force_login(user)
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True)
+            context=browser.new_context(viewport={"width":390,"height":844})
+            context.add_cookies([{"name":k,"value":m.value,"url":self.live_server_url} for k,m in self.client.cookies.items()])
+            page=context.new_page()
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            for item in lessons():
+                page.goto(self.live_server_url+reverse("learning:sql_lesson",args=[item["id"]]))
+                expect(page.locator("[data-sql-visual]")).to_have_count(len(item["visuals"]))
+                for visual in page.locator("[data-sql-visual]").all():
+                    expect(visual.locator(".sql-result")).not_to_be_empty()
+                    choices=visual.locator("select")
+                    if choices.count() and choices.first.locator("option").count()>1:
+                        choices.first.select_option(index=1)
+                        expect(visual.locator(".sql-result")).not_to_be_empty()
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),400)
+            page.goto(self.live_server_url+reverse("learning:sql_lesson",args=["sql-05"]))
+            page.locator("[data-sql-seed]").click()
+            page.locator("[data-eng-run]").click()
+            expect(page.locator("[data-eng-schema]")).to_contain_text("products",timeout=190000)
+            page.locator("#sql-code").fill("SELECT product_name FROM products WHERE product_id=101;")
+            page.locator("[data-eng-run]").click()
+            expect(page.locator("[data-eng-results]")).to_contain_text("Laptop",timeout=190000)
+            page.goto(self.live_server_url+reverse("learning:sql_lab",args=["sql-l08"]))
+            lab=next(r for r in lab_catalogue()[1] if r["id"]=="sql-l08")
+            page.locator("#sql-code").fill(lab["reference"])
+            page.locator("[data-eng-test]").click()
+            expect(page.locator("[data-eng-results]")).to_contain_text("1 / 1 passed",timeout=190000)
+            self.assertEqual(errors,[])
+            browser.close()
