@@ -366,6 +366,8 @@ class CDFQualityBrowserSmoke(StaticLiveServerTestCase):
                 page.locator("[data-python-test]").click()
                 expect(page.locator("[data-python-results]")).to_contain_text("2 / 2 passed",timeout=190000)
             page.goto(self.live_server_url+reverse("learning:foundation_v3",args=["lab-09"])+"?stage=lab")
+            page.locator("[data-lab-tab=editor]").click()
+            expect(page.locator("#foundation-code")).to_be_visible()
             page.locator("#foundation-code").fill("def array_shape(rows):\n    import numpy as np\n    return list(np.array(rows).shape)")
             page.locator("[data-python-test]").click()
             expect(page.locator("[data-python-results]")).to_contain_text("3 / 3 passed",timeout=190000)
