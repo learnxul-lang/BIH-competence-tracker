@@ -12,9 +12,11 @@ from django.views.decorators.http import require_http_methods
 from users.access import learning_access, administrator_required, unrestricted_learning, learning_study_path
 from .activity_views import valid_evidence
 from .foundation_v3 import (VERSION, REVISION, LESSON_KEY, THRESHOLD, PASS_MARK,
-    snapshot, curriculum, practice_feedback, activity_key, exercise_defaults)
+    snapshot, curriculum, practice_feedback, activity_key)
 from .models import FoundationUnitProgress, FoundationPracticeAttempt, LessonSubmission, PythonExercise
 from .python_views import studio_response
+from .lab01_challenge import (TITLE as LAB01_TITLE, REQUIREMENTS as LAB01_REQUIREMENTS,
+    active_unit as lab_active_unit, attempt_defaults, is_enhanced_record)
 
 STAGES=("learn","demo","practice","lab","results")
 VISUALS={"lab-09":"numpy-array","lab-13":"project-heatmap","lab-16":"participant-table",
@@ -101,7 +103,7 @@ def foundation_workspace(request,key):
                 FoundationPracticeAttempt.objects.create(user=request.user,version=VERSION,unit=key,
                     answers=answers,correct=correct,total=len(feedback))
                 progress.last_stage="practice"
-            elif action in {"draft","submit","retry"}:
+            elif action in {"draft","submit","retry","upgrade_lab"}:
                 if not unit["lab_open"]:
                     raise PermissionDenied("Practice mastery required.")
                 record=unit["record"]
@@ -110,13 +112,15 @@ def foundation_workspace(request,key):
                         return error("Reassessment is available after a failed official assessment.",409)
                     number=unit["attempt_no"]+1
                     exercise=PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=REVISION,
-                        activity_key=activity_key(key,number),**exercise_defaults(unit))
+                        activity_key=activity_key(key,number),**attempt_defaults(unit))
                     LessonSubmission.objects.create(user=request.user,lesson_key=LESSON_KEY,revision=REVISION,
                         activity_key=activity_key(key,number),activity_title=unit["title"],
                         lesson_title="Common Data Foundations",python_exercise=exercise,
                         answer=record.answer,evidence_url=record.evidence_url)
                     progress.last_stage="lab"
                 else:
+                    if action=="upgrade_lab" and (key!="lab-01" or not record or is_enhanced_record(record)):
+                        return error("No legacy Lab 01 draft to upgrade.",409)
                     if record and record.status=="submitted":
                         return error("Submitted work is locked.",409)
                     if request.POST.get("attempt")!=str(unit["attempt_no"]):
@@ -131,10 +135,15 @@ def foundation_workspace(request,key):
                     if not record:
                         akey=activity_key(key,unit["attempt_no"])
                         exercise=PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=REVISION,
-                            activity_key=akey,**exercise_defaults(unit))
+                            activity_key=akey,**attempt_defaults(unit))
                         record=LessonSubmission(user=request.user,lesson_key=LESSON_KEY,revision=REVISION,
                             activity_key=akey,activity_title=unit["title"],lesson_title="Common Data Foundations",
                             python_exercise=exercise)
+                    if action=="upgrade_lab":
+                        # Keep the draft code/evidence, but pin a fresh exercise and clear its obsolete report.
+                        record.python_exercise=PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=REVISION,
+                            activity_key=record.activity_key,**attempt_defaults(unit))
+                        report=""
                     record.answer,record.evidence_url,record.practice_report=answer,evidence,report
                     if action=="submit":
                         record.status="submitted"
@@ -221,6 +230,14 @@ def foundation_workspace(request,key):
         "capstone_passed":rows[-1]["complete"],"record":record,"grade":grade,"next_unit":next_unit,"previous":previous,
         "teaching":teaching,"mastery_note":supplement(unit) if reviewed else None, "mastery_pending":ready and not reviewed,"guided":guided,"videos":videos,"visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
         "studio_cases_id":"foundation-cases","python_target":"foundation-code"}
+    if stage == "lab" and key == "lab-01":
+        selected = lab_active_unit(unit, record)
+        context["unit"] = selected
+        context["cases"] = selected["tests"]
+        context["lab01_enhanced"] = selected is not unit
+        context["lab01_upgrade_available"] = bool(record and record.status != "submitted" and not is_enhanced_record(record))
+        context["lab01_title"] = LAB01_TITLE
+        context["lab01_requirements"] = LAB01_REQUIREMENTS
     from .public_learning import enabled as v4_enabled
     from .foundation_expanded import module_zero_links
     context["module_zero_links"] = module_zero_links()

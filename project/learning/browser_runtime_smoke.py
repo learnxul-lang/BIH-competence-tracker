@@ -538,3 +538,24 @@ class FoundationPracticeStudioBrowserSmoke(StaticLiveServerTestCase):
         attempt = FoundationPracticeAttempt.objects.get(user=user)
         self.assertEqual(attempt.correct, len(questions))
         self.assertEqual(attempt.total, len(questions))
+
+
+class Lab01IndependentChallengeBrowserSmoke(StaticLiveServerTestCase):
+    def test_inventory_challenge_runs_all_seven_cases(self):
+        user = User.objects.create_superuser(username="lab01-inventory-browser")
+        self.client.force_login(user)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(viewport={"width":390,"height":844})
+            context.add_cookies([{"name":k,"value":m.value,"url":self.live_server_url}
+                                 for k,m in self.client.cookies.items()])
+            page = context.new_page()
+            page.goto(self.live_server_url+reverse("learning:foundation_v3",args=["lab-01"])+"?stage=lab")
+            expect(page.locator("[data-lab01-challenge]")).to_be_visible()
+            page.locator("[data-lab-tab=editor]").click()
+            editor = page.locator("#foundation-code")
+            expect(editor).to_be_visible()
+            editor.fill("def convert(count, rate, name):\n    return dict(count=int(count), rate=float(rate), name=name)\n\ndef prepare_record(count, rate, name, active):\n    count, rate = int(count), float(rate)\n    return dict(count=count, rate=rate, name=name.strip(), active=active.strip().lower() == 'true', total=round(count*rate, 2))")
+            page.locator("[data-python-test]").click()
+            expect(page.locator("[data-python-results]")).to_contain_text("7 / 7 passed",timeout=190000)
+            browser.close()

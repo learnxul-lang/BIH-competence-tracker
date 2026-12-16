@@ -123,7 +123,7 @@
   // Guard the actual form submit in capture phase, before the existing autosave listener.
   // Only the original POST action submits; the server remains authoritative.
   form.addEventListener("submit", event => {
-    if (event.submitter?.value === "draft") return;
+    if (["draft", "upgrade_lab"].includes(event.submitter?.value)) return;
     if (event.submitter !== submit || !confirm.checked || reviewed !== snapshot()) {
       event.preventDefault();
       event.stopImmediatePropagation();
