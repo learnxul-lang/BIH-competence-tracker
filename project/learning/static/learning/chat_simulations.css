@@ -86,3 +86,16 @@
 .lesson-body .bilm{--bilm-ink:#17233b;--bilm-blue:#2563eb;--bilm-soft:#dbeafe;--bilm-border:#dce4f0}
 .bilm .bilm-svg-result{fill:#dcfce7;stroke:#16a34a}
 .bilm .bilm-rubric span:nth-child(3){background:#64748b}
+
+/* Consistent native selection and reset states, including hover on legacy cards. */
+:is(.v22-reader .v22-demo,.df-formats .df-card,.lesson-body .bilm,.v4-integrated-demo,section.demo[data-v4-demo]) button:not(:disabled):not([aria-pressed=true]):not(.chat-sim-primary):hover{background:#f1f5f9;color:#17233b;border-color:#94a3b8}
+:is(.v22-reader .v22-demo,.df-formats .df-card,.lesson-body .bilm,.v4-integrated-demo,section.demo[data-v4-demo]) button[aria-pressed=true]:not(:disabled):hover{background:#2563eb;color:#fff;border-color:#2563eb}
+:is(.v22-reader .v22-demo,.df-formats .df-card,.lesson-body .bilm,.v4-integrated-demo,section.demo[data-v4-demo]) :is(input[type=range],input[type=checkbox],input[type=radio],progress){accent-color:#2563eb}
+.bih-classroom-page .fv-trace{background:#fff;border:1px solid #dce4f0}
+.bih-classroom-page .fv-trace .fv-trace-state{background:#17233b;color:#93c5fd}
+.chat-sim-control-label{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.chat-sim-input-value{font-variant-numeric:tabular-nums}
+.chat-sim-output .chat-sim-result-line:last-child{color:#e2e8f0}
+.chat-sim-output .chat-sim-result-line:only-of-type{color:#e2e8f0}
+.chat-sim-caption{font-size:.85rem;color:#64748b;line-height:1.5}
+.v22-reader .v22-demo .control output[hidden],.chat-sim-visual[hidden]{display:none!important}
