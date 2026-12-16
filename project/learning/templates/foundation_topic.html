@@ -10,7 +10,7 @@
 <div class="fv-main">
 <header class="fv-unit"><small>{{ module_label }}</small><h2>{{ title }}</h2></header>
 <section class="fv-panel fv-teaching classroom-reader">
-{% if key == 'source-overview' %}<div class="fv-objectives"><strong>Original V2.2 course guide</strong><p>The original course map and lab numbers below are historical source references. Use the current Course contents menu for the unified 12-module curriculum and official assessment sequence.</p></div>{% endif %}
+{% if key == 'source-overview' %}<div class="fv-objectives"><strong>Course guide</strong><p>Use Course contents for the current module sequence and assessments. The reference map below describes the earlier curriculum.</p></div>{% endif %}
 <article>{% if v22_source_active %}{% include "foundation_v22_source.html" %}{% else %}{% include "foundation_expanded.html" %}{% endif %}</article>
 </section>
 <nav class="fv-next" aria-label="Topic navigation">{% if previous %}<a href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}<span></span>{% if following %}<a class="btn btn-primary" href="{{ following.url }}">{{ following.title }} →</a>{% endif %}</nav>
