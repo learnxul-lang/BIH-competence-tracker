@@ -5,7 +5,7 @@ from pathlib import Path
 from django.http import Http404
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_safe
+from django.views.decorators.http import require_safe, require_http_methods
 from users.access import learning_access
 from .foundation_views import scoped
 from .python_views import studio_response
