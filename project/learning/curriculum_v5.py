@@ -21,3 +21,17 @@ def practice_review(unit_key):
 
 def proposed_lab(unit_key):
     return core_review().get(unit_key)
+
+@lru_cache(maxsize=1)
+def teaching_depth():
+    rows = json.loads((ROOT / "teaching_depth.json").read_text(encoding="utf-8"))
+    return {row["key"]: row for row in rows}
+
+def depth_note(key):
+    from django.template.loader import render_to_string
+    from django.utils.safestring import mark_safe
+    row = teaching_depth().get(key)
+    if not row:
+        return None
+    return {"id": "depth-" + key, "title": row["title"],
+            "body": mark_safe(render_to_string("foundation_depth_note.html", {"depth": row}))}
