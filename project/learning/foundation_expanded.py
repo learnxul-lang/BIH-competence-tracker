@@ -189,6 +189,12 @@ INTRO_KEYS = tuple(k for k in UNIT_LESSONS["lab-01"] if k.startswith("v4-00-"))
 SETUP_KEY = "v4-01-setup-and-first-program"
 VARIABLES_KEY = "v4-01-variables-and-types"
 PREPARATORY_KEYS = ("source-overview", *INTRO_KEYS, SETUP_KEY)
+PROJECT_KEY = "v4-09-integrated-data-investigation"
+PROJECT_TOPICS = (PROJECT_KEY, "source-lab-09")
+
+
+def topic_owner(topic):
+    return "lab-34" if topic in PROJECT_TOPICS else "lab-01"
 
 
 def preparatory_links(keys):
@@ -203,6 +209,11 @@ def preparatory_links(keys):
                     and source_section(key)):
                 continue
             title = "Course guide"
+        elif key == "source-lab-09":
+            if not (source_enabled() and all(k in approved for k in UNIT_LESSONS["lab-34"])
+                    and private_pack() and source_section(key, member=True)):
+                continue
+            title = "Original V2.2 project reference activity"
         elif key in approved:
             title = approved[key]["title"]
         else:
@@ -222,9 +233,15 @@ def setup_links():
     return preparatory_links((SETUP_KEY,))
 
 
+def project_links():
+    return preparatory_links(PROJECT_TOPICS)
+
+
 def assessed_notes(unit_key):
     """Keep preparatory notes out of the Variables and data types activity."""
     notes = expanded_notes(unit_key)
     if unit_key == "lab-01":
         return [note for note in notes if note["id"] == VARIABLES_KEY]
+    if unit_key == "lab-34":
+        return [note for note in notes if note["id"] not in PROJECT_TOPICS]
     return notes
