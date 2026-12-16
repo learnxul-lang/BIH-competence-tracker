@@ -321,3 +321,28 @@ class SQLMasteryBrowserSmoke(StaticLiveServerTestCase):
             expect(page.locator("[data-eng-results]")).to_contain_text("1 / 1 passed",timeout=190000)
             self.assertEqual(errors,[])
             browser.close()
+
+
+class SQLAlignmentBrowserSmoke(StaticLiveServerTestCase):
+    def test_warehouse_and_bound_parameters(self):
+        from .sql_mastery import alignment_catalogue
+        user=User.objects.create_superuser(username="sql-alignment-browser")
+        self.client.force_login(user)
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True)
+            context=browser.new_context(viewport={"width":390,"height":844})
+            context.add_cookies([{"name":k,"value":m.value,"url":self.live_server_url} for k,m in self.client.cookies.items()])
+            page=context.new_page()
+            page.goto(self.live_server_url+reverse("learning:sql_lesson",args=["sql-03"]))
+            page.locator("[data-sql-warehouse]").click()
+            page.locator("[data-eng-run]").click()
+            expect(page.locator("[data-eng-schema]")).to_contain_text("dw_fact_sales",timeout=190000)
+            page.locator("#sql-code").fill("SELECT SUM(quantity*unit_price_cents) FROM dw_fact_sales;")
+            page.locator("[data-eng-run]").click()
+            expect(page.locator("[data-eng-results]")).to_contain_text("174000",timeout=190000)
+            lab=next(r for r in alignment_catalogue()[1] if r["id"]=="sql-l22")
+            page.goto(self.live_server_url+reverse("learning:sql_lab",args=[lab["id"]]))
+            page.locator("#sql-code").fill(lab["reference"])
+            page.locator("[data-python-test]").click()
+            expect(page.locator("[data-python-results]")).to_contain_text("3 / 3 passed",timeout=190000)
+            browser.close()

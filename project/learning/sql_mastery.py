@@ -31,6 +31,25 @@ CREATE TABLE IF NOT EXISTS lab_readings(id INTEGER PRIMARY KEY,concentration REA
 INSERT OR IGNORE INTO lab_readings VALUES(1,12),(2,14),(3,13),(4,11),(5,15);
 """
 
+WAREHOUSE_SEED = """CREATE TABLE IF NOT EXISTS dw_dim_product(product_key INTEGER PRIMARY KEY,product_name TEXT NOT NULL,category TEXT NOT NULL);
+INSERT OR IGNORE INTO dw_dim_product VALUES(1,'Mouse','Accessories'),(2,'Keyboard','Accessories'),(3,'Thermometer','Science');
+CREATE TABLE IF NOT EXISTS dw_dim_store(store_key INTEGER PRIMARY KEY,city TEXT NOT NULL);
+INSERT OR IGNORE INTO dw_dim_store VALUES(1,'Durban'),(2,'Pretoria');
+CREATE TABLE IF NOT EXISTS dw_dim_date(date_key INTEGER PRIMARY KEY,calendar_date TEXT NOT NULL,month TEXT NOT NULL);
+INSERT OR IGNORE INTO dw_dim_date VALUES(20270115,'2027-01-15','2027-01'),(20270701,'2027-07-01','2027-07');
+CREATE TABLE IF NOT EXISTS dw_fact_sales(sale_id INTEGER PRIMARY KEY,product_key INTEGER NOT NULL REFERENCES dw_dim_product(product_key),store_key INTEGER NOT NULL REFERENCES dw_dim_store(store_key),date_key INTEGER NOT NULL REFERENCES dw_dim_date(date_key),quantity INTEGER NOT NULL,unit_price_cents INTEGER NOT NULL);
+INSERT OR IGNORE INTO dw_fact_sales VALUES(1,1,1,20270115,2,18000),(2,2,1,20270115,1,45000),(3,3,2,20270701,3,25000),(4,1,2,20270701,1,18000);
+CREATE TABLE IF NOT EXISTS dw_category(category_key INTEGER PRIMARY KEY,category TEXT UNIQUE NOT NULL);
+INSERT OR IGNORE INTO dw_category VALUES(1,'Accessories'),(2,'Science');
+CREATE TABLE IF NOT EXISTS dw_snow_product(product_key INTEGER PRIMARY KEY,product_name TEXT NOT NULL,category_key INTEGER NOT NULL REFERENCES dw_category(category_key));
+INSERT OR IGNORE INTO dw_snow_product VALUES(1,'Mouse',1),(2,'Keyboard',1),(3,'Thermometer',2);
+CREATE TABLE IF NOT EXISTS dw_customer_history(customer_key INTEGER PRIMARY KEY,customer_id TEXT NOT NULL,city TEXT NOT NULL,valid_from TEXT NOT NULL,valid_to TEXT,CHECK(valid_to IS NULL OR valid_from<valid_to),UNIQUE(customer_id,valid_from));
+CREATE UNIQUE INDEX IF NOT EXISTS dw_one_current_customer ON dw_customer_history(customer_id) WHERE valid_to IS NULL;
+INSERT OR IGNORE INTO dw_customer_history VALUES(1,'C001','Durban','2027-01-01','2027-07-01'),(2,'C001','Pretoria','2027-07-01',NULL);
+CREATE TABLE IF NOT EXISTS dw_customer_sales(sale_id INTEGER PRIMARY KEY,customer_key INTEGER NOT NULL REFERENCES dw_customer_history(customer_key),sale_date TEXT NOT NULL,revenue_cents INTEGER NOT NULL);
+INSERT OR IGNORE INTO dw_customer_sales VALUES(1,1,'2027-01-15',36000),(2,2,'2027-07-01',75000);
+"""
+
 @lru_cache(maxsize=1)
 def lessons():
     data = json.loads((ROOT / "sql_mastery.json").read_text(encoding="utf-8"))
@@ -61,6 +80,7 @@ def lesson(request, key):
         "unified_course_contents": course_contents(foundation_modules(request.user, True), module_zero_links(), "df001"),
         "language": "sql", "studio_id": "engineering-runner", "studio_cases_id": "sql-lesson-cases",
         "python_target": "sql-code", "cases": [], "seed": SEED,
+        "warehouse_seed": WAREHOUSE_SEED if key in {"sql-02","sql-03","sql-16"} else "",
     })
 
 
@@ -75,10 +95,20 @@ def lab_catalogue():
     assert [r["id"] for r in rows] == [f"sql-l{i:02}" for i in range(4,21)]
     return hashlib.sha256(raw).hexdigest(), rows
 
+@lru_cache(maxsize=1)
+def alignment_catalogue():
+    import hashlib
+    raw = (ROOT / "sql_alignment_labs.json").read_bytes()
+    rows = json.loads(raw)
+    assert [r["id"] for r in rows] == [f"sql-l{i:02}" for i in range(21,26)]
+    return hashlib.sha256(raw).hexdigest(), rows
+
+ALIGNMENT_SOURCE = "BIH SQL alignment laboratories"
+
 def lab_links():
     return [{"id": row["id"], "title": row["title"],
              "url": reverse("learning:sql_lab", args=[row["id"]])}
-            for row in lab_catalogue()[1]]
+            for row in [*lab_catalogue()[1], *alignment_catalogue()[1]]]
 
 LEGACY_PRACTICE = {
     "df001-l01": ["Design the student/results schema and identify its keys.",
@@ -105,10 +135,14 @@ def laboratory(request, key):
     from v4learning.models import PracticePack, LabDraft
     scoped(request)
     revision, rows = lab_catalogue()
+    source = SQL_LAB_SOURCE
+    if key in {row["id"] for row in alignment_catalogue()[1]}:
+        revision, rows = alignment_catalogue()
+        source = ALIGNMENT_SOURCE
     selected = next((row for row in rows if row["id"] == key), None)
     if not selected:
         raise Http404
-    pack = PracticePack.objects.filter(revision=revision, source=SQL_LAB_SOURCE, approved=True).first()
+    pack = PracticePack.objects.filter(revision=revision, source=source, approved=True).first()
     if request.method == "POST":
         action, code, reflection = (request.POST.get(k, "") for k in ("action","code","reflection"))
         if request.POST.get("revision") != revision or action not in {"save","complete"} or len(code)>8000 or len(reflection)>1500:
@@ -120,9 +154,9 @@ def laboratory(request, key):
             return HttpResponseBadRequest("Saved work exceeds the storage limit.")
         with transaction.atomic():
             pack, _ = PracticePack.objects.get_or_create(revision=revision, defaults={
-                "source":SQL_LAB_SOURCE, "approved":True,
+                "source":source, "approved":True,
                 "content":{"laboratories":[{k:v for k,v in row.items() if k!="reference"} for row in rows]}})
-            if pack.source != SQL_LAB_SOURCE or not pack.approved:
+            if pack.source != source or not pack.approved:
                 return HttpResponseBadRequest("Laboratory pack unavailable.")
             LabDraft.objects.update_or_create(pack=pack,user=request.user,laboratory=key,
                  defaults={"code":saved,"completed":action=="complete"})
@@ -132,8 +166,9 @@ def laboratory(request, key):
     return studio_response(request,"sql_lab.html",{
         "lab":{k:v for k,v in selected.items() if k!="reference"}, "revision":revision,
         "code":saved.get("code",selected["starter"]),"reflection":saved.get("reflection",""),
-        "draft":draft,"language":"sql","studio_id":"engineering-runner",
+        "draft":draft,"language":selected.get("language","sql"),"studio_id":"engineering-runner",
         "studio_cases_id":"sql-lab-cases","python_target":"sql-code",
-        "cases":[{**case,"setup":SEED} for case in selected["cases"]],"seed":SEED,
+        "cases":selected["cases"] if selected.get("language")=="python" else [{**case,"setup":WAREHOUSE_SEED if selected.get("warehouse") else SEED} for case in selected["cases"]],
+        "seed":WAREHOUSE_SEED if selected.get("warehouse") else SEED,
         "sql_lab_navigation":lab_links(),
     })

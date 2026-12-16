@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from v4learning.models import PracticePack, LabDraft
-from .sql_mastery import lessons, lab_catalogue, SEED, LEGACY_PRACTICE, SQL_LAB_SOURCE
+from .sql_mastery import lessons, lab_catalogue, SEED, LEGACY_PRACTICE, SQL_LAB_SOURCE, WAREHOUSE_SEED, alignment_catalogue, ALIGNMENT_SOURCE
 from .df_laboratories import catalogue, SOURCE
 from .models import FoundationUnitProgress, FoundationPracticeAttempt, LessonSubmission
 
@@ -15,12 +15,12 @@ class SQLMasteryTests(TestCase):
 
     def test_catalogue_and_routes(self):
         self.assertEqual(len(lessons()),16)
-        self.assertEqual(sum(len(row["questions"]) for row in lessons()),100)
+        self.assertEqual(sum(len(row["questions"]) for row in lessons()),125)
         visuals = [v for row in lessons() for v in row["visuals"]]
         self.assertEqual(len(visuals),len({v["id"] for v in visuals}))
-        self.assertEqual(len(visuals),49)
+        self.assertEqual(len(visuals),59)
         overview = self.client.get(reverse("learning:df_professional",args=["df001"]))
-        self.assertContains(overview,"Open practical laboratories (20)")
+        self.assertContains(overview,"Open practical laboratories (25)")
         for item in lessons():
             url = reverse("learning:sql_lesson",args=[item["id"]])
             self.assertContains(overview,url)
@@ -52,7 +52,7 @@ class SQLMasteryTests(TestCase):
         olddraft=LabDraft.objects.create(pack=oldpack,user=self.user,laboratory="df001-l01",code='{"code":"old work","reflection":"old reflection"}',completed=True)
         response=self.client.get(reverse("learning:df_laboratories",args=["df001"]))
         self.assertEqual(len(response.context["labs"]),3)
-        self.assertEqual(len(response.context["sql_lab_links"]),17)
+        self.assertEqual(len(response.context["sql_lab_links"]),22)
         self.assertEqual(len(LEGACY_PRACTICE),3)
         rev,labs=lab_catalogue()
         for item in labs:
@@ -79,3 +79,39 @@ class SQLMasteryTests(TestCase):
         self.assertNotContains(self.client.get(url),"Example saved investigation")
         self.client.logout()
         self.assertNotEqual(self.client.get(url).status_code,200)
+
+
+    def test_alignment_reference_results_and_history(self):
+        db=sqlite3.connect(":memory:")
+        db.execute("PRAGMA foreign_keys=ON")
+        db.executescript(SEED)
+        db.executescript(WAREHOUSE_SEED)
+        self.assertEqual(db.execute("SELECT SUM(quantity*unit_price_cents) FROM dw_fact_sales").fetchone()[0],174000)
+        self.assertEqual(db.execute("SELECT customer_key FROM dw_customer_history WHERE '2027-07-01'>=valid_from AND (valid_to IS NULL OR '2027-07-01'<valid_to)").fetchall(),[(2,)])
+        self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
+        rev, labs=alignment_catalogue()
+        for lab in labs:
+            with self.subTest(lab=lab["id"]):
+                response=self.client.get(reverse("learning:sql_lab",args=[lab["id"]]))
+                self.assertContains(response,lab["title"])
+                self.assertNotIn("reference",response.context["lab"])
+                if lab.get("language")=="python":
+                    self.assertContains(response,"data-python-test")
+                    ns={}
+                    exec(compile(lab["reference"],"trusted_reference","exec"),ns)
+                    for case in lab["cases"]:
+                        self.assertEqual(ns[case["function"]](*case["args"]),case["expected"])
+                else:
+                    self.assertContains(response,"data-eng-test")
+                    self.assertEqual([list(r) for r in db.execute(lab["reference"])],lab["cases"][0]["expected"])
+        db.close()
+        previous_rev, old_labs=lab_catalogue()
+        old_pack=PracticePack.objects.create(revision=previous_rev,source=SQL_LAB_SOURCE,approved=True,content={"laboratories":old_labs})
+        draft=LabDraft.objects.create(pack=old_pack,user=self.user,laboratory="sql-l08",code='{"code":"SELECT 42;","reflection":"original"}',completed=True)
+        url=reverse("learning:sql_lab",args=["sql-l21"])
+        self.assertEqual(self.client.post(url,{"revision":rev,"action":"complete","code":"SELECT 1;","reflection":"new investigation"}).status_code,302)
+        self.assertTrue(PracticePack.objects.filter(revision=rev,source=ALIGNMENT_SOURCE).exists())
+        self.assertContains(self.client.get(reverse("learning:sql_lab",args=["sql-l08"])),"SELECT 42;")
+        draft.refresh_from_db()
+        self.assertTrue(draft.completed)
+        self.assertEqual(FoundationUnitProgress.objects.count(),0)

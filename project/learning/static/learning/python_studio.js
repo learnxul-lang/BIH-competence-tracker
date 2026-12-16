@@ -209,7 +209,13 @@
       "print(\"__BIH_V4_PNG__:\" + _bih_encoded)"
     ].join("\n"),editor.value));
     if(trace)trace.addEventListener("click",()=>{try{start("trace",window.BIHMasteryTrace.program(editor.value),editor.value);}catch(error){status.textContent=String(error.message||error);}});
-    test.addEventListener("click",()=>{if(cases.length)start("test",harness(editor.value,cases),editor.value);});
+    test.addEventListener("click",()=>{
+      // The learner source is embedded in a string inside the test harness;
+      // Pyodide cannot discover its imports statically. Explicitly preload the
+      // trusted, fixed dependency for SQLite activities before executing tests.
+      const prelude = root.hasAttribute("data-python-sqlite") ? "import sqlite3\n" : "";
+      if(cases.length)start("test",prelude+harness(editor.value,cases),editor.value);
+    });
     load.addEventListener("click",()=>{
       const pkg = PACKAGES[root.querySelector("[data-python-package]").value];
       if (pkg) start("package","import " + pkg + "\nprint('Library loaded: " + pkg + "')",editor.value);
