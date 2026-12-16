@@ -10,7 +10,7 @@
 <form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
 <div class="reader-actions">{% if language != "python" %}<button type="button" class="reader-action" data-sql-seed>Load practice database</button>{% endif %}<a class="reader-action" href="{% url 'learning:python_studio' %}">Python Studio</a></div>
 <label for="sql-code">{% if language == "python" %}solution.py{% else %}query.sql{% endif %}</label><textarea name="code" id="sql-code" class="python-editor" rows="14" maxlength="8000" spellcheck="false">{{ code }}</textarea>
-{% if language == "python" %}{% include "python_studio_panel.html" with classroom_open=True %}{% else %}{% include "engineering_panel.html" %}{% endif %}
+{% if language == "python" %}{% include "python_studio_panel.html" with classroom_open=True sqlite_required=True %}{% else %}{% include "engineering_panel.html" %}{% endif %}
 {% if not cases %}<p>Design and multi-statement tasks require independent review; no automatic result test is claimed.</p>{% elif language != "python" %}<p>For the independent query test, enter only the requested single SELECT or WITH statement. Tests run against a fresh copy of the synthetic setup.</p>{% endif %}
 <label for="sql-reflection">Investigation, evidence and limitations</label><textarea name="reflection" id="sql-reflection" rows="6" maxlength="1500">{{ reflection }}</textarea>
 <div class="reader-actions"><button name="action" value="save" class="reader-action">Save draft</button><button name="action" value="complete" class="btn btn-primary">Mark self-complete</button></div></form>
