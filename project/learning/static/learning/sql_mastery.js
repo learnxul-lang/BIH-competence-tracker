@@ -7,6 +7,7 @@ const root=document.getElementById("sql-visual-cards"), editor=document.getEleme
 if(!editor)return;
 const load=sql=>{editor.value=sql;editor.dispatchEvent(new Event("input",{bubbles:true}));editor.focus();};
 document.querySelector("[data-sql-seed]")?.addEventListener("click",()=>load(read("sql-seed")));
+document.querySelector("[data-sql-warehouse]")?.addEventListener("click",()=>load(read("sql-warehouse-seed")));
 if(!root)return;
 const products=[[101,"Laptop",12000,3,1],[102,"Mouse",180,30,2],[103,"Keyboard",450,12,2],[104,"Thermometer",250,8,3],[105,"Notebook",60,0,null]];
 const departments=[[1,"Computing"],[2,"Accessories"],[3,"Science"],[4,"Books"]];
