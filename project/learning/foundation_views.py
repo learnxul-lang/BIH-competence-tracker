@@ -328,11 +328,13 @@ def foundation_topic(request, topic):
     from .v22_source import private_pack, unit_private_runtime
     modules = course_contents(foundation_modules(request.user, True, rows=rows), module_zero_links(), topic)
     previous, following = adjacent_lessons(modules, topic)
+    from .curriculum_v5 import depth_note
+    supplement_note = depth_note(topic)
     response = studio_response(request, "foundation_topic.html", {
         "key": topic, "title": preparatory_links((topic,))[0]["title"],
         "module_label": ("Module 11 — Professional Data+ Preparation" if topic in PROJECT_TOPICS else
                          "Module 01 — Python Programming" if topic == SETUP_KEY else "Module 00 — Introduction to Data"),
-        "expanded_notes": [note], "unified_course_contents": modules,
+        "expanded_notes": [note] + ([supplement_note] if supplement_note else []), "unified_course_contents": modules,
         "v22_source_active": bool(note.get("source")), "v22_private_available": bool(private_pack()),
         "v22_private_runtime": bool(note.get("source") and unit_private_runtime(owner)),
         "runtime_unit": owner,
