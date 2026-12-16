@@ -62,3 +62,78 @@ def lesson(request, key):
         "language": "sql", "studio_id": "engineering-runner", "studio_cases_id": "sql-lesson-cases",
         "python_target": "sql-code", "cases": [], "seed": SEED,
     })
+
+
+SQL_LAB_SOURCE = "BIH SQL formative laboratories"
+
+@lru_cache(maxsize=1)
+def lab_catalogue():
+    import hashlib
+    raw = (ROOT / "sql_labs.json").read_bytes()
+    # Separate content-addressed pack: never change the original DF001 revision.
+    rows = json.loads(raw)
+    assert [r["id"] for r in rows] == [f"sql-l{i:02}" for i in range(4,21)]
+    return hashlib.sha256(raw).hexdigest(), rows
+
+def lab_links():
+    return [{"id": row["id"], "title": row["title"],
+             "url": reverse("learning:sql_lab", args=[row["id"]])}
+            for row in lab_catalogue()[1]]
+
+LEGACY_PRACTICE = {
+    "df001-l01": ["Design the student/results schema and identify its keys.",
+                  "Implement the existing function and run its tests.",
+                  "Try an invalid foreign key and explain the error.",
+                  "Draw an ERD and explain the relationship to a university registration system."],
+    "df001-l02": ["Inspect a small fictional set of student marks.",
+                  "Implement the existing threshold query and check the expected rows.",
+                  "Compare WHERE and HAVING, and explain the empty-result behaviour.",
+                  "Join fictional student and result tables; summarise marks by subject."],
+    "df001-l03": ["Create a synthetic product DataFrame with pandas.",
+                  "Implement the original SQLite integration task and run its tests.",
+                  "Test empty input and verify field names and data types.",
+                  "Use SQL aggregation and pandas to prepare an inventory report."],
+}
+
+@learning_access
+@never_cache
+@require_http_methods(["GET", "POST"])
+def laboratory(request, key):
+    from django.http import HttpResponseBadRequest
+    from django.shortcuts import redirect
+    from django.db import transaction
+    from v4learning.models import PracticePack, LabDraft
+    scoped(request)
+    revision, rows = lab_catalogue()
+    selected = next((row for row in rows if row["id"] == key), None)
+    if not selected:
+        raise Http404
+    pack = PracticePack.objects.filter(revision=revision, source=SQL_LAB_SOURCE, approved=True).first()
+    if request.method == "POST":
+        action, code, reflection = (request.POST.get(k, "") for k in ("action","code","reflection"))
+        if request.POST.get("revision") != revision or action not in {"save","complete"} or len(code)>8000 or len(reflection)>1500:
+            return HttpResponseBadRequest("Invalid laboratory action or revision.")
+        if action == "complete" and (not code.strip() or not reflection.strip()):
+            return HttpResponseBadRequest("Include SQL and your investigation notes.")
+        saved = json.dumps({"code":code,"reflection":reflection}, ensure_ascii=False)
+        if len(saved)>16000:
+            return HttpResponseBadRequest("Saved work exceeds the storage limit.")
+        with transaction.atomic():
+            pack, _ = PracticePack.objects.get_or_create(revision=revision, defaults={
+                "source":SQL_LAB_SOURCE, "approved":True,
+                "content":{"laboratories":[{k:v for k,v in row.items() if k!="reference"} for row in rows]}})
+            if pack.source != SQL_LAB_SOURCE or not pack.approved:
+                return HttpResponseBadRequest("Laboratory pack unavailable.")
+            LabDraft.objects.update_or_create(pack=pack,user=request.user,laboratory=key,
+                 defaults={"code":saved,"completed":action=="complete"})
+        return redirect("learning:sql_lab",key=key)
+    draft = LabDraft.objects.filter(pack=pack,user=request.user,laboratory=key).first() if pack else None
+    saved = json.loads(draft.code) if draft else {}
+    return studio_response(request,"sql_lab.html",{
+        "lab":{k:v for k,v in selected.items() if k!="reference"}, "revision":revision,
+        "code":saved.get("code",selected["starter"]),"reflection":saved.get("reflection",""),
+        "draft":draft,"language":"sql","studio_id":"engineering-runner",
+        "studio_cases_id":"sql-lab-cases","python_target":"sql-code",
+        "cases":[{**case,"setup":SEED} for case in selected["cases"]],"seed":SEED,
+        "sql_lab_navigation":lab_links(),
+    })
