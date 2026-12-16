@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ title }} | Common Data Foundations{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}"><link rel="stylesheet" href="{% static 'learning/classroom.css' %}"><link rel="stylesheet" href="{% static 'public_learning/v22_source.css' %}"><link rel="stylesheet" href="{% static 'public_learning/data_formats.css' %}"><link rel="stylesheet" href="{% static 'learning/bih_signature.css' %}"><link rel="stylesheet" href="{% static 'learning/course_navigation.css' %}">{% endblock %}
+{% block body_attributes %} class="bih-classroom-page"{% endblock %}
+{% block content %}
+<main class="foundation-workspace academic-reader">
+<header class="fv-header"><div><a href="{% url 'learning:content_list' %}">My Learning</a><h1>Common Data Foundations</h1></div></header>
+<div class="fv-layout">
+<aside class="fv-sidebar"><details open><summary>Course contents</summary>{% include "unified_course_contents.html" %}</details></aside>
+<div class="fv-main">
+<header class="fv-unit"><small>{{ module_label }}</small><h2>{{ title }}</h2></header>
+<section class="fv-panel fv-teaching classroom-reader">
+<article>{% if v22_source_active %}{% include "foundation_v22_source.html" %}{% else %}{% include "foundation_expanded.html" %}{% endif %}</article>
+</section>
+<nav class="fv-next" aria-label="Topic navigation">{% if previous %}<a href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}<span></span>{% if following %}<a class="btn btn-primary" href="{{ following.url }}">{{ following.title }} →</a>{% endif %}</nav>
+</div></div></main>
+<script src="{% static 'public_learning/data_formats.js' %}" defer></script>
+{% if v22_source_active %}<script src="{% static 'public_learning/v22_source.js' %}" defer></script>{% if v22_private_runtime %}<script src="{% url 'learning:v22_source_runtime' 'lab-01' %}" defer></script>{% endif %}{% else %}<script src="{% static 'public_learning/demos.js' %}" defer></script>{% endif %}
+{% endblock %}
