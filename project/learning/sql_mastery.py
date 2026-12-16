@@ -13,7 +13,7 @@ from .df_professional import render_notes
 
 ROOT = Path(__file__).with_name("professional_content")
 SEED = """CREATE TABLE IF NOT EXISTS departments(id INTEGER PRIMARY KEY,department_name TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS products(product_id INTEGER PRIMARY KEY,product_name TEXT NOT NULL,price REAL NOT NULL CHECK(price>=0),stock INTEGER NOT NULL CHECK(stock>=0),department_id INTEGER REFERENCES departments(id));
+CREATE TABLE IF NOT EXISTS products(product_id INTEGER PRIMARY KEY,product_name TEXT NOT NULL,price REAL NOT NULL CHECK(price>=0),stock INTEGER NOT NULL CHECK(typeof(stock)='integer' AND stock>=0),department_id INTEGER REFERENCES departments(id));
 INSERT OR IGNORE INTO departments VALUES(1,'Computing'),(2,'Accessories'),(3,'Science'),(4,'Books');
 INSERT OR IGNORE INTO products VALUES(101,'Laptop',12000,3,1),(102,'Mouse',180,30,2),(103,'Keyboard',450,12,2),(104,'Thermometer',250,8,3),(105,'Notebook',60,0,NULL);
 CREATE TABLE IF NOT EXISTS python_class(student_name TEXT PRIMARY KEY);
@@ -29,6 +29,8 @@ WITH RECURSIVE numbers(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM numbers WHERE n
 INSERT OR IGNORE INTO measurements SELECT n,n%100,20+(n%50)/10.0 FROM numbers;
 CREATE TABLE IF NOT EXISTS lab_readings(id INTEGER PRIMARY KEY,concentration REAL);
 INSERT OR IGNORE INTO lab_readings VALUES(1,12),(2,14),(3,13),(4,11),(5,15);
+CREATE TABLE IF NOT EXISTS warehouses(id INTEGER PRIMARY KEY,stock INTEGER NOT NULL CHECK(typeof(stock)='integer' AND stock>=0));
+INSERT OR IGNORE INTO warehouses VALUES(1,20),(2,10);
 """
 
 WAREHOUSE_SEED = """CREATE TABLE IF NOT EXISTS dw_dim_product(product_key INTEGER PRIMARY KEY,product_name TEXT NOT NULL,category TEXT NOT NULL);
@@ -105,9 +107,17 @@ def alignment_catalogue():
 
 ALIGNMENT_SOURCE = "BIH SQL alignment laboratories"
 
-def lab_links():
+def lab_links(user=None):
+    from v4learning.models import LabDraft
+    statuses = {}
+    if user is not None:
+        for source, (revision, rows) in ((SQL_LAB_SOURCE, lab_catalogue()), (ALIGNMENT_SOURCE, alignment_catalogue())):
+            allowed = {row["id"] for row in rows}
+            for draft in LabDraft.objects.filter(user=user, pack__revision=revision, pack__source=source, pack__approved=True):
+                if draft.laboratory in allowed:
+                    statuses[draft.laboratory] = "Self-complete" if draft.completed else "Draft saved"
     return [{"id": row["id"], "title": row["title"],
-             "url": reverse("learning:sql_lab", args=[row["id"]])}
+             "url": reverse("learning:sql_lab", args=[row["id"]]), "status": statuses.get(row["id"], "Not started")}
             for row in [*lab_catalogue()[1], *alignment_catalogue()[1]]]
 
 LEGACY_PRACTICE = {
