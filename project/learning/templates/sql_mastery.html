@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ lesson.title }} | Common Data Foundations{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}"><link rel="stylesheet" href="{% static 'learning/df_professional.css' %}"><link rel="stylesheet" href="{% static 'learning/course_navigation.css' %}"><link rel="stylesheet" href="{% static 'learning/engineering.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/sql_mastery.css' %}">{% endblock %}
+{% block body_attributes %} class="bih-classroom-page"{% endblock %}
+{% block content %}
+<main class="academic-reader df-professional sql-mastery">
+<nav class="reader-breadcrumbs"><a href="{% url 'learning:content_list' %}">My Learning</a> / <a href="{% url 'learning:df_professional' 'df001' %}">Databases and SQL</a></nav>
+<header class="reader-heading"><span class="reader-kicker">Common Data Foundations · Module 07</span><h1>{{ lesson.number }} — {{ lesson.title }}</h1></header>
+<details class="df-course-menu"><summary>Course contents</summary>{% include "unified_course_contents.html" %}</details>
+<details class="reader-panel"><summary>SQL lessons</summary><nav class="sql-nav" aria-label="SQL lessons">{% for item in sql_navigation %}<a href="{{ item.url }}"{% if item.key == lesson.id %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}</nav></details>
+<article class="academic-note" aria-label="Teaching notes">{{ notes }}</article>
+<section aria-label="Interactive visual learning"><h2>Explore the concepts</h2>{{ lesson.visuals|json_script:"sql-visuals" }}<div id="sql-visual-cards"></div><noscript>Enable JavaScript to explore the diagrams.</noscript></section>
+<section class="reader-panel" id="sql-studio"><h2>SQL Studio</h2><p>Run the setup once, then try a query. Each page has its own fictional in-memory database. Reset discards changes. No query touches the BIH production database.</p>
+{{ seed|json_script:"sql-seed" }}
+<div class="reader-actions"><button type="button" class="reader-action" data-sql-seed>Load practice database</button><a class="reader-action" href="{% url 'learning:python_studio' %}">Python Studio</a><a class="reader-action" href="{% url 'learning:df_laboratories' 'df001' %}">Practical laboratories</a></div>
+<label for="sql-code">query.sql</label><textarea id="sql-code" class="python-editor" rows="10" maxlength="8000" spellcheck="false">SELECT product_name, price FROM products ORDER BY product_id;</textarea>
+{% include "engineering_panel.html" %}
+</section>
+<section class="reader-panel"><h2>Independent practice</h2><p>Predict the answer before opening each explanation.</p>{% for q in lesson.questions %}<details class="sql-question"><summary>{{ forloop.counter }}. {{ q.prompt }}</summary><p>{{ q.answer }}</p></details>{% endfor %}</section>
+<nav class="reader-actions" aria-label="Lesson navigation">{% if previous %}<a class="reader-action" href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}{% if following %}<a class="reader-action" href="{{ following.url }}">{{ following.title }} →</a>{% endif %}</nav>
+</main><script src="{% static 'learning/engineering_sql.js' %}" defer></script><script src="{% static 'learning/engineering_studio.js' %}" defer></script><script src="{% static 'learning/sql_mastery.js' %}" defer></script>
+{% endblock %}
