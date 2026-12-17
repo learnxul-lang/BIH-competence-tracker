@@ -156,6 +156,8 @@ def study(request, key):
         "gaps":[{"id":q["id"],"prompt":q["prompt"],"hint":q["hint"]} for q in questions
                 if q["id"] in responses and not responses[q["id"]].get("correct")],
     }
+    from .curriculum_v5 import mastery_transfer_preview
+    context["v5_transfer"] = mastery_transfer_preview(key)
     return studio_response(request,"mastery_study.html",context)
 
 

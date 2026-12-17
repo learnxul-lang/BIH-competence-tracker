@@ -1,0 +1,356 @@
+{
+  "version": "5.0-review.1",
+  "status": "proposed-not-graded",
+  "questions": [
+    {
+      "id": "v5-p001",
+      "domain": "Data concepts and environments",
+      "type": "Performance-based",
+      "prompt": "A supermarket records sales by receipt and item. Design a fact table, specify its grain and three dimensions.",
+      "answer": "One row per receipt line; measures quantity and line revenue; date, product, store dimensions. Receipt identifier can be degenerate. Validate no duplicate line identity."
+    },
+    {
+      "id": "v5-p002",
+      "domain": "Data concepts and environments",
+      "type": "Performance-based",
+      "prompt": "Design a university enrolment ERD where learners take many courses and courses contain many learners.",
+      "answer": "Student and Course tables with PKs; Enrolment junction with both FKs and composite key or a uniqueness constraint. Include term if repeat enrolment is allowed."
+    },
+    {
+      "id": "v5-p003",
+      "domain": "Data concepts and environments",
+      "type": "Performance-based",
+      "prompt": "Normalize an order table containing product name, product price at sale, customer email and quantity. Explain what stays in the order line.",
+      "answer": "Separate product, customer, order and line tables; preserve historical sale price and quantity in line. Current catalogue price is not the sale price."
+    },
+    {
+      "id": "v5-p004",
+      "domain": "Data concepts and environments",
+      "type": "Performance-based",
+      "prompt": "A sensor's location changes on 1 July. Sketch a Type 2 dimension and show how readings link to history.",
+      "answer": "Two version rows with surrogate keys and nonoverlapping half-open validity periods; assign each reading the version valid at observation time."
+    },
+    {
+      "id": "v5-p005",
+      "domain": "Data concepts and environments",
+      "type": "Performance-based",
+      "prompt": "Compare operational and analytical stores for a payment service and monthly dashboard; justify data flow.",
+      "answer": "Transactional relational store for integrity; replicated or batch-loaded warehouse for aggregations; reconcile loads and protect sensitive data."
+    },
+    {
+      "id": "v5-p006",
+      "domain": "Data concepts and environments",
+      "type": "Performance-based",
+      "prompt": "Design a schema for a library with multiple copies of a book and loans over time.",
+      "answer": "Book, Copy (book FK), Borrower, Loan (copy and borrower FKs, dates); grain one loan; prevent overlapping active loans using appropriate constraints/transaction logic."
+    },
+    {
+      "id": "v5-p007",
+      "domain": "Data concepts and environments",
+      "type": "Performance-based",
+      "prompt": "Choose a storage model for evolving nested device documents and another for social connections.",
+      "answer": "Document model for flexible nested payloads with validation/versioning; graph model for relationship traversal. State access patterns and tradeoffs."
+    },
+    {
+      "id": "v5-p008",
+      "domain": "Data concepts and environments",
+      "type": "Performance-based",
+      "prompt": "A company stores sales and returns in separate source systems. Specify a unified analytical grain and signs.",
+      "answer": "One event/line per sale or return, stable source+event ID, time/product/store, signed measures or separate event type; reconcile by type and period."
+    },
+    {
+      "id": "v5-p009",
+      "domain": "Data concepts and environments",
+      "type": "Performance-based",
+      "prompt": "Design an architecture for raw files, curated tables and a small BI mart. Label each layer's purpose.",
+      "answer": "Object storage/raw immutable landing, validated curated data/warehouse, mart optimized for reporting; lineage, access and quality gates between layers."
+    },
+    {
+      "id": "v5-p010",
+      "domain": "Data concepts and environments",
+      "type": "Performance-based",
+      "prompt": "Compare star and snowflake designs for product/category reporting and demonstrate equivalent result criteria.",
+      "answer": "Star denormalizes category in product dimension; snowflake normalizes category table. Both retain fact grain and should give identical grouped totals under valid joins."
+    },
+    {
+      "id": "v5-p011",
+      "domain": "Data acquisition and preparation",
+      "type": "Performance-based",
+      "prompt": "Write SQL to list departments with zero or more employees and count employee IDs.",
+      "answer": "LEFT JOIN employees from departments; GROUP BY department ID/name; COUNT(employee.id) yields zero for unmatched departments."
+    },
+    {
+      "id": "v5-p012",
+      "domain": "Data acquisition and preparation",
+      "type": "Performance-based",
+      "prompt": "Given a CSV with IDs 001,002,001 and conflicting amounts, propose a safe import and quarantine process.",
+      "answer": "Preserve IDs as strings; distinguish exact duplicates and conflicting unique keys; quarantine conflicts, record reasons and reconcile counts."
+    },
+    {
+      "id": "v5-p013",
+      "domain": "Data acquisition and preparation",
+      "type": "Performance-based",
+      "prompt": "Write a query to find orders whose customer is absent from the customer table, including a missing customer key.",
+      "answer": "LEFT JOIN customers and filter customer primary key IS NULL; classify null source keys separately if needed."
+    },
+    {
+      "id": "v5-p014",
+      "domain": "Data acquisition and preparation",
+      "type": "Performance-based",
+      "prompt": "Design a pipeline receiving the same source file twice and later an updated record with the same ID.",
+      "answer": "Track source version/hash; choose upsert or history policy rather than blindly ignore updates; transaction, audit log and reconciliation; repeat identical load safely."
+    },
+    {
+      "id": "v5-p015",
+      "domain": "Data acquisition and preparation",
+      "type": "Performance-based",
+      "prompt": "Create a SQL or pandas strategy for dates in ISO format, ambiguous slash format and invalid dates.",
+      "answer": "Preserve raw strings; parse with declared format/source locale; reject ambiguous/invalid dates instead of guessing; log counts."
+    },
+    {
+      "id": "v5-p016",
+      "domain": "Data acquisition and preparation",
+      "type": "Performance-based",
+      "prompt": "A JSON payload adds a new field and changes quantity from integer to text. Define schema drift handling.",
+      "answer": "Detect schema version and validate; allow documented additive fields; quarantine incompatible type or explicitly convert under approved rule; log and alert."
+    },
+    {
+      "id": "v5-p017",
+      "domain": "Data acquisition and preparation",
+      "type": "Performance-based",
+      "prompt": "Construct a parameterised SQL query in Python to filter orders by minimum amount and status.",
+      "answer": "Use WHERE amount >= ? AND status = ? with a tuple of values; no string interpolation; validate types and handle empty results."
+    },
+    {
+      "id": "v5-p018",
+      "domain": "Data acquisition and preparation",
+      "type": "Performance-based",
+      "prompt": "Given one order with two lines joined to two payments, explain and fix inflated revenue.",
+      "answer": "Join multiplies lines by payments; aggregate each child to order grain before joining or query separately; reconcile with source totals."
+    },
+    {
+      "id": "v5-p019",
+      "domain": "Data acquisition and preparation",
+      "type": "Performance-based",
+      "prompt": "Plan incremental ingestion from a timestamped source where late records can arrive.",
+      "answer": "Use a durable watermark plus overlap or change log, stable keys/dedup and update policy; checkpoint only after successful load."
+    },
+    {
+      "id": "v5-p020",
+      "domain": "Data acquisition and preparation",
+      "type": "Performance-based",
+      "prompt": "Build a quality report for rows with missing amount, negative quantity and duplicate event ID.",
+      "answer": "Define separate rule flags and counts, denominators and overlap; retain raw records, quarantine failures and reconcile retained/rejected/duplicates."
+    },
+    {
+      "id": "v5-p021",
+      "domain": "Data analysis",
+      "type": "Performance-based",
+      "prompt": "Given paired x=[1,2,3,4], y=[4,5,6,20], explain a regression investigation including unusual observation.",
+      "answer": "Fit line, inspect residuals and influence of final point, compare fits with justified sensitivity, report limitations; do not automatically remove."
+    },
+    {
+      "id": "v5-p022",
+      "domain": "Data analysis",
+      "type": "Performance-based",
+      "prompt": "Compare [10,10,10,10] and [4,8,12,16] using mean and population SD.",
+      "answer": "Both means 10; first SD 0, second SD sqrt(20)≈4.472; second has greater spread."
+    },
+    {
+      "id": "v5-p023",
+      "domain": "Data analysis",
+      "type": "Performance-based",
+      "prompt": "Compute 95% normal interval for mean 50, known sigma 12, n=36; state assumptions.",
+      "answer": "SE=2; interval 46.08–53.92; independent representative observations and suitable normal sampling approximation."
+    },
+    {
+      "id": "v5-p024",
+      "domain": "Data analysis",
+      "type": "Performance-based",
+      "prompt": "A/B results: 20/100 versus 24/100. Report effect and explain why significance requires more evidence.",
+      "answer": "Difference 4 percentage points, relative increase 20%; use suitable two-proportion inference, assumptions and uncertainty before claiming effect."
+    },
+    {
+      "id": "v5-p025",
+      "domain": "Data analysis",
+      "type": "Performance-based",
+      "prompt": "Forecast next value from [8,10,12,14] using three-period trailing average; design a holdout evaluation.",
+      "answer": "Forecast 12; use chronological training and held-out future observations, compare MAE/RMSE with naive baseline."
+    },
+    {
+      "id": "v5-p026",
+      "domain": "Data analysis",
+      "type": "Performance-based",
+      "prompt": "Given bin edges [0,2,6] and counts [4,8], compute density heights and explain equal-height bins.",
+      "answer": "Total 12; heights 4/(12*2)=1/6 and 8/(12*4)=1/6; areas represent 1/3 and 2/3."
+    },
+    {
+      "id": "v5-p027",
+      "domain": "Data analysis",
+      "type": "Performance-based",
+      "prompt": "A survey reports 9 successes among 10 observations. Explain why Wald interval may be unsuitable and suggest an alternative.",
+      "answer": "Small n and near-boundary proportion make normal approximation weak; Wilson or exact binomial interval, disclose sample selection."
+    },
+    {
+      "id": "v5-p028",
+      "domain": "Data analysis",
+      "type": "Performance-based",
+      "prompt": "Use Q1=12, Q3=20 to identify whether 0, 32 and 35 are IQR outliers.",
+      "answer": "IQR 8; fences 0 and 32; 0 and 32 are on fences and not flagged; 35 flagged for investigation."
+    },
+    {
+      "id": "v5-p029",
+      "domain": "Data analysis",
+      "type": "Performance-based",
+      "prompt": "A model predicts [5,8,10] and actual values [6,6,13]. Compute MAE and RMSE.",
+      "answer": "Errors 1,-2,3; MAE=2; RMSE=sqrt(14/3)≈2.160."
+    },
+    {
+      "id": "v5-p030",
+      "domain": "Data analysis",
+      "type": "Performance-based",
+      "prompt": "A sample compares three production lines. Specify a suitable group test and checks before interpreting a result.",
+      "answer": "Classical one-way ANOVA for independent roughly normal errors and comparable variances; consider Welch/nonparametric alternatives as appropriate; report effect and follow-up comparisons."
+    },
+    {
+      "id": "v5-p031",
+      "domain": "Visualisation and reporting",
+      "type": "Performance-based",
+      "prompt": "Design a dashboard for a warehouse with 120 orders, 108 on time and 6 missing dispatch times. Specify denominator policy.",
+      "answer": "If 108 on time among 114 observed, rate≈94.74%; completeness 95%; explicitly define missing observations and show counts, period and trend."
+    },
+    {
+      "id": "v5-p032",
+      "domain": "Visualisation and reporting",
+      "type": "Performance-based",
+      "prompt": "Create a chart plan for monthly revenue, regional comparisons and order-value distribution.",
+      "answer": "Ordered line, zero-baseline bar, histogram/box plot; labels, units, period, accessibility and appropriate missing-value handling."
+    },
+    {
+      "id": "v5-p033",
+      "domain": "Visualisation and reporting",
+      "type": "Performance-based",
+      "prompt": "A chart shows bars 95 and 100 starting at 90. Calculate actual percent increase and apparent height ratio.",
+      "answer": "Increase 5/95≈5.26%; displayed heights 5 and 10 imply 2x; use zero baseline or clearly justified alternative."
+    },
+    {
+      "id": "v5-p034",
+      "domain": "Visualisation and reporting",
+      "type": "Performance-based",
+      "prompt": "A report compares completion 40/50 versus 80/200. Explain why raw counts mislead.",
+      "answer": "Counts double but rates 80% versus 40%; report denominators, rates and context rather than counts alone."
+    },
+    {
+      "id": "v5-p035",
+      "domain": "Visualisation and reporting",
+      "type": "Performance-based",
+      "prompt": "Design a conversion funnel for 1000 visitors, 250 sign-ups, 100 purchases.",
+      "answer": "Stage conversion 25%, 40%; overall purchase 10%; define unique users, time window and consistent cohort."
+    },
+    {
+      "id": "v5-p036",
+      "domain": "Visualisation and reporting",
+      "type": "Performance-based",
+      "prompt": "A forecast is 200 with scenarios 160 and 260. Draft a concise management statement.",
+      "answer": "Central estimate 200; downside 40, upside 60; scenarios conditional on assumptions, not guaranteed or a statistical interval unless modeled."
+    },
+    {
+      "id": "v5-p037",
+      "domain": "Visualisation and reporting",
+      "type": "Performance-based",
+      "prompt": "A sales dashboard shows a blank month. Explain how to distinguish no sales from missing extraction.",
+      "answer": "Use source reconciliation and data freshness; zero only if confirmed, otherwise gap/missing label and completeness warning."
+    },
+    {
+      "id": "v5-p038",
+      "domain": "Visualisation and reporting",
+      "type": "Performance-based",
+      "prompt": "Design a report comparing unit cost across factories with different output volumes.",
+      "answer": "Show weighted overall cost (total cost/total units), plant counts/volumes and distributions; avoid unweighted average of ratios."
+    },
+    {
+      "id": "v5-p039",
+      "domain": "Visualisation and reporting",
+      "type": "Performance-based",
+      "prompt": "An accessibility review finds red/green-only status and unlabeled axes. Propose corrections.",
+      "answer": "Add explicit labels/icons/patterns and contrast, labelled axes/units, keyboard-accessible controls and data table alternative."
+    },
+    {
+      "id": "v5-p040",
+      "domain": "Visualisation and reporting",
+      "type": "Performance-based",
+      "prompt": "Draft a defensible executive summary from observed churn falling from 12% to 9% after a policy change.",
+      "answer": "Observed reduction 3 percentage points, 25% relative; state cohorts, period, denominator and potential confounding; no causal claim without stronger design."
+    },
+    {
+      "id": "v5-p041",
+      "domain": "Data governance",
+      "type": "Performance-based",
+      "prompt": "Design a role matrix for analysts, data stewards and administrators accessing a fictional learner database.",
+      "answer": "Analyst aggregate/read as needed; steward quality/approved updates; admin infrastructure duties with least privilege; deny defaults, audit and review."
+    },
+    {
+      "id": "v5-p042",
+      "domain": "Data governance",
+      "type": "Performance-based",
+      "prompt": "A synthetic report accidentally includes real names. Specify a response workflow.",
+      "answer": "Restrict access, stop distribution, notify responsible incident process, assess exposure, remove real data from demo, document actions; follow applicable notification duties."
+    },
+    {
+      "id": "v5-p043",
+      "domain": "Data governance",
+      "type": "Performance-based",
+      "prompt": "Create a retention decision record for an expired dataset subject to a legal hold.",
+      "answer": "Record purpose, policy, owner, expiry, hold and approval; suspend disposal under hold, restrict access and review regularly."
+    },
+    {
+      "id": "v5-p044",
+      "domain": "Data governance",
+      "type": "Performance-based",
+      "prompt": "Define backup recovery tests for a service with RPO 15 minutes and RTO 2 hours.",
+      "answer": "Test restore from appropriate recovery point, measure data loss ≤15 min and recovery ≤2 h, verify integrity and document gaps."
+    },
+    {
+      "id": "v5-p045",
+      "domain": "Data governance",
+      "type": "Performance-based",
+      "prompt": "Create a lineage record for a CSV-derived dashboard KPI.",
+      "answer": "Source/version, extraction timestamp, schema, transformations, quality checks, output metric definition, owner and downstream report."
+    },
+    {
+      "id": "v5-p046",
+      "domain": "Data governance",
+      "type": "Performance-based",
+      "prompt": "Explain how to share analyst data while minimizing identification risk from small groups.",
+      "answer": "Aggregate, suppress or combine small cells as appropriate, restrict access, assess linkage risk and document purpose; masking alone does not guarantee anonymity."
+    },
+    {
+      "id": "v5-p047",
+      "domain": "Data governance",
+      "type": "Performance-based",
+      "prompt": "A quality rule changes midway through a reporting period. Propose governance for comparable results.",
+      "answer": "Version the rule, record effective date and owner approval, recompute or disclose discontinuity, retain audit history."
+    },
+    {
+      "id": "v5-p048",
+      "domain": "Data governance",
+      "type": "Performance-based",
+      "prompt": "Design controls for an AI-generated analytical summary before management publication.",
+      "answer": "Verify calculations and source citations, check bias and uncertainty, prohibit sensitive input outside approved environment, require human review."
+    },
+    {
+      "id": "v5-p049",
+      "domain": "Data governance",
+      "type": "Performance-based",
+      "prompt": "A user requests correction of an inaccurate fictional record. Outline a governed workflow.",
+      "answer": "Verify identity and request scope through approved process, investigate source, correct under authorization, record change and notify relevant downstream systems."
+    },
+    {
+      "id": "v5-p050",
+      "domain": "Data governance",
+      "type": "Performance-based",
+      "prompt": "An ETL credential is shared among several teams. Propose safer access controls and evidence.",
+      "answer": "Use separate least-privilege service identities, secure secret storage, rotation, logging, access review and documented incident response."
+    }
+  ]
+}

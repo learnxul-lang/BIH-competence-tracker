@@ -269,8 +269,9 @@ class FoundationTopicCorrespondenceBrowserSmoke(StaticLiveServerTestCase):
                 page = context.new_page()
                 page.goto(self.live_server_url + reverse("learning:foundation_v3", args=["lab-01"]) + "?stage=learn")
                 expect(page.locator(".fv-unit h2")).to_have_text("Variables and data types")
-                expect(page.locator("[data-v4-lesson]")).to_have_count(1)
-                expect(page.locator("[data-v4-lesson]")).to_have_attribute("data-v4-lesson", "v4-01-variables-and-types")
+                expect(page.locator("[data-v4-lesson]:not([data-v4-lesson^=depth-])")).to_have_count(1)
+                expect(page.locator("[data-v4-lesson]:not([data-v4-lesson^=depth-])")).to_have_attribute("data-v4-lesson", "v4-01-variables-and-types")
+                expect(page.locator('[data-v4-lesson="depth-lab-01"]')).to_have_count(1)
                 menu = page.locator("[data-fv-contents]")
                 if not menu.evaluate("(el) => el.open"):
                     menu.locator(":scope > summary").click()
@@ -279,8 +280,8 @@ class FoundationTopicCorrespondenceBrowserSmoke(StaticLiveServerTestCase):
                     module.locator(":scope > summary").click()
                 module.locator('a[href="' + reverse("learning:foundation_topic", args=["v4-00-data-and-information"]) + '"]').click()
                 expect(page.locator(".fv-unit h2")).to_have_text("Data and information")
-                expect(page.locator("[data-v4-lesson]")).to_have_count(1)
-                expect(page.locator("[data-v4-lesson]")).to_have_attribute("data-v4-lesson", "v4-00-data-and-information")
+                expect(page.locator("[data-v4-lesson]:not([data-v4-lesson^=depth-])")).to_have_count(1)
+                expect(page.locator("[data-v4-lesson]:not([data-v4-lesson^=depth-])")).to_have_attribute("data-v4-lesson", "v4-00-data-and-information")
                 expect(page.locator('button[value="learn"]')).to_have_count(0)
                 browser.close()
 
@@ -649,3 +650,195 @@ class DictionariesNestedVisualBrowserSmoke(StaticLiveServerTestCase):
             browser.close()
 
 
+class CurriculumV5SimulationSmoke(StaticLiveServerTestCase):
+    def test_broadcasting_validation_and_branch_feedback(self):
+        from django.test import override_settings
+        user = User.objects.create_superuser(username="v5-simulation-review")
+        self.client.force_login(user)
+        with override_settings(BIH_PUBLIC_LEARNING_ENABLED=True, BIH_PUBLIC_LEARNING_PREVIEW=True, ENVIRONMENT="test"):
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                context = browser.new_context(viewport={"width":390,"height":844})
+                context.add_cookies([{"name":k,"value":m.value,"url":self.live_server_url}
+                                     for k,m in self.client.cookies.items()])
+                page = context.new_page()
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                def open_lab(key, simulation):
+                    page.goto(self.live_server_url + reverse("learning:foundation_v3",args=[key]) + "?stage=learn")
+                    return page.locator('[data-v22-demo="' + simulation + '"]').first
+                broadcast = open_lab("lab-11", "broadcast")
+                expect(broadcast.locator(".result")).to_contain_text("(2,3)")
+                broadcast.locator("select").select_option("(2,)")
+                expect(broadcast.locator(".result")).to_contain_text("ValueError")
+                broadcast.locator("select").select_option("(2,1)")
+                expect(broadcast.locator(".result")).not_to_contain_text("ValueError")
+                expect(broadcast.locator(".result")).to_contain_text("72")
+                cleaning = open_lab("lab-23", "cleaning-rules")
+                cleaning.locator('input[type="text"]').fill("0x10")
+                expect(cleaning.locator(".result")).to_contain_text("Missing / failed")
+                cleaning.locator('input[type="text"]').fill("16")
+                expect(cleaning.locator(".result")).to_contain_text("Pass")
+                branch = open_lab("lab-03", "branch-order")
+                branch.locator("input[type=range]").fill("92")
+                branch.locator("select").select_option("Warning first")
+                expect(branch.locator(".result")).to_contain_text("Warning")
+                expect(branch.locator('svg rect[fill="#d97706"]')).to_have_count(1)
+                self.assertFalse(errors, "\n".join(errors))
+                browser.close()
+
+
+class V5WholeCourseVisualSweep(StaticLiveServerTestCase):
+    """Exercise every accessible public-source, professional and SQL visual.
+    This is interaction/render coverage, not a substitute for academic review."""
+    def test_all_accessible_visual_controls(self):
+        import re
+        from django.test import override_settings
+        from learning.public_learning import catalogue
+        from learning.v22_source import source_manifest
+        from learning.df_professional import KEYS, sections
+        from learning.sql_mastery import lessons
+        from learning.v5_sql_visual_audit import EXPECTATIONS, audit_sql_visual
+        admin = User.objects.create_superuser(username="v5-whole-visual-audit")
+        self.client.force_login(admin)
+        with override_settings(BIH_PUBLIC_LEARNING_ENABLED=True, BIH_PUBLIC_LEARNING_PREVIEW=True,
+                               ENVIRONMENT="test", BIH_V4_ANALYTICS_ENABLED=False):
+            manifest = source_manifest()
+            expected_source = {demo for parts in manifest["parts"].values() for part in parts
+                               for demo in re.findall(r'data-v22-demo="([^"]+)"', part.get("html",""))}
+            seen_source = set()
+            seen_sql = set()
+            seen_professional = set()
+            errors = []
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                context = browser.new_context(viewport={"width":390,"height":844}, reduced_motion="reduce")
+                context.add_cookies([{"name":k,"value":v.value,"url":self.live_server_url}
+                                     for k,v in self.client.cookies.items()])
+                page = context.new_page()
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                def visit(url):
+                    response = page.goto(self.live_server_url + url, wait_until="load")
+                    self.assertEqual(response.status, 200, url)
+                def exercise(card, identity):
+                    self.assertTrue(card.is_visible(), identity)
+                    # Exercise each slider endpoint, every select option, and text
+                    # changes without opening actual network/runtime sessions.
+                    result = card.evaluate("""root => {
+                        const fields = [...root.querySelectorAll('input[type=range],select,input[type=text],input[type=checkbox],input[type=radio]')];
+                        let operations = 0;
+                        for(const el of fields) {
+                            if(!el.isConnected || el.disabled || el.closest('[hidden]')) continue;
+                            let old = el.value;
+                            const oldChecked = el.checked;
+                            const choices = el.tagName==='SELECT' ? [...el.options].filter(o=>!o.disabled).map(o=>o.value) :
+                                el.type==='range' ? [el.min,el.max] : el.type==='text' ? ['', '12'] : [true,false];
+                            for(const value of choices) {
+                                if(!el.isConnected) break;
+                                if(el.type==='checkbox'||el.type==='radio') el.checked=value;
+                                else el.value=value;
+                                el.dispatchEvent(new Event('input',{bubbles:true}));
+                                el.dispatchEvent(new Event('change',{bubbles:true}));
+                                operations++;
+                            }
+                            if(el.isConnected) {
+                                el.value=old; el.checked=oldChecked;
+                                el.dispatchEvent(new Event('input',{bubbles:true}));
+                                el.dispatchEvent(new Event('change',{bubbles:true}));
+                            }
+                        }
+                        return {operations,text:root.textContent.trim(), width:root.clientWidth, scroll:root.scrollWidth};
+                    }""")
+                    self.assertTrue(result["text"], identity)
+                    self.assertNotIn("This teaching visual could not be rendered.",result["text"],identity)
+                    self.assertLessEqual(result["scroll"],result["width"]+4,identity)
+                source_urls = [reverse("public_learning:course")]
+                source_urls.extend(reverse("public_learning:lesson",args=[row["module"],row["slug"]])
+                                   for row in catalogue()["lessons"])
+                for url in source_urls:
+                    visit(url)
+                    for card in page.locator("[data-v22-demo]").all():
+                        identity = card.get_attribute("data-v22-demo")
+                        expect(card).to_have_attribute("data-v22-mounted","true")
+                        exercise(card, identity)
+                        seen_source.add(identity)
+                    for card in page.locator(".df-card[data-format-diagram]").all():
+                        exercise(card, "file-format")
+                self.assertEqual(seen_source, expected_source)
+                self.assertEqual(len(seen_source),54)
+                for lesson in lessons():
+                    visit(reverse("learning:sql_lesson",args=[lesson["id"]]))
+                    expected = {v["id"] for v in lesson["visuals"]}
+                    actual = set()
+                    for card in page.locator("[data-sql-visual]").all():
+                        identity = card.get_attribute("data-sql-visual")
+                        exercise(card,identity)
+                        audit_sql_visual(self, card, identity)
+                        actual.add(identity)
+                    self.assertEqual(actual,expected,lesson["id"])
+                    seen_sql.update(actual)
+                self.assertEqual(len(seen_sql),59)
+                self.assertEqual(seen_sql, set(EXPECTATIONS))
+                for key in KEYS:
+                    visit(reverse("learning:df_professional",args=[key]))
+                    expected = set(re.findall(r'\[\[visual:([a-z0-9-]+)\]\]', sections("df_original.md")[key] + sections("df_visual_extension.md")[key]))
+                    actual = set()
+                    for card in page.locator("[data-df-visual]").all():
+                        identity=card.get_attribute("data-df-visual")
+                        exercise(card,identity)
+                        actual.add(identity)
+                    self.assertTrue(expected.issubset(actual), (key,expected-actual))
+                    seen_professional.update(actual)
+                self.assertTrue(seen_professional)
+                self.assertFalse(errors, "\n".join(errors))
+                browser.close()
+
+
+class V5ExecutablePreviewBrowserSmoke(StaticLiveServerTestCase):
+    def test_core_professional_and_sql_review_runtimes(self):
+        import inspect
+        import json
+        from . import v5_reference_a, v5_professional_reference_b, v5_sql_reference
+        from .curriculum_v5 import ROOT
+        from .models import LessonSubmission, SubmissionGrade, FoundationPracticeAttempt, FoundationUnitProgress
+        from v4learning.models import LabDraft
+        user=User.objects.create_superuser(username="v5-executable-browser")
+        self.client.force_login(user)
+        sql_refs=json.loads((ROOT / "sql_references.json").read_text(encoding="utf-8"))
+        entries=[
+            (reverse("learning:foundation_v3",args=["lab-01"])+"?stage=lab&v5_preview=1",
+             "python",inspect.getsource(v5_reference_a.inventory_batch),"def inventory_batch(records):\n    return None",3),
+            (reverse("learning:df_laboratory",args=["df005","df005-l01"])+"?v5_preview=1",
+             "python",inspect.getsource(v5_professional_reference_b.sample_interval),"def sample_interval(values,sigma):\n    return None",2),
+            (reverse("learning:sql_lab",args=["sql-l04"])+"?v5_preview=1",
+             "sql",sql_refs["sql-l04"],"SELECT 999;",2),
+            (reverse("learning:sql_lab",args=["sql-l22"])+"?v5_preview=1",
+             "python",inspect.getsource(v5_sql_reference.lookup_names),"def lookup_names(records,name,min_score):\n    return None",2),
+        ]
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True)
+            context=browser.new_context(viewport={"width":390,"height":844})
+            context.add_cookies([{"name":k,"value":m.value,"url":self.live_server_url} for k,m in self.client.cookies.items()])
+            page=context.new_page()
+            for url,language,correct,wrong,count in entries:
+                with self.subTest(url=url):
+                    page.goto(self.live_server_url+url)
+                    review=page.locator("[data-v5-executable-review]")
+                    expect(review).to_be_visible()
+                    editor=review.locator("#v5-review-code")
+                    self.assertTrue(editor.evaluate("el => !el.form"))
+                    run=review.locator("[data-python-test]" if language=="python" else "[data-eng-test]")
+                    result=review.locator("[data-python-results]" if language=="python" else "[data-eng-results]")
+                    # Reveal inner SQL Studio when the original page is already open.
+                    studio=run.locator("xpath=ancestor::details[1]")
+                    if not studio.evaluate("el => el.open"):
+                        studio.locator(":scope > summary").click()
+                    editor.fill(wrong)
+                    run.click()
+                    expect(result).to_contain_text(f"0 / {count} passed",timeout=190000)
+                    editor.fill(correct)
+                    run.click()
+                    expect(result).to_contain_text(f"{count} / {count} passed",timeout=190000)
+            browser.close()
+        for model in (LessonSubmission,SubmissionGrade,FoundationPracticeAttempt,FoundationUnitProgress,LabDraft):
+            self.assertEqual(model.objects.count(),0)

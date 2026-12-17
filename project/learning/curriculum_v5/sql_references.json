@@ -1,0 +1,23 @@
+{
+  "sql-l04": "SELECT c.id,COUNT(e.learner) FROM courses c LEFT JOIN enrolment e ON e.course=c.id GROUP BY c.id ORDER BY c.id",
+  "sql-l05": "SELECT p.id,s.contact FROM product p JOIN supplier s ON p.supplier_id=s.id ORDER BY p.id",
+  "sql-l06": "SELECT s.id FROM staging s LEFT JOIN parent p ON p.id=s.parent_id WHERE p.id IS NULL OR s.quantity IS NULL OR s.quantity<0 ORDER BY s.id",
+  "sql-l07": "SELECT COALESCE(SUM(balance),0),MIN(balance) FROM account",
+  "sql-l08": "SELECT id,price FROM items WHERE stock>0 AND price<=500 ORDER BY price,id",
+  "sql-l09": "SELECT id FROM items WHERE stock>0 AND (category='A' OR price<100) ORDER BY id",
+  "sql-l10": "SELECT region,COUNT(*),COUNT(amount),COALESCE(SUM(amount),0) FROM sales GROUP BY region ORDER BY region",
+  "sql-l11": "SELECT sensor,COUNT(value),ROUND(AVG(value),2) FROM readings GROUP BY sensor HAVING COUNT(value)>=2 AND AVG(value)>=10 ORDER BY sensor",
+  "sql-l12": "SELECT b.id,COUNT(o.id),COALESCE(SUM(o.amount),0) FROM buyers b LEFT JOIN orders o ON o.customer=b.id GROUP BY b.id ORDER BY b.id",
+  "sql-l13": "SELECT id FROM jan INTERSECT SELECT id FROM feb ORDER BY id",
+  "sql-l14": "SELECT b.id FROM buyers b WHERE EXISTS(SELECT 1 FROM orders o WHERE o.customer=b.id AND o.amount>20) ORDER BY b.id",
+  "sql-l15": "SELECT id,LOWER(TRIM(category)),date_text FROM source WHERE category IS NOT NULL AND date_text GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' ORDER BY id",
+  "sql-l16": "WITH totals AS (SELECT region,SUM(amount) AS total FROM sales GROUP BY region) SELECT region,total FROM totals WHERE total>20 ORDER BY region",
+  "sql-l17": "SELECT id,price FROM items WHERE category='A' AND price>=100 ORDER BY id",
+  "sql-l18": "SELECT region,ROUND(100.0*COUNT(amount)/COUNT(*),2) FROM sales GROUP BY region ORDER BY region",
+  "sql-l19": "SELECT region,SUM(amount) FROM sales WHERE amount>=10 GROUP BY region ORDER BY region",
+  "sql-l20": "SELECT product,SUM(quantity),SUM(quantity*price_cents) AS rev FROM sale_line GROUP BY product ORDER BY rev DESC,product",
+  "sql-l21": "SELECT id,TRIM(COALESCE(first,'')||' '||COALESCE(surname,'')) FROM person ORDER BY id",
+  "sql-l23": "SELECT p.name,SUM(f.qty*f.price) FROM fact f JOIN product p ON p.key=f.product_key GROUP BY p.key,p.name ORDER BY p.name",
+  "sql-l24": "SELECT c.name,SUM(f.qty*f.price) FROM fact f JOIN product p ON p.key=f.product_key JOIN category c ON c.key=p.category_key GROUP BY c.key,c.name ORDER BY c.name",
+  "sql-l25": "SELECT e.id,h.city,e.revenue FROM event e LEFT JOIN history h ON h.customer=e.customer AND e.day>=h.valid_from AND (h.valid_to IS NULL OR e.day<h.valid_to) ORDER BY e.id"
+}

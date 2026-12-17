@@ -21,3 +21,7 @@ const cases=[
  ["validator",101,"Valid range: false"],["tests",2,"Correct mean or empty error: ValueError"],["test-boundary",100,"Expected: accepted"]
 ];
 for(const [name,value,expected] of cases)test(name+" "+value,()=>assert.ok(results(name,value).includes(expected),results(name,value).join("\n")));
+
+// V5 audited visual models run in the existing CI job.
+require("./cdf-v5-source-audit.test.cjs");
+require("./cdf-v5-professional-audit.test.cjs");
