@@ -1,0 +1,761 @@
+{
+  "version": "cdf-v5-professional-review-1",
+  "status": "advisory-review",
+  "contracts": [
+    {
+      "unit": "df005-l01",
+      "function": "sample_interval",
+      "task": "Ignore null observations. Known population SD >=0; return n, mean, SE and 95% normal interval rounded 3. Empty gives null stats; explain assumptions and sampling limitations.",
+      "starter": "def sample_interval(values, sigma):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "sample_interval",
+          "args": [
+            [
+              8,
+              10,
+              12,
+              null,
+              10
+            ],
+            4
+          ],
+          "expected": {
+            "n": 4,
+            "mean": 10,
+            "se": 2,
+            "interval": [
+              6.08,
+              13.92
+            ]
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "sample_interval",
+          "args": [
+            [
+              null
+            ],
+            2
+          ],
+          "expected": {
+            "n": 0,
+            "mean": null,
+            "se": null,
+            "interval": null
+          }
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l02",
+      "function": "z_evidence",
+      "task": "Known sigma>0, n>0, 0<alpha<1. Return z rounded 3, two-sided p rounded 4, effect difference and decision from unrounded p. Invalid inputs null. Interpret effect versus significance separately.",
+      "starter": "def z_evidence(sample_mean, null_mean, sigma, n, alpha):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "z_evidence",
+          "args": [
+            54,
+            50,
+            10,
+            25,
+            0.05
+          ],
+          "expected": {
+            "z": 2,
+            "p": 0.0455,
+            "effect": 4,
+            "decision": "reject"
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "z_evidence",
+          "args": [
+            50,
+            50,
+            10,
+            25,
+            0.01
+          ],
+          "expected": {
+            "z": 0,
+            "p": 1,
+            "effect": 0,
+            "decision": "fail to reject"
+          }
+        },
+        {
+          "name": "Independent statistical case 3",
+          "function": "z_evidence",
+          "args": [
+            50,
+            50,
+            0,
+            25,
+            0.05
+          ],
+          "expected": null
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l03",
+      "function": "regression_evidence",
+      "task": "Equal nonmissing numeric arrays, at least 2 with nonconstant x. Fit OLS; return intercept,slope,residuals, predictions at prediction_x and MAE, rounded 3. Null if invalid. Explain residuals/holdout limitations.",
+      "starter": "def regression_evidence(x, y, prediction_x):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "regression_evidence",
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              3,
+              5,
+              7
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "expected": {
+            "intercept": 1,
+            "slope": 2,
+            "residuals": [
+              0,
+              0,
+              0
+            ],
+            "predictions": [
+              1,
+              9
+            ],
+            "mae": 0
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "regression_evidence",
+          "args": [
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              4
+            ]
+          ],
+          "expected": null
+        },
+        {
+          "name": "Independent statistical case 3",
+          "function": "regression_evidence",
+          "args": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              3
+            ]
+          ],
+          "expected": {
+            "intercept": 0.5,
+            "slope": 0.5,
+            "residuals": [
+              -0.5,
+              1,
+              -0.5
+            ],
+            "predictions": [
+              2
+            ],
+            "mae": 0.667
+          }
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l04",
+      "function": "density_check",
+      "task": "Counts per bin and strictly increasing edges; nonnegative integer counts. Return densities and areas rounded 4; null if invalid or total zero. Produce actual histogram separately.",
+      "starter": "def density_check(counts, edges):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "density_check",
+          "args": [
+            [
+              4,
+              8
+            ],
+            [
+              0,
+              2,
+              6
+            ]
+          ],
+          "expected": {
+            "density": [
+              0.1667,
+              0.1667
+            ],
+            "area": [
+              0.3333,
+              0.6667
+            ]
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "density_check",
+          "args": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ],
+          "expected": null
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l05",
+      "function": "accuracy_precision",
+      "task": "Ignore null; return mean,bias,sample_sd,standard_error rounded 3, undefined null for insufficient observations. Interpret measurement uncertainty separately.",
+      "starter": "def accuracy_precision(readings, reference):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "accuracy_precision",
+          "args": [
+            [
+              8,
+              10,
+              12,
+              null
+            ],
+            11
+          ],
+          "expected": {
+            "mean": 10,
+            "bias": -1,
+            "sample_sd": 2,
+            "se": 1.155
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "accuracy_precision",
+          "args": [
+            [
+              6
+            ],
+            5
+          ],
+          "expected": {
+            "mean": 6,
+            "bias": 1,
+            "sample_sd": null,
+            "se": null
+          }
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l06",
+      "function": "quality_yield",
+      "task": "Normal model sigma>0, lower<=upper, batch nonnegative. Return probability within specs rounded 4, expected accepted and rejected counts rounded 2 (not necessarily integers). Null invalid.",
+      "starter": "def quality_yield(mean, sigma, lower, upper, batch):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "quality_yield",
+          "args": [
+            100,
+            10,
+            90,
+            110,
+            1000
+          ],
+          "expected": {
+            "probability": 0.6827,
+            "accepted": 682.69,
+            "rejected": 317.31
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "quality_yield",
+          "args": [
+            0,
+            1,
+            0,
+            0,
+            20
+          ],
+          "expected": {
+            "probability": 0,
+            "accepted": 0,
+            "rejected": 20
+          }
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l07",
+      "function": "approximation_error",
+      "task": "For valid n,k integers with 0<=k<=n and 0<p<1, return exact binomial, Poisson approximation, absolute error rounded 6. Explain approximation conditions.",
+      "starter": "def approximation_error(n,p,k):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "approximation_error",
+          "args": [
+            2,
+            0.5,
+            1
+          ],
+          "expected": {
+            "exact": 0.5,
+            "approx": 0.367879,
+            "error": 0.132121
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "approximation_error",
+          "args": [
+            10,
+            0.1,
+            0
+          ],
+          "expected": {
+            "exact": 0.348678,
+            "approx": 0.367879,
+            "error": 0.019201
+          }
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l08",
+      "function": "feature_zscores",
+      "task": "Ignore null to compute population mean and SD; return mean, sd, z list preserving nulls, all rounded 3. Constant feature -> null z values. Empty observations null mean/sd.",
+      "starter": "def feature_zscores(values):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "feature_zscores",
+          "args": [
+            [
+              2,
+              4,
+              6,
+              null
+            ]
+          ],
+          "expected": {
+            "mean": 4,
+            "sd": 1.633,
+            "z": [
+              -1.225,
+              0,
+              1.225,
+              null
+            ]
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "feature_zscores",
+          "args": [
+            [
+              3,
+              3
+            ]
+          ],
+          "expected": {
+            "mean": 3,
+            "sd": 0,
+            "z": [
+              null,
+              null
+            ]
+          }
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l09",
+      "function": "iqr_report",
+      "task": "Nonempty numeric list; compute Q1/Q3 with linear percentile interpolation (index (n-1)*p), fences and flagged values in input order; round quartiles/fences 3. Empty null.",
+      "starter": "def iqr_report(values):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "iqr_report",
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              20
+            ]
+          ],
+          "expected": {
+            "q1": 2.75,
+            "q3": 6.25,
+            "fences": [
+              -2.5,
+              11.5
+            ],
+            "flagged": [
+              20
+            ]
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "iqr_report",
+          "args": [
+            [
+              4,
+              4,
+              4
+            ]
+          ],
+          "expected": {
+            "q1": 4,
+            "q3": 4,
+            "fences": [
+              4,
+              4
+            ],
+            "flagged": []
+          }
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l10",
+      "function": "clt_comparison",
+      "task": "Given independently generated sample means, return empirical mean and population SD of those means, theoretical SE, absolute SD gap rounded 3. Invalid empty or nonpositive n null. Generate seeded samples independently.",
+      "starter": "def clt_comparison(sample_means, population_sd, sample_size):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "clt_comparison",
+          "args": [
+            [
+              8,
+              12
+            ],
+            10,
+            25
+          ],
+          "expected": {
+            "empirical_mean": 10,
+            "empirical_sd": 2,
+            "theoretical_se": 2,
+            "gap": 0
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "clt_comparison",
+          "args": [
+            [],
+            4,
+            4
+          ],
+          "expected": null
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l11",
+      "function": "calibration_limits",
+      "task": "Estimate concentration (reading-intercept)/slope with positive slope. Return estimates rounded 3 and Boolean in-range flags from unrounded estimates; invalid slope/range null. Do not hide extrapolation.",
+      "starter": "def calibration_limits(readings, slope, intercept, minimum, maximum):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "calibration_limits",
+          "args": [
+            [
+              0.2,
+              1.2,
+              2.2
+            ],
+            0.2,
+            0.2,
+            0,
+            5
+          ],
+          "expected": {
+            "estimates": [
+              0,
+              5,
+              10
+            ],
+            "in_range": [
+              true,
+              true,
+              false
+            ]
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "calibration_limits",
+          "args": [
+            [
+              1
+            ],
+            0,
+            1,
+            0,
+            5
+          ],
+          "expected": null
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l12",
+      "function": "forecast_holdout",
+      "task": "Use fixed trailing training-window mean and last-training naive baseline to predict each holdout (no leakage). Return forecast,naive,MAEs rounded 3; invalid window or empty holdout null.",
+      "starter": "def forecast_holdout(training, holdout, window):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "forecast_holdout",
+          "args": [
+            [
+              5,
+              7,
+              9
+            ],
+            [
+              8,
+              10
+            ],
+            2
+          ],
+          "expected": {
+            "forecast": 8,
+            "naive": 9,
+            "mae": 1,
+            "naive_mae": 1
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "forecast_holdout",
+          "args": [
+            [
+              5
+            ],
+            [],
+            1
+          ],
+          "expected": null
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l13",
+      "function": "wilson_interval",
+      "task": "Valid integer 0<=successes<=n, n>0. Return proportion and 95% Wilson interval (z=1.96), rounded 4; invalid null. Compare with Wald limitations in written evidence.",
+      "starter": "def wilson_interval(successes,n):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "wilson_interval",
+          "args": [
+            5,
+            10
+          ],
+          "expected": {
+            "p": 0.5,
+            "interval": [
+              0.2366,
+              0.7634
+            ]
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "wilson_interval",
+          "args": [
+            0,
+            10
+          ],
+          "expected": {
+            "p": 0,
+            "interval": [
+              0,
+              0.2775
+            ]
+          }
+        },
+        {
+          "name": "Independent statistical case 3",
+          "function": "wilson_interval",
+          "args": [
+            2,
+            1
+          ],
+          "expected": null
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l14",
+      "function": "anova_evidence",
+      "task": "At least 2 nonempty numeric groups and positive within degrees of freedom. Return between SS, within SS, degrees of freedom [between,within], F and eta squared rounded 3; undefined null where denominator zero. Use scipy for p-value separately.",
+      "starter": "def anova_evidence(groups):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "anova_evidence",
+          "args": [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                5,
+                7
+              ]
+            ]
+          ],
+          "expected": {
+            "between": 16,
+            "within": 4,
+            "df": [
+              1,
+              2
+            ],
+            "f": 8,
+            "eta2": 0.8
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "anova_evidence",
+          "args": [
+            [
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          "expected": {
+            "between": 0,
+            "within": 0,
+            "df": [
+              1,
+              2
+            ],
+            "f": null,
+            "eta2": null
+          }
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    },
+    {
+      "unit": "df005-l15",
+      "function": "model_comparison",
+      "task": "Equal nonempty numeric lists. Compute candidate/baseline MAE, candidate RMSE, and MAE improvement baseline-candidate, rounded 3. Null if invalid. Full statistical investigation remains manual.",
+      "starter": "def model_comparison(actual, candidate, baseline):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent statistical case 1",
+          "function": "model_comparison",
+          "args": [
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "expected": {
+            "candidate_mae": 0.5,
+            "baseline_mae": 3,
+            "rmse": 0.707,
+            "improvement": 2.5
+          }
+        },
+        {
+          "name": "Independent statistical case 2",
+          "function": "model_comparison",
+          "args": [
+            [],
+            [],
+            []
+          ],
+          "expected": null
+        }
+      ],
+      "manual_evidence": "Submit the full investigation with suitable scientific libraries, assumptions, statistical interpretation, plots and independent technical defence."
+    }
+  ]
+}
