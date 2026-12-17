@@ -18,7 +18,7 @@ from .reader import render_lesson
 from .public_demos import demos_for
 
 ROOT = Path(__file__).with_name("public_content")
-COURSE = "Common Python Data Foundations"
+COURSE = "Common Data Foundations"
 VERSION = "4.0.0-rc.1"
 MODULE_LINKS = {
  "python-fundamentals": [("Python tutorial","https://docs.python.org/3/tutorial/"),("Data structures","https://docs.python.org/3/tutorial/datastructures.html"),("Control flow","https://docs.python.org/3/tutorial/controlflow.html")],
@@ -151,7 +151,7 @@ def course(request, module=None):
     path = reverse("public_learning:module", args=[module]) if module else reverse("public_learning:course")
     from .v22_source import source_section
     overview = source_section("source-overview") if not module and rows else ""
-    return response(request, {"source_overview": overview, "title": title, "description": "Learn Python, NumPy, pandas, data cleaning and analysis with BIH's worked examples and public demonstrations.",
+    return response(request, {"source_overview": overview, "title": title, "description": "A comprehensive, practice-driven programme designed to develop foundational and intermediate competencies in Python programming, data processing, data manipulation, visualisation and exploratory data analysis, preparing learners for specialised data career pathways." if not module else "Learn Python, NumPy, pandas, data cleaning and analysis with BIH's worked examples and public demonstrations.",
                               "path": path, "groups": list(groups.values()), "module": module, "references": MODULE_LINKS.get(module,[])})
 
 
