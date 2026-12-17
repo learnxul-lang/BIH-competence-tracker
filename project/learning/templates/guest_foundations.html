@@ -1,0 +1,28 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>{{ title }} | Beacon Innovation Hub</title>
+<link rel="stylesheet" href="{% static 'learning/reader.css' %}">
+<link rel="stylesheet" href="{% static 'learning/df_professional.css' %}">
+<link rel="stylesheet" href="{% static 'learning/sql_mastery.css' %}">
+<link rel="stylesheet" href="{% static 'learning/chat_simulations.css' %}">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f9fc;color:#172b42;font:1rem/1.6 system-ui,sans-serif}main,header>div{max-width:940px;margin:auto;padding:1.2rem}header{background:#173b60;color:white}header a{color:white}a{color:#174f9d}h1,h2,h3{line-height:1.25}pre,table{max-width:100%;overflow:auto;display:block}pre{padding:1rem;background:#e9eef5}img,svg{max-width:100%;height:auto}.guest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.guest-panel{padding:1rem;background:white;border:1px solid #dbe3ec;border-radius:.65rem;margin:1rem 0;min-width:0}.guest-panel li{margin:.45rem 0}a:focus-visible,button:focus-visible{outline:3px solid #b45309;outline-offset:3px}article{overflow-wrap:anywhere}textarea{width:100%;font:inherit}
+</style></head><body>
+<header><div><a href="{% url 'users:home' %}">Beacon Innovation Hub</a> · <a href="{% url 'public_learning:guest_home' %}">Common Data Foundations</a></div></header>
+<main class="df-professional">
+<h1>{{ title }}</h1>
+{% if original %}
+<article class="academic-note guest-panel">{{ original }}{{ extension }}{% if depth %}{{ depth.body }}{% endif %}</article>
+{% if sql_links %}<section class="guest-panel"><h2>SQL lessons</h2><ul>{% for item in sql_links %}<li><a href="{{ item.url }}">{{ item.title }}</a></li>{% endfor %}</ul></section>{% endif %}
+<script src="{% static 'learning/df_professional.js' %}" defer></script>
+{% elif sql_page %}
+<article class="academic-note guest-panel">{{ sql_notes }}{% if depth %}{{ depth.body }}{% endif %}</article>
+<section class="guest-panel"><h2>Explore the concepts</h2>{{ visuals|json_script:"sql-visuals" }}<div id="sql-visual-cards"></div><noscript>Enable JavaScript to explore the diagrams.</noscript><label for="sql-code">Example query (copy or explore)</label><textarea id="sql-code" rows="6" readonly></textarea></section>
+<script src="{% static 'learning/sql_mastery.js' %}" defer></script>
+{% else %}
+<p>Free learning notes, examples and interactive teaching demonstrations. No account required.</p>
+{% if groups %}<h2>Core foundations</h2><div class="guest-grid">{% for group in groups %}<section class="guest-panel"><h3>{{ group.title }}</h3><ul>{% for item in group.items %}<li><a href="{{ item.url }}">{{ item.title }}</a></li>{% endfor %}</ul></section>{% endfor %}</div>{% else %}<p>Core notes are awaiting publication.</p>{% endif %}
+<h2>Professional foundations</h2><div class="guest-grid">{% for group in professional %}<section class="guest-panel"><h3>{{ group.title }}</h3><ul>{% for item in group.items %}<li><a href="{{ item.url }}">{{ item.title }}</a></li>{% endfor %}</ul></section>{% endfor %}</div>
+{% endif %}
+<aside class="guest-panel"><p>Sign in to access assessed practice, laboratories, studios and saved progress.</p><a href="{% url 'users:login' %}?next={% url 'learning:foundation_v3_home' %}">Sign in</a> · <a href="{% url 'users:register' %}">Register</a></aside>
+</main></body></html>
