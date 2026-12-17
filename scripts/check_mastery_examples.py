@@ -18,3 +18,18 @@ for unit, note in data.items():
         count += 1
 assert count == 68
 print(f"Validated {count} authored example outputs.")
+
+# V5 teaching additions contain trusted worked examples, not learner code.
+depth = json.loads((path.parent / "curriculum_v5" / "teaching_depth.json").read_text(encoding="utf-8"))
+checked = 0
+for row in depth:
+    if row["code"] is None:
+        assert row["output"] is None, row["key"]
+        continue
+    ast.parse(row["code"])
+    proc = subprocess.run([sys.executable, "-I", "-c", row["code"]],
+                          text=True, capture_output=True, timeout=30, check=False)
+    if proc.returncode or proc.stdout.strip() != row["output"].strip():
+        raise SystemExit(f"V5 {row['key']}: expected {row['output']!r}, got {proc.stdout.strip()!r}; {proc.stderr}")
+    checked += 1
+print(f"Validated {checked} additional V5 authored example outputs.")
