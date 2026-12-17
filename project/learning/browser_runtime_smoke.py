@@ -698,6 +698,7 @@ class V5WholeCourseVisualSweep(StaticLiveServerTestCase):
         from learning.v22_source import source_manifest
         from learning.df_professional import KEYS, sections
         from learning.sql_mastery import lessons
+        from learning.v5_sql_visual_audit import EXPECTATIONS, audit_sql_visual
         admin = User.objects.create_superuser(username="v5-whole-visual-audit")
         self.client.force_login(admin)
         with override_settings(BIH_PUBLIC_LEARNING_ENABLED=True, BIH_PUBLIC_LEARNING_PREVIEW=True,
@@ -772,10 +773,12 @@ class V5WholeCourseVisualSweep(StaticLiveServerTestCase):
                     for card in page.locator("[data-sql-visual]").all():
                         identity = card.get_attribute("data-sql-visual")
                         exercise(card,identity)
+                        audit_sql_visual(self, card, identity)
                         actual.add(identity)
                     self.assertEqual(actual,expected,lesson["id"])
                     seen_sql.update(actual)
                 self.assertEqual(len(seen_sql),59)
+                self.assertEqual(seen_sql, set(EXPECTATIONS))
                 for key in KEYS:
                     visit(reverse("learning:df_professional",args=[key]))
                     expected = set(re.findall(r'\[\[visual:([a-z0-9-]+)\]\]', sections("df_original.md")[key] + sections("df_visual_extension.md")[key]))
