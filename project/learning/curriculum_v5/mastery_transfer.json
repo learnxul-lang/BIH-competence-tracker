@@ -1,0 +1,414 @@
+{
+  "version": "v5-transfer-1",
+  "status": "formative-review",
+  "items": [
+    {
+      "unit": "lab-01",
+      "id": "v5-transfer-01",
+      "prompt": "Which validation is necessary before converting an inventory quantity from text?",
+      "answer": "Check the allowed integer syntax and domain, then convert.",
+      "choices": [
+        "Check the allowed integer syntax and domain, then convert.",
+        "Convert every nonempty string to a Boolean.",
+        "Round every numeric-looking string.",
+        "Discard every quantity equal to zero."
+      ]
+    },
+    {
+      "unit": "lab-02",
+      "id": "v5-transfer-02",
+      "prompt": "A voucher applies before delivery is added. Which calculation respects this contract?",
+      "answer": "Discount the goods subtotal, then add delivery.",
+      "choices": [
+        "Discount the goods subtotal, then add delivery.",
+        "Discount the subtotal plus delivery.",
+        "Apply the percentage as a fixed currency amount.",
+        "Subtract the entire voucher rate from every item."
+      ]
+    },
+    {
+      "unit": "lab-03",
+      "id": "v5-transfer-03",
+      "prompt": "A grant requires residency and either a pass or an exemption. Which expression represents this?",
+      "answer": "resident and (passed or exempt)",
+      "choices": [
+        "resident and (passed or exempt)",
+        "(resident and passed) and exempt",
+        "resident or passed or exempt",
+        "(resident or passed) and exempt"
+      ]
+    },
+    {
+      "unit": "lab-04",
+      "id": "v5-transfer-04",
+      "prompt": "A loop must count valid observations and sum them. Why maintain two accumulators?",
+      "answer": "The number of observations and their combined value are different quantities.",
+      "choices": [
+        "The number of observations and their combined value are different quantities.",
+        "A count always equals the sum.",
+        "The sum must be reset on every iteration.",
+        "Two accumulators remove the need for validation."
+      ]
+    },
+    {
+      "unit": "lab-05",
+      "id": "v5-transfer-05",
+      "prompt": "A check-in system needs unique IDs in arrival order. Which design is best?",
+      "answer": "Keep an ordered output plus a set of seen IDs.",
+      "choices": [
+        "Keep an ordered output plus a set of seen IDs.",
+        "Sort the IDs alphabetically.",
+        "Convert to a set and assume arrival order.",
+        "Use the number of input rows as the unique count."
+      ]
+    },
+    {
+      "unit": "lab-06",
+      "id": "v5-transfer-06",
+      "prompt": "A nested record may contain an empty tasks list or no tasks key. Why distinguish them?",
+      "answer": "An empty list is a known zero-task record; absence is unknown or invalid.",
+      "choices": [
+        "An empty list is a known zero-task record; absence is unknown or invalid.",
+        "Both prove the participant did no work.",
+        "A missing key always has an empty list automatically.",
+        "Both should be deleted without an audit reason."
+      ]
+    },
+    {
+      "unit": "lab-07",
+      "id": "v5-transfer-07",
+      "prompt": "A parser encounters malformed numeric text. Which approach is best?",
+      "answer": "Catch the expected conversion error and return a specific failure reason.",
+      "choices": [
+        "Catch the expected conversion error and return a specific failure reason.",
+        "Wrap the whole application in except BaseException.",
+        "Continue with a fabricated number.",
+        "Print success in the exception handler."
+      ]
+    },
+    {
+      "unit": "lab-08",
+      "id": "v5-transfer-08",
+      "prompt": "Two valid participants share the highest score. A report promises all joint leaders. What must it return?",
+      "answer": "Both IDs under a documented deterministic order.",
+      "choices": [
+        "Both IDs under a documented deterministic order.",
+        "Only the last record processed.",
+        "Only whichever ID is shorter.",
+        "The average of their IDs."
+      ]
+    },
+    {
+      "unit": "lab-09",
+      "id": "v5-transfer-09",
+      "prompt": "A 2×6 matrix is reshaped into 3×4. Which property must remain unchanged?",
+      "answer": "The number of elements.",
+      "choices": [
+        "The number of elements.",
+        "The number of rows.",
+        "The number of columns.",
+        "Every row sum."
+      ]
+    },
+    {
+      "unit": "lab-10",
+      "id": "v5-transfer-10",
+      "prompt": "Two quality masks identify valid length and valid material. Which operation keeps components meeting both?",
+      "answer": "Element-wise logical AND.",
+      "choices": [
+        "Element-wise logical AND.",
+        "Concatenation.",
+        "Element-wise logical OR.",
+        "A scalar if statement on the entire array."
+      ]
+    },
+    {
+      "unit": "lab-11",
+      "id": "v5-transfer-11",
+      "prompt": "A (5, 3) matrix needs a different adjustment for each row. Which shape broadcasts correctly?",
+      "answer": "(5, 1)",
+      "choices": [
+        "(5, 1)",
+        "(5,)",
+        "(3, 5)",
+        "(2, 3)"
+      ]
+    },
+    {
+      "unit": "lab-12",
+      "id": "v5-transfer-12",
+      "prompt": "Two instruments have equal small SD but means far from the reference. What is demonstrated?",
+      "answer": "Good repeatability does not establish accuracy.",
+      "choices": [
+        "Good repeatability does not establish accuracy.",
+        "Both are necessarily unbiased.",
+        "Their population means must equal the target.",
+        "Standard deviation measures systematic error only."
+      ]
+    },
+    {
+      "unit": "lab-13",
+      "id": "v5-transfer-13",
+      "prompt": "A matrix has teams as rows and months as columns. Which axis reduction produces one result per month?",
+      "answer": "axis=0",
+      "choices": [
+        "axis=0",
+        "axis=1",
+        "axis=2",
+        "No axis, which produces a monthly vector."
+      ]
+    },
+    {
+      "unit": "lab-14",
+      "id": "v5-transfer-14",
+      "prompt": "A Pandas addition unexpectedly introduces NaN for unmatched labels. Why?",
+      "answer": "Series arithmetic aligns by index labels.",
+      "choices": [
+        "Series arithmetic aligns by index labels.",
+        "Pandas always sorts numbers into missing values.",
+        "Addition discards every negative result.",
+        "Series cannot contain numeric data."
+      ]
+    },
+    {
+      "unit": "lab-15",
+      "id": "v5-transfer-15",
+      "prompt": "After CSV export, learner IDs lose leading zeros. Which control matters?",
+      "answer": "Specify string dtype when reading and verify values after reloading.",
+      "choices": [
+        "Specify string dtype when reading and verify values after reloading.",
+        "Increase the float display precision.",
+        "Replace all IDs with row numbers.",
+        "Use the default inference without verification."
+      ]
+    },
+    {
+      "unit": "lab-16",
+      "id": "v5-transfer-16",
+      "prompt": "An order table has 90 rows and 40 distinct customers. What does 90 measure?",
+      "answer": "Order-line observations under the stated grain, not necessarily customers.",
+      "choices": [
+        "Order-line observations under the stated grain, not necessarily customers.",
+        "Exactly 90 different customers.",
+        "The count of invalid orders.",
+        "The number of columns."
+      ]
+    },
+    {
+      "unit": "lab-17",
+      "id": "v5-transfer-17",
+      "prompt": "A top-five table has ties at the cutoff. How make selection repeatable?",
+      "answer": "Document a secondary tie-break key or include all ties by policy.",
+      "choices": [
+        "Document a secondary tie-break key or include all ties by policy.",
+        "Choose any rows and hide the ordering.",
+        "Sort only by table index after taking the first five.",
+        "Treat tied values as missing."
+      ]
+    },
+    {
+      "unit": "lab-18",
+      "id": "v5-transfer-18",
+      "prompt": "Two groups have means 10 and 30 and different observation counts. What is needed to calculate the combined mean?",
+      "answer": "The count of observations contributing to each mean.",
+      "choices": [
+        "The count of observations contributing to each mean.",
+        "Only the number of groups.",
+        "The maximum of each group.",
+        "The order of group labels."
+      ]
+    },
+    {
+      "unit": "lab-19",
+      "id": "v5-transfer-19",
+      "prompt": "Profit margin uses revenue as denominator and one row has zero revenue. What should the calculated margin be?",
+      "answer": "Undefined under the ordinary formula, reported explicitly.",
+      "choices": [
+        "Undefined under the ordinary formula, reported explicitly.",
+        "Always zero percent.",
+        "Always 100 percent.",
+        "The amount of profit in rand."
+      ]
+    },
+    {
+      "unit": "lab-20",
+      "id": "v5-transfer-20",
+      "prompt": "An inventory start date follows its end date; both are valid dates. Which check catches this?",
+      "answer": "Cross-field consistency validation.",
+      "choices": [
+        "Cross-field consistency validation.",
+        "String-type validation alone.",
+        "An exact duplicate search.",
+        "A missing-value count alone."
+      ]
+    },
+    {
+      "unit": "lab-21",
+      "id": "v5-transfer-21",
+      "prompt": "Missing survey responses are concentrated in one age group. What is the main risk?",
+      "answer": "Complete-case summaries may misrepresent that age group.",
+      "choices": [
+        "Complete-case summaries may misrepresent that age group.",
+        "Missing values prove all responses are zero.",
+        "The mean is guaranteed unbiased.",
+        "The dataset is automatically unusable."
+      ]
+    },
+    {
+      "unit": "lab-22",
+      "id": "v5-transfer-22",
+      "prompt": "Two transactions have identical amounts and customer but distinct verified order IDs. What is the right first decision?",
+      "answer": "Retain both unless evidence shows duplication.",
+      "choices": [
+        "Retain both unless evidence shows duplication.",
+        "Drop both because amounts match.",
+        "Keep only the cheaper transaction.",
+        "Replace both order IDs with a customer ID."
+      ]
+    },
+    {
+      "unit": "lab-23",
+      "id": "v5-transfer-23",
+      "prompt": "An unrecognized category alias appears during import. Which response is most auditable?",
+      "answer": "Retain raw text and flag it for mapping review.",
+      "choices": [
+        "Retain raw text and flag it for mapping review.",
+        "Guess the closest spelling and hide the change.",
+        "Replace it with the most common category.",
+        "Convert it into a numeric zero."
+      ]
+    },
+    {
+      "unit": "lab-24",
+      "id": "v5-transfer-24",
+      "prompt": "Joining two order lines to three payment records by order ID yields six rows. How avoid inflated totals?",
+      "answer": "Reconcile at a shared grain, for example preaggregate each child to order level.",
+      "choices": [
+        "Reconcile at a shared grain, for example preaggregate each child to order level.",
+        "Use SELECT DISTINCT on the total without checking grain.",
+        "Multiply original revenue by six.",
+        "Use a Cartesian product intentionally."
+      ]
+    },
+    {
+      "unit": "lab-25",
+      "id": "v5-transfer-25",
+      "prompt": "After cleaning, accepted+rejected+duplicates does not equal raw rows. What next?",
+      "answer": "Investigate and reconcile all records before trusting output.",
+      "choices": [
+        "Investigate and reconcile all records before trusting output.",
+        "Adjust the raw count to match output.",
+        "Ignore missing records if totals look plausible.",
+        "Delete the audit log."
+      ]
+    },
+    {
+      "unit": "lab-26",
+      "id": "v5-transfer-26",
+      "prompt": "A monthly series is missing April because extraction failed. Which graph treatment is appropriate?",
+      "answer": "Display an explicit gap or missing label.",
+      "choices": [
+        "Display an explicit gap or missing label.",
+        "Plot zero as confirmed sales.",
+        "Interpolate without disclosure.",
+        "Remove April and shift all subsequent dates."
+      ]
+    },
+    {
+      "unit": "lab-27",
+      "id": "v5-transfer-27",
+      "prompt": "Two unequal-width histogram bins have equal density height. What follows?",
+      "answer": "Their probabilities depend on their widths (bar areas).",
+      "choices": [
+        "Their probabilities depend on their widths (bar areas).",
+        "Their counts must be equal.",
+        "The wider bin must contain fewer observations.",
+        "They have equal area by definition."
+      ]
+    },
+    {
+      "unit": "lab-28",
+      "id": "v5-transfer-28",
+      "prompt": "Pearson r is near zero but the scatter plot forms a U shape. What is justified?",
+      "answer": "Weak linear association does not rule out a nonlinear relationship.",
+      "choices": [
+        "Weak linear association does not rule out a nonlinear relationship.",
+        "There is no possible relationship.",
+        "One variable is definitely constant.",
+        "A linear model is automatically valid."
+      ]
+    },
+    {
+      "unit": "lab-29",
+      "id": "v5-transfer-29",
+      "prompt": "Overall average improved while each department's average stayed unchanged. What should be examined?",
+      "answer": "Changes in the proportions of departments contributing observations.",
+      "choices": [
+        "Changes in the proportions of departments contributing observations.",
+        "Only the overall mean's decimal places.",
+        "Whether a chart uses green.",
+        "Whether every row has a unique name."
+      ]
+    },
+    {
+      "unit": "lab-30",
+      "id": "v5-transfer-30",
+      "prompt": "A completion rate changes from 20% to 25%. Which statement is accurate?",
+      "answer": "Five percentage points, or a 25% relative increase.",
+      "choices": [
+        "Five percentage points, or a 25% relative increase.",
+        "A five percent relative increase.",
+        "A 25 percentage-point increase.",
+        "A five-fold increase."
+      ]
+    },
+    {
+      "unit": "lab-31",
+      "id": "v5-transfer-31",
+      "prompt": "Python treats True as an integer subclass. An identifier must be an integer but not Boolean. Which check fits?",
+      "answer": "type(value) is int",
+      "choices": [
+        "type(value) is int",
+        "isinstance(value, int) alone",
+        "bool(value)",
+        "str(value).isdigit() alone"
+      ]
+    },
+    {
+      "unit": "lab-32",
+      "id": "v5-transfer-32",
+      "prompt": "A function should accept ages 18–65 inclusive. Which pair best distinguishes inclusive versus exclusive logic?",
+      "answer": "18 and 65",
+      "choices": [
+        "18 and 65",
+        "25 and 40",
+        "20 and 50",
+        "30 and 31"
+      ]
+    },
+    {
+      "unit": "lab-33",
+      "id": "v5-transfer-33",
+      "prompt": "A script generates random sample data. What supports reproducibility beyond recording a seed?",
+      "answer": "Pin relevant dependency versions and document exact run inputs.",
+      "choices": [
+        "Pin relevant dependency versions and document exact run inputs.",
+        "Change the seed on every run.",
+        "Remove all input files after running.",
+        "Keep only a screenshot of one output."
+      ]
+    },
+    {
+      "unit": "lab-34",
+      "id": "v5-transfer-34",
+      "prompt": "A function now returns a dictionary instead of a list. What should be updated?",
+      "answer": "The documented contract, examples and affected tests or callers.",
+      "choices": [
+        "The documented contract, examples and affected tests or callers.",
+        "Only the file name.",
+        "Nothing if code runs once.",
+        "Only the font of the README."
+      ]
+    }
+  ]
+}
