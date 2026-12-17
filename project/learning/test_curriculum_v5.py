@@ -71,3 +71,35 @@ class CurriculumV5Tests(TestCase):
         page = self.client.get(reverse("learning:df_laboratory", args=["df005","df005-l01"]))
         self.assertEqual(page.status_code, 200)
         self.assertNotContains(page, "data-v5-lab-review")
+
+    def test_all_executable_core_fixtures_and_immutability(self):
+        from copy import deepcopy
+        from .curriculum_v5 import executable_core_contracts, executable_core_preview
+        from .foundation_v3 import json_equal
+        from . import v5_reference_a, v5_reference_b
+        contracts = executable_core_contracts()
+        self.assertEqual(len(contracts), 34)
+        self.assertEqual(len({r["revision"] for r in contracts.values()}), 34)
+        checked = 0
+        for key, row in contracts.items():
+            reference = getattr(v5_reference_a if int(key[-2:]) <= 17 else v5_reference_b, row["function"])
+            self.assertNotIn("review_cases", executable_core_preview(key))
+            for case in row["cases"] + row["review_cases"]:
+                with self.subTest(unit=key, case=case["name"]):
+                    args = deepcopy(case["args"])
+                    actual = reference(*args)
+                    self.assertTrue(json_equal(actual, case["expected"]), (actual, case["expected"]))
+                    self.assertTrue(json_equal(args, case["args"]), "Reference modified source data")
+                    checked += 1
+        self.assertEqual(checked, 136)
+
+    def test_review_runtime_is_not_an_official_form(self):
+        admin = get_user_model().objects.create_superuser(username="v5-executable-admin")
+        self.client.force_login(admin)
+        page = self.client.get(reverse("learning:foundation_v3", args=["lab-08"]), {"stage":"lab"})
+        self.assertContains(page, "data-v5-executable-review")
+        self.assertContains(page, 'id="v5-review-cases"')
+        self.assertNotContains(page, "Additional reviewer case")
+        self.assertEqual(len(page.context["v5_executable_lab"]["cases"]), 3)
+        self.assertEqual(page.context["version"], VERSION)
+        self.assertEqual(LessonSubmission.objects.count(), 0)
