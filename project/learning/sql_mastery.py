@@ -75,7 +75,9 @@ def lesson(request, key):
     from .foundation_expanded import module_zero_links
     nav = lesson_links()
     index = lessons().index(item)
+    from .curriculum_v5 import depth_note
     return studio_response(request, "sql_mastery.html", {
+        "v5_depth": depth_note(key),
         "key": "df001", "lesson": item, "notes": render_notes(item["notes"]),
         "sql_navigation": nav, "previous": nav[index-1] if index else None,
         "following": nav[index+1] if index+1<len(nav) else None,
