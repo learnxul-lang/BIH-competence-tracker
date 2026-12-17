@@ -123,3 +123,30 @@ class CurriculumV5Tests(TestCase):
                     self.assertTrue(json_equal(args,case["args"]))
                     count+=1
         self.assertEqual(count,87)
+
+    def test_sql_independent_review_databases(self):
+        import sqlite3,json
+        from .curriculum_v5 import ROOT, executable_sql_contracts
+        from .v5_sql_reference import lookup_names
+        from .foundation_v3 import json_equal
+        refs = json.loads((ROOT / "sql_references.json").read_text(encoding="utf-8"))
+        rows = executable_sql_contracts()
+        self.assertEqual(len(rows),22)
+        self.assertEqual(len(refs),21)
+        count=0
+        for key,row in rows.items():
+            for case in row["cases"]:
+                with self.subTest(unit=key,case=case["name"]):
+                    if row["language"]=="python":
+                        actual=lookup_names(*case["args"])
+                    else:
+                        db=sqlite3.connect(":memory:")
+                        try:
+                            db.execute("PRAGMA foreign_keys=ON")
+                            db.executescript(case["setup"])
+                            actual=[list(r) for r in db.execute(refs[key])]
+                        finally:
+                            db.close()
+                    self.assertTrue(json_equal(actual,case["expected"]),(actual,case["expected"]))
+                    count+=1
+        self.assertEqual(count,44)
