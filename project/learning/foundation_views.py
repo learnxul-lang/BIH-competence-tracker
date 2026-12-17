@@ -272,6 +272,9 @@ def foundation_workspace(request,key):
     if stage == "learn":
         from .foundation_expanded import assessed_notes
         context["expanded_notes"] = assessed_notes(key)
+        if key == "lab-06":
+            context["dictionary_depth"] = next((n for n in context["expanded_notes"] if n["id"] == "depth-lab-06"), None)
+            context["expanded_notes"] = [n for n in context["expanded_notes"] if n["id"] != "depth-lab-06"]
         context["v22_source_active"] = any(n.get("source") for n in context["expanded_notes"])
         if context["v22_source_active"]:
             from .v22_source import private_pack, unit_private_runtime
