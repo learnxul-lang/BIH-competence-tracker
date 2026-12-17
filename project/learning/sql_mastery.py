@@ -75,7 +75,9 @@ def lesson(request, key):
     from .foundation_expanded import module_zero_links
     nav = lesson_links()
     index = lessons().index(item)
+    from .curriculum_v5 import depth_note
     return studio_response(request, "sql_mastery.html", {
+        "v5_depth": depth_note(key),
         "key": "df001", "lesson": item, "notes": render_notes(item["notes"]),
         "sql_navigation": nav, "previous": nav[index-1] if index else None,
         "following": nav[index+1] if index+1<len(nav) else None,
@@ -173,7 +175,10 @@ def laboratory(request, key):
         return redirect("learning:sql_lab",key=key)
     draft = LabDraft.objects.filter(pack=pack,user=request.user,laboratory=key).first() if pack else None
     saved = json.loads(draft.code) if draft else {}
+    from .curriculum_v5 import professional_lab_review, executable_sql_contracts
     return studio_response(request,"sql_lab.html",{
+        "v5_proposed_lab": professional_lab_review(key) if request.user.is_superuser else None,
+        "v5_executable_lab": executable_sql_contracts().get(key) if request.user.is_superuser and request.GET.get("v5_preview") == "1" else None,
         "lab":{k:v for k,v in selected.items() if k!="reference"}, "revision":revision,
         "code":saved.get("code",selected["starter"]),"reflection":saved.get("reflection",""),
         "draft":draft,"language":selected.get("language","sql"),"studio_id":"engineering-runner",

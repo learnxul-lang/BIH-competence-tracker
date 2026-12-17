@@ -249,9 +249,32 @@ def foundation_workspace(request,key):
     if unit["kind"] == "capstone":
         import re
         context["capstone_task_sections"] = re.split(r"(?<=\.)\s+", unit["task"].strip())
+    # Draft V5 material does not enter POST handling, scoring or unlock checks.
+    if unit["kind"] == "lab" and stage in {"practice", "lab"}:
+        from .curriculum_v5 import practice_review, proposed_lab, executable_core_preview
+        if stage == "practice":
+            context["v5_independent_practice"] = practice_review(key)
+        elif request.user.is_superuser:
+            context["v5_proposed_lab"] = proposed_lab(key)
+            context["v5_executable_lab"] = executable_core_preview(key) if request.GET.get("v5_preview") == "1" else None
+    if request.user.is_superuser and stage == "lab" and unit["kind"] in {"phase", "capstone"}:
+        from .curriculum_v5 import professional_review
+        proposals = professional_review()
+        if unit["kind"] == "capstone":
+            context["v5_milestone_review"] = proposals["capstone"]["proposed_evidence"]
+        else:
+            # Phase identity is stable in the official curriculum; do not alter its task.
+            phase_key = key.rsplit("-", 1)[-1]
+            if phase_key.isdigit():
+                proposal = next((r for r in proposals["phase_assessments"] if r["phase"] == int(phase_key)), None)
+                if proposal:
+                    context["v5_milestone_review"] = [proposal["proposed_evidence"]]
     if stage == "learn":
         from .foundation_expanded import assessed_notes
         context["expanded_notes"] = assessed_notes(key)
+        if key == "lab-06":
+            context["dictionary_depth"] = next((n for n in context["expanded_notes"] if n["id"] == "depth-lab-06"), None)
+            context["expanded_notes"] = [n for n in context["expanded_notes"] if n["id"] != "depth-lab-06"]
         context["v22_source_active"] = any(n.get("source") for n in context["expanded_notes"])
         if context["v22_source_active"]:
             from .v22_source import private_pack, unit_private_runtime
@@ -321,11 +344,13 @@ def foundation_topic(request, topic):
     from .v22_source import private_pack, unit_private_runtime
     modules = course_contents(foundation_modules(request.user, True, rows=rows), module_zero_links(), topic)
     previous, following = adjacent_lessons(modules, topic)
+    from .curriculum_v5 import depth_note
+    supplement_note = depth_note(topic)
     response = studio_response(request, "foundation_topic.html", {
         "key": topic, "title": preparatory_links((topic,))[0]["title"],
         "module_label": ("Module 11 — Professional Data+ Preparation" if topic in PROJECT_TOPICS else
                          "Module 01 — Python Programming" if topic == SETUP_KEY else "Module 00 — Introduction to Data"),
-        "expanded_notes": [note], "unified_course_contents": modules,
+        "expanded_notes": [note] + ([supplement_note] if supplement_note else []), "unified_course_contents": modules,
         "v22_source_active": bool(note.get("source")), "v22_private_available": bool(private_pack()),
         "v22_private_runtime": bool(note.get("source") and unit_private_runtime(owner)),
         "runtime_unit": owner,

@@ -31,7 +31,13 @@ class CourseCorrespondenceAuditTests(TestCase):
                     self.assertEqual(response.context["stage"], stage)
                     if stage == "learn":
                         notes = response.context["expanded_notes"]
-                        self.assertEqual([n["id"] for n in notes], [n["id"] for n in assessed_notes(key)])
+                        expected = assessed_notes(key)
+                        if key == "lab-06":
+                            depth = response.context["dictionary_depth"]
+                            self.assertEqual(depth["id"], "depth-lab-06")
+                            self.assertContains(response, 'data-v4-lesson="depth-lab-06"', count=1)
+                            expected = [n for n in expected if n["id"] != depth["id"]]
+                        self.assertEqual([n["id"] for n in notes], [n["id"] for n in expected])
                         self.assertTrue(notes, key)
                         self.assertFalse(any(n["id"] in (*PREPARATORY_KEYS, *PROJECT_TOPICS) for n in notes))
                     if stage == "demo":

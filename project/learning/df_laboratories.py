@@ -86,7 +86,10 @@ def laboratories(request, key, lab_id=None):
     from .sql_mastery import lab_links, LEGACY_PRACTICE
     sql_links = lab_links(request.user) if key == "df001" else []
     done = sum(row["status"] == "Self-complete" for row in rows) + sum(row["status"] == "Self-complete" for row in sql_links)
+    from .curriculum_v5 import professional_lab_review, executable_professional_contracts
     response = studio_response(request, "df_laboratories.html", {
+        "v5_proposed_lab": professional_lab_review(lab_id) if request.user.is_superuser and selected else None,
+        "v5_executable_lab": executable_professional_contracts().get(lab_id) if request.user.is_superuser and selected and request.GET.get("v5_preview") == "1" else None,
         "title": TITLES[KEYS.index(key)], "key": key, "labs": rows, "lab": selected,
         "sql_lab_links": sql_links,
         "total_labs": len(rows) + len(sql_links),
