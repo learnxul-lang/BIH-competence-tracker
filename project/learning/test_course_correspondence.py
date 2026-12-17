@@ -29,6 +29,9 @@ class CourseCorrespondenceAuditTests(TestCase):
                     self.assertEqual(response.context["unit"]["key"], key)
                     self.assertEqual(response.context["unit"]["title"], unit["title"])
                     self.assertEqual(response.context["stage"], stage)
+                    self.assertNotContains(response, "V4 expanded learning notes")
+                    self.assertNotContains(response, "V4 supplementary practice")
+                    self.assertContains(response, "Course contents")
                     if stage == "learn":
                         notes = response.context["expanded_notes"]
                         expected = assessed_notes(key)
