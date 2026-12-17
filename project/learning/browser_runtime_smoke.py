@@ -792,3 +792,53 @@ class V5WholeCourseVisualSweep(StaticLiveServerTestCase):
                 self.assertTrue(seen_professional)
                 self.assertFalse(errors, "\n".join(errors))
                 browser.close()
+
+
+class V5ExecutablePreviewBrowserSmoke(StaticLiveServerTestCase):
+    def test_core_professional_and_sql_review_runtimes(self):
+        import inspect
+        import json
+        from . import v5_reference_a, v5_professional_reference_b, v5_sql_reference
+        from .curriculum_v5 import ROOT
+        from .models import LessonSubmission, SubmissionGrade, FoundationPracticeAttempt, FoundationUnitProgress
+        from v4learning.models import LabDraft
+        user=User.objects.create_superuser(username="v5-executable-browser")
+        self.client.force_login(user)
+        sql_refs=json.loads((ROOT / "sql_references.json").read_text(encoding="utf-8"))
+        entries=[
+            (reverse("learning:foundation_v3",args=["lab-01"])+"?stage=lab&v5_preview=1",
+             "python",inspect.getsource(v5_reference_a.inventory_batch),"def inventory_batch(records):\n    return None",3),
+            (reverse("learning:df_laboratory",args=["df005","df005-l01"])+"?v5_preview=1",
+             "python",inspect.getsource(v5_professional_reference_b.sample_interval),"def sample_interval(values,sigma):\n    return None",2),
+            (reverse("learning:sql_lab",args=["sql-l04"])+"?v5_preview=1",
+             "sql",sql_refs["sql-l04"],"SELECT 999;",2),
+            (reverse("learning:sql_lab",args=["sql-l22"])+"?v5_preview=1",
+             "python",inspect.getsource(v5_sql_reference.lookup_names),"def lookup_names(records,name,min_score):\n    return None",2),
+        ]
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True)
+            context=browser.new_context(viewport={"width":390,"height":844})
+            context.add_cookies([{"name":k,"value":m.value,"url":self.live_server_url} for k,m in self.client.cookies.items()])
+            page=context.new_page()
+            for url,language,correct,wrong,count in entries:
+                with self.subTest(url=url):
+                    page.goto(self.live_server_url+url)
+                    review=page.locator("[data-v5-executable-review]")
+                    expect(review).to_be_visible()
+                    editor=review.locator("#v5-review-code")
+                    self.assertTrue(editor.evaluate("el => !el.form"))
+                    run=review.locator("[data-python-test]" if language=="python" else "[data-eng-test]")
+                    result=review.locator("[data-python-results]" if language=="python" else "[data-eng-results]")
+                    # Reveal inner SQL Studio when the original page is already open.
+                    studio=run.locator("xpath=ancestor::details[1]")
+                    if not studio.evaluate("el => el.open"):
+                        studio.locator(":scope > summary").click()
+                    editor.fill(wrong)
+                    run.click()
+                    expect(result).to_contain_text(f"0 / {count} passed",timeout=190000)
+                    editor.fill(correct)
+                    run.click()
+                    expect(result).to_contain_text(f"{count} / {count} passed",timeout=190000)
+            browser.close()
+        for model in (LessonSubmission,SubmissionGrade,FoundationPracticeAttempt,FoundationUnitProgress,LabDraft):
+            self.assertEqual(model.objects.count(),0)
