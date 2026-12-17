@@ -30,7 +30,8 @@ class CurriculumV5Tests(TestCase):
         self.assertEqual({r["id"] for r in p["sql_labs"]},
                          {r["id"] for r in lab_catalogue()[1] + alignment_catalogue()[1]})
         self.assertEqual(len(p["phase_assessments"]), 6)
-        self.assertEqual(len(teaching_depth()), 15)
+        self.assertEqual(len(teaching_depth()), 38)
+        self.assertTrue(set(core_review()).issubset(teaching_depth()))
 
     def test_professional_bank_version_and_mocks(self):
         old, new = bank(), v5_bank()
