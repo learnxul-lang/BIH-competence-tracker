@@ -105,3 +105,7 @@ main .df-card .df-tabs button[aria-pressed="true"],main .df-card button[data-csv
 main .df-card .df-tabs button:not([aria-pressed="true"]):hover,main .df-card button[data-csv-record]:not([aria-pressed="true"]):hover{background:#f1f5f9;color:#334155}
 main .df-card h5{color:#17233b;background:none}
 main .df-card .df-fields>div{background:#f1f5f9;border-color:#dce4f0;color:#17233b}
+
+/* CSV explorer selected record: independent of legacy reader wrapper. */
+[data-format-csv] button[data-csv-record][aria-pressed="true"]{background-color:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
+[data-format-csv] button[data-csv-record][aria-pressed="false"]:hover{background-color:#f1f5f9!important;color:#334155!important}
