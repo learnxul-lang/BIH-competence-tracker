@@ -77,3 +77,20 @@ def executable_core_preview(key):
     if not row:
         return None
     return {k: v for k,v in row.items() if k != "review_cases"}
+
+@lru_cache(maxsize=1)
+def mastery_transfer_bank():
+    pack = json.loads((ROOT / "mastery_transfer.json").read_text(encoding="utf-8"))
+    if pack["status"] != "formative-review" or len(pack["items"]) != 34:
+        raise ValueError("Invalid supplementary transfer pack")
+    return {item["unit"]: item for item in pack["items"]}
+
+def mastery_transfer_preview(key):
+    item = mastery_transfer_bank().get(key)
+    if not item:
+        return None
+    # Keep optional transfer questions out of the persisted original mastery bank.
+    import random
+    choices = list(item["choices"])
+    random.SystemRandom().shuffle(choices)
+    return {**item, "choices": choices}
