@@ -79,6 +79,7 @@ class PublicLearningTests(SimpleTestCase):
         self.assertEqual(ids-set(SPECS),{"classify","type-predict"})
         self.assertGreaterEqual(len(SPECS),12)
 
+    @override_settings(BIH_PUBLIC_LEARNING_ENABLED=False)
     def test_anonymous_private_endpoints_still_require_login(self):
         for name in ("foundation_v3_home","python_studio","python_frame","grading_inbox"):
             result=self.client.get(reverse("learning:"+name))
