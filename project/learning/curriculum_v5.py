@@ -114,3 +114,25 @@ def executable_professional_contracts():
     if set(result) != {r["id"] for r in professional_review()["labs"]}:
         raise ValueError("Missing professional executable contracts")
     return result
+
+@lru_cache(maxsize=1)
+def executable_sql_contracts():
+    import hashlib
+    from .python_assessment import validate_cases, validate_sql_cases
+    pack = json.loads((ROOT / "sql_contracts.json").read_text(encoding="utf-8"))
+    if pack["version"] != "cdf-v5-sql-review-1" or pack["status"] != "advisory-review":
+        raise ValueError("Invalid SQL executable pack")
+    rows = {}
+    for row in pack["contracts"]:
+        key = row["unit"]
+        if row["language"] not in {"sql","python"} or key in rows:
+            raise ValueError("Invalid SQL review contract")
+        validator = validate_sql_cases if row["language"] == "sql" else validate_cases
+        cases = validator(json.dumps(row["cases"]))
+        if len(cases) != 2:
+            raise ValueError("Invalid SQL review case count")
+        revision = hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=True).encode()).hexdigest()
+        rows[key] = {**row, "version":pack["version"], "revision":revision}
+    if set(rows) != {r["id"] for r in professional_review()["sql_labs"]}:
+        raise ValueError("Incomplete SQL review")
+    return rows
