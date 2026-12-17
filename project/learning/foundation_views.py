@@ -256,6 +256,18 @@ def foundation_workspace(request,key):
             context["v5_independent_practice"] = practice_review(key)
         elif request.user.is_superuser:
             context["v5_proposed_lab"] = proposed_lab(key)
+    if request.user.is_superuser and stage == "lab" and unit["kind"] in {"phase", "capstone"}:
+        from .curriculum_v5 import professional_review
+        proposals = professional_review()
+        if unit["kind"] == "capstone":
+            context["v5_milestone_review"] = proposals["capstone"]["proposed_evidence"]
+        else:
+            # Phase identity is stable in the official curriculum; do not alter its task.
+            phase_key = key.rsplit("-", 1)[-1]
+            if phase_key.isdigit():
+                proposal = next((r for r in proposals["phase_assessments"] if r["phase"] == int(phase_key)), None)
+                if proposal:
+                    context["v5_milestone_review"] = [proposal["proposed_evidence"]]
     if stage == "learn":
         from .foundation_expanded import assessed_notes
         context["expanded_notes"] = assessed_notes(key)
