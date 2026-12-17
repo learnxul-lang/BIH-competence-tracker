@@ -4,7 +4,7 @@
 {% block content %}<main class="academic-reader df-professional sql-mastery">
 <nav class="reader-breadcrumbs"><a href="{% url 'learning:df_laboratories' 'df001' %}">SQL laboratories</a> / <a href="{% url 'learning:sql_lesson' lab.lesson %}">Review lesson</a></nav>
 <header class="reader-heading"><span class="reader-kicker">Module 07 · {{ lab.id|upper }}</span><h1>{{ lab.title }}</h1><p>Optional practice · no official grade</p></header>
-<section class="reader-panel"><h2>Technical tasks</h2><ol>{% for task in lab.tasks %}<li>{{ task }}</li>{% endfor %}</ol></section>
+{% if v5_proposed_lab %}<details class="reader-panel" data-v5-lab-review><summary>V5 proposed laboratory · administrator review</summary><h3>{{ v5_proposed_lab.title }}</h3><p>{{ v5_proposed_lab.proposed_contract }}</p><p>Draft only; the current SQL task and saved work are unchanged.</p></details>{% endif %}<section class="reader-panel"><h2>Technical tasks</h2><ol>{% for task in lab.tasks %}<li>{{ task }}</li>{% endfor %}</ol></section>
 <section class="reader-panel" id="sql-studio"><h2>{% if language == "python" %}Python Studio{% else %}SQL Studio{% endif %}</h2>{% if language == "python" %}<p>Use the editable Python starter and run the advisory tests to verify actual bound parameter results. No production database access.</p>{% else %}<p>Load the practice setup, then run it once. The database is in memory; reset discards its contents. Save your SQL and investigation notes separately. For multi-statement work, record the full reproducible script in your draft.</p>{% endif %}
 {{ seed|json_script:"sql-seed" }}
 <form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
