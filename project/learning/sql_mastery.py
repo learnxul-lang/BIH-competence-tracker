@@ -173,9 +173,10 @@ def laboratory(request, key):
         return redirect("learning:sql_lab",key=key)
     draft = LabDraft.objects.filter(pack=pack,user=request.user,laboratory=key).first() if pack else None
     saved = json.loads(draft.code) if draft else {}
-    from .curriculum_v5 import professional_lab_review
+    from .curriculum_v5 import professional_lab_review, executable_sql_contracts
     return studio_response(request,"sql_lab.html",{
         "v5_proposed_lab": professional_lab_review(key) if request.user.is_superuser else None,
+        "v5_executable_lab": executable_sql_contracts().get(key) if request.user.is_superuser else None,
         "lab":{k:v for k,v in selected.items() if k!="reference"}, "revision":revision,
         "code":saved.get("code",selected["starter"]),"reflection":saved.get("reflection",""),
         "draft":draft,"language":selected.get("language","sql"),"studio_id":"engineering-runner",
