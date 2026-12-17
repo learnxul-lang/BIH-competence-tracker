@@ -96,7 +96,7 @@ class CurriculumV5Tests(TestCase):
     def test_review_runtime_is_not_an_official_form(self):
         admin = get_user_model().objects.create_superuser(username="v5-executable-admin")
         self.client.force_login(admin)
-        page = self.client.get(reverse("learning:foundation_v3", args=["lab-08"]), {"stage":"lab"})
+        page = self.client.get(reverse("learning:foundation_v3", args=["lab-08"]), {"stage":"lab","v5_preview":"1"})
         self.assertContains(page, "data-v5-executable-review")
         self.assertContains(page, 'id="v5-review-cases"')
         self.assertNotContains(page, "Additional reviewer case")
