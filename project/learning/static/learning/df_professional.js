@@ -26,7 +26,8 @@ function chart(labels,series,{kind="bar",min=0,max=null,suffix="",xlabel="",labe
  const values=series.flatMap(s=>s.v).filter(v=>v!==null&&Number.isFinite(v));
  max=max===null?Math.max(...values)*1.12:max;if(max<=min)max=min+1;
  const W=340,H=210,L=42,R=327,T=15,B=174,span=R-L;
- const x=i=>L+(i+.5)*span/labels.length, y=v=>B-(v-min)/(max-min)*(B-T);
+ const numericX=kind==="scatter"&&labels.length>1&&labels.every(v=>Number.isFinite(Number(v)))&&Number(labels.at(-1))>Number(labels[0]);
+ const x=i=>numericX?L+(Number(labels[i])-Number(labels[0]))/(Number(labels.at(-1))-Number(labels[0]))*span:L+(i+.5)*span/labels.length, y=v=>B-(v-min)/(max-min)*(B-T);
  let g=range(5,i=>{const v=min+(max-min)*i/4;return line(L,y(v),R,y(v),"#a7b4c5",'opacity=".35"')+text(L-5,y(v)+3,Number(v.toPrecision(3))+suffix,9,"currentColor","end")}).join("");
  g+=line(L,B,R,B);
  const group=span/labels.length,bar=group/(series.length+0.6);
