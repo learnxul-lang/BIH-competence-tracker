@@ -1,0 +1,1672 @@
+{
+  "version": "cdf-v5-professional-review-1",
+  "status": "advisory-review",
+  "contracts": [
+    {
+      "unit": "df001-l01",
+      "function": "enrolment_audit",
+      "task": "Return rejected enrolment indexes for unknown student/course or repeated pair (first valid wins); return valid course counts by course ID including zero. Demonstrate equivalent SQLite foreign keys and uniqueness separately.",
+      "starter": "def enrolment_audit(students, courses, enrolments):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "enrolment_audit",
+          "args": [
+            [
+              "S1",
+              "S2"
+            ],
+            [
+              "C1",
+              "C2"
+            ],
+            [
+              [
+                "S1",
+                "C1"
+              ],
+              [
+                "S1",
+                "C1"
+              ],
+              [
+                "S3",
+                "C2"
+              ]
+            ]
+          ],
+          "expected": {
+            "counts": {
+              "C1": 1,
+              "C2": 0
+            },
+            "rejected": [
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "enrolment_audit",
+          "args": [
+            [],
+            [
+              "C"
+            ],
+            [
+              [
+                "S",
+                "C"
+              ]
+            ]
+          ],
+          "expected": {
+            "counts": {
+              "C": 0
+            },
+            "rejected": [
+              0
+            ]
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df001-l02",
+      "function": "customer_totals",
+      "task": "Customers are string IDs, orders [customer,amount_cents or null]. Use SQLite parameterized inserts and left join to return [customer, valid_amount_count, total_cents] sorted by ID; zero when no observed amounts. Ignore orphan orders and report them separately in manual evidence.",
+      "starter": "def customer_totals(customers, orders):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "customer_totals",
+          "args": [
+            [
+              "b",
+              "a",
+              "c"
+            ],
+            [
+              [
+                "a",
+                10
+              ],
+              [
+                "a",
+                null
+              ],
+              [
+                "b",
+                0
+              ],
+              [
+                "x",
+                99
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              1,
+              10
+            ],
+            [
+              "b",
+              1,
+              0
+            ],
+            [
+              "c",
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Independent edge case",
+          "function": "customer_totals",
+          "args": [
+            [],
+            [
+              [
+                "x",
+                10
+              ]
+            ]
+          ],
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df001-l03",
+      "function": "extract_sales",
+      "task": "Rows [id,region,amount]. Store in SQLite; bind region and minimum as query values and return IDs/amounts sorted by ID. Demonstrate pandas.read_sql_query, row-count and dtype checks separately.",
+      "starter": "def extract_sales(records, region, minimum):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "extract_sales",
+          "args": [
+            [
+              [
+                "b",
+                "N",
+                5
+              ],
+              [
+                "a",
+                "N",
+                6
+              ],
+              [
+                "c",
+                "S",
+                10
+              ]
+            ],
+            "N",
+            5
+          ],
+          "expected": [
+            [
+              "a",
+              6
+            ],
+            [
+              "b",
+              5
+            ]
+          ]
+        },
+        {
+          "name": "Independent edge case",
+          "function": "extract_sales",
+          "args": [
+            [
+              [
+                "q",
+                "O'Brien",
+                9
+              ]
+            ],
+            "O'Brien",
+            10
+          ],
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df002-l01",
+      "function": "dictionary_gaps",
+      "task": "Field dictionaries require name,type,unit,definition,owner nonblank strings and nullable Boolean. Return [name or null, missing/invalid field names in stated order] for invalid fields.",
+      "starter": "def dictionary_gaps(fields):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "dictionary_gaps",
+          "args": [
+            [
+              {
+                "name": "mass",
+                "type": "float",
+                "unit": "kg",
+                "definition": "Mass",
+                "owner": "Ops",
+                "nullable": false
+              },
+              {
+                "name": "id",
+                "type": "str",
+                "nullable": "no"
+              }
+            ]
+          ],
+          "expected": [
+            [
+              "id",
+              [
+                "unit",
+                "definition",
+                "owner",
+                "nullable"
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Independent edge case",
+          "function": "dictionary_gaps",
+          "args": [
+            [
+              {}
+            ]
+          ],
+          "expected": [
+            [
+              null,
+              [
+                "name",
+                "type",
+                "unit",
+                "definition",
+                "owner",
+                "nullable"
+              ]
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df002-l02",
+      "function": "retention_decisions",
+      "task": "Rows [id,age_days,hold_boolean]. Return [id,status] with legal hold overriding age, active <=active_days, archive <=retention_days, else review; negative ages invalid before hold.",
+      "starter": "def retention_decisions(records, active_days, retention_days):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "retention_decisions",
+          "args": [
+            [
+              [
+                "a",
+                30,
+                false
+              ],
+              [
+                "b",
+                31,
+                false
+              ],
+              [
+                "c",
+                366,
+                true
+              ],
+              [
+                "d",
+                366,
+                false
+              ]
+            ],
+            30,
+            365
+          ],
+          "expected": [
+            [
+              "a",
+              "active"
+            ],
+            [
+              "b",
+              "archive"
+            ],
+            [
+              "c",
+              "hold"
+            ],
+            [
+              "d",
+              "review"
+            ]
+          ]
+        },
+        {
+          "name": "Independent edge case",
+          "function": "retention_decisions",
+          "args": [
+            [
+              [
+                "x",
+                -1,
+                true
+              ],
+              [
+                "y",
+                365,
+                false
+              ]
+            ],
+            30,
+            365
+          ],
+          "expected": [
+            [
+              "x",
+              "invalid"
+            ],
+            [
+              "y",
+              "archive"
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df002-l03",
+      "function": "accountability",
+      "task": "Rows [asset,owner,steward,custodian]. Empty/null role missing. Return sorted assets and list of missing roles in owner/steward/custodian order; omit complete assets.",
+      "starter": "def accountability(assets):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "accountability",
+          "args": [
+            [
+              [
+                "B",
+                "O",
+                null,
+                "C"
+              ],
+              [
+                "A",
+                "",
+                "S",
+                ""
+              ],
+              [
+                "C",
+                "O",
+                "S",
+                "C"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "A",
+              [
+                "owner",
+                "custodian"
+              ]
+            ],
+            [
+              "B",
+              [
+                "steward"
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Independent edge case",
+          "function": "accountability",
+          "args": [
+            []
+          ],
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df003-l01",
+      "function": "privacy_mask",
+      "task": "Fictional ID strings. Mask all but final 2 characters when length >4; fully mask shorter IDs. Return masked list and sorted duplicate masked tokens (collision risk). This is not anonymisation.",
+      "starter": "def privacy_mask(identifiers):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "privacy_mask",
+          "args": [
+            [
+              "ABCDE",
+              "ZZZDE",
+              "abc",
+              ""
+            ]
+          ],
+          "expected": {
+            "masked": [
+              "***DE",
+              "***DE",
+              "***",
+              ""
+            ],
+            "collisions": [
+              "***DE"
+            ]
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "privacy_mask",
+          "args": [
+            [
+              "1234",
+              "12345"
+            ]
+          ],
+          "expected": {
+            "masked": [
+              "****",
+              "***45"
+            ],
+            "collisions": []
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df003-l02",
+      "function": "role_decisions",
+      "task": "Maps role -> list of actions. Deny overrides allow; unknown denied. Requests [role,action]. Return ordered Boolean decisions and denied indexes.",
+      "starter": "def role_decisions(allow, deny, requests):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "role_decisions",
+          "args": [
+            {
+              "analyst": [
+                "read",
+                "export"
+              ]
+            },
+            {
+              "analyst": [
+                "export"
+              ]
+            },
+            [
+              [
+                "analyst",
+                "read"
+              ],
+              [
+                "analyst",
+                "export"
+              ],
+              [
+                "x",
+                "read"
+              ]
+            ]
+          ],
+          "expected": {
+            "decisions": [
+              true,
+              false,
+              false
+            ],
+            "denied": [
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "role_decisions",
+          "args": [
+            {},
+            {},
+            []
+          ],
+          "expected": {
+            "decisions": [],
+            "denied": []
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df003-l03",
+      "function": "privacy_review",
+      "task": "Each fictional record has id and Boolean purpose,retention,access,notice. Return [id,failed control names] for every row where a field is not true, ordered as specified. This is a simulated gap register, not legal certification.",
+      "starter": "def privacy_review(records):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "privacy_review",
+          "args": [
+            [
+              {
+                "id": "a",
+                "purpose": true,
+                "retention": false,
+                "access": true
+              },
+              {
+                "id": "b",
+                "purpose": true,
+                "retention": true,
+                "access": true,
+                "notice": true
+              }
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              [
+                "retention",
+                "notice"
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Independent edge case",
+          "function": "privacy_review",
+          "args": [
+            [
+              {
+                "id": "z"
+              }
+            ]
+          ],
+          "expected": [
+            [
+              "z",
+              [
+                "purpose",
+                "retention",
+                "access",
+                "notice"
+              ]
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df004-l01",
+      "function": "quality_profile",
+      "task": "Rows [id,mark,submitted]. Mark integer 0–100 excluding bool; submitted Boolean or null. Return count of missing cells, invalid non-null cells, repeated non-null IDs beyond first and rows failing any rule.",
+      "starter": "def quality_profile(records):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "quality_profile",
+          "args": [
+            [
+              [
+                "a",
+                50,
+                true
+              ],
+              [
+                "a",
+                101,
+                null
+              ],
+              [
+                null,
+                true,
+                false
+              ]
+            ]
+          ],
+          "expected": {
+            "missing": 2,
+            "invalid": 2,
+            "duplicates": 1,
+            "bad_rows": 2
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "quality_profile",
+          "args": [
+            []
+          ],
+          "expected": {
+            "missing": 0,
+            "invalid": 0,
+            "duplicates": 0,
+            "bad_rows": 0
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df004-l02",
+      "function": "csv_quality",
+      "task": "CSV id,mark. Strip strings; IDs nonblank, mark ASCII decimal 0–100. Reject malformed rows; exact normalized repeats duplicate, conflicting ID rejected. Return valid [id,mark], duplicate/rejected zero-based data-row indexes. Use pandas separately for a full report.",
+      "starter": "def csv_quality(text):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "csv_quality",
+          "args": [
+            "id,mark\n001,70\n001,070\n001,71\n002,bad\n003,0\n"
+          ],
+          "expected": {
+            "valid": [
+              [
+                "001",
+                70
+              ],
+              [
+                "003",
+                0
+              ]
+            ],
+            "duplicate": [
+              1
+            ],
+            "rejected": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "csv_quality",
+          "args": [
+            "id,mark\n"
+          ],
+          "expected": {
+            "valid": [],
+            "duplicate": [],
+            "rejected": []
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df004-l03",
+      "function": "quality_change",
+      "task": "Each list numeric or null marks. Return each [row count,completeness %,validity %], and change in percentage points using unrounded percentages, round 2; undefined null for empty denominator.",
+      "starter": "def quality_change(before, after):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "quality_change",
+          "args": [
+            [
+              null,
+              50,
+              110,
+              0
+            ],
+            [
+              50,
+              100,
+              0
+            ]
+          ],
+          "expected": {
+            "before": [
+              4,
+              75,
+              50
+            ],
+            "after": [
+              3,
+              100,
+              100
+            ],
+            "change": [
+              25,
+              50
+            ]
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "quality_change",
+          "args": [
+            [],
+            [
+              0
+            ]
+          ],
+          "expected": {
+            "before": [
+              0,
+              null,
+              null
+            ],
+            "after": [
+              1,
+              100,
+              100
+            ],
+            "change": [
+              null,
+              null
+            ]
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df006-l01",
+      "function": "ingestion_audit",
+      "task": "Sources map source name to list of [id,quantity]; accept nonempty string IDs, nonnegative integers excluding bool; return ordered source summaries [source,accepted,rejected,total] sorted by source and grand total. Independently parse CSV/JSON/XML first.",
+      "starter": "def ingestion_audit(sources):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "ingestion_audit",
+          "args": [
+            {
+              "csv": [
+                [
+                  "01",
+                  3
+                ],
+                [
+                  "",
+                  4
+                ]
+              ],
+              "json": [
+                [
+                  "02",
+                  5
+                ]
+              ],
+              "xml": [
+                [
+                  "03",
+                  -1
+                ]
+              ]
+            }
+          ],
+          "expected": {
+            "sources": [
+              [
+                "csv",
+                1,
+                1,
+                3
+              ],
+              [
+                "json",
+                1,
+                0,
+                5
+              ],
+              [
+                "xml",
+                0,
+                1,
+                0
+              ]
+            ],
+            "total": 8
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "ingestion_audit",
+          "args": [
+            {}
+          ],
+          "expected": {
+            "sources": [],
+            "total": 0
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df006-l02",
+      "function": "transform_audit",
+      "task": "Rows [id,quantity,price_cents]. Reject null ID, negative or noninteger quantity/price. First valid ID wins; identical repeat duplicate, conflict rejected. Return revenues [id,revenue], duplicate and rejected indexes.",
+      "starter": "def transform_audit(records):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "transform_audit",
+          "args": [
+            [
+              [
+                "a",
+                2,
+                5
+              ],
+              [
+                "a",
+                2,
+                5
+              ],
+              [
+                "a",
+                3,
+                5
+              ],
+              [
+                "b",
+                -1,
+                4
+              ]
+            ]
+          ],
+          "expected": {
+            "revenues": [
+              [
+                "a",
+                10
+              ]
+            ],
+            "duplicates": [
+              1
+            ],
+            "rejected": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "transform_audit",
+          "args": [
+            []
+          ],
+          "expected": {
+            "revenues": [],
+            "duplicates": [],
+            "rejected": []
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df006-l03",
+      "function": "versioned_load",
+      "task": "Rows [id,version,value]. Keep latest version per ID, accept only strictly newer incoming versions. Return sorted rows, inserted, updated, ignored counts. Implement actual transaction, idempotence and log separately.",
+      "starter": "def versioned_load(initial, incoming):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "versioned_load",
+          "args": [
+            [
+              [
+                "a",
+                1,
+                8
+              ]
+            ],
+            [
+              [
+                "a",
+                2,
+                9
+              ],
+              [
+                "a",
+                2,
+                9
+              ],
+              [
+                "b",
+                1,
+                4
+              ],
+              [
+                "a",
+                1,
+                7
+              ]
+            ]
+          ],
+          "expected": {
+            "rows": [
+              [
+                "a",
+                2,
+                9
+              ],
+              [
+                "b",
+                1,
+                4
+              ]
+            ],
+            "inserted": 1,
+            "updated": 1,
+            "ignored": 2
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "versioned_load",
+          "args": [
+            [],
+            []
+          ],
+          "expected": {
+            "rows": [],
+            "inserted": 0,
+            "updated": 0,
+            "ignored": 0
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df007-l01",
+      "function": "business_metrics",
+      "task": "Return profit, margin percent and conversion percent rounded 2. Zero revenue/visits yields null corresponding ratio. Inputs nonnegative, purchases <= visits.",
+      "starter": "def business_metrics(revenue, expenses, visits, purchases):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "business_metrics",
+          "args": [
+            800,
+            520,
+            150,
+            12
+          ],
+          "expected": {
+            "profit": 280,
+            "margin": 35,
+            "conversion": 8
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "business_metrics",
+          "args": [
+            0,
+            10,
+            0,
+            0
+          ],
+          "expected": {
+            "profit": -10,
+            "margin": null,
+            "conversion": null
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df007-l02",
+      "function": "dashboard_slice",
+      "task": "Rows [month,category,revenue or null]. Filter to listed categories/months; return monthly [month,observed_count,total or null] in supplied month order, grand total across observed rows or null. Build a visual dashboard separately.",
+      "starter": "def dashboard_slice(records, categories, months):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "dashboard_slice",
+          "args": [
+            [
+              [
+                "Jan",
+                "A",
+                5
+              ],
+              [
+                "Jan",
+                "B",
+                9
+              ],
+              [
+                "Feb",
+                "A",
+                null
+              ]
+            ],
+            [
+              "A"
+            ],
+            [
+              "Jan",
+              "Feb"
+            ]
+          ],
+          "expected": {
+            "monthly": [
+              [
+                "Jan",
+                1,
+                5
+              ],
+              [
+                "Feb",
+                0,
+                null
+              ]
+            ],
+            "total": 5
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "dashboard_slice",
+          "args": [
+            [],
+            [
+              "A"
+            ],
+            [
+              "Mar"
+            ]
+          ],
+          "expected": {
+            "monthly": [
+              [
+                "Mar",
+                0,
+                null
+              ]
+            ],
+            "total": null
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df007-l03",
+      "function": "period_report",
+      "task": "Each list [success,eligible] pairs per site. Compute aggregate rates (%) using summed denominators, difference in percentage points, relative change; rounded 2, undefined null.",
+      "starter": "def period_report(before, after):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "period_report",
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                8
+              ]
+            ],
+            [
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                8
+              ]
+            ]
+          ],
+          "expected": {
+            "before": 40,
+            "after": 60,
+            "pp": 20,
+            "relative": 50
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "period_report",
+          "args": [
+            [
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": {
+            "before": 0,
+            "after": 100,
+            "pp": 100,
+            "relative": null
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df008-l01",
+      "function": "architecture_decision",
+      "task": "Rows [id,atomic_updates,raw_files,analytics]. Return [id,storage] priority atomic -> relational, raw -> object, analytics -> warehouse, otherwise review. Explain tradeoffs and multi-layer alternatives separately.",
+      "starter": "def architecture_decision(workloads):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "architecture_decision",
+          "args": [
+            [
+              [
+                "a",
+                true,
+                true,
+                true
+              ],
+              [
+                "b",
+                false,
+                true,
+                true
+              ],
+              [
+                "c",
+                false,
+                false,
+                true
+              ],
+              [
+                "d",
+                false,
+                false,
+                false
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              "relational"
+            ],
+            [
+              "b",
+              "object"
+            ],
+            [
+              "c",
+              "warehouse"
+            ],
+            [
+              "d",
+              "review"
+            ]
+          ]
+        },
+        {
+          "name": "Independent edge case",
+          "function": "architecture_decision",
+          "args": [
+            []
+          ],
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df008-l02",
+      "function": "versioned_objects",
+      "task": "Uploads [key,value] create consecutive versions starting at 1; requests [key,version] where null means latest. Return requested values or null for missing key/version. Local simulation only.",
+      "starter": "def versioned_objects(uploads, requests):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "versioned_objects",
+          "args": [
+            [
+              [
+                "a",
+                "v1"
+              ],
+              [
+                "a",
+                "v2"
+              ]
+            ],
+            [
+              [
+                "a",
+                1
+              ],
+              [
+                "a",
+                null
+              ],
+              [
+                "a",
+                3
+              ],
+              [
+                "b",
+                null
+              ]
+            ]
+          ],
+          "expected": [
+            "v1",
+            "v2",
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Independent edge case",
+          "function": "versioned_objects",
+          "args": [
+            [],
+            [
+              [
+                "z",
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            null
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df008-l03",
+      "function": "storage_tradeoff",
+      "task": "Compute storage, retrieval and transfer costs and total using fictional unit rates; round each to 2 decimals. All inputs nonnegative; costs may exclude request fees (state limitation).",
+      "starter": "def storage_tradeoff(gb, copies, storage_rate, retrieval_gb, retrieval_rate, transfer_gb, transfer_rate):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "storage_tradeoff",
+          "args": [
+            100,
+            2,
+            0.2,
+            25,
+            0.1,
+            10,
+            0.5
+          ],
+          "expected": {
+            "storage": 40,
+            "retrieval": 2.5,
+            "transfer": 5,
+            "total": 47.5
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "storage_tradeoff",
+          "args": [
+            0,
+            1,
+            0.1,
+            0,
+            0.1,
+            0,
+            0.1
+          ],
+          "expected": {
+            "storage": 0,
+            "retrieval": 0,
+            "transfer": 0,
+            "total": 0
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df009-l01",
+      "function": "chart_audit",
+      "task": "Return real relative percent change and apparent height ratio for two bars above baseline; undefined if a=0 or a<=baseline or b<baseline. Round 2. Explain visually misleading cases separately.",
+      "starter": "def chart_audit(a, b, baseline):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "chart_audit",
+          "args": [
+            80,
+            84,
+            76
+          ],
+          "expected": {
+            "change": 5,
+            "height_ratio": 2
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "chart_audit",
+          "args": [
+            0,
+            3,
+            0
+          ],
+          "expected": {
+            "change": null,
+            "height_ratio": null
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df009-l02",
+      "function": "report_evidence",
+      "task": "Rows [period,eligible,completed,missing]. Return [period,observed,rate %,completeness %] in original order; observed=eligible-missing, completed <= observed. Invalid records return [period,null,null,null].",
+      "starter": "def report_evidence(records):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "report_evidence",
+          "args": [
+            [
+              [
+                "Jan",
+                100,
+                72,
+                10
+              ],
+              [
+                "Feb",
+                20,
+                0,
+                20
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "Jan",
+              90,
+              80,
+              90
+            ],
+            [
+              "Feb",
+              0,
+              null,
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Independent edge case",
+          "function": "report_evidence",
+          "args": [
+            [
+              [
+                "bad",
+                5,
+                5,
+                1
+              ],
+              [
+                "empty",
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "bad",
+              null,
+              null,
+              null
+            ],
+            [
+              "empty",
+              0,
+              null,
+              null
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df009-l03",
+      "function": "forecast_scenarios",
+      "task": "Return downside/upside gaps and absolute forecast error if actual given; null if scenario ordering invalid. Scenarios are not confidence intervals.",
+      "starter": "def forecast_scenarios(central, lower, upper, actual):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "forecast_scenarios",
+          "args": [
+            120,
+            95,
+            150,
+            110
+          ],
+          "expected": {
+            "downside": 25,
+            "upside": 30,
+            "error": 10
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "forecast_scenarios",
+          "args": [
+            100,
+            110,
+            140,
+            null
+          ],
+          "expected": null
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df010-l01",
+      "function": "prepared_totals",
+      "task": "Rows [id,category,amount_cents]. Normalize category via aliases; reject missing id, unknown category or invalid nonnegative integer amount; repeated valid ID duplicate when identical normalized row, otherwise rejected. Return totals, duplicate/rejected indexes and retained count.",
+      "starter": "def prepared_totals(rows, aliases):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "prepared_totals",
+          "args": [
+            [
+              [
+                "a",
+                " X ",
+                4
+              ],
+              [
+                "a",
+                "x",
+                4
+              ],
+              [
+                "b",
+                "x",
+                6
+              ],
+              [
+                "c",
+                "?",
+                2
+              ]
+            ],
+            {
+              "x": "X"
+            }
+          ],
+          "expected": {
+            "totals": {
+              "X": 10
+            },
+            "duplicates": [
+              1
+            ],
+            "rejected": [
+              3
+            ],
+            "retained": 2
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "prepared_totals",
+          "args": [
+            [],
+            {}
+          ],
+          "expected": {
+            "totals": {},
+            "duplicates": [],
+            "rejected": [],
+            "retained": 0
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df010-l02",
+      "function": "group_investigation",
+      "task": "Rows [group,value or null]; return sorted group summaries [group,n,missing,median,range] or null stats, and overall observed count. Add independent plots and evidence-based interpretation separately.",
+      "starter": "def group_investigation(rows):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "group_investigation",
+          "args": [
+            [
+              [
+                "B",
+                4
+              ],
+              [
+                "A",
+                2
+              ],
+              [
+                "A",
+                6
+              ],
+              [
+                "A",
+                null
+              ]
+            ]
+          ],
+          "expected": {
+            "groups": [
+              [
+                "A",
+                2,
+                1,
+                4,
+                4
+              ],
+              [
+                "B",
+                1,
+                0,
+                4,
+                0
+              ]
+            ],
+            "observed": 3
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "group_investigation",
+          "args": [
+            [
+              [
+                "Z",
+                null
+              ]
+            ]
+          ],
+          "expected": {
+            "groups": [
+              [
+                "Z",
+                0,
+                1,
+                null,
+                null
+              ]
+            ],
+            "observed": 0
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    },
+    {
+      "unit": "df010-l03",
+      "function": "portfolio_reconciliation",
+      "task": "Return whether record counts reconcile, sorted metric keys with unequal or missing values, and overall reconciled Boolean. Full portfolio and defence remain manual evidence.",
+      "starter": "def portfolio_reconciliation(raw_count, accepted, duplicates, rejected, source_totals, reported_totals):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent representative case",
+          "function": "portfolio_reconciliation",
+          "args": [
+            10,
+            7,
+            1,
+            2,
+            {
+              "sales": 20,
+              "count": 7
+            },
+            {
+              "sales": 20,
+              "count": 7
+            }
+          ],
+          "expected": {
+            "counts": true,
+            "differences": [],
+            "reconciled": true
+          }
+        },
+        {
+          "name": "Independent edge case",
+          "function": "portfolio_reconciliation",
+          "args": [
+            10,
+            7,
+            1,
+            1,
+            {
+              "sales": 20,
+              "count": 7
+            },
+            {
+              "sales": 21
+            }
+          ],
+          "expected": {
+            "counts": false,
+            "differences": [
+              "count",
+              "sales"
+            ],
+            "reconciled": false
+          }
+        }
+      ],
+      "manual_evidence": "Complete the full proposed professional investigation. Document assumptions, required technology and independent evidence; passing these function checks is not professional certification."
+    }
+  ]
+}

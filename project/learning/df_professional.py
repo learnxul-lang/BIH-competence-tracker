@@ -97,7 +97,9 @@ def professional(request, key):
     current_module = next(module for module in modules if any(row.get("key") == key for row in module["units"]))
     previous, following = adjacent_lessons(modules, key)
     from .sql_mastery import lesson_links
+    from .curriculum_v5 import depth_note
     return studio_response(request, "df_professional.html", {
+        "v5_depth": depth_note(key),
         "title": navigation[idx]["title"], "key": key, "navigation": navigation,
         "sql_navigation": lesson_links() if key == "df001" else [],
         "original": render_notes(sections("df_original.md")[key]),
