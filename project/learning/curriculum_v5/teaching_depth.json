@@ -118,5 +118,189 @@
     "application": "Record dependency versions in an environment or requirements file, and provide a command that another learner can run. Compare outputs from repeated executions and preserve source data. A seed alone does not guarantee identical results across all software versions.",
     "code": "def adjusted(values, offset):\n    return [x+offset for x in values]\n\noriginal = [1, 4, 6]\nfirst = adjusted(original, 2)\nsecond = adjusted(original, 2)\nassert original == [1, 4, 6]\nassert first == second\nprint(first)",
     "output": "[3, 6, 8]"
+  },
+  {
+    "key": "lab-01",
+    "title": "Convert only after checking the input",
+    "explanation": "Text arriving from a form or file may look like a number without being a valid quantity. A conversion changes representation, not meaning. Check the expected syntax and then the allowed range. The text 'False' is nonempty, so bool('False') is True; explicit token mapping is necessary.",
+    "application": "Store product identifiers as text and quantities as numbers. Reject invalid Boolean tokens instead of silently treating them as false.",
+    "code": "print(bool('False'))\nprint({'true': True, 'false': False}['false'])",
+    "output": "True\nFalse"
+  },
+  {
+    "key": "lab-02",
+    "title": "Exact monetary arithmetic",
+    "explanation": "Binary floating-point numbers cannot represent every decimal fraction exactly. For financial totals, use integer cents or Decimal values created from strings. State the rounding point and method: rounding individual lines and rounding the final sum can give different results.",
+    "application": "A 12.5% discount on 199 cents is 24.875 cents. Round explicitly according to the business rule; do not assume an integer conversion rounds to the nearest cent.",
+    "code": "from decimal import Decimal, ROUND_HALF_UP\nx = Decimal('199') * Decimal('0.125')\nprint(x.quantize(Decimal('1'), rounding=ROUND_HALF_UP))",
+    "output": "25"
+  },
+  {
+    "key": "lab-03",
+    "title": "Decision boundaries and independent failures",
+    "explanation": "A threshold needs a defined inclusive or exclusive boundary. An if/elif chain stops at its first true condition; separate if statements can identify several failures. Order matters when rules overlap.",
+    "application": "A participant can fail both attendance and submission requirements. Record both reasons if remediation needs them, rather than reporting only the first failure.",
+    "code": "reasons = []\nif 70 < 75: reasons.append('attendance')\nif 1 < 2: reasons.append('submissions')\nprint(reasons)",
+    "output": "['attendance', 'submissions']"
+  },
+  {
+    "key": "lab-04",
+    "title": "Loop invariants and reconciliation",
+    "explanation": "A loop invariant is a property that stays true after each iteration. For a running total, it should equal the sum of the accepted values processed so far. Track rejected records separately so a skipped row cannot disappear without explanation.",
+    "application": "A transaction report must reconcile processed rows with accepted and rejected rows. Test the empty input as well as a final row that changes the result.",
+    "code": "accepted = [5, 7]\nrejected = ['?']\nprint(len(accepted) + len(rejected), sum(accepted))",
+    "output": "3 12"
+  },
+  {
+    "key": "lab-05",
+    "title": "Order, membership and multiplicity",
+    "explanation": "A list keeps order and repeated values; a set supports membership and distinct values. A tuple is useful for a fixed group of fields and can be used as a dictionary key when its members are hashable. Converting to a set loses multiplicity and does not promise the original ordering.",
+    "application": "When reconciling two enrolment lists, distinct identities answer a different question from attendance events. Preserve the original lists and report both if necessary.",
+    "code": "a = ['B','A','B']\nprint(list(dict.fromkeys(a)))\nprint(len(a), len(set(a)))",
+    "output": "['B', 'A']\n3 2"
+  },
+  {
+    "key": "lab-06",
+    "title": "Nested updates and accidental shared state",
+    "explanation": "A dictionary can contain mutable lists and other dictionaries. Assigning a second variable to the same object does not copy it. A shallow copy creates a new outer dictionary but still shares the nested values. A deep copy recursively copies the nested objects.",
+    "application": "A reporting routine should not alter its source records. Create a separate result or make an appropriate copy before updating a nested list.",
+    "code": "from copy import deepcopy\nraw = {'scores': [60, 70]}\nreport = deepcopy(raw)\nreport['scores'].append(80)\nprint(raw['scores'], report['scores'])",
+    "output": "[60, 70] [60, 70, 80]"
+  },
+  {
+    "key": "lab-08",
+    "title": "Separate computation from presentation",
+    "explanation": "A function that calculates a result can return structured data; another function can format that data for a person. Separating these responsibilities makes the calculation testable without reading printed text. Inject inputs rather than relying on hidden global values.",
+    "application": "An eligibility report can return a status and reasons before a user interface chooses how to display them. Test the returned values independently of the wording of the screen.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "lab-09",
+    "title": "Array types and precision",
+    "explanation": "NumPy arrays normally have one dtype. Combining integers and floats may promote values to floats; including text may create a text array. Fixed-width integer arithmetic can overflow. Inspect dtype and choose a representation appropriate to the measured range and precision.",
+    "application": "A sensor matrix needs numeric values, a declared unit and a known axis meaning. A rectangular shape alone does not establish that the values represent comparable measurements.",
+    "code": "import numpy as np\nx = np.array([1, 2.5])\nprint(x.dtype, x.shape)",
+    "output": "float64 (2,)"
+  },
+  {
+    "key": "lab-10",
+    "title": "Combine masks and retain observations",
+    "explanation": "A Boolean mask selects observations without changing the original array. In NumPy, combine element-wise conditions with & and | and parentheses, not Python's scalar and/or. Define how NaN values enter each condition; comparisons against NaN ordinarily return false.",
+    "application": "When selecting valid temperature readings, keep the original row IDs and the mask so excluded observations can be investigated.",
+    "code": "import numpy as np\nx = np.array([12, np.nan, 25, 40])\nm = np.isfinite(x) & (x >= 15) & (x <= 30)\nprint(m.tolist(), x[m].tolist())",
+    "output": "[False, False, True, False] [25.0]"
+  },
+  {
+    "key": "lab-13",
+    "title": "Choose the reduction axis",
+    "explanation": "For a matrix with rows representing teams and columns representing weeks, axis 0 reduces the team dimension and produces one value per week. Axis 1 reduces weeks and produces one result per team. Always name the axes before aggregating.",
+    "application": "A comparison between team totals may be misleading if teams completed different numbers of observations. Report the count behind every mean and use the appropriate denominator.",
+    "code": "import numpy as np\na = np.array([[1,2,3],[4,5,6]])\nprint(a.sum(axis=0).tolist())\nprint(a.sum(axis=1).tolist())",
+    "output": "[5, 7, 9]\n[6, 15]"
+  },
+  {
+    "key": "lab-16",
+    "title": "Profile before interpreting",
+    "explanation": "A profile describes shape, column types, missing counts, distinct keys and reasonable ranges. These are separate checks: a complete column may contain invalid values and a valid-looking key may be duplicated. Establish the unit of observation before counting.",
+    "application": "A file with five rows but only three distinct customer IDs might represent five orders, not five customers. Investigate the grain before deleting duplicates.",
+    "code": "import pandas as pd\nd = pd.DataFrame({'id':[1,1,2,None]})\nprint(len(d), d.id.nunique(), d.id.isna().sum())",
+    "output": "4 2 1"
+  },
+  {
+    "key": "lab-18",
+    "title": "Weighted group comparisons",
+    "explanation": "An overall mean is the sum of all valid observations divided by their count. Taking a simple mean of group means gives each group equal weight, even when their sizes differ. Choose weighting based on the question and report it.",
+    "application": "If one team has 2 observations with mean 90 and another has 8 with mean 50, the overall observation mean is 58, not 70.",
+    "code": "print((2*90 + 8*50)/10)\nprint((90+50)/2)",
+    "output": "58.0\n70.0"
+  },
+  {
+    "key": "lab-20",
+    "title": "Measure quality across different dimensions",
+    "explanation": "Completeness measures presence, validity measures compliance with declared rules, uniqueness measures duplicate identity, and consistency measures agreement between related fields. Accuracy needs comparison with an independent trusted source; internal checks alone cannot prove it.",
+    "application": "A valid date may be inaccurate if it was recorded on the wrong day. Maintain separate flags and document the source used for verification.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "lab-22",
+    "title": "Exact duplicates versus conflicting identities",
+    "explanation": "Identical rows and repeated identifiers are not the same problem. Identical repeated ingestion events may be removed under a documented policy; conflicting records sharing a key require a decision about which source or time is authoritative. A repeated customer ID may be entirely legitimate in a transaction table.",
+    "application": "Do not use drop_duplicates on customer ID to clean an order ledger. Preserve the receipt identifier and distinguish duplicate ingestion from genuine repeat purchases.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "lab-23",
+    "title": "Normalize units and categories without losing evidence",
+    "explanation": "Two numbers can have the same dtype but different units. Convert units to one declared representation before comparison, and preserve original values when the source matters. Use an explicit category mapping; unknown labels should remain flagged rather than be forced into a known category.",
+    "application": "Convert kilograms to grams using a documented factor. A negative mass, unknown unit or unrecognized category needs a specific failure reason.",
+    "code": "mass = [(1.2,'kg'), (400,'g')]\nprint([v*1000 if u=='kg' else v for v,u in mass])",
+    "output": "[1200.0, 400]"
+  },
+  {
+    "key": "lab-25",
+    "title": "Idempotence and audit trails",
+    "explanation": "A cleaning pipeline is idempotent when applying it twice produces the same cleaned result as applying it once. Keep the raw source unchanged, record rule versions and reconcile accepted and rejected rows. A change in cleaning rules should be traceable to a new output version.",
+    "application": "Trimming surrounding whitespace is idempotent; blindly adding a prefix is not. Test a second run to discover transformations that accumulate changes.",
+    "code": "clean = lambda x: x.strip().lower()\na = '  LAB A  '\nprint(clean(a) == clean(clean(a)))",
+    "output": "True"
+  },
+  {
+    "key": "lab-26",
+    "title": "Choose the visual according to the question",
+    "explanation": "A bar chart compares discrete categories; a line chart implies an ordered, usually temporal relationship. Missing periods are not zero observations. For magnitude comparisons a zero baseline is generally appropriate; any restricted scale should be clearly labelled.",
+    "application": "Plot monthly sales on a chronological axis, preserving missing months as gaps. State units and population, and avoid interpreting a slope as causal evidence.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "lab-28",
+    "title": "Paired observations and correlation limits",
+    "explanation": "Correlation needs meaningful pairs of observations. Removing missing values from two columns independently can destroy those pairs. Pearson correlation measures linear association, is sensitive to extreme observations, and is undefined when either variable has zero variance.",
+    "application": "Plot a scatter diagram before summarizing with a coefficient. A nonlinear relationship can have near-zero Pearson correlation; association alone does not establish causation.",
+    "code": "import numpy as np\nx = [-2,-1,0,1,2]\ny = [4,1,0,1,4]\nprint(round(np.corrcoef(x,y)[0,1], 3))",
+    "output": "0.0"
+  },
+  {
+    "key": "lab-30",
+    "title": "Communicate uncertainty and denominators",
+    "explanation": "A percentage requires a stated numerator, denominator and population. A change from 20% to 25% is 5 percentage points and a 25% relative increase. Estimates from small or selective samples need appropriate limitations.",
+    "application": "A clear finding states the comparison, actual observed counts, relevant period and uncertainty. It separates evidence from a recommendation or possible explanation.",
+    "code": "before, after = .20, .25\nprint(round(100*(after-before), 1), round(100*(after-before)/before, 1))",
+    "output": "5.0 25.0"
+  },
+  {
+    "key": "lab-31",
+    "title": "Design a validation contract",
+    "explanation": "A schema defines required fields and types; business rules define allowable values and relationships. Validation should distinguish structural failures from rule violations. A useful result returns reasons and record identifiers, not merely a single success flag.",
+    "application": "An invoice can have valid numeric quantities and still fail a total reconciliation rule. Write both checks and define whether the row is rejected or sent for review.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "lab-34",
+    "title": "Evidence that another analyst can reproduce",
+    "explanation": "A technical report should identify the input source and date, assumptions, transformation rules, software versions, execution command, expected outputs and limitations. Evidence includes reproducible artifacts rather than only screenshots. Record decisions that affected the population or denominator.",
+    "application": "Ask a reviewer to rerun the analysis on a clean environment and explain any differences. Avoid including credentials or identifiable records in a public repository.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "v4-00-data-and-information",
+    "title": "From question to defensible evidence",
+    "explanation": "Data describes recorded observations. Information arises when those observations are interpreted in context, such as a total with its unit and population. A metric is not a fact about everyone unless the data covers that population. A decision requires both evidence and the conditions under which it is reliable.",
+    "application": "Twenty returned books out of one hundred loans is a return proportion for that collection period. It does not establish a return proportion for every library.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "v4-01-setup-and-first-program",
+    "title": "Interpreter and environment",
+    "explanation": "The interpreter runs Python source; the environment contains installed packages and versions. An editor is not itself the runtime. The same code can behave differently if dependencies, file paths or inputs change.",
+    "application": "Record Python and package versions and use a small reproducible command before troubleshooting a longer program.",
+    "code": "import sys\nprint(sys.version_info.major)",
+    "output": "3"
   }
 ]
