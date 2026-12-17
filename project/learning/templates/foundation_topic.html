@@ -4,14 +4,15 @@
 {% block body_attributes %} class="bih-classroom-page"{% endblock %}
 {% block content %}
 <main class="foundation-workspace academic-reader">
-<header class="fv-header"><div><a href="{% url 'learning:content_list' %}">My Learning</a><h1>Common Data Foundations</h1></div></header>
+<header class="fv-header"><div>{% if guest_course %}<a href="{% url 'public_learning:guest_home' %}">Course overview</a>{% else %}<a href="{% url 'learning:content_list' %}">My Learning</a>{% endif %}<h1>Common Data Foundations</h1>{% if guest_course %}<p>Beginner to Intermediate Competency Programme</p>{% endif %}</div></header>
 <div class="fv-layout">
 <aside class="fv-sidebar"><details open><summary>Course contents</summary>{% include "unified_course_contents.html" %}</details></aside>
 <div class="fv-main">
 <header class="fv-unit"><small>{{ module_label }}</small><h2>{{ title }}</h2></header>
 <section class="fv-panel fv-teaching classroom-reader">
 {% if key == 'source-overview' %}<div class="fv-objectives"><strong>Course guide</strong><p>Use Course contents for the current module sequence and assessments. The reference map below describes the earlier curriculum.</p></div>{% endif %}
-<article>{% if v22_source_active %}{% include "foundation_v22_source.html" %}{% else %}{% include "foundation_expanded.html" %}{% endif %}</article>
+{% if guest_home %}<p>A comprehensive, practice-driven programme designed to develop foundational and intermediate competencies in Python programming, data processing, data manipulation, visualisation and exploratory data analysis, preparing learners for specialised data career pathways.</p><p>Free learning notes, examples and interactive teaching demonstrations. No account required. Sign in for assessed practice, laboratories, studios and saved progress.</p>{% endif %}<article>{% if v22_source_active %}{% include "foundation_v22_source.html" %}{% else %}{% include "foundation_expanded.html" %}{% endif %}</article>
+{% if guest_home %}<details class="fv-objectives"><summary>Individual published lesson index</summary>{% for group in guest_groups %}<h4>{{ group.title }}</h4><ul>{% for item in group.items %}<li><a href="{{ item.url }}">{{ item.title }}</a></li>{% endfor %}</ul>{% endfor %}</details>{% endif %}
 </section>
 <nav class="fv-next" aria-label="Topic navigation">{% if previous %}<a href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}<span></span>{% if following %}<a class="btn btn-primary" href="{{ following.url }}">{{ following.title }} →</a>{% endif %}</nav>
 </div></div></main>

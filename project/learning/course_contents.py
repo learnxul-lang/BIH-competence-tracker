@@ -17,15 +17,22 @@ MODULES = (
 )
 
 
-def course_contents(official_modules, introductory_links, current_key=None):
+def course_contents(official_modules, introductory_links, current_key=None, *, guest=False):
     """Combine existing assessed units and intact read-only teaching routes.
     
     Only the display order changes. Neither module numbers nor teaching links
     participate in progression, grades, assessment counts or completion.
     """
     from .df_professional import links
-    from .foundation_expanded import setup_links, project_links
+    from .foundation_expanded import setup_links, project_links, preparatory_links, SETUP_KEY, PROJECT_TOPICS
     teaching = {row["key"]: row for row in links()}
+    if guest:
+        for key, row in teaching.items():
+            row["url"] = reverse("public_learning:guest_professional", args=[key])
+            row.pop("activities_url", None)
+        def guest_topics(keys):
+            return [{**row, "url": reverse("public_learning:guest_topic", args=[row["key"]])}
+                    for row in preparatory_links(keys, member=False)]
     assessed = {module["number"]: module for module in official_modules}
     result = []
     for number, (title, keys) in enumerate(MODULES):
@@ -35,14 +42,15 @@ def course_contents(official_modules, introductory_links, current_key=None):
             units = [{**link, "status": "Learning notes", "teaching": True}
                      for link in introductory_links]
         if number == 1:
-            units = setup_links() + units
+            units = (guest_topics((SETUP_KEY,)) if guest else setup_links()) + units
         if number == 11:
             # Retain the original Lab 34 access gate on moved project material.
             unlocked = any(row["key"] == "lab-34" and row.get("url")
                            for row in assessed[6]["units"])
-            units = [{**row, "url": row["url"] if unlocked else None,
-                      "status": "Learning notes" if unlocked else "Locked"}
-                     for row in project_links()] + units
+            units = (guest_topics(PROJECT_TOPICS) if guest else
+                     [{**row, "url": row["url"] if unlocked else None,
+                       "status": "Learning notes" if unlocked else "Locked"}
+                      for row in project_links()]) + units
         units.extend({**teaching[key], "status": "Learning notes", "teaching": True}
                      for key in keys)
         result.append({

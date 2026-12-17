@@ -145,7 +145,7 @@ UNIT_LESSONS = {
 from .v22_source import EXTRAS, source_enabled, source_section, private_pack
 
 
-def expanded_notes(unit_key):
+def expanded_notes(unit_key, *, member=True):
     if not enabled():
         return []
     ids = UNIT_LESSONS.get(unit_key, ())
@@ -154,7 +154,7 @@ def expanded_notes(unit_key):
     result = []
     use_source = source_enabled()
     if use_source and unit_key == "lab-01" and ids and all(k in approved for k in ids):
-        overview = source_section("source-overview", member=True, workspace=True)
+        overview = source_section("source-overview", member=member, workspace=True)
         if overview:
             result.append({"id":"source-overview","title":"Course guide","body":overview,"source":True,"extra":True})
     for lesson_id in ids:
@@ -162,7 +162,7 @@ def expanded_notes(unit_key):
         if item is None:
             continue
         if use_source:
-            body = source_section(lesson_id, member=True, workspace=True)
+            body = source_section(lesson_id, member=member, workspace=True)
             if body:
                 body = insert_addendum(lesson_id, body)
                 result.append({"id":lesson_id,"title":item["title"],"body":body,"source":True,"extra":lesson_id.startswith("v4-09-")})
@@ -173,7 +173,7 @@ def expanded_notes(unit_key):
         html = re.sub(r'(<h[4-6] id=")([^"]+)(")', lambda m: m[1]+lesson_id+'-'+m[2]+m[3], html)
         html = re.sub(r'href="#([^"]+)"', lambda m: 'href="#'+lesson_id+'-'+m[1]+'"', html)
         result.append({"id":lesson_id,"title":item["title"],"body":insert_addendum(lesson_id, mark_safe(html)),"demos":demos_for(item["demos"]),"references":MODULE_LINKS.get(item["module"],[])})
-    if use_source and ids and all(k in approved for k in ids) and private_pack():
+    if member and use_source and ids and all(k in approved for k in ids) and private_pack():
         for extra in EXTRAS.get(unit_key, ()):
             if extra == "source-overview":
                 continue
@@ -197,7 +197,7 @@ def topic_owner(topic):
     return "lab-34" if topic in PROJECT_TOPICS else "lab-01"
 
 
-def preparatory_links(keys):
+def preparatory_links(keys, *, member=True):
     from django.urls import reverse
     if not enabled():
         return []
@@ -210,6 +210,8 @@ def preparatory_links(keys):
                 continue
             title = "Course guide"
         elif key == "source-lab-09":
+            if not member:
+                continue
             if not (source_enabled() and all(k in approved for k in UNIT_LESSONS["lab-34"])
                     and private_pack() and source_section(key, member=True)):
                 continue
@@ -254,10 +256,10 @@ COLLECTIONS_TOPIC = "v4-01-collections"
 DICTIONARY_HEADING = "<h5>Dictionaries: keys, values and nested records</h5>"
 
 
-def assessed_notes(unit_key):
+def assessed_notes(unit_key, *, member=True):
     """Present primary topics once; integrated units teach application instead."""
     from .foundation_progression import focused_note
-    notes = expanded_notes(unit_key)
+    notes = expanded_notes(unit_key, member=member)
     result = []
     for note in notes:
         topic = note["id"]
