@@ -46,3 +46,34 @@ def professional_review():
 def professional_lab_review(key):
     data = professional_review()
     return next((r for r in data["labs"] + data["sql_labs"] if r["id"] == key), None)
+
+@lru_cache(maxsize=1)
+def executable_core_contracts():
+    """Content-addressed review suite, deliberately separate from official V3."""
+    import hashlib
+    from .python_assessment import validate_cases
+    result = {}
+    for suffix in ("a", "b"):
+        raw = (ROOT / f"core_contracts_{suffix}.json").read_bytes()
+        pack = json.loads(raw)
+        if pack["version"] != "cdf-v5-core-review-1" or pack["status"] != "advisory-review":
+            raise ValueError("Invalid executable review pack")
+        for row in pack["contracts"]:
+            key = row["unit"]
+            if key in result:
+                raise ValueError("Duplicate review contract")
+            cases = validate_cases(json.dumps(row["cases"]))
+            review = validate_cases(json.dumps(row["review_cases"]))
+            if len(cases) != 3 or len(review) != 1 or any(c["function"] != row["function"] for c in cases+review):
+                raise ValueError("Invalid executable review fixtures")
+            revision = hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=True).encode()).hexdigest()
+            result[key] = {**row, "revision": revision, "version": pack["version"]}
+    if set(result) != set(core_review()):
+        raise ValueError("Missing core review contracts")
+    return result
+
+def executable_core_preview(key):
+    row = executable_core_contracts().get(key)
+    if not row:
+        return None
+    return {k: v for k,v in row.items() if k != "review_cases"}
