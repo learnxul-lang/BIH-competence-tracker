@@ -153,3 +153,59 @@ class CurriculumV5Tests(TestCase):
                     self.assertTrue(json_equal(actual,case["expected"]),(actual,case["expected"]))
                     count+=1
         self.assertEqual(count,44)
+
+    def test_all_preview_routes_and_historical_records_remain_identical(self):
+        import json
+        from django.utils import timezone
+        from .foundation_v3 import LESSON_KEY, REVISION, activity_key
+        from .mastery import VERSION as MASTERY_VERSION
+        from .models import MasteryStudyRecord, MasteryStudyAttempt
+        from .df_laboratories import SOURCE
+        from .sql_mastery import SQL_LAB_SOURCE
+        from v4learning.models import PracticePack, LabDraft
+        admin = get_user_model().objects.create_superuser(username="v5-old-record-audit")
+        self.client.force_login(admin)
+        official = LessonSubmission.objects.create(user=admin, lesson_key=LESSON_KEY, revision=REVISION,
+            activity_key=activity_key("lab-01",1), activity_title="Old lab", lesson_title="Historical curriculum",
+            answer="original historical solution", status="submitted", submitted_at=timezone.now())
+        SubmissionGrade.objects.create(submission=official, grader=admin, practical=51, defence=23,
+            documentation=9, feedback="Original feedback")
+        FoundationUnitProgress.objects.create(user=admin,version=VERSION,unit="lab-01",
+            learned=True,demonstrated=True,last_stage="results")
+        FoundationPracticeAttempt.objects.create(user=admin,version=VERSION,unit="lab-01",
+            answers={"original":"answer"},correct=5,total=6)
+        record=MasteryStudyRecord.objects.create(user=admin,version=MASTERY_VERSION,unit="lab-01",
+            responses={"original":"answer"})
+        MasteryStudyAttempt.objects.create(record=record,question="old",concept="original",prompt="old",
+            expected="old",answer="old",explanation="old",correct=True,next_due=timezone.now())
+        for source, (revision,labs) in ((SOURCE,catalogue()),(SQL_LAB_SOURCE,lab_catalogue())):
+            pack=PracticePack.objects.create(revision=revision,source=source,content={"laboratories":labs},approved=True)
+            LabDraft.objects.create(pack=pack,user=admin,laboratory=labs[0]["id"],
+                code=json.dumps({"code":"old saved code","reflection":"old reflection"}),completed=True)
+        models=(LessonSubmission,SubmissionGrade,FoundationUnitProgress,FoundationPracticeAttempt,
+                MasteryStudyRecord,MasteryStudyAttempt,PracticePack,LabDraft)
+        def snapshot():
+            return [list(model.objects.order_by("pk").values()) for model in models]
+        before=snapshot()
+        urls=[(reverse("learning:foundation_v3",args=[key]),{"stage":"lab","v5_preview":"1"})
+              for key in core_review()]
+        urls.extend((reverse("learning:df_laboratory",args=[lab["competency"],lab["id"]]),{"v5_preview":"1"})
+                    for lab in catalogue()[1])
+        urls.extend((reverse("learning:sql_lab",args=[lab["id"]]),{"v5_preview":"1"})
+                    for lab in lab_catalogue()[1]+alignment_catalogue()[1])
+        self.assertEqual(len(urls),98)
+        for url,query in urls:
+            with self.subTest(url=url):
+                page=self.client.get(url,query)
+                self.assertEqual(page.status_code,200)
+                self.assertContains(page,"data-v5-executable-review",count=1)
+                self.assertContains(page,'id="v5-review-code"',count=1)
+                self.assertContains(page,'id="v5-review-cases"',count=1)
+        self.assertEqual(snapshot(),before)
+        learner=get_user_model().objects.create_user(username="v5-no-preview")
+        User_Registration_Table.objects.create(user=learner,active_status="approved",study_path="DS")
+        self.client.force_login(learner)
+        for url,query in [urls[34],urls[-1]]:
+            page=self.client.get(url,query)
+            self.assertEqual(page.status_code,200)
+            self.assertNotContains(page,"data-v5-executable-review")
