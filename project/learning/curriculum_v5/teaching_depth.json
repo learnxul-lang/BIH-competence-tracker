@@ -302,5 +302,213 @@
     "application": "Record Python and package versions and use a small reproducible command before troubleshooting a longer program.",
     "code": "import sys\nprint(sys.version_info.major)",
     "output": "3"
+  },
+  {
+    "key": "df001",
+    "title": "Database design and analytical grain",
+    "explanation": "A normalized operational database protects individual facts from inconsistent updates; an analytical warehouse often arranges facts and dimensions to answer reporting questions efficiently. Both need a declared grain, keys and integrity checks.",
+    "application": "An order header and its line items have different grains. Summing an order total after joining to its items repeats the header value. Reconcile totals at the original grain before reporting.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "df002",
+    "title": "Governance as accountable decisions",
+    "explanation": "Governance assigns ownership, stewardship and decision rights. A data owner approves intended use; a steward maintains definitions and quality; a custodian operates storage and controls. A catalogue describes what exists; lineage records how data moves and changes.",
+    "application": "For a disputed attendance metric, identify the owner, definition, source, transformation and approval history. A dashboard is not a substitute for a governed metric definition.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "df003",
+    "title": "Privacy by design and risk",
+    "explanation": "Data minimization collects only fields required for a legitimate purpose. Pseudonymized data can still be personal information when re-identification is possible. Access control, encryption, retention and audit logging protect different parts of the lifecycle; none alone establishes compliance.",
+    "application": "Use fictional records for teaching. For a real system, document purpose, authorization, retention and access reviews under the organization's approved POPIA processes; escalate uncertain decisions to the responsible information officer.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "df004",
+    "title": "Quality measurement and remediation",
+    "explanation": "Quality metrics require declared denominators and testable rules. A high completeness rate does not prove accuracy, and an apparently improving score can result from excluding difficult rows. Retain exception counts and review the effect of a rule change.",
+    "application": "If 90 of 100 records pass a rule and ten failures are excluded, reporting 100% without the exclusion count conceals the original issue. Compare quality before and after remediation.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "df005",
+    "title": "Inference, effect size and assumptions",
+    "explanation": "A confidence interval quantifies uncertainty under a sampling model; a p-value measures compatibility with the null model, not the probability that the null is true. Effect size addresses practical magnitude. Independent sampling, distributional assumptions and model fit must be checked before interpreting either.",
+    "application": "A tiny statistically detectable change may not justify a business intervention. Report the estimated difference, interval, sampling assumptions and a threshold of practical importance; inspect residuals for regression.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "df006",
+    "title": "Reliable incremental pipelines",
+    "explanation": "A pipeline separates extraction, validation, transformation and loading. A watermark tracks which source events have been processed, but late records and retries must be considered. Idempotent writes and stable event identities prevent accidental duplicate insertion.",
+    "application": "Store a rejected-record audit trail and checkpoint only after a successful committed load. Test a retry and an out-of-order event before trusting an incremental pipeline.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "df007",
+    "title": "Metric contracts and dashboard verification",
+    "explanation": "A dashboard metric must specify population, time window, dimensions, units and calculation. A filter changes the applicable denominator as well as the numerator. Ratios often need recomputation from totals rather than averaging displayed ratios.",
+    "application": "A departmental pass rate should use the count of passed participants divided by the count eligible for that report. A no-data group is different from a zero-percent group. Reconcile the underlying table to each visual.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "df008",
+    "title": "Cloud reliability, costs and isolation",
+    "explanation": "Cloud storage, compute and managed databases have different failure and billing characteristics. Availability describes access to a service, durability describes preservation of data, and backups enable recovery. Regions, permissions, encryption and lifecycle policies require explicit decisions.",
+    "application": "Compare the cost and recovery requirements for storing a reproducible analytics export versus a transactional database. A replicated deletion may still remove all live replicas; backups need a tested restore process.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "df009",
+    "title": "Evidence-led data storytelling",
+    "explanation": "An analytical story starts with a question and a decision context, then presents the evidence, its uncertainty and its limits. Forecasts and historical observations must be labelled separately. Select comparisons that reflect the actual population rather than visually dramatic but unrepresentative examples.",
+    "application": "A report can show that completion increased during a programme without claiming the programme caused it. Explain alternative influences and what further evidence would support a causal conclusion.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "df010",
+    "title": "Transfer competence and independent evidence",
+    "explanation": "Recognition of a familiar term is different from choosing a suitable method in an unfamiliar situation. Review questions should test conceptual understanding, scenario interpretation and practical application separately. A defensible answer identifies the issue, proposes a method and explains the trade-off.",
+    "application": "After completing a practice question, explain why a plausible alternative would fail. Use a fresh dataset and a documented validation approach for performance practice; self-review scores are not certification results.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-01",
+    "title": "Choose storage by access pattern",
+    "explanation": "A relational database organizes data into related tables and supports queries and integrity constraints. Files can be useful for interchange, but concurrent updates and cross-table constraints need stronger coordination. A database engine is distinct from SQL, the language used to interact with it.",
+    "application": "Identify whether the workload is transactional, analytical or a temporary exchange before choosing the storage system.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-02",
+    "title": "Relationships and referential integrity",
+    "explanation": "A primary key identifies a row; a foreign key refers to an existing parent key. A nullable foreign key may represent an optional relationship. A many-to-many relationship uses a junction table with an appropriate uniqueness constraint.",
+    "application": "An enrolment table links students to courses. A unique student-course pair prevents duplicate enrolments if that is the declared rule; it does not prevent a student from attending several courses.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-03",
+    "title": "Functional dependencies and normalization",
+    "explanation": "A functional dependency means one set of attributes determines another. First normal form removes repeating groups; second removes partial dependencies on a composite key; third removes inappropriate transitive dependencies. Normalization depends on the business rules, not just the number of columns.",
+    "application": "If department code determines department name, storing both on every participant record risks inconsistent names after an update. Separate departments and reference their key.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-04",
+    "title": "Constraints, schema changes and transactions",
+    "explanation": "NOT NULL, UNIQUE, CHECK and FOREIGN KEY constraints prevent different integrity failures. A schema change must consider existing data, defaults and compatibility. Transactions group related changes so a failure can roll back the whole logical operation.",
+    "application": "Before changing a nullable column into a required field, inspect existing NULL values and define a migration plan; do not invent replacements without evidence.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-05",
+    "title": "SQL three-valued predicates",
+    "explanation": "SQL predicates may evaluate to true, false or unknown. A WHERE clause keeps only true rows, so comparison with NULL does not select missing values; use IS NULL or IS NOT NULL.",
+    "application": "A price filter price > 100 excludes rows with missing prices. Report missing prices separately instead of interpreting exclusion as a price of zero.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-06",
+    "title": "Deterministic ordering and logical precedence",
+    "explanation": "AND normally binds more tightly than OR, but parentheses make the intended expression clear. Without ORDER BY SQL does not guarantee row order. Add a stable tie-breaker when using LIMIT or pagination.",
+    "application": "ORDER BY score DESC, student_id ASC makes a top-ten selection reproducible when scores tie. Decide whether the task requires exactly ten rows or includes all tied scores.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-07",
+    "title": "Aggregates and denominators",
+    "explanation": "COUNT(*) counts rows; COUNT(column) counts non-NULL values. SUM and AVG generally ignore NULL, and SUM over no applicable values may return NULL. WHERE filters rows before grouping; HAVING filters groups after aggregation.",
+    "application": "A report of mean sensor temperature needs both the average and the number of nonmissing readings. Keep groups with no measurements visible when the business question requires them.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-08",
+    "title": "Join multiplicity and unmatched keys",
+    "explanation": "An inner join keeps matching pairs; a left join also preserves unmatched left rows. A condition on the right table placed in WHERE can accidentally remove those unmatched rows. Duplicate join keys multiply result pairs.",
+    "application": "Count rows and unique source keys before and after joining. For optional active lookup rows, put the active condition in the ON clause if unmatched left rows must survive.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-09",
+    "title": "Set operations versus row multiplicity",
+    "explanation": "UNION removes duplicate result rows while UNION ALL preserves them. INTERSECT finds common distinct rows and EXCEPT finds distinct rows present only in the first result. Column count, ordering and compatible values matter.",
+    "application": "Combine daily order events with UNION ALL when each event should be retained; use a stable event identifier and a separate deduplication rule if ingestion duplicates are possible.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-10",
+    "title": "Correlated subqueries and missing values",
+    "explanation": "A correlated subquery refers to values from the outer query. EXISTS tests whether a matching row exists and avoids multiplying outer rows. NOT IN can evaluate to unknown if its list contains NULL; NOT EXISTS is often safer for an anti-join.",
+    "application": "Find departments without active participants using NOT EXISTS with the matching department key. Test an empty participant table and a participant whose department is missing.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-11",
+    "title": "Explicit text, date and number semantics",
+    "explanation": "Functions can standardize presentation without establishing that source data is correct. TRIM removes surrounding spaces, but canonical category mapping is a separate business rule. SQLite dates are commonly stored as ISO text or numeric timestamps; document timezone and units.",
+    "application": "A malformed date should be flagged before calculating elapsed days. Use explicit formats and do not silently convert an invalid value into a valid-looking default.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-12",
+    "title": "Reusable query stages",
+    "explanation": "A CTE is scoped to a statement and helps name intermediate transformations. A view stores a query definition, not necessarily a materialized result. Temporary tables are session-scoped and may hold intermediate data for repeated operations.",
+    "application": "Separate raw filtering, aggregation and final selection into named stages. Inspect intermediate counts to locate an incorrect denominator.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-13",
+    "title": "Indexes and evidence of performance",
+    "explanation": "Indexes can speed selective lookup, sorting or joins, but add storage and write-maintenance cost. Composite-index column order matters for matching query patterns. A planner may choose a scan even when an index exists.",
+    "application": "Use EXPLAIN QUERY PLAN and repeated, comparable timings on realistic data. Verify that the indexed and unindexed queries return the same rows; a faster wrong answer is not an improvement.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-14",
+    "title": "Debug query stages and preserve data",
+    "explanation": "Distinguish syntax errors, schema errors and logically incorrect results. Test a small SELECT and expand clauses gradually; compare intermediate counts and expected rows. Use transactions and a practice database for destructive changes.",
+    "application": "If a join yields twice the expected total, inspect duplicate join keys before applying DISTINCT. DISTINCT may hide a real multiplicity error.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-15",
+    "title": "Bound parameters and type-aware transfer",
+    "explanation": "Pass values through database-driver parameters rather than interpolating strings into SQL. Parameters represent values, not table or column names. Check inferred pandas dtypes and missing-value representation after reading a query result.",
+    "application": "When importing customer IDs, preserve their identity representation. Test a name containing an apostrophe, an empty result and a NULL numeric column.",
+    "code": null,
+    "output": null
+  },
+  {
+    "key": "sql-16",
+    "title": "Historical dimensions and integrated reconciliation",
+    "explanation": "A fact table records events at a declared grain. A slowly changing dimension can preserve versions with non-overlapping effective date ranges. Historical facts must join to the dimension version valid at event time rather than the latest version.",
+    "application": "A customer who moves cities should not cause an earlier sale to change its original city in a historical report. Reconcile fact counts and monetary totals before and after the dimensional join.",
+    "code": null,
+    "output": null
   }
 ]
