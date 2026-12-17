@@ -55,6 +55,7 @@ jobs:
       - run: node --check project/learning/engineering_bridge.js && node --check project/learning/engineering_worker.js && node --check project/learning/static/learning/engineering_studio.js && node --check project/learning/static/learning/engineering_sql.js && node --test tests/engineering-worker.test.cjs
       - run: node --check project/learning/static/learning/bilm.js && node --check project/learning/static/learning/foundation_v3.js && node --check project/learning/static/learning/foundation_video.js && node --test tests/foundation-video.test.cjs
       - run: node --check project/users/static/js/bih-particles.js && node --test tests/bih-particles.test.cjs
+      - run: node --check project/users/static/js/learning-home.js
       - run: node --check project/users/static/js/tech-motion.js && node --test tests/tech-motion.test.cjs
       - run: node --check project/learning/static/public_learning/demos.js && node --check project/learning/static/public_learning/analytics.js && node --test tests/v4-demos.test.cjs
       - run: python project/manage.py check --fail-level WARNING
