@@ -502,7 +502,9 @@ class FoundationPracticeStudioBrowserSmoke(StaticLiveServerTestCase):
                 seen.add(q["id"])
                 if q["kind"] == "choice":
                     radios = active.locator('input[type="radio"]')
-                    radios.nth(q["choices"].index(q["answer"])).check()
+                    answer_index = radios.evaluate_all("(els, answer) => els.findIndex(el => el.value === answer)", q["answer"])
+                    self.assertGreaterEqual(answer_index, 0)
+                    radios.nth(answer_index).check()
                     expect(active.locator(".fv-choice.is-selected")).to_have_count(1)
                 else:
                     answer = json.dumps(q["answer"]) if q["kind"] == "output" else q["answer"]
