@@ -14,7 +14,7 @@
       "type": "Scenario-based",
       "domain": "Data concepts and environments",
       "prompt": "A thermometer records 0°C. Does this mean absence of temperature?",
-      "answer": "No; Celsius is interval scale, without an absolute zero."
+      "answer": "No; zero Celsius is a reference point, not absolute zero or an absence of thermal motion."
     },
     {
       "id": "v5-s003",
@@ -315,7 +315,7 @@
       "type": "Scenario-based",
       "domain": "Data acquisition and preparation",
       "prompt": "A query tries WHERE AVG(mark)>70. What is the appropriate clause?",
-      "answer": "GROUP BY relevant key and HAVING AVG(mark)>70."
+      "answer": "Use HAVING AVG(mark)>70 after aggregation; add GROUP BY when the question asks for separate groups."
     },
     {
       "id": "v5-s046",
@@ -511,7 +511,7 @@
       "type": "Scenario-based",
       "domain": "Data analysis",
       "prompt": "Ice cream and swimming incidents both rise in summer. Does one cause the other?",
-      "answer": "No; weather/season may confound association."
+      "answer": "The association alone does not establish causation; weather or season may confound the relationship."
     },
     {
       "id": "v5-s074",
@@ -560,7 +560,7 @@
       "type": "Scenario-based",
       "domain": "Data analysis",
       "prompt": "A p-value is 0.04. Does it mean the null hypothesis is 4% likely?",
-      "answer": "No; it is a probability of as-or-more extreme data/test statistic under the null and assumptions."
+      "answer": "No; assuming the null model and its assumptions, it is the probability of a test statistic at least as extreme as observed, in the defined test direction(s)."
     },
     {
       "id": "v5-s081",
