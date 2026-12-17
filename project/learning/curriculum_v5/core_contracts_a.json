@@ -1,0 +1,1692 @@
+{
+  "version": "cdf-v5-core-review-1",
+  "status": "advisory-review",
+  "contracts": [
+    {
+      "unit": "lab-01",
+      "function": "inventory_batch",
+      "task": "Rows are [name, signed quantity text, nonnegative price cents text, active text]. Strip strings; reject malformed rows, blank names, non-integer ASCII text and Boolean tokens other than true/false (case-insensitive). Return accepted [name,quantity,price,active,total] rows and rejected indexes.",
+      "starter": "def inventory_batch(records):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "inventory_batch",
+          "args": [
+            [
+              [
+                " Cable ",
+                "-2",
+                "450",
+                "TRUE"
+              ],
+              [
+                "Desk",
+                "3",
+                "1250",
+                "false"
+              ]
+            ]
+          ],
+          "expected": {
+            "accepted": [
+              [
+                "Cable",
+                -2,
+                450,
+                true,
+                -900
+              ],
+              [
+                "Desk",
+                3,
+                1250,
+                false,
+                3750
+              ]
+            ],
+            "rejected": []
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "inventory_batch",
+          "args": [
+            [
+              [
+                "Pen",
+                "2.5",
+                "100",
+                "true"
+              ],
+              [
+                "X",
+                "1",
+                "0",
+                "maybe"
+              ]
+            ]
+          ],
+          "expected": {
+            "accepted": [],
+            "rejected": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "inventory_batch",
+          "args": [
+            []
+          ],
+          "expected": {
+            "accepted": [],
+            "rejected": []
+          }
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "inventory_batch",
+          "args": [
+            [
+              [
+                "Box",
+                "+3",
+                "99",
+                " true "
+              ],
+              [
+                "A",
+                "2"
+              ]
+            ]
+          ],
+          "expected": {
+            "accepted": [
+              [
+                "Box",
+                3,
+                99,
+                true,
+                297
+              ]
+            ],
+            "rejected": [
+              1
+            ]
+          }
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-02",
+      "function": "invoice",
+      "task": "Rows [quantity,price cents] nonnegative integers. Discount integer 0–100%, round discount cents half-up. Delivery nonnegative cents, only on nonempty basket. Return subtotal, discount, delivery, total; null for invalid data.",
+      "starter": "def invoice(lines, discount, delivery):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "invoice",
+          "args": [
+            [
+              [
+                3,
+                199
+              ],
+              [
+                2,
+                450
+              ]
+            ],
+            15,
+            80
+          ],
+          "expected": {
+            "subtotal": 1497,
+            "discount": 225,
+            "delivery": 80,
+            "total": 1352
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "invoice",
+          "args": [
+            [],
+            10,
+            500
+          ],
+          "expected": {
+            "subtotal": 0,
+            "discount": 0,
+            "delivery": 0,
+            "total": 0
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "invoice",
+          "args": [
+            [
+              [
+                1,
+                5
+              ]
+            ],
+            10,
+            0
+          ],
+          "expected": {
+            "subtotal": 5,
+            "discount": 1,
+            "delivery": 0,
+            "total": 4
+          }
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "invoice",
+          "args": [
+            [
+              [
+                1,
+                100
+              ]
+            ],
+            101,
+            0
+          ],
+          "expected": null
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-03",
+      "function": "eligibility",
+      "task": "Invalid if age is not integer 0–120, attendance not numeric 0–100, or documents not Boolean. Otherwise return failed requirements in order age (18–65), attendance (>=80), documents (true).",
+      "starter": "def eligibility(age, attendance, documents):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "eligibility",
+          "args": [
+            18,
+            80,
+            true
+          ],
+          "expected": []
+        },
+        {
+          "name": "Edge case",
+          "function": "eligibility",
+          "args": [
+            17,
+            79,
+            false
+          ],
+          "expected": [
+            "age",
+            "attendance",
+            "documents"
+          ]
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "eligibility",
+          "args": [
+            66,
+            100,
+            true
+          ],
+          "expected": [
+            "age"
+          ]
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "eligibility",
+          "args": [
+            30,
+            105,
+            true
+          ],
+          "expected": "invalid"
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-04",
+      "function": "ledger",
+      "task": "Integer cents only, excluding Boolean. Return credit sum, absolute debit sum, net, count of valid entries including zero, rejected indexes.",
+      "starter": "def ledger(transactions):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "ledger",
+          "args": [
+            [
+              120,
+              -35,
+              0,
+              40,
+              -10
+            ]
+          ],
+          "expected": {
+            "credit": 160,
+            "debit": 45,
+            "net": 115,
+            "count": 5,
+            "rejected": []
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "ledger",
+          "args": [
+            []
+          ],
+          "expected": {
+            "credit": 0,
+            "debit": 0,
+            "net": 0,
+            "count": 0,
+            "rejected": []
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "ledger",
+          "args": [
+            [
+              false,
+              "10",
+              null,
+              -7
+            ]
+          ],
+          "expected": {
+            "credit": 0,
+            "debit": 7,
+            "net": -7,
+            "count": 1,
+            "rejected": [
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "ledger",
+          "args": [
+            [
+              -9,
+              -1
+            ]
+          ],
+          "expected": {
+            "credit": 0,
+            "debit": 10,
+            "net": -10,
+            "count": 2,
+            "rejected": []
+          }
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-05",
+      "function": "reconcile_rosters",
+      "task": "Return union in first-seen order (A then B), common and only_a in A order, only_b in B order. String IDs; remove repeats; preserve input.",
+      "starter": "def reconcile_rosters(a, b):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "reconcile_rosters",
+          "args": [
+            [
+              "x",
+              "z",
+              "x"
+            ],
+            [
+              "y",
+              "z"
+            ]
+          ],
+          "expected": {
+            "union": [
+              "x",
+              "z",
+              "y"
+            ],
+            "common": [
+              "z"
+            ],
+            "only_a": [
+              "x"
+            ],
+            "only_b": [
+              "y"
+            ]
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "reconcile_rosters",
+          "args": [
+            [],
+            [
+              "a",
+              "a"
+            ]
+          ],
+          "expected": {
+            "union": [
+              "a"
+            ],
+            "common": [],
+            "only_a": [],
+            "only_b": [
+              "a"
+            ]
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "reconcile_rosters",
+          "args": [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "expected": {
+            "union": [
+              "a",
+              "b",
+              "c"
+            ],
+            "common": [],
+            "only_a": [
+              "a",
+              "b"
+            ],
+            "only_b": [
+              "c"
+            ]
+          }
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "reconcile_rosters",
+          "args": [
+            [
+              "k",
+              "j"
+            ],
+            [
+              "j",
+              "k"
+            ]
+          ],
+          "expected": {
+            "union": [
+              "k",
+              "j"
+            ],
+            "common": [
+              "k",
+              "j"
+            ],
+            "only_a": [],
+            "only_b": []
+          }
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-06",
+      "function": "team_report",
+      "task": "Each dictionary has nonempty team and tasks list of nonnegative integer hours, not bool. Return groups with records/tasks/hours and rejected row indexes. Empty tasks valid.",
+      "starter": "def team_report(records):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "team_report",
+          "args": [
+            [
+              {
+                "team": "Web",
+                "tasks": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "team": "Data",
+                "tasks": [
+                  0
+                ]
+              },
+              {
+                "team": "Web",
+                "tasks": [
+                  3
+                ]
+              }
+            ]
+          ],
+          "expected": {
+            "groups": {
+              "Web": {
+                "records": 2,
+                "tasks": 3,
+                "hours": 9
+              },
+              "Data": {
+                "records": 1,
+                "tasks": 1,
+                "hours": 0
+              }
+            },
+            "rejected": []
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "team_report",
+          "args": [
+            [
+              {
+                "team": "Cloud",
+                "tasks": []
+              },
+              {
+                "team": "Cloud"
+              },
+              {
+                "team": "X",
+                "tasks": [
+                  -1
+                ]
+              }
+            ]
+          ],
+          "expected": {
+            "groups": {
+              "Cloud": {
+                "records": 1,
+                "tasks": 0,
+                "hours": 0
+              }
+            },
+            "rejected": [
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "team_report",
+          "args": [
+            []
+          ],
+          "expected": {
+            "groups": {},
+            "rejected": []
+          }
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "team_report",
+          "args": [
+            [
+              {
+                "team": "",
+                "tasks": []
+              },
+              {
+                "team": "A",
+                "tasks": [
+                  true
+                ]
+              }
+            ]
+          ],
+          "expected": {
+            "groups": {},
+            "rejected": [
+              0,
+              1
+            ]
+          }
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-07",
+      "function": "registration",
+      "task": "Strip name, age and attendance text. Age 16–80, attendance 0–100, ASCII unsigned integer text. Missing or invalid fields null. Return name, age, attendance, errors in field order.",
+      "starter": "def registration(record):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "registration",
+          "args": [
+            {
+              "name": " Nia ",
+              "age": "16",
+              "attendance": "0"
+            }
+          ],
+          "expected": {
+            "name": "Nia",
+            "age": 16,
+            "attendance": 0,
+            "errors": []
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "registration",
+          "args": [
+            {
+              "name": " ",
+              "age": "81",
+              "attendance": "abc"
+            }
+          ],
+          "expected": {
+            "name": null,
+            "age": null,
+            "attendance": null,
+            "errors": [
+              "name",
+              "age",
+              "attendance"
+            ]
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "registration",
+          "args": [
+            {}
+          ],
+          "expected": {
+            "name": null,
+            "age": null,
+            "attendance": null,
+            "errors": [
+              "name",
+              "age",
+              "attendance"
+            ]
+          }
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "registration",
+          "args": [
+            {
+              "name": "Kai",
+              "age": "80",
+              "attendance": "100"
+            }
+          ],
+          "expected": {
+            "name": "Kai",
+            "age": 80,
+            "attendance": 100,
+            "errors": []
+          }
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-08",
+      "function": "participant_summary",
+      "task": "Validate nonempty string id/team and integer mark 0–100, first valid ID wins. Return counts distinction >=80, pass >=50, fail; team averages rounded 2; sorted tied top IDs; rejected indexes.",
+      "starter": "def participant_summary(records):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "participant_summary",
+          "args": [
+            [
+              {
+                "id": "p7",
+                "team": "X",
+                "mark": 82
+              },
+              {
+                "id": "p3",
+                "team": "X",
+                "mark": 60
+              },
+              {
+                "id": "p9",
+                "team": "Y",
+                "mark": 82
+              }
+            ]
+          ],
+          "expected": {
+            "counts": {
+              "distinction": 2,
+              "pass": 1,
+              "fail": 0
+            },
+            "teams": {
+              "X": 71,
+              "Y": 82
+            },
+            "top": [
+              "p7",
+              "p9"
+            ],
+            "rejected": []
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "participant_summary",
+          "args": [
+            [
+              {
+                "id": "q",
+                "team": "Y",
+                "mark": 101
+              },
+              {
+                "id": "q",
+                "team": "Y",
+                "mark": 50
+              },
+              {
+                "id": "q",
+                "team": "Y",
+                "mark": 10
+              }
+            ]
+          ],
+          "expected": {
+            "counts": {
+              "distinction": 0,
+              "pass": 1,
+              "fail": 0
+            },
+            "teams": {
+              "Y": 50
+            },
+            "top": [
+              "q"
+            ],
+            "rejected": [
+              0,
+              2
+            ]
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "participant_summary",
+          "args": [
+            []
+          ],
+          "expected": {
+            "counts": {
+              "distinction": 0,
+              "pass": 0,
+              "fail": 0
+            },
+            "teams": {},
+            "top": [],
+            "rejected": []
+          }
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "participant_summary",
+          "args": [
+            [
+              {
+                "id": "a",
+                "team": "Q",
+                "mark": 49
+              },
+              {
+                "id": "b",
+                "team": "Q",
+                "mark": 0
+              }
+            ]
+          ],
+          "expected": {
+            "counts": {
+              "distinction": 0,
+              "pass": 0,
+              "fail": 2
+            },
+            "teams": {
+              "Q": 24.5
+            },
+            "top": [
+              "a"
+            ],
+            "rejected": []
+          }
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-09",
+      "function": "matrix_profile",
+      "task": "Rectangular finite numeric matrix, no bool; null if invalid. Empty [] means shape [0,0]. Return shape,size,ndim=2,row_sums. Use NumPy.",
+      "starter": "def matrix_profile(rows):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "matrix_profile",
+          "args": [
+            [
+              [
+                3,
+                5,
+                7
+              ],
+              [
+                2,
+                4,
+                6
+              ]
+            ]
+          ],
+          "expected": {
+            "shape": [
+              2,
+              3
+            ],
+            "size": 6,
+            "ndim": 2,
+            "row_sums": [
+              15,
+              12
+            ]
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "matrix_profile",
+          "args": [
+            []
+          ],
+          "expected": {
+            "shape": [
+              0,
+              0
+            ],
+            "size": 0,
+            "ndim": 2,
+            "row_sums": []
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "matrix_profile",
+          "args": [
+            [
+              [
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected": null
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "matrix_profile",
+          "args": [
+            [
+              [
+                2.5
+              ],
+              [
+                3.5
+              ],
+              [
+                0
+              ]
+            ]
+          ],
+          "expected": {
+            "shape": [
+              3,
+              1
+            ],
+            "size": 3,
+            "ndim": 2,
+            "row_sums": [
+              2.5,
+              3.5,
+              0
+            ]
+          }
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-10",
+      "function": "quality_mask",
+      "task": "Values numeric/null; parallel Boolean status. Return kept, rejected indexes, mask. Inclusive bounds and true status only. Null for mismatched lengths or reversed bounds. Use NumPy.",
+      "starter": "def quality_mask(values, status, low, high):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "quality_mask",
+          "args": [
+            [
+              3,
+              6,
+              9,
+              null,
+              10
+            ],
+            [
+              true,
+              false,
+              true,
+              true,
+              true
+            ],
+            3,
+            9
+          ],
+          "expected": {
+            "kept": [
+              3,
+              9
+            ],
+            "rejected": [
+              1,
+              3,
+              4
+            ],
+            "mask": [
+              true,
+              false,
+              true,
+              false,
+              false
+            ]
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "quality_mask",
+          "args": [
+            [],
+            [],
+            0,
+            1
+          ],
+          "expected": {
+            "kept": [],
+            "rejected": [],
+            "mask": []
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "quality_mask",
+          "args": [
+            [
+              1
+            ],
+            [
+              true,
+              false
+            ],
+            0,
+            2
+          ],
+          "expected": null
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "quality_mask",
+          "args": [
+            [
+              2,
+              2
+            ],
+            [
+              true,
+              true
+            ],
+            3,
+            1
+          ],
+          "expected": null
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-11",
+      "function": "calibrate",
+      "task": "Add column offsets then multiply by column factors. Each vector length 1 or column count. Return 2-decimal nested list, null if incompatible, [] for empty matrix. Use NumPy broadcasting.",
+      "starter": "def calibrate(matrix, offsets, factors):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "calibrate",
+          "args": [
+            [
+              [
+                5,
+                8
+              ],
+              [
+                1,
+                4
+              ]
+            ],
+            [
+              2,
+              -1
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              21,
+              14
+            ],
+            [
+              9,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "calibrate",
+          "args": [
+            [
+              [
+                4,
+                8,
+                12
+              ]
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "expected": [
+            [
+              10,
+              18,
+              26
+            ]
+          ]
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "calibrate",
+          "args": [
+            [
+              [
+                1,
+                2,
+                3
+              ]
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "expected": null
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "calibrate",
+          "args": [
+            [],
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-12",
+      "function": "variability",
+      "task": "Ignore null; return count,missing,mean,population_sd,sample_sd,bias (mean-target), rounded 3; undefined null. Use NumPy.",
+      "starter": "def variability(values, target):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "variability",
+          "args": [
+            [
+              3,
+              7,
+              11,
+              null
+            ],
+            8
+          ],
+          "expected": {
+            "count": 3,
+            "missing": 1,
+            "mean": 7,
+            "population_sd": 3.266,
+            "sample_sd": 4,
+            "bias": -1
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "variability",
+          "args": [
+            [
+              5,
+              5,
+              5
+            ],
+            5
+          ],
+          "expected": {
+            "count": 3,
+            "missing": 0,
+            "mean": 5,
+            "population_sd": 0,
+            "sample_sd": 0,
+            "bias": 0
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "variability",
+          "args": [
+            [
+              null
+            ],
+            3
+          ],
+          "expected": {
+            "count": 0,
+            "missing": 1,
+            "mean": null,
+            "population_sd": null,
+            "sample_sd": null,
+            "bias": null
+          }
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "variability",
+          "args": [
+            [
+              4
+            ],
+            5
+          ],
+          "expected": {
+            "count": 1,
+            "missing": 0,
+            "mean": 4,
+            "population_sd": 0,
+            "sample_sd": null,
+            "bias": -1
+          }
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-13",
+      "function": "performance_matrix",
+      "task": "Team rows, week columns, numeric/null. Positive integer sizes per team. Return team_totals,week_totals,counts per team, weighted_mean over observed entries weighted by team size rounded 3. Undefined null; invalid shape null.",
+      "starter": "def performance_matrix(matrix, sizes):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "performance_matrix",
+          "args": [
+            [
+              [
+                4,
+                8
+              ],
+              [
+                10,
+                null
+              ]
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "expected": {
+            "team_totals": [
+              12,
+              10
+            ],
+            "week_totals": [
+              14,
+              8
+            ],
+            "counts": [
+              2,
+              1
+            ],
+            "weighted_mean": 7.714
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "performance_matrix",
+          "args": [
+            [
+              [
+                null,
+                null
+              ]
+            ],
+            [
+              1
+            ]
+          ],
+          "expected": {
+            "team_totals": [
+              0
+            ],
+            "week_totals": [
+              0,
+              0
+            ],
+            "counts": [
+              0
+            ],
+            "weighted_mean": null
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "performance_matrix",
+          "args": [
+            [
+              [
+                2
+              ],
+              [
+                4
+              ]
+            ],
+            [
+              1
+            ]
+          ],
+          "expected": null
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "performance_matrix",
+          "args": [
+            [],
+            []
+          ],
+          "expected": {
+            "team_totals": [],
+            "week_totals": [],
+            "counts": [],
+            "weighted_mean": null
+          }
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-14",
+      "function": "table_schema",
+      "task": "Require id nonempty string, quantity nonnegative int, amount nonnegative number, no Boolean numeric fields. First valid ID wins. Return valid schema-only rows, rejected indexes and sorted unexpected field names. Use pandas.",
+      "starter": "def table_schema(records):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "table_schema",
+          "args": [
+            [
+              {
+                "id": "001",
+                "quantity": 2,
+                "amount": 4.5,
+                "extra": 1
+              },
+              {
+                "id": "002",
+                "quantity": 0,
+                "amount": 0
+              }
+            ]
+          ],
+          "expected": {
+            "valid": [
+              {
+                "id": "001",
+                "quantity": 2,
+                "amount": 4.5
+              },
+              {
+                "id": "002",
+                "quantity": 0,
+                "amount": 0
+              }
+            ],
+            "rejected": [],
+            "unexpected": [
+              "extra"
+            ]
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "table_schema",
+          "args": [
+            [
+              {
+                "id": "A",
+                "quantity": 1,
+                "amount": 2
+              },
+              {
+                "id": "A",
+                "quantity": 2,
+                "amount": 3
+              }
+            ]
+          ],
+          "expected": {
+            "valid": [
+              {
+                "id": "A",
+                "quantity": 1,
+                "amount": 2
+              }
+            ],
+            "rejected": [
+              1
+            ],
+            "unexpected": []
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "table_schema",
+          "args": [
+            []
+          ],
+          "expected": {
+            "valid": [],
+            "rejected": [],
+            "unexpected": []
+          }
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "table_schema",
+          "args": [
+            [
+              {
+                "id": "Z",
+                "quantity": true,
+                "amount": 1
+              },
+              {
+                "id": "Y",
+                "quantity": 2
+              }
+            ]
+          ],
+          "expected": {
+            "valid": [],
+            "rejected": [
+              0,
+              1
+            ],
+            "unexpected": []
+          }
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-15",
+      "function": "import_records",
+      "task": "CSV header id,quantity; JSON array of objects; XML rows/row/id,quantity. Preserve string IDs, nonnegative integer or unsigned decimal quantity. Return records in CSV/JSON/XML order and total; null for malformed data. Export/reload as separate evidence.",
+      "starter": "def import_records(csv_text, json_text, xml_text):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "import_records",
+          "args": [
+            "id,quantity\n007,4\n",
+            "[{\"id\":\"008\",\"quantity\":5}]",
+            "<rows><row><id>009</id><quantity>2</quantity></row></rows>"
+          ],
+          "expected": {
+            "records": [
+              {
+                "id": "007",
+                "quantity": 4
+              },
+              {
+                "id": "008",
+                "quantity": 5
+              },
+              {
+                "id": "009",
+                "quantity": 2
+              }
+            ],
+            "total": 11
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "import_records",
+          "args": [
+            "id,quantity\n",
+            "[]",
+            "<rows/>"
+          ],
+          "expected": {
+            "records": [],
+            "total": 0
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "import_records",
+          "args": [
+            "id,quantity\n001,2.5\n",
+            "[]",
+            "<rows/>"
+          ],
+          "expected": null
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "import_records",
+          "args": [
+            "id,quantity\n",
+            "[]",
+            "<rows><row></rows>"
+          ],
+          "expected": null
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-16",
+      "function": "profile_orders",
+      "task": "Records customer and amount numeric/null. Return rows,missing_amount,distinct_customers (nonnull),repeat_customer_rows, min/max observed or null. Preserve raw input. Use pandas.",
+      "starter": "def profile_orders(records):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "profile_orders",
+          "args": [
+            [
+              {
+                "customer": "x",
+                "amount": 9
+              },
+              {
+                "customer": "x",
+                "amount": null
+              },
+              {
+                "customer": "y",
+                "amount": 4
+              }
+            ]
+          ],
+          "expected": {
+            "rows": 3,
+            "missing_amount": 1,
+            "distinct_customers": 2,
+            "repeat_customer_rows": 1,
+            "min": 4,
+            "max": 9
+          }
+        },
+        {
+          "name": "Edge case",
+          "function": "profile_orders",
+          "args": [
+            []
+          ],
+          "expected": {
+            "rows": 0,
+            "missing_amount": 0,
+            "distinct_customers": 0,
+            "repeat_customer_rows": 0,
+            "min": null,
+            "max": null
+          }
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "profile_orders",
+          "args": [
+            [
+              {
+                "customer": null,
+                "amount": 0
+              },
+              {
+                "customer": null,
+                "amount": null
+              }
+            ]
+          ],
+          "expected": {
+            "rows": 2,
+            "missing_amount": 1,
+            "distinct_customers": 0,
+            "repeat_customer_rows": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "profile_orders",
+          "args": [
+            [
+              {
+                "customer": "a",
+                "amount": null
+              }
+            ]
+          ],
+          "expected": {
+            "rows": 1,
+            "missing_amount": 1,
+            "distinct_customers": 1,
+            "repeat_customer_rows": 0,
+            "min": null,
+            "max": null
+          }
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    },
+    {
+      "unit": "lab-17",
+      "function": "select_transactions",
+      "task": "IDs for matching region and non-null amount >= minimum, sorted amount descending then id ascending, at most limit. Use pandas.",
+      "starter": "def select_transactions(records, minimum, region, limit):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Representative case",
+          "function": "select_transactions",
+          "args": [
+            [
+              {
+                "id": "d",
+                "region": "N",
+                "amount": 70
+              },
+              {
+                "id": "b",
+                "region": "N",
+                "amount": 90
+              },
+              {
+                "id": "a",
+                "region": "N",
+                "amount": 90
+              },
+              {
+                "id": "c",
+                "region": "S",
+                "amount": 100
+              }
+            ],
+            70,
+            "N",
+            2
+          ],
+          "expected": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "name": "Edge case",
+          "function": "select_transactions",
+          "args": [
+            [
+              {
+                "id": "a",
+                "region": "N",
+                "amount": null
+              }
+            ],
+            0,
+            "N",
+            3
+          ],
+          "expected": []
+        },
+        {
+          "name": "Boundary or empty case",
+          "function": "select_transactions",
+          "args": [
+            [],
+            1,
+            "X",
+            5
+          ],
+          "expected": []
+        }
+      ],
+      "review_cases": [
+        {
+          "name": "Additional reviewer case",
+          "function": "select_transactions",
+          "args": [
+            [
+              {
+                "id": "q",
+                "region": "W",
+                "amount": 5
+              }
+            ],
+            5,
+            "W",
+            0
+          ],
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Explain design and verify input preservation. Complete the broader proposed laboratory, required library usage, and independent technical defence separately."
+    }
+  ]
+}
