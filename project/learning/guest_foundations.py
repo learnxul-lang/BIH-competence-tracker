@@ -17,6 +17,7 @@ from .curriculum_v5 import depth_note
 from .foundation_expanded import (UNIT_LESSONS, INTRO_KEYS, PREPARATORY_KEYS,
     PROJECT_KEY, SETUP_KEY, preparatory_links, topic_owner, expanded_notes, assessed_notes)
 from .foundation_v3 import curriculum
+from .foundation_teaching import companion_videos
 
 
 def page(request, template, **context):
@@ -132,6 +133,7 @@ def unit(request, key):
     return page(request, "foundation_v3_workspace.html", stage="learn",
                 unit={"key": key, "id": row["id"], "title": row["title"], "phase": row["phase"], "kind": "lab"},
                 expanded_notes=notes, dictionary_depth=dictionary_depth,
+                videos=companion_videos({**row, "kind": "lab"}),
                 v22_source_active=any(n.get("source") for n in notes),
                 tabs=[{"name": name, "allowed": name == "learn"} for name in ("learn", "demo", "practice", "lab", "results")],
                 **navigation_context(key))
