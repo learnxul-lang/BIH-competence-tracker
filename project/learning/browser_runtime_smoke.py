@@ -683,3 +683,106 @@ class CurriculumV5SimulationSmoke(StaticLiveServerTestCase):
                 expect(branch.locator('svg rect[fill="#d97706"]')).to_have_count(1)
                 self.assertFalse(errors, "\n".join(errors))
                 browser.close()
+
+
+class V5WholeCourseVisualSweep(StaticLiveServerTestCase):
+    """Exercise every accessible public-source, professional and SQL visual.
+    This is interaction/render coverage, not a substitute for academic review."""
+    def test_all_accessible_visual_controls(self):
+        import re
+        from django.test import override_settings
+        from learning.public_learning import catalogue
+        from learning.v22_source import source_manifest
+        from learning.df_professional import KEYS, sections
+        from learning.sql_mastery import lessons
+        admin = User.objects.create_superuser(username="v5-whole-visual-audit")
+        self.client.force_login(admin)
+        with override_settings(BIH_PUBLIC_LEARNING_ENABLED=True, BIH_PUBLIC_LEARNING_PREVIEW=True,
+                               ENVIRONMENT="test", BIH_V4_ANALYTICS_ENABLED=False):
+            manifest = source_manifest()
+            expected_source = {demo for parts in manifest["parts"].values() for part in parts
+                               for demo in re.findall(r'data-v22-demo="([^"]+)"', part.get("html",""))}
+            seen_source = set()
+            seen_sql = set()
+            seen_professional = set()
+            errors = []
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                context = browser.new_context(viewport={"width":390,"height":844}, reduced_motion="reduce")
+                context.add_cookies([{"name":k,"value":v.value,"url":self.live_server_url}
+                                     for k,v in self.client.cookies.items()])
+                page = context.new_page()
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                def visit(url):
+                    response = page.goto(self.live_server_url + url, wait_until="load")
+                    self.assertEqual(response.status, 200, url)
+                def exercise(card, identity):
+                    self.assertTrue(card.is_visible(), identity)
+                    # Exercise each slider endpoint, every select option, and text
+                    # changes without opening actual network/runtime sessions.
+                    result = card.evaluate("""root => {
+                        const fields = [...root.querySelectorAll('input[type=range],select,input[type=text],input[type=checkbox],input[type=radio]')];
+                        let operations = 0;
+                        for(const el of fields) {
+                            if(!el.isConnected || el.disabled || el.closest('[hidden]')) continue;
+                            let old = el.value;
+                            const oldChecked = el.checked;
+                            const choices = el.tagName==='SELECT' ? [...el.options].filter(o=>!o.disabled).map(o=>o.value) :
+                                el.type==='range' ? [el.min,el.max] : el.type==='text' ? ['', '12'] : [true,false];
+                            for(const value of choices) {
+                                if(!el.isConnected) break;
+                                if(el.type==='checkbox'||el.type==='radio') el.checked=value;
+                                else el.value=value;
+                                el.dispatchEvent(new Event('input',{bubbles:true}));
+                                el.dispatchEvent(new Event('change',{bubbles:true}));
+                                operations++;
+                            }
+                            if(el.isConnected) {
+                                el.value=old; el.checked=oldChecked;
+                                el.dispatchEvent(new Event('input',{bubbles:true}));
+                                el.dispatchEvent(new Event('change',{bubbles:true}));
+                            }
+                        }
+                        return {operations,text:root.textContent.trim(), width:root.clientWidth, scroll:root.scrollWidth};
+                    }""")
+                    self.assertTrue(result["text"], identity)
+                    self.assertNotIn("This teaching visual could not be rendered.",result["text"],identity)
+                    self.assertLessEqual(result["scroll"],result["width"]+4,identity)
+                source_urls = [reverse("public_learning:course")]
+                source_urls.extend(reverse("public_learning:lesson",args=[row["module"],row["slug"]])
+                                   for row in catalogue()["lessons"])
+                for url in source_urls:
+                    visit(url)
+                    for card in page.locator("[data-v22-demo]").all():
+                        identity = card.get_attribute("data-v22-demo")
+                        expect(card).to_have_attribute("data-v22-mounted","true")
+                        exercise(card, identity)
+                        seen_source.add(identity)
+                    for card in page.locator(".df-card[data-format-diagram]").all():
+                        exercise(card, "file-format")
+                self.assertEqual(seen_source, expected_source)
+                self.assertEqual(len(seen_source),54)
+                for lesson in lessons():
+                    visit(reverse("learning:sql_lesson",args=[lesson["id"]]))
+                    expected = {v["id"] for v in lesson["visuals"]}
+                    actual = set()
+                    for card in page.locator("[data-sql-visual]").all():
+                        identity = card.get_attribute("data-sql-visual")
+                        exercise(card,identity)
+                        actual.add(identity)
+                    self.assertEqual(actual,expected,lesson["id"])
+                    seen_sql.update(actual)
+                self.assertEqual(len(seen_sql),59)
+                for key in KEYS:
+                    visit(reverse("learning:df_professional",args=[key]))
+                    expected = set(re.findall(r'\[\[visual:([a-z0-9-]+)\]\]', sections("df_original.md")[key] + sections("df_visual_extension.md")[key]))
+                    actual = set()
+                    for card in page.locator("[data-df-visual]").all():
+                        identity=card.get_attribute("data-df-visual")
+                        exercise(card,identity)
+                        actual.add(identity)
+                    self.assertTrue(expected.issubset(actual), (key,expected-actual))
+                    seen_professional.update(actual)
+                self.assertTrue(seen_professional)
+                self.assertFalse(errors, "\n".join(errors))
+                browser.close()
