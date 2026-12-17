@@ -43,7 +43,7 @@ class CourseCorrespondenceAuditTests(TestCase):
                     if stage == "lab" and unit["kind"] == "lab":
                         expected = unit
                         if key == "lab-01":
-                            from .lab01_challenge import lab_active_unit
+                            from .lab01_challenge import active_unit as lab_active_unit
                             expected = lab_active_unit(unit, response.context["record"])
                         self.assertEqual(response.context["cases"], expected["tests"])
                         self.assertEqual(response.context["unit"]["starter"], expected["starter"])
