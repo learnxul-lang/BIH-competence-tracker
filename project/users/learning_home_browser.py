@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urlsplit
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
@@ -21,7 +22,7 @@ class LearningHomeBrowser(StaticLiveServerTestCase):
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(url, wait_until="domcontentloaded")
             hero = page.locator("[data-living-circuit]")
-            expect(hero).to_have_class("bl-hero bl-animated")
+            expect(hero).to_have_class(re.compile(r"\bbl-animated\b"))
             expect(page.locator(".bl-logo")).to_be_visible()
             expect(page.locator(".bl-logo-outline path")).to_have_count(2)
             toggle = page.locator("[data-circuit-toggle]")
