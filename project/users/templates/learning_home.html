@@ -1,0 +1,117 @@
+{% load static %}
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIH Learning | Beacon Innovation Hub</title>
+<meta name="description" content="Explore technology learning fields and free teaching resources at Beacon Innovation Hub.">
+<link rel="canonical" href="https://learn.beaconinnovationhub.co.za/">
+<link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="{% static 'css/learning-home.css' %}">
+</head>
+<body class="bl-home">
+<a class="bl-skip" href="#main-content">Skip to content</a>
+<header class="bl-header">
+  <nav class="bl-wrap bl-nav" aria-label="Primary navigation">
+    <a href="{% url 'users:home' %}" class="bl-brand"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="36" height="40"><span>BIH <strong>Learning</strong></span></a>
+    <div class="bl-nav-links"><a href="#fields">Explore fields</a><a href="#courses">Courses</a><a href="https://beaconinnovationhub.co.za/">Main website</a></div>
+    <div class="bl-auth"><a href="{% url 'users:login' %}">Sign in</a><a class="bl-btn bl-btn-primary" href="{% url 'users:register' %}">Register</a></div>
+  </nav>
+</header>
+<main id="main-content">
+  <section class="bl-hero" aria-labelledby="bl-title" data-living-circuit>
+    <div class="bl-wrap bl-hero-grid">
+      <div class="bl-copy">
+        <span class="bl-eyebrow">Beacon Innovation Hub</span>
+        <h1 id="bl-title">Learn. Build.<br><span class="bl-gradient">Demonstrate competence.</span></h1>
+        <p>Develop practical technology skills through structured learning, interactive simulations and real-world applications.</p>
+        <div class="bl-actions"><a class="bl-btn bl-btn-primary" href="#fields">Explore learning <span aria-hidden="true">→</span></a>{% if public_learning_available %}<a class="bl-btn bl-btn-secondary" href="{% url 'public_learning:guest_home' %}">Common Data Foundations</a>{% endif %}</div>
+      </div>
+      <div class="bl-visual">
+        <svg class="bl-circuit" viewBox="0 0 620 430" aria-hidden="true" focusable="false">
+          <defs><linearGradient id="bl-circuit-colour"><stop stop-color="#6734e7"/><stop offset=".55" stop-color="#087ee8"/><stop offset="1" stop-color="#22b8d6"/></linearGradient><pattern id="bl-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#087ee8" stroke-opacity=".09"/></pattern></defs>
+          <rect width="620" height="430" rx="32" fill="url(#bl-grid)"/>
+          <g fill="none" stroke="url(#bl-circuit-colour)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path class="bl-trace" d="M0 82H80L143 145H229" pathLength="1"/><path class="bl-signal" d="M0 82H80L143 145H229" pathLength="1" style="--delay:0s"/>
+<path class="bl-trace" d="M0 156H92L148 212H218" pathLength="1"/><path class="bl-signal" d="M0 156H92L148 212H218" pathLength="1" style="--delay:-0.53s"/>
+<path class="bl-trace" d="M0 292H86L145 233H218" pathLength="1"/><path class="bl-signal" d="M0 292H86L145 233H218" pathLength="1" style="--delay:-1.06s"/>
+<path class="bl-trace" d="M0 371H99L160 310H241" pathLength="1"/><path class="bl-signal" d="M0 371H99L160 310H241" pathLength="1" style="--delay:-1.59s"/>
+<path class="bl-trace" d="M620 82H540L477 145H391" pathLength="1"/><path class="bl-signal" d="M620 82H540L477 145H391" pathLength="1" style="--delay:-2.12s"/>
+<path class="bl-trace" d="M620 156H528L472 212H402" pathLength="1"/><path class="bl-signal" d="M620 156H528L472 212H402" pathLength="1" style="--delay:-2.6500000000000004s"/>
+<path class="bl-trace" d="M620 292H534L475 233H402" pathLength="1"/><path class="bl-signal" d="M620 292H534L475 233H402" pathLength="1" style="--delay:0s"/>
+<path class="bl-trace" d="M620 371H521L460 310H379" pathLength="1"/><path class="bl-signal" d="M620 371H521L460 310H379" pathLength="1" style="--delay:-0.53s"/>
+<path class="bl-trace" d="M310 0V66L270 106V143" pathLength="1"/><path class="bl-signal" d="M310 0V66L270 106V143" pathLength="1" style="--delay:-1.06s"/>
+<path class="bl-trace" d="M310 430V374L350 334V287" pathLength="1"/><path class="bl-signal" d="M310 430V374L350 334V287" pathLength="1" style="--delay:-1.59s"/>
+<path class="bl-trace" d="M112 0V41L181 110H247" pathLength="1"/><path class="bl-signal" d="M112 0V41L181 110H247" pathLength="1" style="--delay:-2.12s"/>
+<path class="bl-trace" d="M508 430V389L439 320H373" pathLength="1"/><path class="bl-signal" d="M508 430V389L439 320H373" pathLength="1" style="--delay:-2.6500000000000004s"/></g>
+          <g><circle class="bl-node" cx="80" cy="82" r="4.5" style="--delay:0s"/><circle class="bl-node" cx="92" cy="156" r="4.5" style="--delay:-0.7s"/><circle class="bl-node" cx="86" cy="292" r="4.5" style="--delay:-1.4s"/><circle class="bl-node" cx="99" cy="371" r="4.5" style="--delay:-2.0999999999999996s"/><circle class="bl-node" cx="540" cy="82" r="4.5" style="--delay:-2.8s"/><circle class="bl-node" cx="528" cy="156" r="4.5" style="--delay:0s"/><circle class="bl-node" cx="534" cy="292" r="4.5" style="--delay:-0.7s"/><circle class="bl-node" cx="521" cy="371" r="4.5" style="--delay:-1.4s"/><circle class="bl-node" cx="270" cy="106" r="4.5" style="--delay:-2.0999999999999996s"/><circle class="bl-node" cx="350" cy="334" r="4.5" style="--delay:-2.8s"/><circle class="bl-node" cx="181" cy="110" r="4.5" style="--delay:0s"/><circle class="bl-node" cx="439" cy="320" r="4.5" style="--delay:-0.7s"/></g>
+          <g class="bl-orbit" fill="none" stroke="#6734e7" stroke-opacity=".18"><ellipse cx="310" cy="215" rx="157" ry="169" stroke-dasharray="4 9"/><ellipse cx="310" cy="215" rx="174" ry="182"/></g>
+          <g class="bl-logo-outline" transform="translate(198.78 104.08) scale(.60121212)" fill="none" stroke="url(#bl-circuit-colour)" stroke-width="4" stroke-linejoin="round">
+            <path d="M180 12 Q194 9 208 17 L319 80 Q342 96 342 117 V249 Q342 273 314 292 L215 349 Q187 366 161 352 L58 292 123 254 187 289 276 235 V134 L189 82 123 116 57 77 156 20 Q170 13 180 12Z" pathLength="1"/><path d="M29 112 154 185 29 258Z" pathLength="1"/>
+          </g>
+        </svg>
+        <img class="bl-logo" src="{% static 'images/bih-logo.svg' %}" alt="Beacon Innovation Hub logo" width="330" height="363">
+        <span class="bl-float bl-float-data" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/></svg><span>Data</span></span>
+        <span class="bl-float bl-float-code" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h18v16H3zM3 9h18M9 9v11"/></svg><span>Code</span></span>
+        <span class="bl-float bl-float-cloud" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 18a5 5 0 1 1 .7-10A6 6 0 0 1 19 10a4 4 0 0 1-1 8H7Z"/></svg><span>Cloud</span></span>
+        <span class="bl-float bl-float-security" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Zm-3-10 2 2 4-4"/></svg><span>Security</span></span>
+        <button type="button" class="bl-motion-toggle" data-circuit-toggle hidden aria-pressed="false">Pause animation</button>
+      </div>
+    </div>
+  </section>
+  <section class="bl-wrap bl-section" id="fields" aria-labelledby="bl-fields-title">
+    <div class="bl-section-head"><span class="bl-eyebrow">Learning pathways</span><h2 id="bl-fields-title">Choose your field.</h2></div>
+    <div class="bl-fields"><article class="bl-field bl-field--data" data-learning-field>
+  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/></svg></div><h3>Data Analytics</h3><p>Analyse and visualise data.</p>
+  {% if public_learning_available %}<a class="bl-field-link" href="{% url 'public_learning:guest_home' %}" aria-label="Start Common Data Foundations for Data Analytics">Start shared foundation <span aria-hidden="true">→</span></a>{% else %}<span class="bl-unavailable">Public course not yet published</span>{% endif %}
+</article>
+<article class="bl-field bl-field--data" data-learning-field>
+  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6m-5 0v7l-6 9q-1 2 1 2h14q2 0 1-2l-6-9V3M7 15h10"/></svg></div><h3>Data Science</h3><p>Statistics, modelling and Python.</p>
+  {% if public_learning_available %}<a class="bl-field-link" href="{% url 'public_learning:guest_home' %}" aria-label="Start Common Data Foundations for Data Science">Start shared foundation <span aria-hidden="true">→</span></a>{% else %}<span class="bl-unavailable">Public course not yet published</span>{% endif %}
+</article>
+<article class="bl-field bl-field--data" data-learning-field>
+  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5c0-4 16-4 16 0s-16 4-16 0Zm0 0v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg></div><h3>Data Engineering</h3><p>Databases and data pipelines.</p>
+  {% if public_learning_available %}<a class="bl-field-link" href="{% url 'public_learning:guest_home' %}" aria-label="Start Common Data Foundations for Data Engineering">Start shared foundation <span aria-hidden="true">→</span></a>{% else %}<span class="bl-unavailable">Public course not yet published</span>{% endif %}
+</article>
+<article class="bl-field bl-field--security" data-learning-field>
+  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Zm-3-10 2 2 4-4"/></svg></div><h3>Cybersecurity</h3><p>Security and digital trust.</p>
+  <span class="bl-unavailable">Public course not yet published</span>
+</article>
+<article class="bl-field bl-field--code" data-learning-field>
+  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h18v16H3zM3 9h18M9 9v11"/></svg></div><h3>Front-End Development</h3><p>Responsive user interfaces.</p>
+  <span class="bl-unavailable">Public course not yet published</span>
+</article>
+<article class="bl-field bl-field--server" data-learning-field>
+  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h18v8H3zM3 13h18v8H3zM7 7h1m-1 10h1m4-10h5m-5 10h5"/></svg></div><h3>Back-End Development</h3><p>APIs and application systems.</p>
+  <span class="bl-unavailable">Public course not yet published</span>
+</article>
+<article class="bl-field bl-field--code" data-learning-field>
+  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></div><h3>Full-Stack Development</h3><p>End-to-end web applications.</p>
+  <span class="bl-unavailable">Public course not yet published</span>
+</article>
+<article class="bl-field bl-field--cloud" data-learning-field>
+  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 18a5 5 0 1 1 .7-10A6 6 0 0 1 19 10a4 4 0 0 1-1 8H7Z"/></svg></div><h3>Cloud &amp; DevOps</h3><p>Infrastructure and automation.</p>
+  <span class="bl-unavailable">Public course not yet published</span>
+</article>
+<article class="bl-field bl-field--network" data-learning-field>
+  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4H5v4m7-4h7v4"/></svg></div><h3>Networking</h3><p>Connectivity and protocols.</p>
+  <span class="bl-unavailable">Public course not yet published</span>
+</article>
+<article class="bl-field bl-field--research" data-learning-field>
+  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 5 7 7"/></svg></div><h3>Research</h3><p>Experimentation and innovation.</p>
+  <span class="bl-unavailable">Public course not yet published</span>
+</article></div>
+  </section>
+  <section class="bl-wrap bl-section" id="courses" aria-labelledby="bl-course-title">
+    <div class="bl-section-head"><span class="bl-eyebrow">Open learning</span><h2 id="bl-course-title">Explore courses.</h2></div>
+    {% if public_learning_available %}
+    <article class="bl-course"><div class="bl-course-art" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/></svg></div><div><h3>Common Data Foundations</h3><p>Beginner to Intermediate · 12 modules · Free learning</p><p>Python, NumPy, pandas, SQL, statistics and data analysis.</p></div><a class="bl-btn bl-btn-primary" href="{% url 'public_learning:guest_home' %}">Open course <span aria-hidden="true">→</span></a></article>
+    {% else %}<p>Public courses will appear here when published.</p>{% endif %}
+  </section>
+  <section class="bl-wrap bl-member" aria-labelledby="bl-member-title"><div><h2 id="bl-member-title">Already a BIH member?</h2><p>Access assessed practice, laboratories and your competency progress.</p></div><a class="bl-btn bl-btn-secondary" href="{% url 'users:login' %}">Member sign in</a></section>
+</main>
+<footer class="bl-footer"><div class="bl-wrap"><a href="https://beaconinnovationhub.co.za/">Beacon Innovation Hub</a><span>© {% now "Y" %} · Where ideas transform the future.</span></div></footer>
+<script src="{% static 'js/learning-home.js' %}" defer></script>
+</body>
+</html>

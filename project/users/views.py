@@ -23,7 +23,13 @@ User = get_user_model()
 @require_GET
 def home(request):
     from learning.public_learning import enabled
-    return render(request, "home.html", {"public_learning_available": enabled()})
+    context = {"public_learning_available": enabled()}
+    # Public learning identity belongs to the learning subdomain only.
+    # Authenticated members and the existing tracker hostname retain their home.
+    if (request.get_host().split(":", 1)[0].lower().rstrip(".") ==
+            "learn.beaconinnovationhub.co.za" and not request.user.is_authenticated):
+        return render(request, "learning_home.html", context)
+    return render(request, "home.html", context)
 
 
 def status_page(request, profile, *, registration_created=False):
