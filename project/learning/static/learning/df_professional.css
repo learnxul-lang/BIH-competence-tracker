@@ -36,7 +36,7 @@
 .df-legend{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;font-size:.8rem}
 .df-legend span{display:flex;align-items:center;gap:4px}.df-legend i{display:inline-block;width:10px;height:10px;border-radius:2px}
 .df-classification{padding:12px;border-radius:8px;text-align:center;margin:8px auto}
-.df-funnel{text-align:center;margin:8px auto}.df-funnel>div{color:white;font-weight:700;border-radius:6px;margin:auto;padding:9px}
+.df-funnel{text-align:center;margin:8px auto}.df-funnel>div{height:18px;box-sizing:border-box;border-radius:4px;margin:auto;padding:0}
 .df-bar-label{display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
 .df-track{height:9px;border-radius:8px;background:#e5e7eb;margin:5px 0 12px}.df-track span{display:block;height:100%;border-radius:8px;background:#5288C8}
 .df-math{display:block;max-width:100%;overflow-x:auto;margin:16px 0;padding:8px 0;text-align:center}
