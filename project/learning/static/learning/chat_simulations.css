@@ -109,3 +109,6 @@ main .df-card .df-fields>div{background:#f1f5f9;border-color:#dce4f0;color:#1723
 /* CSV explorer selected record: independent of legacy reader wrapper. */
 [data-format-csv] button[data-csv-record][aria-pressed="true"]{background-color:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
 [data-format-csv] button[data-csv-record][aria-pressed="false"]:hover{background-color:#f1f5f9!important;color:#334155!important}
+
+/* Keep the CSV inspector on the same neutral surface as its controls. */
+[data-format-csv] .df-fields > div{background-color:#f1f5f9!important;border-color:#dce4f0;color:#17233b}
