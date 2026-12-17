@@ -41,6 +41,15 @@ def resume(rows):
     unfinished=next((u for u in opened if not u["complete"]),None)
     return unfinished or opened[-1]
 
+@never_cache
+def foundation_entry(request):
+    """Send anonymous readers to the public course, not the member workspace."""
+    from .public_learning import enabled
+    if request.method in ("GET", "HEAD") and not request.user.is_authenticated and enabled():
+        return redirect("public_learning:guest_home")
+    return foundation_home(request)
+
+
 @learning_access
 @never_cache
 @require_http_methods(["GET","POST"])
