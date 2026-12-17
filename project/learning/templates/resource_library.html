@@ -28,6 +28,9 @@
 {% if foundation_gate and scope == 'department' and not query %}
 <article class="ux-panel ux-course-card portal-foundation" id="foundation-course">
 <div class="portal-course-title"><span class="portal-course-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 27h22" stroke-width="2"/><rect x="7" y="17" width="4" height="10" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="7" width="4" height="20" rx="1" fill="currentColor" stroke="none"/><rect x="21" y="12" width="4" height="15" rx="1" fill="currentColor" stroke="none"/></svg></span><div><h3>Common Data Foundations</h3><p>{{ foundation_gate.labs_total }} labs · {{ foundation_gate.phases_total }} phases</p></div></div>
+<p><strong>Beginner to Intermediate Competency Programme</strong></p>
+<p>A comprehensive, practice-driven programme designed to develop foundational and intermediate competencies in Python programming, data processing, data manipulation, visualisation and exploratory data analysis, preparing learners for specialised data career pathways.</p>
+<p><strong>Entry level:</strong> Beginner · <strong>Target exit competency:</strong> Intermediate</p>
 <div class="modern-course-progress">
 <progress value="{{ foundation_gate.labs_done }}" max="{{ foundation_gate.labs_total }}" aria-label="Labs submitted"></progress>
 <p><strong>{% widthratio foundation_gate.labs_done foundation_gate.labs_total 100 %}%</strong> of labs submitted <span>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</span></p>

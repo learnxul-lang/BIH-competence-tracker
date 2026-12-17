@@ -5,7 +5,7 @@
 {% block content %}
 <div class="foundation-workspace academic-reader" data-foundation-workspace data-classroom data-classroom-stage="{{ stage }}">
 <div class="classroom-top"><button type="button" class="classroom-focus" data-classroom-focus aria-pressed="false" hidden>Focus mode</button></div>
-<header class="fv-header"><div><a href="{% url 'learning:content_list' %}">My learning</a><h1>Common Data Foundations</h1></div><div class="fv-metrics ux-course-metrics"><span><strong>{{ mastered }}/34</strong> Practice</span><span><strong>{{ completed }}/34</strong> Labs</span><span><strong>{{ phases_passed }}/6</strong> Phases</span></div></header>
+<header class="fv-header"><div><a href="{% url 'learning:content_list' %}">My learning</a><h1>Common Data Foundations</h1><p>Beginner to Intermediate Competency Programme</p></div><div class="fv-metrics ux-course-metrics"><span><strong>{{ mastered }}/34</strong> Practice</span><span><strong>{{ completed }}/34</strong> Labs</span><span><strong>{{ phases_passed }}/6</strong> Phases</span></div></header>
 <div class="fv-layout">
 <aside class="fv-sidebar"><details data-fv-contents><summary>Course contents</summary>{% include 'unified_course_contents.html' %}</details></aside>
 <div class="fv-main" role="region" aria-label="Current course activity">
