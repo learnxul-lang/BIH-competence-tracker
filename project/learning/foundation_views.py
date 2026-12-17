@@ -256,7 +256,7 @@ def foundation_workspace(request,key):
             context["v5_independent_practice"] = practice_review(key)
         elif request.user.is_superuser:
             context["v5_proposed_lab"] = proposed_lab(key)
-            context["v5_executable_lab"] = executable_core_preview(key)
+            context["v5_executable_lab"] = executable_core_preview(key) if request.GET.get("v5_preview") == "1" else None
     if request.user.is_superuser and stage == "lab" and unit["kind"] in {"phase", "capstone"}:
         from .curriculum_v5 import professional_review
         proposals = professional_review()
