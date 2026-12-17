@@ -493,11 +493,18 @@ class FoundationPracticeStudioBrowserSmoke(StaticLiveServerTestCase):
             expect(form.locator("[data-practice-count]")).to_have_text(f"0 of {len(questions)} answered")
             form.locator("[data-practice-next]").click()
             expect(form.locator("[data-practice-error]")).to_be_visible()
-            for i, q in enumerate(questions):
+            by_id = {q["id"]: q for q in questions}
+            seen = set()
+            for i in range(len(questions)):
                 expect(active).to_have_count(1)
+                q = by_id[active.locator("input").first.get_attribute("name")]
+                self.assertNotIn(q["id"], seen)
+                seen.add(q["id"])
                 if q["kind"] == "choice":
                     radios = active.locator('input[type="radio"]')
-                    radios.nth(q["choices"].index(q["answer"])).check()
+                    answer_index = radios.evaluate_all("(els, answer) => els.findIndex(el => el.value === answer)", q["answer"])
+                    self.assertGreaterEqual(answer_index, 0)
+                    radios.nth(answer_index).check()
                     expect(active.locator(".fv-choice.is-selected")).to_have_count(1)
                 else:
                     answer = json.dumps(q["answer"]) if q["kind"] == "output" else q["answer"]
@@ -640,3 +647,41 @@ class DictionariesNestedVisualBrowserSmoke(StaticLiveServerTestCase):
                 self.assertFalse(errors, "\n".join(errors))
                 context.close()
             browser.close()
+
+
+class CurriculumV5SimulationSmoke(StaticLiveServerTestCase):
+    def test_broadcasting_validation_and_branch_feedback(self):
+        from django.test import override_settings
+        user = User.objects.create_superuser(username="v5-simulation-review")
+        self.client.force_login(user)
+        with override_settings(BIH_PUBLIC_LEARNING_ENABLED=True, BIH_PUBLIC_LEARNING_PREVIEW=True, ENVIRONMENT="test"):
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                context = browser.new_context(viewport={"width":390,"height":844})
+                context.add_cookies([{"name":k,"value":m.value,"url":self.live_server_url}
+                                     for k,m in self.client.cookies.items()])
+                page = context.new_page()
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                def open_lab(key, simulation):
+                    page.goto(self.live_server_url + reverse("learning:foundation_v3",args=[key]) + "?stage=learn")
+                    return page.locator('[data-v22-demo="' + simulation + '"]').first
+                broadcast = open_lab("lab-11", "broadcast")
+                expect(broadcast.locator(".result")).to_contain_text("(2,3)")
+                broadcast.locator("select").select_option("(2,)")
+                expect(broadcast.locator(".result")).to_contain_text("ValueError")
+                broadcast.locator("select").select_option("(2,1)")
+                expect(broadcast.locator(".result")).not_to_contain_text("ValueError")
+                expect(broadcast.locator(".result")).to_contain_text("72")
+                cleaning = open_lab("lab-23", "cleaning-rules")
+                cleaning.locator('input[type="text"]').fill("0x10")
+                expect(cleaning.locator(".result")).to_contain_text("Missing / failed")
+                cleaning.locator('input[type="text"]').fill("16")
+                expect(cleaning.locator(".result")).to_contain_text("Pass")
+                branch = open_lab("lab-03", "branch-order")
+                branch.locator("input[type=range]").fill("92")
+                branch.locator("select").select_option("Warning first")
+                expect(branch.locator(".result")).to_contain_text("Warning")
+                expect(branch.locator('svg rect[fill="#d97706"]')).to_have_count(1)
+                self.assertFalse(errors, "\n".join(errors))
+                browser.close()
