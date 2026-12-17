@@ -41,9 +41,13 @@ class CourseCorrespondenceAuditTests(TestCase):
                         self.assertEqual({q["id"]: q["prompt"] for q in response.context["questions"]},
                                          {q["id"]: q["prompt"] for q in unit["questions"]})
                     if stage == "lab" and unit["kind"] == "lab":
-                        self.assertEqual(response.context["cases"], unit["tests"])
-                        self.assertEqual(response.context["unit"]["starter"], unit["starter"])
-                        self.assertEqual(response.context["unit"]["task"], unit["task"])
+                        expected = unit
+                        if key == "lab-01":
+                            from .lab01_challenge import active_unit as lab_active_unit
+                            expected = lab_active_unit(unit, response.context["record"])
+                        self.assertEqual(response.context["cases"], expected["tests"])
+                        self.assertEqual(response.context["unit"]["starter"], expected["starter"])
+                        self.assertEqual(response.context["unit"]["task"], expected["task"])
         self.assertEqual(FoundationUnitProgress.objects.count(), 0)
         self.assertEqual(FoundationPracticeAttempt.objects.count(), 0)
         self.assertEqual(LessonSubmission.objects.count(), 0)

@@ -120,7 +120,8 @@
 }
 .bih-classroom-page .adaptive-lab .lab-task-text {
   white-space: pre-wrap;
-  max-width: 75ch;
+  max-width: 100%;
+  width: 100%;
 }
 .bih-classroom-page .adaptive-lab .lab-card summary {
   display: list-item;

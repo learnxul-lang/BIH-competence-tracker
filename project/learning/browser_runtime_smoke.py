@@ -493,11 +493,18 @@ class FoundationPracticeStudioBrowserSmoke(StaticLiveServerTestCase):
             expect(form.locator("[data-practice-count]")).to_have_text(f"0 of {len(questions)} answered")
             form.locator("[data-practice-next]").click()
             expect(form.locator("[data-practice-error]")).to_be_visible()
-            for i, q in enumerate(questions):
+            by_id = {q["id"]: q for q in questions}
+            seen = set()
+            for i in range(len(questions)):
                 expect(active).to_have_count(1)
+                q = by_id[active.locator("input").first.get_attribute("name")]
+                self.assertNotIn(q["id"], seen)
+                seen.add(q["id"])
                 if q["kind"] == "choice":
                     radios = active.locator('input[type="radio"]')
-                    radios.nth(q["choices"].index(q["answer"])).check()
+                    answer_index = radios.evaluate_all("(els, answer) => els.findIndex(el => el.value === answer)", q["answer"])
+                    self.assertGreaterEqual(answer_index, 0)
+                    radios.nth(answer_index).check()
                     expect(active.locator(".fv-choice.is-selected")).to_have_count(1)
                 else:
                     answer = json.dumps(q["answer"]) if q["kind"] == "output" else q["answer"]
@@ -640,3 +647,5 @@ class DictionariesNestedVisualBrowserSmoke(StaticLiveServerTestCase):
                 self.assertFalse(errors, "\n".join(errors))
                 context.close()
             browser.close()
+
+

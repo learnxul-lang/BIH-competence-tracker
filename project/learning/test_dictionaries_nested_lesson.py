@@ -19,8 +19,12 @@ class DictionariesNestedLessonTests(TestCase):
                        "Explore the contents of a backpack", "Nested access simulator",
                        "Interactive refrigerator", "Supermarket basket simulator",
                        "Supermarket checkout simulation", "School data hierarchy",
-                       "Original course reference and reinforcement", "148.46", "KeyError"):
+                       "148.46", "KeyError"):
             self.assertContains(response, phrase)
+        if response.context.get("expanded_notes"):
+            self.assertContains(response, "<summary>Original course reference and reinforcement</summary>", html=True)
+        else:
+            self.assertContains(response, "Review collections if needed")
         for asset in ("learning/dictionaries_nested.css", "learning/dictionaries_nested.js"):
             self.assertIsNotNone(finders.find(asset))
             self.assertContains(response, asset)
