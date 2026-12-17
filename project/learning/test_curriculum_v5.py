@@ -103,3 +103,23 @@ class CurriculumV5Tests(TestCase):
         self.assertEqual(len(page.context["v5_executable_lab"]["cases"]), 3)
         self.assertEqual(page.context["version"], VERSION)
         self.assertEqual(LessonSubmission.objects.count(), 0)
+
+    def test_all_professional_review_fixtures(self):
+        from copy import deepcopy
+        from .curriculum_v5 import executable_professional_contracts, mastery_transfer_bank
+        from .foundation_v3 import json_equal
+        from . import v5_professional_reference_a as ref_a, v5_professional_reference_b as ref_b
+        rows = executable_professional_contracts()
+        self.assertEqual(len(rows), 42)
+        self.assertEqual(len(mastery_transfer_bank()),34)
+        count = 0
+        for key,row in rows.items():
+            reference = getattr(ref_b if key.startswith("df005-") else ref_a, row["function"])
+            for case in row["cases"]:
+                with self.subTest(unit=key, case=case["name"]):
+                    args=deepcopy(case["args"])
+                    result=reference(*args)
+                    self.assertTrue(json_equal(result,case["expected"]),(result,case["expected"]))
+                    self.assertTrue(json_equal(args,case["args"]))
+                    count+=1
+        self.assertEqual(count,87)
