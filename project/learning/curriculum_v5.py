@@ -94,3 +94,23 @@ def mastery_transfer_preview(key):
     choices = list(item["choices"])
     random.SystemRandom().shuffle(choices)
     return {**item, "choices": choices}
+
+@lru_cache(maxsize=1)
+def executable_professional_contracts():
+    import hashlib
+    from .python_assessment import validate_cases
+    result = {}
+    for suffix in ("a", "b"):
+        pack = json.loads((ROOT / f"professional_contracts_{suffix}.json").read_text(encoding="utf-8"))
+        if pack["version"] != "cdf-v5-professional-review-1" or pack["status"] != "advisory-review":
+            raise ValueError("Invalid professional executable pack")
+        for row in pack["contracts"]:
+            key = row["unit"]
+            cases = validate_cases(json.dumps(row["cases"]))
+            if key in result or len(cases) < 2 or any(c["function"] != row["function"] for c in cases):
+                raise ValueError("Invalid professional fixtures")
+            revision = hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=True).encode()).hexdigest()
+            result[key] = {**row, "revision": revision, "version": pack["version"]}
+    if set(result) != {r["id"] for r in professional_review()["labs"]}:
+        raise ValueError("Missing professional executable contracts")
+    return result
