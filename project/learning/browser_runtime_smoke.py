@@ -269,8 +269,9 @@ class FoundationTopicCorrespondenceBrowserSmoke(StaticLiveServerTestCase):
                 page = context.new_page()
                 page.goto(self.live_server_url + reverse("learning:foundation_v3", args=["lab-01"]) + "?stage=learn")
                 expect(page.locator(".fv-unit h2")).to_have_text("Variables and data types")
-                expect(page.locator("[data-v4-lesson]")).to_have_count(1)
-                expect(page.locator("[data-v4-lesson]")).to_have_attribute("data-v4-lesson", "v4-01-variables-and-types")
+                expect(page.locator("[data-v4-lesson]:not([data-v4-lesson^=depth-])")).to_have_count(1)
+                expect(page.locator("[data-v4-lesson]:not([data-v4-lesson^=depth-])")).to_have_attribute("data-v4-lesson", "v4-01-variables-and-types")
+                expect(page.locator('[data-v4-lesson="depth-lab-01"]')).to_have_count(1)
                 menu = page.locator("[data-fv-contents]")
                 if not menu.evaluate("(el) => el.open"):
                     menu.locator(":scope > summary").click()
@@ -279,8 +280,8 @@ class FoundationTopicCorrespondenceBrowserSmoke(StaticLiveServerTestCase):
                     module.locator(":scope > summary").click()
                 module.locator('a[href="' + reverse("learning:foundation_topic", args=["v4-00-data-and-information"]) + '"]').click()
                 expect(page.locator(".fv-unit h2")).to_have_text("Data and information")
-                expect(page.locator("[data-v4-lesson]")).to_have_count(1)
-                expect(page.locator("[data-v4-lesson]")).to_have_attribute("data-v4-lesson", "v4-00-data-and-information")
+                expect(page.locator("[data-v4-lesson]:not([data-v4-lesson^=depth-])")).to_have_count(1)
+                expect(page.locator("[data-v4-lesson]:not([data-v4-lesson^=depth-])")).to_have_attribute("data-v4-lesson", "v4-00-data-and-information")
                 expect(page.locator('button[value="learn"]')).to_have_count(0)
                 browser.close()
 
