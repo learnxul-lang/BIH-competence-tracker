@@ -16,7 +16,7 @@ class LearningLibraryTests(SimpleTestCase):
             with self.subTest(field=field["slug"]):
                 response = self.get(field["slug"])
                 self.assertContains(response, f'<h1>{escape(field["name"])}</h1>', html=True)
-                self.assertContains(response, 'data-course-card', count=int(field["foundation"]))
+                self.assertContains(response, 'data-course-card', count=int(field["foundation"]) + int(field["slug"] == "data-science"))
                 if field["foundation"]:
                     self.assertContains(response, reverse("public_learning:guest_home"))
                     self.assertNotContains(response, reverse("users:course_pathway"))
@@ -24,14 +24,14 @@ class LearningLibraryTests(SimpleTestCase):
                     self.assertContains(response, "34 core labs · Member access")
                 else:
                     self.assertContains(response, "No public courses published yet")
-        self.assertContains(self.get(), "data-course-card", count=1)
+        self.assertContains(self.get(), "data-course-card", count=2)
 
     def test_search_filter_and_empty_states(self):
         self.assertContains(self.get("data-science", q="python SQL", category="foundation"), "data-course-card", count=1)
         self.assertContains(self.get("data-science", q="not-a-course"), "No matching courses")
-        self.assertContains(self.get(category="specialisation"), "No matching courses")
-        self.assertContains(self.get(category="specialisation", choose_category="all"), "data-course-card", count=1)
-        self.assertContains(self.get(category="unknown"), "data-course-card", count=1)
+        self.assertContains(self.get(category="specialisation"), reverse("public_learning:ds101_home"))
+        self.assertContains(self.get(category="specialisation", choose_category="all"), "data-course-card", count=2)
+        self.assertContains(self.get(category="unknown"), "data-course-card", count=2)
         self.assertEqual(self.get("unknown").status_code, 404)
         self.assertEqual(self.client.get(reverse("users:learning_library")).status_code, 404)
         self.assertNotContains(self.get(q="<script>alert(1)</script>"), "<script>alert(1)</script>")

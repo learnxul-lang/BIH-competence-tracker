@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ title }} | DS101 | BIH Learning{% endblock %}
+{% block extra_styles %}
+<link rel="stylesheet" href="{% static 'learning/reader.css' %}">
+<link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}">
+<link rel="stylesheet" href="{% static 'learning/classroom.css' %}">
+<link rel="stylesheet" href="{% static 'learning/bih_signature.css' %}">
+<link rel="stylesheet" href="{% static 'learning/course_navigation.css' %}">
+<link rel="stylesheet" href="{% static 'learning/chat_simulations.css' %}">
+<link rel="stylesheet" href="{% static 'learning/public_classroom_v13.css' %}">
+<link rel="stylesheet" href="{% static 'learning/ds101.css' %}">
+{% endblock %}
+{% block body_attributes %} class="bih-classroom-page public-classroom-v13"{% endblock %}
+{% block content %}
+{% include "public_classroom_toolbar.html" %}
+<div class="foundation-workspace academic-reader ds101-classroom">
+<div class="fv-layout">
+<aside class="fv-sidebar"><details open><summary>Course contents</summary>
+<nav aria-label="DS101 course contents">
+<a href="{% url 'public_learning:ds101_home' %}" {% if not key %}aria-current="page"{% endif %}>Course overview</a>
+<h3>Module 01</h3>
+{% for link in links %}<a href="{{ link.url }}" {% if key == link.key %}aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}
+<p>Practice, labs and assessment — not yet available</p>
+</nav></details></aside>
+<div class="fv-main">
+{% include "public_lesson_header.html" with lesson_module=module_label lesson_title=title only %}
+<section class="fv-panel fv-teaching classroom-reader">
+{% if not key %}
+<article class="academic-note"><p>Intermediate · Prerequisite: <a href="{% url 'public_learning:guest_home' %}">Common Data Foundations</a></p>
+<p>Learn to formulate measurable questions, investigate evidence and make responsible data-driven decisions.</p>
+<h2>Module 01 · Visual Learning Edition</h2><p>5 lessons · 10 simulations · 1 privacy demonstration</p>
+<ol>{% for link in links %}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{% endfor %}</ol>
+<h2>Learning outcomes</h2><ul><li>Distinguish descriptive, diagnostic, predictive and prescriptive problems.</li><li>Translate real problems into measurable questions.</li><li>Identify populations, samples, variables and units of analysis.</li><li>Formulate objectives, assumptions and success criteria.</li><li>Identify limitations, ethical risks, bias and privacy concerns.</li></ul>
+<p>Four laboratory specifications, practice questions and the competency assessment are in development for protected learner access. No grades are recorded on these public pages.</p>
+<p>Modules 02–06 are planned, not published.</p></article>
+{% else %}
+<article class="academic-note">{% for section in sections %}{{ section.html }}{% if section.simulation %}<section class="ds101-simulation v22-demo" data-ds101="{{ section.simulation }}" aria-label="Interactive demonstration {{ section.simulation }}"><noscript>Enable JavaScript to explore this demonstration. The worked examples and Python source remain available above.</noscript></section>{% endif %}{% endfor %}</article>
+{% endif %}
+</section>
+{% include "public_lesson_navigation.html" %}
+</div></div></div>
+<script src="{% static 'learning/ds101.js' %}" defer></script>
+<script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>
+{% endblock %}
