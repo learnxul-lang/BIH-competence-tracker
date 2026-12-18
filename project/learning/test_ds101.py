@@ -28,3 +28,18 @@ class DS101PublicTests(SimpleTestCase):
         self.assertEqual(self.client.get(reverse("public_learning:ds101_lesson", args=["unknown"]), HTTP_HOST=HOST).status_code, 404)
         with self.settings(BIH_PUBLIC_LEARNING_ENABLED=False):
             self.assertEqual(self.client.get(url, HTTP_HOST=HOST).status_code, 404)
+
+    def test_markdown_math_native_mathml_and_code_preserved(self):
+        from .reader import render_lesson
+        sample = r"$$\frac{x_1^2}{2}$$" + "\n\n" + '```python\nvalue = "$$x^2$$"\n```'
+        html = render_lesson(sample, {"path": "test.md"}, "", {}, math_blocks=True)["html"]
+        self.assertEqual(html.count("<math "), 1)
+        self.assertIn("<mfrac>", html)
+        self.assertIn("x^2", html)
+        for row in lessons():
+            response = self.client.get(reverse("public_learning:ds101_lesson", args=[row["key"]]), HTTP_HOST=HOST)
+            count = sum(c["markdown"].count("$$") // 2 for c in row["chunks"])
+            self.assertGreater(count, 0)
+            self.assertContains(response, '<math ', count=count)
+            self.assertNotContains(response, "$$")
+            self.assertNotContains(response, "**Formula:**")

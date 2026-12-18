@@ -74,6 +74,8 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             ]
             for key, expected in zip(keys, defaults):
                 page.goto(url + "/learn/ds101/lesson/" + key + "/", wait_until="domcontentloaded")
+                expect(page.locator(".bih-display-math math").first).to_be_visible()
+                expect(page.locator(".bih-display-math").first).not_to_contain_text("$")
                 cards = page.locator("[data-ds101]")
                 expect(cards).to_have_count(len(expected))
                 for i, output in enumerate(expected):
