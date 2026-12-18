@@ -18,9 +18,16 @@ class SimulationV14Browser(SimpleTestCase):
             page.set_content('<body class="public-classroom-v13"><main class="v22-reader">' + "".join(f'<section class="v22-demo" data-v22-demo="{i}"></section>' for i in ids) + '</main></body>')
             page.add_style_tag(path=finders.find('learning/chat_simulations.css'))
             page.add_style_tag(path=finders.find('learning/public_classroom_v13.css'))
+            page.add_style_tag(path=finders.find('learning/reading_preferences.css'))
+            page.add_style_tag(path=finders.find('learning/simulation_v154.css'))
             page.add_script_tag(path=source)
             cards = page.locator("[data-sim-layout]")
             expect(cards).to_have_count(len(ids))
+            run = page.locator(".sim-run").first
+            expect(run).to_have_css("background-color", "rgb(87, 40, 206)")
+            self.assertGreaterEqual(run.bounding_box()["height"], 44)
+            page.locator("body").evaluate("(el) => el.dataset.rpTheme = 'dark'")
+            expect(cards.first).to_have_css("background-color", "rgb(255, 255, 255)")
             coverage = page.evaluate("""() => Array.from(document.querySelectorAll('[data-sim-layout]')).map(root => {
                 const result=root.querySelector('.result');let cases=0;
                 for(const control of root.querySelectorAll('.controls input,.controls select')){
@@ -72,6 +79,7 @@ class SimulationV14Browser(SimpleTestCase):
             page.on("pageerror",lambda error:errors.append(str(error)))
             fixture=[{"id":"filter-test","kind":"filter","title":"Filter products"}]
             page.set_content('<body class="public-classroom-v13"><textarea id="sql-code" readonly></textarea><script type="application/json" id="sql-visuals">'+json.dumps(fixture)+'</script><div id="sql-visual-cards"></div></body>')
+            page.add_style_tag(path=finders.find("learning/simulation_v154.css"))
             page.add_script_tag(path=finders.find("learning/sql_mastery.js"))
             card=page.locator(".sql-visual")
             editor=card.locator(".sim-code-panel textarea")

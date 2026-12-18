@@ -18,6 +18,8 @@ class PublicClassroomV13Tests(SimpleTestCase):
             self.assertContains(response, "data-rp-dialog")
             self.assertContains(response, "data-pc-lesson-heading", count=1)
             self.assertContains(response, "academic_reader_v153.css")
+            self.assertContains(response, "simulation_v154.css")
+            self.assertNotContains(self.client.get(url), "simulation_v154.css")
             self.assertContains(response, "academic_reader_v153.js")
             self.assertNotContains(self.client.get(url), "data-pc-lesson-heading")
             self.assertContains(response, "pc-icon-header")
