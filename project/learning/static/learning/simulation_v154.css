@@ -26,3 +26,7 @@
 .public-classroom-v13 :is(.v22-demo,.df-card,.df-prof-card,.sql-visual,.bilm,.dn-card,.v4-integrated-demo,section.demo[data-v4-demo],.fv-trace,[data-cdf-dashboard]) svg{max-width:100%;height:auto}
 .public-classroom-v13[data-rp-contrast=true] :is(.v22-demo,.df-card,.df-prof-card,.sql-visual,.bilm,.dn-card,.v4-integrated-demo,section.demo[data-v4-demo],.fv-trace,[data-cdf-dashboard]){border-color:#333}
 @media(max-width:480px){.public-classroom-v13 :is(.v22-demo,.df-card,.df-prof-card,.sql-visual,.bilm,.dn-card,.v4-integrated-demo,section.demo[data-v4-demo],.fv-trace,[data-cdf-dashboard]){padding:12px;gap:10px}}
+
+/* Override legacy reader button selectors without changing scientific marks. */
+.public-classroom-v13 :is(.v22-demo,.df-card,.df-prof-card,.sql-visual,.bilm,.dn-card,.v4-integrated-demo,section.demo[data-v4-demo],.fv-trace,[data-cdf-dashboard]) :is(button.sim-run,button.chat-sim-primary,button.dn-primary,button[aria-pressed=true],button[data-fv-next]){background:var(--sv-action)!important;color:#fff!important;border-color:var(--sv-action)!important}
+.public-classroom-v13 :is(.v22-demo,.df-card,.df-prof-card,.sql-visual,.bilm,.dn-card,.v4-integrated-demo,section.demo[data-v4-demo],.fv-trace,[data-cdf-dashboard]) :is(button.sim-run,button.chat-sim-primary,button.dn-primary,button[aria-pressed=true],button[data-fv-next]):not(:disabled):hover{background:#4520a8!important;border-color:#4520a8!important}
