@@ -21,7 +21,9 @@ from .foundation_teaching import companion_videos
 
 
 def page(request, template, **context):
-    response = render(request, template, {"guest_course": True, **context})
+    from users.learning_library import is_learning_host
+    response = render(request, template, {"guest_course": True,
+        "public_classroom_v13": is_learning_host(request), **context})
     response["X-Robots-Tag"] = "noindex, nofollow"
     response["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "

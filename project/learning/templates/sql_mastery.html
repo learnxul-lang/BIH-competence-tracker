@@ -1,8 +1,9 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}{{ lesson.title }} | Common Data Foundations{% endblock %}
-{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}"><link rel="stylesheet" href="{% static 'learning/df_professional.css' %}"><link rel="stylesheet" href="{% static 'learning/course_navigation.css' %}"><link rel="stylesheet" href="{% static 'learning/engineering.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/sql_mastery.css' %}"><link rel="stylesheet" href="{% static 'learning/chat_simulations.css' %}">{% endblock %}
-{% block body_attributes %} class="bih-classroom-page"{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}"><link rel="stylesheet" href="{% static 'learning/df_professional.css' %}"><link rel="stylesheet" href="{% static 'learning/course_navigation.css' %}"><link rel="stylesheet" href="{% static 'learning/engineering.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/sql_mastery.css' %}"><link rel="stylesheet" href="{% static 'learning/chat_simulations.css' %}">{% if public_classroom_v13 %}<link rel="stylesheet" href="{% static 'learning/public_classroom_v13.css' %}">{% endif %}{% endblock %}
+{% block body_attributes %} class="bih-classroom-page{% if public_classroom_v13 %} public-classroom-v13{% endif %}"{% endblock %}
 {% block content %}
+{% if public_classroom_v13 %}{% include "public_classroom_toolbar.html" %}{% endif %}
 <main class="academic-reader df-professional sql-mastery">
 <nav class="reader-breadcrumbs">{% if guest_course %}<a href="{% url 'public_learning:guest_home' %}">Common Data Foundations</a> / <a href="{% url 'public_learning:guest_professional' 'df001' %}">Databases and SQL</a>{% else %}<a href="{% url 'learning:content_list' %}">My Learning</a> / <a href="{% url 'learning:df_professional' 'df001' %}">Databases and SQL</a>{% endif %}</nav>
 <header class="reader-heading"><span class="reader-kicker">Common Data Foundations · Module 07</span><h1>{{ lesson.number }} — {{ lesson.title }}</h1></header>
@@ -19,4 +20,5 @@
 <section class="reader-panel"><h2>Independent practice</h2><p>Predict the answer before opening each explanation.</p>{% for q in lesson.questions %}<details class="sql-question"><summary>{{ forloop.counter }}. {{ q.prompt }}</summary><p>{{ q.answer }}</p></details>{% endfor %}</section>{% endif %}
 <nav class="reader-actions" aria-label="Lesson navigation">{% if previous %}<a class="reader-action" href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}{% if following %}<a class="reader-action" href="{{ following.url }}">{{ following.title }} →</a>{% endif %}</nav>
 </main>{% if not guest_course %}<script src="{% static 'learning/engineering_sql.js' %}" defer></script><script src="{% static 'learning/engineering_studio.js' %}" defer></script>{% endif %}<script src="{% static 'learning/sql_mastery.js' %}" defer></script>
+{% if public_classroom_v13 %}<script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>{% endif %}
 {% endblock %}
