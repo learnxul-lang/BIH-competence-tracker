@@ -50,7 +50,7 @@
         <div class="cl-course-body"><span class="cl-category">{{ course.category_label }}</span><h3>{{ course.title }}</h3><p class="cl-level">{{ course.level }}</p><p>{{ course.summary }}</p>
           <div class="cl-metadata"><span>{{ course.modules }} modules</span><span>{{ course.labs }} core labs · Member access</span></div>
           <ul class="cl-skills" aria-label="Skills covered">{% for skill in course.skills %}<li>{{ skill }}</li>{% endfor %}</ul>
-          <div class="cl-course-footer"><span class="cl-free">Free learning</span><a class="bl-btn bl-btn-primary" href="{{ course.url }}">Open course <span aria-hidden="true">→</span></a><a class="cl-classroom-link" href="{{ course.classroom_url }}">Enter classroom</a></div>
+          <div class="cl-course-footer"><span class="cl-free">Free learning</span><a class="bl-btn bl-btn-primary" href="{{ course.url }}">Open course <span aria-hidden="true">→</span></a></div>
         </div>
       </article>{% endfor %}
     </div>

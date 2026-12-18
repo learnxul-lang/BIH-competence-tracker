@@ -17,10 +17,16 @@ class GuestFoundationsTests(SimpleTestCase):
         self.assertRedirects(self.client.get(reverse("learning:foundation_v3_home")), hub)
         response = self.client.get(hub)
         self.assertContains(response, "Common Data Foundations")
-        for item in published_lessons():
+        from .route_consolidation import lesson_target
+        from urllib.parse import urlsplit
+        rows = published_lessons()
+        approved = {row["id"] for row in rows}
+        for item in rows:
             url = reverse("public_learning:lesson", args=[item["module"], item["slug"]])
-            self.assertContains(response, url)
-            self.assertContains(self.client.get(url), item["title"])
+            target = lesson_target(item, approved)
+            self.assertNotContains(response, url)
+            self.assertRedirects(self.client.get(url), target, status_code=301, fetch_redirect_response=False)
+            self.assertContains(self.client.get(urlsplit(target).path), item["id"])
         for key in KEYS:
             url = reverse("public_learning:guest_professional", args=[key])
             self.assertContains(response, url)

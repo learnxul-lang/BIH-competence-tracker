@@ -22,9 +22,37 @@ from .foundation_teaching import companion_videos
 
 def page(request, template, **context):
     from users.learning_library import is_learning_host
+    from .route_consolidation import canonical_paths
+    from v4learning.analytics import tracking_context, track_view
+    rows = public_learning.published_lessons() if public_learning.enabled() else []
+    paths = canonical_paths(rows)
+    public_index = request.path in paths and public_learning.indexable(request)
+    approved = {row["id"] for row in rows}
+    lesson_ids = [note["id"] for note in context.get("expanded_notes", ()) if note["id"] in approved]
+    lesson_id = lesson_ids[0] if lesson_ids else "course"
+    analytics = tracking_context(request)
+    for key in lesson_ids or ["course"]:
+        track_view(request, key)
+    origin = public_learning.origin()
+    breadcrumb = ""
+    if public_index:
+        import json
+        from django.utils.safestring import mark_safe
+        course_url = origin + reverse("public_learning:guest_home")
+        crumbs = [{"@type": "ListItem", "position": 1, "name": "Common Data Foundations", "item": course_url}]
+        if request.path != reverse("public_learning:guest_home"):
+            title = context.get("title") or context.get("unit", {}).get("title") or "Learning notes"
+            crumbs.append({"@type": "ListItem", "position": 2, "name": title, "item": origin + request.path})
+        breadcrumb = mark_safe(json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs}, ensure_ascii=True).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
     response = render(request, template, {"guest_course": True,
-        "public_classroom_v13": is_learning_host(request), **context})
-    response["X-Robots-Tag"] = "noindex, nofollow"
+        "public_classroom_v13": is_learning_host(request),
+        "guest_canonical": origin + request.path if origin and request.path in paths else "",
+        "guest_breadcrumb": breadcrumb,
+        "guest_gsc_verification": public_learning.value("BIH_GSC_VERIFICATION") if public_learning.production_host(request) else "",
+        "guest_analytics": analytics, "guest_analytics_lesson": lesson_id,
+        "guest_analytics_path": request.path, **context})
+    if not public_index:
+        response["X-Robots-Tag"] = "noindex, nofollow"
     response["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
         "img-src 'self' https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; "
@@ -57,7 +85,7 @@ def navigation(current=None):
         modules.append({"number": phase, "title": title, "units": rows, "done": 0, "total": 0})
     modules.append({"number": 7, "units": [{"key": "capstone", "title": data["capstone"]["title"],
                      "status": "Sign in required", "url": None}], "done": 0, "total": 0})
-    introductory = [{**row, "url": reverse("public_learning:guest_topic", args=[row["key"]])}
+    introductory = [{**row, "url": reverse("public_learning:guest_home") if row["key"] == "source-overview" else reverse("public_learning:guest_topic", args=[row["key"]])}
                     for row in preparatory_links(("source-overview", *INTRO_KEYS), member=False)]
     return course_contents(modules, introductory, current, guest=True)
 
@@ -79,11 +107,16 @@ def teaching_topic(key):
 @never_cache
 @require_safe
 def home(request):
-    # The old individual published URLs remain available as a secondary index.
+    # The shared outline is authoritative. Only show individually approved
+    # lessons whose containing unit is not yet fully approved.
+    from .route_consolidation import lesson_target
     rows = public_learning.published_lessons() if public_learning.enabled() else []
+    approved = {row["id"] for row in rows}
     groups = {}
     for row in rows:
-        groups.setdefault(row["module_title"], []).append({"title": row["title"], "url": public_learning.lesson_url(row)})
+        url = lesson_target(row, approved)
+        if url == reverse("public_learning:guest_published_lesson", args=[row["id"]]):
+            groups.setdefault(row["module_title"], []).append({"title": row["title"], "url": url})
     note = teaching_topic("source-overview")
     modules = navigation("source-overview")
     first = next((r for m in modules for r in m["units"] if r.get("url") and r["key"] != "source-overview"), None)
@@ -97,6 +130,9 @@ def home(request):
 @never_cache
 @require_safe
 def topic(request, key):
+    if key == "source-overview":
+        from .route_consolidation import legacy_redirect
+        return legacy_redirect(request, reverse("public_learning:guest_home"))
     if key not in (*PREPARATORY_KEYS, PROJECT_KEY) or not preparatory_links((key,), member=False):
         raise Http404
     note = teaching_topic(key)
@@ -176,3 +212,26 @@ def sql(request, key):
                 unified_course_contents=navigation("df001"), key="df001",
                 previous=links[index-1] if index else None,
                 following=links[index+1] if index+1 < len(links) else None)
+
+
+@never_cache
+@require_safe
+def published_lesson(request, key):
+    """Read a partially approved unit's individual approved teaching note."""
+    from .foundation_expanded import PRIMARY_TOPIC_OWNER
+    from .route_consolidation import lesson_target, legacy_redirect
+    rows = public_learning.published_lessons() if public_learning.enabled() else []
+    item = next((row for row in rows if row["id"] == key), None)
+    if not item:
+        raise Http404
+    target = lesson_target(item, {row["id"] for row in rows})
+    if target != reverse("public_learning:guest_published_lesson", args=[key]):
+        return legacy_redirect(request, target)
+    note = next((note for note in expanded_notes(PRIMARY_TOPIC_OWNER.get(key), member=False)
+                 if note["id"] == key), None)
+    if note is None:
+        raise Http404
+    return page(request, "foundation_topic.html", title=item["title"], key=key,
+                module_label=item["module_title"], standalone_topic=True,
+                expanded_notes=[note], v22_source_active=bool(note.get("source")),
+                unified_course_contents=navigation())

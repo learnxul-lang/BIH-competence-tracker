@@ -32,7 +32,7 @@ COURSES = (
         "labs": 34,
         "skills": ("Python", "NumPy", "Pandas", "SQL", "Statistics", "Data visualisation", "EDA"),
         "fields": ("data-analytics", "data-science", "data-engineering"),
-        "route": "users:course_pathway",
+        "route": "public_learning:guest_home",
         "classroom_route": "public_learning:guest_home",
         "available": enabled,
     },

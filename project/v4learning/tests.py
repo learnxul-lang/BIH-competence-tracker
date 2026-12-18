@@ -91,7 +91,7 @@ class PracticeIsolationTests(TestCase):
                    BIH_V4_ANALYTICS_ENABLED=True)
 class ConsentTests(TestCase):
     def test_no_tracking_without_consent_and_deduplicated_events(self):
-        course=reverse("public_learning:course")
+        course=reverse("public_learning:guest_home")
         url=reverse("v4learning:consent")
         self.client.get(course,HTTP_REFERER="https://www.google.co.za/search?q=python")
         self.assertEqual(AcquisitionFlow.objects.count(),0)
@@ -108,7 +108,7 @@ class ConsentTests(TestCase):
     def test_expired_flow_not_counted_and_report_private(self):
         flow=AcquisitionFlow.objects.create(token="x"*64,source="unknown",expires_at=timezone.now()-timedelta(days=1))
         session=self.client.session;session["v4_consent"]=flow.token;session.save()
-        self.client.get(reverse("public_learning:course"))
+        self.client.get(reverse("public_learning:guest_home"))
         self.assertEqual(AcquisitionEvent.objects.count(),0)
         self.assertEqual(self.client.get(reverse("v4learning:analytics")).status_code,302)
 
