@@ -16,7 +16,7 @@ class V4BrowserSmoke(StaticLiveServerTestCase):
             errors=[]
             page.on("pageerror",lambda e: errors.append(str(e)))
             page.goto(self.live_server_url+reverse("public_learning:lesson",args=[row["module"],row["slug"]]))
-            expect(page.locator("h1")).to_have_text(row["title"])
+            expect(page.locator(".fv-unit h2")).to_have_text(row["title"])
             count=page.locator('[data-v4-demo="discrete"]')
             temp=page.locator('[data-v4-demo="continuous"]')
             expect(count.locator(".result .metric")).to_have_text("5")

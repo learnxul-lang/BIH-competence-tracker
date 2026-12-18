@@ -12,13 +12,15 @@ class CoursePathwayTests(SimpleTestCase):
         url = reverse("users:course_pathway")
         with patch("learning.foundation_expanded.private_pack", side_effect=AssertionError("private pack loaded")), patch("learning.v22_source.private_pack", side_effect=AssertionError("private pack loaded")):
             response = self.client.get(url, HTTP_HOST=HOST)
-            self.assertTemplateUsed(response, "course_pathway.html")
-            self.assertContains(response, "data-pathway-module=", count=12)
+            self.assertRedirects(response, reverse("public_learning:guest_home"), status_code=301, fetch_redirect_response=False)
+            response = self.client.get(reverse("public_learning:guest_home"), HTTP_HOST=HOST)
+            self.assertTemplateUsed(response, "foundation_topic.html")
+            self.assertContains(response, "data-course-module=", count=13)
             for module in navigation():
                 if module["capstone"]:
                     self.assertContains(response, "Final Capstone Assessment")
                     continue
-                self.assertContains(response, f'data-pathway-module="{module["number"]}"')
+                self.assertContains(response, f'data-course-module="{module["number"]}"')
                 for row in module["units"]:
                     if row.get("url") and row.get("key") != "source-overview":
                         self.assertContains(response, row["url"])

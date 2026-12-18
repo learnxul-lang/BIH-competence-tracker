@@ -22,9 +22,12 @@ def lesson_target(item, approved):
 
 def canonical_paths(rows):
     approved = {row["id"] for row in rows}
+    from .guest_foundations import guest_lab_allowed
+    from .foundation_expanded import UNIT_LESSONS
     return {reverse("public_learning:guest_home"), *(
         urlsplit(lesson_target(row, approved)).path for row in rows
-    )}
+    ), *(reverse("public_learning:guest_unit", args=[key])
+         for key in UNIT_LESSONS if guest_lab_allowed(key, approved))}
 
 
 def legacy_redirect(request, target):
@@ -35,9 +38,11 @@ def legacy_redirect(request, target):
                     (sep + fragment if sep else ""), permanent=True)
 
 
-@require_safe
 def legacy_foundation_home(request):
-    return legacy_redirect(request, reverse("learning:foundation_v3_home"))
+    if request.method in ("GET", "HEAD"):
+        return legacy_redirect(request, reverse("learning:foundation_v3_home"))
+    from .foundation_views import foundation_entry
+    return foundation_entry(request)
 
 
 def legacy_foundation_unit(request, key):

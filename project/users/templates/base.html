@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{% block title %}BIH Competence Tracker{% endblock %}</title>
 {% if guest_canonical %}<link rel="canonical" href="{{ guest_canonical }}">{% endif %}
+{% if guest_breadcrumb %}<script type="application/ld+json">{{ guest_breadcrumb }}</script>{% endif %}
 {% if guest_gsc_verification %}<meta name="google-site-verification" content="{{ guest_gsc_verification }}">{% endif %}
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
 {% block extra_styles %}{% endblock %}

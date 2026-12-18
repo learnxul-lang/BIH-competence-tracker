@@ -34,9 +34,20 @@ def page(request, template, **context):
     for key in lesson_ids or ["course"]:
         track_view(request, key)
     origin = public_learning.origin()
+    breadcrumb = ""
+    if public_index:
+        import json
+        from django.utils.safestring import mark_safe
+        course_url = origin + reverse("public_learning:guest_home")
+        crumbs = [{"@type": "ListItem", "position": 1, "name": "Common Data Foundations", "item": course_url}]
+        if request.path != reverse("public_learning:guest_home"):
+            title = context.get("title") or context.get("unit", {}).get("title") or "Learning notes"
+            crumbs.append({"@type": "ListItem", "position": 2, "name": title, "item": origin + request.path})
+        breadcrumb = mark_safe(json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs}, ensure_ascii=True).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
     response = render(request, template, {"guest_course": True,
         "public_classroom_v13": is_learning_host(request),
         "guest_canonical": origin + request.path if origin and request.path in paths else "",
+        "guest_breadcrumb": breadcrumb,
         "guest_gsc_verification": public_learning.value("BIH_GSC_VERIFICATION") if public_learning.production_host(request) else "",
         "guest_analytics": analytics, "guest_analytics_lesson": lesson_id,
         "guest_analytics_path": request.path, **context})
