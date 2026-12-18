@@ -9,7 +9,7 @@
 <div class="fv-layout">
 <aside class="fv-sidebar"><details open><summary>Course contents</summary>{% include "unified_course_contents.html" %}</details></aside>
 <div class="fv-main">
-<header class="fv-unit"><small>{{ module_label }}</small><h2>{{ title }}</h2></header>
+{% if public_classroom_v13 %}{% include "public_lesson_header.html" with lesson_module=module_label lesson_title=title only %}{% else %}<header class="fv-unit"><small>{{ module_label }}</small><h2>{{ title }}</h2></header>{% endif %}
 <section class="fv-panel fv-teaching classroom-reader">
 {% if key == 'source-overview' %}<div class="fv-objectives"><strong>Course guide</strong><p>Use Course contents for the current module sequence and assessments. The reference map below describes the earlier curriculum.</p></div>{% endif %}
 {% if guest_home %}<p>A comprehensive, practice-driven programme designed to develop foundational and intermediate competencies in Python programming, data processing, data manipulation, visualisation and exploratory data analysis, preparing learners for specialised data career pathways.</p><p>Free learning notes, examples and interactive teaching demonstrations. No account required. Sign in for assessed practice, laboratories, studios and saved progress.</p>{% endif %}<article>{% if v22_source_active %}{% include "foundation_v22_source.html" %}{% else %}{% include "foundation_expanded.html" %}{% endif %}</article>

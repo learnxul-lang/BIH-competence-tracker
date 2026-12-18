@@ -5,8 +5,8 @@
 {% block content %}
 {% if public_classroom_v13 %}{% include "public_classroom_toolbar.html" %}{% endif %}
 <main class="academic-reader df-professional sql-mastery">
-<nav class="reader-breadcrumbs">{% if guest_course %}<a href="{% url 'public_learning:guest_home' %}">Common Data Foundations</a> / <a href="{% url 'public_learning:guest_professional' 'df001' %}">Databases and SQL</a>{% else %}<a href="{% url 'learning:content_list' %}">My Learning</a> / <a href="{% url 'learning:df_professional' 'df001' %}">Databases and SQL</a>{% endif %}</nav>
-<header class="reader-heading"><span class="reader-kicker">Common Data Foundations · Module 07</span><h1>{{ lesson.number }} — {{ lesson.title }}</h1></header>
+{% if public_classroom_v13 %}{% include "public_lesson_header.html" with lesson_module="Module 07 — Relational Databases and SQL" lesson_title=lesson.title only %}{% else %}<nav class="reader-breadcrumbs">{% if guest_course %}<a href="{% url 'public_learning:guest_home' %}">Common Data Foundations</a> / <a href="{% url 'public_learning:guest_professional' 'df001' %}">Databases and SQL</a>{% else %}<a href="{% url 'learning:content_list' %}">My Learning</a> / <a href="{% url 'learning:df_professional' 'df001' %}">Databases and SQL</a>{% endif %}</nav>
+<header class="reader-heading"><span class="reader-kicker">Common Data Foundations · Module 07</span><h1>{{ lesson.number }} — {{ lesson.title }}</h1></header>{% endif %}
 <details class="df-course-menu"><summary>Course contents</summary>{% include "unified_course_contents.html" %}</details>
 <details class="reader-panel"><summary>SQL lessons</summary><nav class="sql-nav" aria-label="SQL lessons">{% for item in sql_navigation %}<a href="{{ item.url }}"{% if item.key == lesson.id %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}</nav></details>
 <article class="academic-note" aria-label="Teaching notes">{{ notes }}{% if v5_depth %}{{ v5_depth.body }}{% endif %}</article>
