@@ -16,6 +16,7 @@ class LearningHomeTests(SimpleTestCase):
         self.assertContains(response, reverse("users:login"))
         self.assertContains(response, reverse("users:register"))
         self.assertContains(response, "Public course not yet published", count=7)
+        self.assertContains(response, reverse("users:learning_field", args=["data-science"]))
         original = self.client.get("/")
         self.assertTemplateUsed(original, "home.html")
         self.assertNotContains(original, "data-living-circuit")

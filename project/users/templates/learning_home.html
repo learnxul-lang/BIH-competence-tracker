@@ -16,7 +16,7 @@
 <header class="bl-header">
   <nav class="bl-wrap bl-nav" aria-label="Primary navigation">
     <a href="{% url 'users:home' %}" class="bl-brand"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="36" height="40"><span>BIH <strong>Learning</strong></span></a>
-    <div class="bl-nav-links"><a href="#fields">Explore fields</a><a href="#courses">Courses</a><a href="https://beaconinnovationhub.co.za/">Main website</a></div>
+    <div class="bl-nav-links"><a href="#fields">Explore fields</a><a href="{% url 'users:learning_library' %}">Courses</a><a href="https://beaconinnovationhub.co.za/">Main website</a></div>
     <div class="bl-auth"><a href="{% url 'users:login' %}">Sign in</a><a class="bl-btn bl-btn-primary" href="{% url 'users:register' %}">Register</a></div>
   </nav>
 </header>
@@ -62,49 +62,15 @@
   </section>
   <section class="bl-wrap bl-section" id="fields" aria-labelledby="bl-fields-title">
     <div class="bl-section-head"><span class="bl-eyebrow">Learning pathways</span><h2 id="bl-fields-title">Choose your field.</h2></div>
-    <div class="bl-fields"><article class="bl-field bl-field--data" data-learning-field>
-  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/></svg></div><h3>Data Analytics</h3><p>Analyse and visualise data.</p>
-  {% if public_learning_available %}<a class="bl-field-link" href="{% url 'public_learning:guest_home' %}" aria-label="Start Common Data Foundations for Data Analytics">Start shared foundation <span aria-hidden="true">→</span></a>{% else %}<span class="bl-unavailable">Public course not yet published</span>{% endif %}
-</article>
-<article class="bl-field bl-field--data" data-learning-field>
-  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6m-5 0v7l-6 9q-1 2 1 2h14q2 0 1-2l-6-9V3M7 15h10"/></svg></div><h3>Data Science</h3><p>Statistics, modelling and Python.</p>
-  {% if public_learning_available %}<a class="bl-field-link" href="{% url 'public_learning:guest_home' %}" aria-label="Start Common Data Foundations for Data Science">Start shared foundation <span aria-hidden="true">→</span></a>{% else %}<span class="bl-unavailable">Public course not yet published</span>{% endif %}
-</article>
-<article class="bl-field bl-field--data" data-learning-field>
-  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5c0-4 16-4 16 0s-16 4-16 0Zm0 0v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg></div><h3>Data Engineering</h3><p>Databases and data pipelines.</p>
-  {% if public_learning_available %}<a class="bl-field-link" href="{% url 'public_learning:guest_home' %}" aria-label="Start Common Data Foundations for Data Engineering">Start shared foundation <span aria-hidden="true">→</span></a>{% else %}<span class="bl-unavailable">Public course not yet published</span>{% endif %}
-</article>
-<article class="bl-field bl-field--security" data-learning-field>
-  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Zm-3-10 2 2 4-4"/></svg></div><h3>Cybersecurity</h3><p>Security and digital trust.</p>
-  <span class="bl-unavailable">Public course not yet published</span>
-</article>
-<article class="bl-field bl-field--code" data-learning-field>
-  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h18v16H3zM3 9h18M9 9v11"/></svg></div><h3>Front-End Development</h3><p>Responsive user interfaces.</p>
-  <span class="bl-unavailable">Public course not yet published</span>
-</article>
-<article class="bl-field bl-field--server" data-learning-field>
-  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h18v8H3zM3 13h18v8H3zM7 7h1m-1 10h1m4-10h5m-5 10h5"/></svg></div><h3>Back-End Development</h3><p>APIs and application systems.</p>
-  <span class="bl-unavailable">Public course not yet published</span>
-</article>
-<article class="bl-field bl-field--code" data-learning-field>
-  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></div><h3>Full-Stack Development</h3><p>End-to-end web applications.</p>
-  <span class="bl-unavailable">Public course not yet published</span>
-</article>
-<article class="bl-field bl-field--cloud" data-learning-field>
-  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 18a5 5 0 1 1 .7-10A6 6 0 0 1 19 10a4 4 0 0 1-1 8H7Z"/></svg></div><h3>Cloud &amp; DevOps</h3><p>Infrastructure and automation.</p>
-  <span class="bl-unavailable">Public course not yet published</span>
-</article>
-<article class="bl-field bl-field--network" data-learning-field>
-  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4H5v4m7-4h7v4"/></svg></div><h3>Networking</h3><p>Connectivity and protocols.</p>
-  <span class="bl-unavailable">Public course not yet published</span>
-</article>
-<article class="bl-field bl-field--research" data-learning-field>
-  <div class="bl-field-icon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 5 7 7"/></svg></div><h3>Research</h3><p>Experimentation and innovation.</p>
-  <span class="bl-unavailable">Public course not yet published</span>
-</article></div>
+    <div class="bl-fields">{% for field in learning_fields %}<article class="bl-field bl-field--{{ field.kind }}" data-learning-field>
+  <div class="bl-field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="{{ field.icon }}"/></svg></div>
+  <h3>{{ field.name }}</h3><p>{{ field.description }}</p>
+  {% if not field.available %}<span class="bl-unavailable">Public course not yet published</span>{% endif %}
+  <a class="bl-field-link" href="{% url 'users:learning_field' field.slug %}" aria-label="Explore {{ field.name }} courses">Explore field <span aria-hidden="true">→</span></a>
+</article>{% endfor %}</div>
   </section>
   <section class="bl-wrap bl-section" id="courses" aria-labelledby="bl-course-title">
-    <div class="bl-section-head"><span class="bl-eyebrow">Open learning</span><h2 id="bl-course-title">Explore courses.</h2></div>
+    <div class="bl-section-head"><span class="bl-eyebrow">Open learning</span><h2 id="bl-course-title">Explore courses.</h2><a class="bl-field-link" href="{% url 'users:learning_library' %}">View all courses →</a></div>
     {% if public_learning_available %}
     <article class="bl-course"><div class="bl-course-art" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/></svg></div><div><h3>Common Data Foundations</h3><p>Beginner to Intermediate · 12 modules · Free learning</p><p>Python, NumPy, pandas, SQL, statistics and data analysis.</p></div><a class="bl-btn bl-btn-primary" href="{% url 'public_learning:guest_home' %}">Open course <span aria-hidden="true">→</span></a></article>
     {% else %}<p>Public courses will appear here when published.</p>{% endif %}
