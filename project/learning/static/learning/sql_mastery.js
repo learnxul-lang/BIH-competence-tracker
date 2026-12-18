@@ -65,7 +65,18 @@ function visual(v){
  case "scd":{const get=opt("History policy",[["Type 0: retain original","0"],["Type 1: overwrite","1"],["Type 2: version rows","2"],["Type 3: previous column","3"]]);draw=()=>{const t=get(),nodes=[flow(["2027-01-01: Durban","2027-07-01: move to Pretoria"])];if(t==="2"){nodes.push(table(["Key","City","Valid from","Valid to (exclusive)"],[[1,"Durban","2027-01-01","2027-07-01"],[2,"Pretoria","2027-07-01",null]]),table(["Sale date","Historical city","Revenue cents"],[["2027-01-15","Durban",36000],["2027-07-01","Pretoria",75000]]));}else if(t==="3"){nodes.push(table(["Customer","Current city","Previous city"],[["C001","Pretoria","Durban"]]),el("p","Limited previous value; not a complete version history."));}else {const city=t==="0"?"Durban":"Pretoria";nodes.push(table(["Customer","Stored city"],[["C001",city]]),metric("Revenue attributed to "+city,111000));}set(nodes,t==="2"?"SELECT f.sale_date,d.city,f.revenue_cents FROM dw_customer_sales f JOIN dw_customer_history d ON f.customer_key=d.customer_key ORDER BY f.sale_date;":t==="1"?"SELECT 'Pretoria' AS city,SUM(revenue_cents) FROM dw_customer_sales;":"");};break;}
  default:throw Error("Unknown visual type "+v.kind);
  }
- draw();root.append(card);
+ draw();
+ if(document.body.classList.contains("public-classroom-v13")&&v.kind==="filter"){
+  const panel=el("section",undefined,"sim-code-panel"),label=el("label","SQL query (editable)"),input=el("textarea"),run=el("button","Run query","sim-run"),status=el("p"),preview=el("div");
+  input.rows=4;input.maxLength=500;input.value=sql;label.append(input);run.type="button";status.setAttribute("role","status");
+  panel.append(label,el("small","Read-only teaching subset: change the price limit, optional stock filter or sort direction."),run,status,preview);card.append(panel);
+  run.onclick=()=>{const m=input.value.trim().match(/^SELECT\s+product_name\s*,\s*price\s*,\s*stock\s+FROM\s+products\s+WHERE\s+price\s*<=\s*(\d+(?:\.\d+)?)\s*(AND\s+stock\s*>\s*0\s*)?ORDER\s+BY\s+price\s+(ASC|DESC)\s*,\s*product_id\s*;?$/i);
+   if(!m||!Number.isFinite(Number(m[1]))){status.textContent="Unsupported query. Keep the displayed SELECT structure.";return;}
+   const rows=products.filter(p=>p[2]<=Number(m[1])&&(!m[2]||p[3]>0)).sort((a,b)=>(m[3].toUpperCase()==="ASC"?a[2]-b[2]:b[2]-a[2])||a[0]-b[0]);
+   preview.replaceChildren(table(["Product","Price","Stock"],rows.map(p=>p.slice(1,4))),chart(rows.map(p=>p[1]),rows.map(p=>p[2])),metric("Matching rows",rows.length));status.textContent="Query preview updated.";
+  };
+ }
+ root.append(card);
 }
 for(const v of read("sql-visuals"))visual(v);
 })();

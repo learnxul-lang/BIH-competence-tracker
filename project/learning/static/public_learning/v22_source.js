@@ -82,7 +82,14 @@ function mount(root){
  root.innerHTML='<h3>'+esc(spec.title)+'</h3>'+(spec.note?'<small class="chat-sim-caption">'+esc(shortNotes[id]||spec.note)+'</small>':'')+'<div class="chat-sim-visual" data-chat-visual></div><div class="controls chat-sim-controls"></div><div class="result" aria-live="polite"></div>';
  const controls=root.querySelector('.controls'),result=root.querySelector('.result'),visual=root.querySelector('[data-chat-visual]');
  const fields=[];
- function update(){visual.innerHTML=teachingVisual(id,s);result.innerHTML=spec.fn(s);}
+ const hybrid=document.body.classList.contains('public-classroom-v13');
+ const layouts={discrete:'canvas',continuous:'instrument',stock:'instrument',packing:'instrument','precision-compare':'instrument',customers:'dashboard',spread:'dashboard',bars:'dashboard',line:'dashboard',hist:'dashboard','outlier-mean':'dashboard','eda-scatter':'dashboard',iqr:'dashboard','stats-reinforce':'dashboard',filter:'explorer',group:'explorer',missing:'explorer',dedup:'explorer',normalize:'explorer','cleaning-workflow':'explorer','database-relations':'explorer',joins:'explorer',multiplicity:'explorer','weighted-groups':'dashboard','numpy-array':'canvas',broadcast:'canvas',axis:'dashboard'};
+ const codeIds=new Set(['stock','packing','conditional','precedence','index','slice','loop','attendance','numpy-multiply','numpy-array','tolerance','axis','filter','group','bars','line','outlier-mean','shape-reshape','mask-trace','loop-count','function-trace','weighted-groups','stats-reinforce','test-boundary']);
+ if(hybrid)root.dataset.simLayout=layouts[id]||(codeIds.has(id)?'code':'canvas');
+ let editor=null,status=null;
+ const pythonLiteral=v=>typeof v==='string'?JSON.stringify(v):String(v);
+ const source=()=>spec.controls.map(c=>c.key+' = '+pythonLiteral(s[c.key])).join('\n');
+ function update(){visual.innerHTML=teachingVisual(id,s);result.innerHTML=spec.fn(s);if(editor)editor.value=source();if(status)status.textContent='';}
  for(const c of spec.controls){
   const div=document.createElement('div');div.className='control';
   const lab=document.createElement('label');lab.textContent=c.label;
@@ -97,6 +104,26 @@ function mount(root){
  }
  if(fields.length){const b=document.createElement('button');b.type='button';b.className='chat-sim-reset';b.textContent='Reset';b.onclick=()=>{fields.forEach(({c,inp,out})=>{s[c.key]=c.value;inp.value=c.value;out.textContent=c.options||c.text?'':c.value;});update();};root.append(b);}
  else controls.hidden=true;
+ if(hybrid&&codeIds.has(id)&&fields.length){
+  const panel=document.createElement('section');panel.className='sim-code-panel';
+  const label=document.createElement('label');label.textContent='Python inputs (editable)';
+  editor=document.createElement('textarea');editor.rows=Math.min(6,fields.length+1);editor.maxLength=1200;editor.spellcheck=false;label.append(editor);
+  const note=document.createElement('small');note.textContent='Edit assignments, then run the simulation. Only the displayed input variables are supported; this is not a general Python interpreter.';
+  const run=document.createElement('button');run.type='button';run.textContent='Run code';run.className='sim-run';
+  status=document.createElement('p');status.setAttribute('role','status');
+  run.onclick=()=>{try{
+   const next=Object.create(null),lines=editor.value.split(/\r?\n/).filter(x=>x.trim()&&!x.trim().startsWith('#'));
+   for(const line of lines){const m=line.match(/^\s*([A-Za-z_][A-Za-z_0-9]*)\s*=\s*(.*?)\s*$/);if(!m)throw Error('Use one variable assignment per line.');
+    const c=spec.controls.find(x=>x.key===m[1]);if(!c||Object.hasOwn(next,c.key))throw Error('Unknown or repeated variable: '+m[1]);
+    let v;if(c.options||c.text){v=JSON.parse(m[2]);if(typeof v!=='string'||(c.options&&!c.options.includes(v))||v.length>200)throw Error('Invalid value for '+c.key);}
+    else{if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(m[2]))throw Error('Enter a numeric literal for '+c.key);v=Number(m[2]);if(!Number.isFinite(v)||v<c.min||v>c.max||Math.abs((v-c.min)/c.step-Math.round((v-c.min)/c.step))>1e-6)throw Error(c.key+' must be within '+c.min+'–'+c.max+' in steps of '+c.step);}
+    next[c.key]=v;
+   }
+   if(Object.keys(next).length!==fields.length)throw Error('Keep every displayed input variable.');
+   fields.forEach(({c,inp,out})=>{s[c.key]=next[c.key];inp.value=s[c.key];out.textContent=c.options||c.text?'':inp.value;});update();status.textContent='Simulation updated.';
+  }catch(e){status.textContent=e.message;}};
+  panel.append(label,note,run,status);root.insertBefore(panel,visual);
+ }
  update();
 }
 

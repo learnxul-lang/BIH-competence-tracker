@@ -43,6 +43,18 @@ class CoursePathwayBrowser(StaticLiveServerTestCase):
             expect(focus).to_have_attribute("aria-pressed", "true")
             page.keyboard.press("Escape")
             expect(focus).to_have_attribute("aria-pressed", "false")
+            page.goto(url + "/learn/common-data-foundations/unit/lab-01/", wait_until="domcontentloaded")
+            cards = page.locator("[data-sim-layout] .sim-code-panel")
+            if cards.count():
+                panel = cards.first
+                editor = panel.locator("textarea")
+                original = editor.input_value()
+                editor.fill("unknown = 999")
+                panel.get_by_role("button", name="Run code").click()
+                expect(panel.get_by_role("status")).to_contain_text("Unknown")
+                editor.fill(original)
+                panel.get_by_role("button", name="Run code").click()
+                expect(panel.get_by_role("status")).to_have_text("Simulation updated.")
             self.assertFalse(errors, errors)
             offline = browser.new_context(java_script_enabled=False, viewport={"width":360,"height":800})
             offline.route("https://fonts.googleapis.com/**", lambda route: route.abort())
