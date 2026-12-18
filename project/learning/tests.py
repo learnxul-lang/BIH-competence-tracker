@@ -472,7 +472,8 @@ class InteractiveActivityTests(TestCase):
         self.assertEqual(self.client.post(self.submit_url, data).status_code, 302)
         record = LessonSubmission.objects.get()
         self.assertEqual(record.status, "draft")
-        self.assertContains(self.client.get(self.mine), "&lt;script&gt;private answer&lt;/script&gt;")
+        self.assertNotContains(self.client.get(self.mine), "private answer")
+        self.assertContains(self.client.get(self.mine, {"view": "evidence"}), "&lt;script&gt;private answer&lt;/script&gt;")
         self.assertEqual(self.client.get(self.inbox).status_code, 403)
         self.client.force_login(self.admin)
         self.assertNotContains(self.client.get(self.inbox), "private answer")
@@ -490,6 +491,7 @@ class InteractiveActivityTests(TestCase):
         User_Registration_Table.objects.create(user=other, active_status="approved", study_path="FRT_DEV")
         self.client.force_login(other)
         self.assertNotContains(self.client.get(self.mine), "private answer")
+        self.assertNotContains(self.client.get(self.mine, {"view": "evidence"}), "private answer")
 
     @patch("learning.activity_views.lesson_markdown", return_value=ACTIVITY_SAMPLE)
     def test_write_guards_and_evidence_validation(self, source):
