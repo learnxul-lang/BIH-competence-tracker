@@ -4,6 +4,7 @@ from . import public_learning, guest_foundations
 app_name = "public_learning"
 urlpatterns = [
     path("learn/common-data-foundations/", guest_foundations.home, name="guest_home"),
+    path("learn/common-data-foundations/lesson/<slug:key>/", guest_foundations.published_lesson, name="guest_published_lesson"),
     path("learn/common-data-foundations/topic/<slug:key>/", guest_foundations.topic, name="guest_topic"),
     path("learn/common-data-foundations/unit/<slug:key>/", guest_foundations.unit, name="guest_unit"),
     path("learn/common-data-foundations/professional/<slug:key>/", guest_foundations.professional, name="guest_professional"),

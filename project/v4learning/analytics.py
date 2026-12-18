@@ -90,11 +90,16 @@ def consent(request):
         raise Http404
     rows=published_lessons()
     from learning.public_learning import lesson_url
-    paths={reverse("public_learning:course"),*(lesson_url(row) for row in rows),
-           *(reverse("public_learning:module",args=[row["module"]]) for row in rows)}
+    from learning.route_consolidation import canonical_paths
+    from learning.df_professional import KEYS
+    from learning.sql_mastery import lessons
+    paths=canonical_paths(rows) | {reverse("public_learning:course"),*(lesson_url(row) for row in rows),
+           *(reverse("public_learning:module",args=[row["module"]]) for row in rows),
+           *(reverse("public_learning:guest_professional", args=[key]) for key in KEYS),
+           *(reverse("public_learning:guest_sql", args=[row["id"]]) for row in lessons())}
     path=request.POST.get("return_to","")
     if path not in paths:
-        path=reverse("public_learning:course")
+        path=reverse("public_learning:guest_home")
     action=request.POST.get("action")
     lesson=request.POST.get("lesson","course")
     if lesson not in {"course",*(row["id"] for row in rows)}:

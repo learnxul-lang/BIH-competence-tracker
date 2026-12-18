@@ -139,70 +139,44 @@ def response(request, context, status=200):
 def course(request, module=None):
     if not enabled():
         raise Http404
+    from .route_consolidation import lesson_target, legacy_redirect
     rows = published_lessons()
-    groups = {}
-    for row in rows:
-        if module and row["module"] != module:
-            continue
-        groups.setdefault(row["module"], {"slug": row["module"], "title": row["module_title"], "lessons": []})["lessons"].append(row)
-    if module and not groups:
-        raise Http404
-    title = next(iter(groups.values()))["title"] if module else COURSE
-    path = reverse("public_learning:module", args=[module]) if module else reverse("public_learning:course")
-    from .v22_source import source_section
-    overview = source_section("source-overview") if not module and rows else ""
-    return response(request, {"source_overview": overview, "title": title, "description": "A comprehensive, practice-driven programme designed to develop foundational and intermediate competencies in Python programming, data processing, data manipulation, visualisation and exploratory data analysis, preparing learners for specialised data career pathways." if not module else "Learn Python, NumPy, pandas, data cleaning and analysis with BIH's worked examples and public demonstrations.",
-                              "path": path, "groups": list(groups.values()), "module": module, "references": MODULE_LINKS.get(module,[])})
+    if module:
+        matching = [row for row in rows if row["module"] == module]
+        if not matching:
+            raise Http404
+        target = lesson_target(matching[0], {row["id"] for row in rows})
+    else:
+        target = reverse("public_learning:guest_home")
+    return legacy_redirect(request, target)
 
 
 @require_safe
 def home(request):
-    if not enabled():
-        raise Http404
-    return redirect("public_learning:course", permanent=True)
+    from .route_consolidation import legacy_redirect
+    return legacy_redirect(request, reverse("users:home"))
 
 
 @require_safe
 def lesson(request, module, slug):
     if not enabled():
         raise Http404
+    from .route_consolidation import lesson_target, legacy_redirect
     rows = published_lessons()
+    if (module, slug) == ("understanding-data", "discrete-and-continuous-data"):
+        slug = "quantitative-and-qualitative-data"
     item = next((row for row in rows if row["module"] == module and row["slug"] == slug), None)
-    if item is None and (module, slug) == ("understanding-data", "discrete-and-continuous-data"):
-        target = next((row for row in rows if row["module"] == module and row["slug"] == "quantitative-and-qualitative-data"), None)
-        if target:
-            return redirect(lesson_url(target), permanent=True)
     if item is None:
         raise Http404
-    data = catalogue()
-    revision = data["source_revision"]
-    rendered = render_lesson(item["markdown"],
-                             {"path": "DATA SCIENCE/Python For Data.md", "source_revision": revision},
-                             revision, {})
-    from .v22_source import source_section
-    from .data_format_addendum import insert_addendum
-    source_body = source_section(item["id"])
-    if source_body:
-        source_body = insert_addendum(item["id"], source_body)
-    else:
-        rendered["html"] = insert_addendum(item["id"], rendered["html"])
-    pos = rows.index(item)
-    return response(request, {
-        "source_body": source_body,
-        "title": item["title"], "description": item["description"], "path": lesson_url(item),
-        "lesson": item, "body": mark_safe(rendered["html"]), "demos": [] if source_body else demos_for(item["demos"]),
-        "previous": rows[pos-1] if pos else None, "following": rows[pos+1] if pos+1 < len(rows) else None,
-        "related": [r for r in rows if r["module"] == module and r != item][:8], "references": MODULE_LINKS.get(module,[])})
+    return legacy_redirect(request, lesson_target(item, {row["id"] for row in rows}))
 
 
 @require_safe
 def sitemap(request):
     if not indexable(request):
         raise Http404
-    paths = [reverse("public_learning:course")]
-    rows = published_lessons()
-    paths.extend(reverse("public_learning:module", args=[m]) for m in dict.fromkeys(r["module"] for r in rows))
-    paths.extend(lesson_url(row) for row in rows)
+    from .route_consolidation import canonical_paths
+    paths = sorted(canonical_paths(published_lessons()))
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
     xml += "".join("<url><loc>"+escape(origin()+p)+"</loc></url>" for p in paths)
     return HttpResponse(xml+"</urlset>", content_type="application/xml")
