@@ -1,1 +1,24 @@
-<nav class="pc-toolbar" aria-label="Classroom navigation"><a class="pc-course" href="{% url 'users:course_pathway' %}"><span aria-hidden="true">←</span> Course pathway</a><span class="pc-course-name">Common Data Foundations</span><button type="button" data-pc-focus aria-pressed="false" hidden>Focus mode</button><a href="{% url 'users:login' %}">Sign in</a></nav>
+<nav class="pc-toolbar" aria-label="Classroom navigation"><a class="pc-course" href="{% url 'users:course_pathway' %}"><span aria-hidden="true">←</span> Course pathway</a><span class="pc-course-name">Common Data Foundations</span><button type="button" data-pc-focus aria-pressed="false" hidden>Focus mode</button><button type="button" data-rp-open aria-label="Reading preferences" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg><span>Reading</span></button><a href="{% url 'users:login' %}">Sign in</a></nav>
+<dialog class="rp-dialog" data-rp-dialog aria-labelledby="rp-title">
+ <header><h2 id="rp-title">Reading preferences</h2><button type="button" data-rp-close aria-label="Close reading preferences">×</button></header>
+ <div class="rp-body">
+ <label for="rp-preset">Learning environment</label><select id="rp-preset" data-rp-preset><option value="">Choose a preset</option><option value="standard">Standard</option><option value="focus">Deep focus</option><option value="developer">Developer</option><option value="lite">Lite · less mobile data</option></select>
+ <fieldset class="rp-appearance"><legend>Appearance</legend><label><input type="radio" name="rp-theme" value="light" data-rp-field="theme"> Light</label><label><input type="radio" name="rp-theme" value="dark" data-rp-field="theme"> Dark</label><label><input type="radio" name="rp-theme" value="paper" data-rp-field="theme"> Paper</label></fieldset>
+ <label for="rp-size">Text size <output data-rp-size>17 px</output></label><input id="rp-size" type="range" min="14" max="24" step="1" data-rp-field="size">
+ <details class="rp-advanced"><summary>More reading options</summary>
+ <label for="rp-font">Font</label><select id="rp-font" data-rp-field="font"><option value="inter">Inter</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="mono">Monospace</option></select>
+ <label for="rp-spacing">Line spacing</label><select id="rp-spacing" data-rp-field="spacing"><option value="compact">Compact</option><option value="comfortable">Comfortable</option><option value="relaxed">Relaxed</option></select>
+ <label for="rp-width">Reading width</label><select id="rp-width" data-rp-field="width"><option value="narrow">Narrow</option><option value="standard">Standard</option><option value="wide">Wide</option></select>
+ </details>
+ <details class="rp-advanced"><summary>Accessibility &amp; data</summary>
+ <label><input type="checkbox" data-rp-field="contrast"> High contrast</label>
+ <label><input type="checkbox" data-rp-field="motion"> Reduce motion</label>
+ <label><input type="checkbox" data-rp-field="links"> Underline links</label>
+ <label><input type="checkbox" data-rp-field="focusRing"> Enhanced keyboard focus</label>
+ <label><input type="checkbox" data-rp-field="lite"> Low-bandwidth mode</label>
+ <small>Lite skips optional video thumbnails. Lessons, code and simulations remain available.</small>
+ </details>
+ </div>
+ <footer><button type="button" data-rp-reset>Restore defaults</button><button type="button" data-rp-done>Done</button></footer>
+</dialog>
+

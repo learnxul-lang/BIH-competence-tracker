@@ -7,7 +7,7 @@
     <article class="fv-video-card" data-fv-video data-video-id="{{ video.id }}"{% if video.segment %} data-video-start="{{ video.segment.start }}" data-video-end="{{ video.segment.end }}"{% endif %}>
       <div class="fv-video-info"><strong data-fv-video-title>{{ video.title }}</strong><p>{{ video.focus }}</p>{% if video.segment %}<small>Instructor-reviewed segment: {{ video.segment.start }}–{{ video.segment.end }} seconds</small>{% endif %}</div>
       <a class="fv-video-thumbnail" data-fv-video-play href="{{ video.url }}" target="_blank" rel="noopener noreferrer" aria-label="Play {{ video.title }}">
-        <img src="https://i.ytimg.com/vi/{{ video.id }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        <img {% if public_classroom_v13 %}data-rp-thumbnail{% else %}src{% endif %}="https://i.ytimg.com/vi/{{ video.id }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer">
         <span class="fv-video-overlay" aria-hidden="true">▶</span>
       </a>
       <div class="fv-video-player" data-fv-player hidden></div>

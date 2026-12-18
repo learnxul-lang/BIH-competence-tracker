@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{% static 'css/site-shell.css' %}">
 <link rel="stylesheet" href="{% static 'css/learner-ux.css' %}">
 {% if request.resolver_match.url_name != "home" %}<link rel="stylesheet" href="{% static 'css/tech-motion.css' %}">{% endif %}
+{% if public_classroom_v13 %}<link rel="stylesheet" href="{% static 'learning/reading_preferences.css' %}">{% endif %}
 </head>
 <body{% block body_attributes %}{% endblock %}>
 <a class="ux-skip" href="#site-content">Skip to content</a>
@@ -44,6 +45,7 @@
 {% if user.is_authenticated %}</div></div>{% endif %}
 {% block scripts %}{% endblock %}
 <script src="{% static 'js/site-ux.js' %}" defer></script>
-{% if request.resolver_match.url_name != "home" %}<script src="{% static 'js/tech-motion.js' %}" data-tech-route="{{ request.resolver_match.url_name }}" defer></script>{% endif %}
+{% if public_classroom_v13 %}<script src="{% static 'learning/reading_preferences.js' %}" defer></script>{% endif %}
+{% if request.resolver_match.url_name != "home" and not public_classroom_v13 %}<script src="{% static 'js/tech-motion.js' %}" data-tech-route="{{ request.resolver_match.url_name }}" defer></script>{% endif %}
 </body>
 </html>
