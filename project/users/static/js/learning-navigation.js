@@ -1,0 +1,1 @@
+(()=>{"use strict";const account=document.querySelector("[data-learning-navigation] .pc-account");if(!account)return;document.addEventListener("click",e=>{if(!account.contains(e.target))account.open=false;});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&account.open){account.open=false;account.querySelector("summary").focus();}});})();

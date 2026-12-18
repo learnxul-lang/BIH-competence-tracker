@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Sign in | BIH Competence Tracker{% endblock %}
+{% block title %}Sign in | {% if learning_account_page %}BIH Learning{% else %}BIH Competence Tracker{% endif %}{% endblock %}
 {% block extra_styles %}<link rel="stylesheet" href="{% static 'css/login.css' %}" />{% endblock %}
 {% block body_attributes %} class="bih-login-page"{% endblock %}
 {% block content %}
 <section class="bih-login" aria-labelledby="login-title">
-  <a class="bih-login-home" href="{% url 'users:home' %}">
+  {% if not learning_account_page %}<a class="bih-login-home" href="{% url 'users:home' %}">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     Home
-  </a>
+  </a>{% endif %}
   <div class="bih-login-heading">
-    <img src="{% static 'images/bih-logo.svg' %}" width="76" height="84" alt="" />
-    <p class="bih-login-wordmark">Beacon <span>Innovation Hub</span></p>
+    {% if not learning_account_page %}<img src="{% static 'images/bih-logo.svg' %}" width="76" height="84" alt="" />
+    <p class="bih-login-wordmark">Beacon <span>Innovation Hub</span></p>{% endif %}
     <h1 id="login-title">Welcome back</h1>
     
   </div>

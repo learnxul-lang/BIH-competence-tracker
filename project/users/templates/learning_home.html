@@ -10,16 +10,11 @@
 <link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800&amp;display=swap">
 <link rel="stylesheet" href="{% static 'css/learning-home.css' %}">
+<link rel="stylesheet" href="{% static 'css/learning-navigation.css' %}">
 </head>
 <body class="bl-home">
 <a class="bl-skip" href="#main-content">Skip to content</a>
-<header class="bl-header">
-  <nav class="bl-wrap bl-nav" aria-label="Primary navigation">
-    <a href="{% url 'users:home' %}" class="bl-brand"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="36" height="40"><span>BIH <strong>Learning</strong></span></a>
-    <div class="bl-nav-links"><a href="#fields">Explore fields</a><a href="{% url 'users:learning_library' %}">Courses</a><a href="https://beaconinnovationhub.co.za/">Main website</a></div>
-    <div class="bl-auth"><a href="{% url 'users:login' %}">Sign in</a><a class="bl-btn bl-btn-primary" href="{% url 'users:register' %}">Register</a></div>
-  </nav>
-</header>
+{% include "learning_public_nav.html" %}
 <main id="main-content">
   <section class="bl-hero" aria-labelledby="bl-title" data-living-circuit>
     <div class="bl-wrap bl-hero-grid">
@@ -73,5 +68,6 @@
 </main>
 <footer class="bl-footer"><div class="bl-wrap"><a href="https://beaconinnovationhub.co.za/">Beacon Innovation Hub</a><span>© {% now "Y" %} · Where ideas transform the future.</span></div></footer>
 <script src="{% static 'js/learning-home.js' %}" defer></script>
+<script src="{% static 'js/learning-navigation.js' %}" defer></script>
 </body>
 </html>

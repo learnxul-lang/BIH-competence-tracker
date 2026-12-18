@@ -6,12 +6,10 @@
 <link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800&amp;display=swap">
 <link rel="stylesheet" href="{% static 'css/learning-home.css' %}"><link rel="stylesheet" href="{% static 'css/course-pathway.css' %}">
+<link rel="stylesheet" href="{% static 'css/learning-navigation.css' %}">
 </head><body class="bl-home cp-public">
 <a class="bl-skip" href="#main-content">Skip to content</a>
-<header class="bl-header"><nav class="bl-wrap bl-nav" aria-label="Primary navigation">
-<a class="bl-brand" href="{% url 'users:home' %}"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="36" height="40"><span>BIH <strong>Learning</strong></span></a>
-<div class="bl-nav-links"><a href="{% url 'users:learning_library' %}">Course library</a><a href="#pathway">Curriculum</a><a href="#skills">Competencies</a></div>
-<div class="bl-auth">{% if user.is_authenticated %}<a class="bl-btn bl-btn-primary" href="{% url 'users:workspace' %}">My workspace</a>{% else %}<a href="{% url 'users:login' %}">Sign in</a><a class="bl-btn bl-btn-primary" href="{% url 'users:register' %}">Register</a>{% endif %}</div></nav></header>
+{% include "learning_public_nav.html" %}
 <main id="main-content">
 <section class="cp-hero" aria-labelledby="cp-title">
  <div class="bl-wrap">
@@ -55,4 +53,5 @@
 <div class="cp-access-grid"><article><h3>Open learning</h3><p>Teaching notes, interactive teaching simulations and curriculum navigation.</p><a class="cp-text-link" href="{{ classroom_url }}">Enter classroom →</a></article><article><h3>Member practice</h3><p>Assessed practice, protected laboratories, studios and competency records.</p><a class="cp-text-link" href="{% url 'users:login' %}">Sign in for assessed practice →</a></article></div>
 </section>
 <section class="bl-wrap cp-section cp-last"><div><h2>Ready to learn?</h2><p>Begin with the first available teaching resource.</p></div>{% if first %}<a class="bl-btn bl-btn-primary" href="{{ first }}">Start learning →</a>{% else %}<a class="bl-btn bl-btn-secondary" href="{{ classroom_url }}">View classroom</a>{% endif %}</section>
-</main><footer class="bl-footer"><div class="bl-wrap"><a href="https://beaconinnovationhub.co.za/">Beacon Innovation Hub</a><span>© {% now "Y" %} · Where ideas transform the future.</span></div></footer></body></html>
+</main><footer class="bl-footer"><div class="bl-wrap"><a href="https://beaconinnovationhub.co.za/">Beacon Innovation Hub</a><span>© {% now "Y" %} · Where ideas transform the future.</span></div></footer><script src="{% static 'js/learning-navigation.js' %}" defer></script>
+</body></html>
