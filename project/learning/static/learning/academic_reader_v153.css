@@ -1,0 +1,16 @@
+/* V1.5.3: presentation only; preserve preference variables and simulation styles. */
+.public-classroom-v13 .pc-lesson-heading{box-sizing:border-box;width:100%;max-width:var(--rp-width);margin:0 auto 16px;padding:12px 0 18px;border-bottom:1px solid var(--rp-border);background:var(--rp-bg);color:var(--rp-fg)}
+.public-classroom-v13 .pc-lesson-module{margin:0 0 8px;color:var(--rp-link);font:600 .78rem/1.45 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.public-classroom-v13 .pc-lesson-heading h1{margin:0;color:var(--rp-fg);font:650 clamp(1.5rem,4vw,2.15rem)/1.22 Outfit,Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.public-classroom-v13 :is(.academic-reader,.fv-main){max-width:100%;min-width:0}
+.public-classroom-v13.pc-icon-nav-ready .fv-main,.public-classroom-v13.pc-icon-nav-ready.pc-focused .fv-main{width:100%;max-width:var(--rp-width);margin-inline:auto}
+.public-classroom-v13 .academic-reader.df-professional{width:100%;max-width:var(--rp-width);margin-inline:auto}
+.public-classroom-v13 .fv-teaching{padding:0;border:0}
+.public-classroom-v13 :is(.fv-teaching>article,.academic-note){box-sizing:border-box;width:100%;max-width:var(--rp-width);margin-inline:auto;padding:0;border:0;border-radius:0;box-shadow:none;font-family:var(--rp-font);font-size:var(--rp-size);line-height:var(--rp-line)}
+.public-classroom-v13 :is(.fv-teaching>article,.academic-note) :is(p,li,dd,h1,h2,h3,h4,h5,h6):not(:where(.v22-demo *, .df-card *, .df-prof-card *, .sql-visual *, .bilm *, .dn-card *, .v4-integrated-demo *, .demo *, .fv-trace *, .chat-sim *, .sim-code-panel *, [data-sim-layout] *)){font-family:var(--rp-font);color:var(--rp-fg)}
+.public-classroom-v13 :is(.fv-teaching>article,.academic-note) :is(h1,h2,h3,h4,h5,h6):not(:where(.v22-demo *, .df-card *, .df-prof-card *, .sql-visual *, .bilm *, .dn-card *, .v4-integrated-demo *, .demo *, .fv-trace *, .chat-sim *, .sim-code-panel *, [data-sim-layout] *)){line-height:1.35;margin-block:1.25em .5em;overflow-wrap:anywhere}
+.public-classroom-v13 :is(.fv-teaching>article,.academic-note) :is(h1,h2):not(:where(.v22-demo *, .df-card *, .df-prof-card *, .sql-visual *, .bilm *, .dn-card *, .v4-integrated-demo *, .demo *, .fv-trace *, .chat-sim *, [data-sim-layout] *)){font-size:1.35em}
+.public-classroom-v13 :is(.fv-teaching>article,.academic-note) h3:not(:where(.v22-demo *, .df-card *, .df-prof-card *, .sql-visual *, .bilm *, .dn-card *, .v4-integrated-demo *, .demo *, .fv-trace *, .chat-sim *, [data-sim-layout] *)){font-size:1.2em}
+.public-classroom-v13 :is(.fv-teaching>article,.academic-note) :is(h4,h5,h6):not(:where(.v22-demo *, .df-card *, .df-prof-card *, .sql-visual *, .bilm *, .dn-card *, .v4-integrated-demo *, .demo *, .fv-trace *, .chat-sim *, [data-sim-layout] *)){font-size:1.08em}
+.public-classroom-v13 [data-pc-repeated-title][hidden]{display:none!important}
+@media(max-width:480px){.public-classroom-v13 .pc-lesson-heading{padding:8px 0 14px;margin-bottom:12px}}

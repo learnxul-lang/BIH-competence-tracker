@@ -193,6 +193,7 @@ def professional(request, key):
             source = source.replace("[[visual:" + visual + "]]", "")
         return render_notes(source)
     return page(request, "df_professional.html", title=key.upper() + " — " + TITLES[KEYS.index(key)], key=key,
+                public_lesson_title=TITLES[KEYS.index(key)],
                 original=teaching("df_original.md"), extension=teaching("df_visual_extension.md"),
                 v5_depth=depth_note(key), sql_navigation=sql_links() if key == "df001" else [],
                 **navigation_context(key))
