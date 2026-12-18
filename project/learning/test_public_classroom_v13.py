@@ -1,0 +1,20 @@
+from django.test import SimpleTestCase, override_settings
+from django.urls import reverse
+
+HOST = "learn.beaconinnovationhub.co.za"
+
+@override_settings(ALLOWED_HOSTS=[HOST, "testserver"], BIH_PUBLIC_LEARNING_ENABLED=True,
+                   BIH_PUBLIC_LEARNING_PREVIEW=True, ENVIRONMENT="test")
+class PublicClassroomV13Tests(SimpleTestCase):
+    def test_public_host_only(self):
+        routes = [("guest_home", []), ("guest_unit", ["lab-06"]),
+                  ("guest_professional", ["df005"]), ("guest_sql", ["sql-01"])]
+        for name, args in routes:
+            url = reverse("public_learning:" + name, args=args)
+            response = self.client.get(url, HTTP_HOST=HOST)
+            self.assertContains(response, "public-classroom-v13")
+            self.assertContains(response, "data-pc-focus")
+            self.assertContains(response, "public_classroom_v13.css")
+            self.assertNotContains(self.client.get(url), "data-pc-focus")
+        protected = reverse("public_learning:guest_unit", args=["lab-06"]) + "?stage=practice"
+        self.assertEqual(self.client.get(protected, HTTP_HOST=HOST).status_code, 302)
