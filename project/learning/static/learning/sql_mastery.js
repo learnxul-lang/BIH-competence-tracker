@@ -23,8 +23,8 @@ function field(parent,label,value,update,type="text"){const l=el("label",label),
 function visual(v){
  const card=el("section",undefined,"sql-visual"),controls=el("div",undefined,"sql-controls"),out=el("div",undefined,"sql-result");out.setAttribute("aria-live","polite");card.dataset.sqlVisual=v.id;
  card.append(el("h3",v.title));if(v.caption)card.append(el("p",v.caption,"chat-sim-caption"));card.append(controls,out);
- let sql=v.sql||"",draw=()=>{};
- const set=(nodes,q)=>{sql=q??v.sql??"";out.replaceChildren(...nodes);if(sql)out.append(code(sql));button.hidden=!sql;};
+ let sql=v.sql||"",draw=()=>{},queryInput=null,queryStatus=null;
+ const set=(nodes,q)=>{sql=q??v.sql??"";out.replaceChildren(...nodes);if(sql)out.append(code(sql));button.hidden=!sql;if(queryInput){queryInput.value=sql;queryStatus.textContent="";}};
  const button=el("button","Load query into SQL Studio","reader-action");button.type="button";button.addEventListener("click",()=>load(sql));card.append(button);
  const opt=(label,values)=>select(controls,label,values,()=>draw());
  const rng=(label,min,max,val,step)=>range(controls,label,min,max,val,()=>draw(),step);
@@ -65,7 +65,20 @@ function visual(v){
  case "scd":{const get=opt("History policy",[["Type 0: retain original","0"],["Type 1: overwrite","1"],["Type 2: version rows","2"],["Type 3: previous column","3"]]);draw=()=>{const t=get(),nodes=[flow(["2027-01-01: Durban","2027-07-01: move to Pretoria"])];if(t==="2"){nodes.push(table(["Key","City","Valid from","Valid to (exclusive)"],[[1,"Durban","2027-01-01","2027-07-01"],[2,"Pretoria","2027-07-01",null]]),table(["Sale date","Historical city","Revenue cents"],[["2027-01-15","Durban",36000],["2027-07-01","Pretoria",75000]]));}else if(t==="3"){nodes.push(table(["Customer","Current city","Previous city"],[["C001","Pretoria","Durban"]]),el("p","Limited previous value; not a complete version history."));}else {const city=t==="0"?"Durban":"Pretoria";nodes.push(table(["Customer","Stored city"],[["C001",city]]),metric("Revenue attributed to "+city,111000));}set(nodes,t==="2"?"SELECT f.sale_date,d.city,f.revenue_cents FROM dw_customer_sales f JOIN dw_customer_history d ON f.customer_key=d.customer_key ORDER BY f.sale_date;":t==="1"?"SELECT 'Pretoria' AS city,SUM(revenue_cents) FROM dw_customer_sales;":"");};break;}
  default:throw Error("Unknown visual type "+v.kind);
  }
- draw();root.append(card);
+ draw();
+ if(document.body.classList.contains("public-classroom-v13")&&v.kind==="filter"){
+  const panel=el("section",undefined,"sim-code-panel"),label=el("label","SQL query (editable)"),input=el("textarea"),run=el("button","Run query","sim-run"),status=el("p");
+  input.rows=4;input.maxLength=500;input.value=sql;queryInput=input;queryStatus=status;label.append(input);run.type="button";status.setAttribute("role","status");
+  panel.append(label,el("small","Read-only teaching subset: change the price limit, optional stock filter or sort direction."),run,status);card.append(panel);
+  run.onclick=()=>{const m=input.value.trim().match(/^SELECT\s+product_name\s*,\s*price\s*,\s*stock\s+FROM\s+products\s+WHERE\s+price\s*<=\s*(\d+(?:\.\d+)?)\s*(AND\s+stock\s*>\s*0\s*)?ORDER\s+BY\s+price\s+(ASC|DESC)\s*,\s*product_id\s*;?$/i);
+   if(!m||!Number.isFinite(Number(m[1]))){status.textContent="Unsupported query. Keep the displayed SELECT structure.";return;}
+   const price=Number(m[1]);if(price>12500||price%50!==0){status.textContent="Use a price from 0 to 12500 in increments of 50.";return;}
+   const slider=controls.querySelector('input[type=range]'),selects=controls.querySelectorAll('select');
+   slider.value=price;selects[0].value=m[2]?"stock":"all";selects[1].value=m[3].toUpperCase();
+   slider.dispatchEvent(new Event("input",{bubbles:true}));status.textContent="Query preview updated.";
+  };
+ }
+ root.append(card);
 }
 for(const v of read("sql-visuals"))visual(v);
 })();

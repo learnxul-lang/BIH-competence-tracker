@@ -34,3 +34,24 @@ body.public-classroom-v13{background:#fff;color:#24272d;font-family:Inter,system
 @media(max-width:900px){.public-classroom-v13 .fv-layout{grid-template-columns:minmax(0,1fr);gap:12px}.public-classroom-v13 .pc-course-name{order:-1;flex-basis:100%}}
 @media(max-width:480px){.public-classroom-v13 .fv-unit,.public-classroom-v13 .reader-heading{padding:14px}.public-classroom-v13 .fv-teaching{padding:6px 0}.public-classroom-v13 .fv-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.public-classroom-v13 .pc-toolbar{gap:6px 12px}}
 @media(prefers-reduced-motion:reduce){.public-classroom-v13 .pc-toolbar *{transition:none}}
+
+/* V1.4 five simulation families; existing diagrams and event handlers remain intact. */
+.public-classroom-v13 [data-sim-layout]{border-color:#dfe7f1;border-radius:16px;background:#fff;gap:14px}
+.public-classroom-v13 [data-sim-layout="instrument"] .chat-sim-visual{background:#eef7ff;border-radius:12px;padding:12px}
+.public-classroom-v13 [data-sim-layout="dashboard"] .result{background:#f7f9fc;border-color:#dfe7f1}
+.public-classroom-v13 [data-sim-layout="explorer"] .result,.public-classroom-v13 .df-formats .df-card,.public-classroom-v13 .sql-visual{border-color:#dfe7f1}
+.public-classroom-v13 [data-sim-layout="canvas"] .chat-sim-visual{background:#f7f9fc;border-radius:10px}
+.public-classroom-v13 [data-sim-layout] input[type=range]{accent-color:#6734e7}
+.public-classroom-v13 .sim-code-panel{display:grid;gap:8px;min-width:0;border:1px solid #dfe7f1;border-radius:12px;padding:12px;background:#f7f9fc}
+.public-classroom-v13 .sim-code-panel label{display:grid;gap:6px}
+.public-classroom-v13 .sim-code-panel textarea{box-sizing:border-box;width:100%;min-width:0;background:#151c2c;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:12px;font:14px/1.6 ui-monospace,Consolas,monospace;resize:vertical}
+.public-classroom-v13 .sim-code-panel .sim-run{justify-self:start;background:#6734e7;color:white;border:0;min-height:44px}
+.public-classroom-v13 .sim-code-panel [role=status]{color:#334155;min-height:1.4em}
+.public-classroom-v13 .sim-code-panel textarea:focus-visible{outline:3px solid #087ee8;outline-offset:2px}
+.public-classroom-v13 .df-prof-card .df-metrics,.public-classroom-v13 .sql-visual .sql-result{gap:10px}
+
+.public-classroom-v13 .sim-code-reference{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:#151c2c;color:#c4b5fd;border-radius:8px;padding:12px;font:14px/1.55 ui-monospace,Consolas,monospace}
+.public-classroom-v13 [data-sim-layout="dashboard"] .metric{color:#6734e7}
+.public-classroom-v13 [data-sim-layout="explorer"] .result{overflow-x:auto}
+.public-classroom-v13 [data-sim-layout="code"] .result{border-left:3px solid #6734e7}
+.public-classroom-v13 [data-sim-layout] .controls{grid-template-columns:minmax(0,1fr)}
