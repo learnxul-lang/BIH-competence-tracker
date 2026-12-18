@@ -16,7 +16,7 @@
 <div class="foundation-workspace academic-reader ds101-classroom">
 <div class="fv-layout">
 <aside class="fv-sidebar"><details open><summary>Course contents</summary>
-<nav aria-label="DS101 course contents">
+<nav data-course-module="1" aria-label="DS101 course contents">
 <a href="{% url 'public_learning:ds101_home' %}" {% if not key %}aria-current="page"{% endif %}>Course overview</a>
 <h3>Module 01</h3>
 {% for link in links %}<a href="{{ link.url }}" {% if key == link.key %}aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}

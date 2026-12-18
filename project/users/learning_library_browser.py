@@ -51,3 +51,45 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             expect(static.get_by_text("No matching courses")).to_be_visible()
             self.assertLessEqual(static.evaluate("document.documentElement.scrollWidth"),360)
             browser.close()
+
+    def test_ds101_public_classroom_and_interactive_controls(self):
+        port = urlsplit(self.live_server_url).port
+        url = f"http://{HOST}:{port}"
+        with sync_playwright() as p:
+            browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1", "--no-proxy-server"])
+            page = browser.new_page(viewport={"width": 360, "height": 800})
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(url + "/fields/data-science/", wait_until="domcontentloaded")
+            page.locator('a[href="/learn/ds101/"]').click()
+            expect(page.get_by_role("heading", name="DS101 — Data Science Foundations", exact=True)).to_be_visible()
+            expect(page.get_by_text("Modules 02–06 are planned, not published.")).to_be_visible()
+            keys = ["scientific-workflow", "problem-types", "populations-and-samples", "research-objectives", "responsible-data-science"]
+            defaults = [
+                ["Total: 300.0 kW", "Pearson r ="],
+                ["Saturday forecast: 550 units", "Penalty: R750"],
+                ["Population mean:", "Actual: 10.0%"],
+                ["On time: 88.00%", "Relative change: 30.77%"],
+                ["Survey: 77.0%", "Signed error: 4.00%", "Synthetic direct identifiers visible."]
+            ]
+            for key, expected in zip(keys, defaults):
+                page.goto(url + "/learn/ds101/lesson/" + key + "/", wait_until="domcontentloaded")
+                cards = page.locator("[data-ds101]")
+                expect(cards).to_have_count(len(expected))
+                for i, output in enumerate(expected):
+                    expect(cards.nth(i).locator(".ds101-result")).to_contain_text(output)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 360)
+                expect(page.get_by_text("Marking guide", exact=True)).to_have_count(0)
+            page.locator('[data-ds101="11"] select').select_option("Aggregated")
+            expect(page.locator('[data-ds101="11"] table')).to_contain_text("83%")
+            page.goto(url + "/learn/ds101/lesson/problem-types/", wait_until="domcontentloaded")
+            order = page.locator('[data-ds101="4"] input[type="range"]').nth(2)
+            order.fill("300")
+            expect(page.locator('[data-ds101="4"] .ds101-result')).to_contain_text("Penalty: R0")
+            page.goto(url + "/learn/ds101/lesson/populations-and-samples/", wait_until="domcontentloaded")
+            page.locator('[data-ds101="5"] input[type="range"]').fill("100")
+            expect(page.locator('[data-ds101="5"] .ds101-result')).to_contain_text("Signed error: 0.00")
+            page.locator('[data-ds101="6"] input[type="range"]').nth(1).fill("50")
+            expect(page.locator('[data-ds101="6"] .ds101-result')).to_contain_text("Estimated: 10.0%")
+            self.assertFalse(errors, errors)
+            browser.close()
