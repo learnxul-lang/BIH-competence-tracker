@@ -15,6 +15,7 @@
 {% if request.resolver_match.url_name != "home" %}<link rel="stylesheet" href="{% static 'css/tech-motion.css' %}">{% endif %}
 {% if public_classroom_v13 %}<link rel="stylesheet" href="{% static 'learning/reading_preferences.css' %}"><link rel="stylesheet" href="{% static 'learning/academic_reader_v153.css' %}"><link rel="stylesheet" href="{% static 'learning/simulation_v154.css' %}">{% endif %}
 {% if learning_account_page %}<link rel="stylesheet" href="{% static 'css/learning-navigation.css' %}">{% endif %}
+{% if public_classroom_v13 or learning_account_page %}<link rel="stylesheet" href="{% static 'css/learning-components-v155.css' %}">{% endif %}
 </head>
 <body{% block body_attributes %}{% endblock %}>
 <a class="ux-skip" href="#site-content">Skip to content</a>
@@ -48,7 +49,7 @@
  {% block content %}{% endblock %}
  {% if guest_analytics.enabled %}{% include "public_learning/guest_analytics.html" %}{% endif %}
 </main>
-<footer class="main-footer"><div class="container"><p>&copy; {% now "Y" %} Beacon Innovation Hub</p></div></footer>
+{% if public_classroom_v13 or learning_account_page %}{% include "learning_shared_footer.html" %}{% else %}<footer class="main-footer"><div class="container"><p>&copy; {% now "Y" %} Beacon Innovation Hub</p></div></footer>{% endif %}
 {% if user.is_authenticated and not public_classroom_v13 and not learning_account_page %}</div></div>{% endif %}
 {% block scripts %}{% endblock %}
 <script src="{% static 'js/site-ux.js' %}" defer></script>

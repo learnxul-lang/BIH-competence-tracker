@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{% static 'css/learning-home.css' %}">
 <link rel="stylesheet" href="{% static 'css/learning-library.css' %}">
 <link rel="stylesheet" href="{% static 'css/learning-navigation.css' %}">
+<link rel="stylesheet" href="{% static 'css/learning-components-v155.css' %}">
 </head>
 <body class="bl-home cl-page">
 <a class="bl-skip" href="#main-content">Skip to content</a>
@@ -59,7 +60,8 @@
     {% endif %}
   </main>
 </div>
-<footer class="bl-footer"><div class="bl-wrap"><a href="https://beaconinnovationhub.co.za/">Beacon Innovation Hub</a><span>© {% now "Y" %} · Where ideas transform the future.</span></div></footer>
+{% include "learning_shared_footer.html" %}
 <script src="{% static 'js/learning-library.js' %}" defer></script>
 <script src="{% static 'js/learning-navigation.js' %}" defer></script>
+<script src="{% static 'js/learning-public-theme.js' %}" defer></script>
 </body></html>
