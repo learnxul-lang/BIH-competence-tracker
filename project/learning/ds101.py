@@ -1,0 +1,48 @@
+"""DS101 public teaching only. No learner records or assessment answers."""
+import json
+from pathlib import Path
+from django.http import Http404
+from django.shortcuts import render
+from django.urls import reverse
+from django.utils.safestring import mark_safe
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_safe
+from .public_learning import enabled
+from .reader import render_lesson
+
+SOURCE = Path(__file__).with_name("ds101_public.json")
+TITLE = "DS101 — Data Science Foundations"
+
+def lessons():
+    return json.loads(SOURCE.read_text(encoding="utf-8"))
+
+@never_cache
+@require_safe
+def classroom(request, key=None):
+    from users.learning_library import is_learning_host
+    if not enabled() or not is_learning_host(request):
+        raise Http404
+    rows = lessons()
+    links = [{"key": r["key"], "title": r["number"] + " — " + r["title"],
+              "url": reverse("public_learning:ds101_lesson", args=[r["key"]])} for r in rows]
+    index = next((i for i, r in enumerate(rows) if r["key"] == key), None)
+    if key is not None and index is None:
+        raise Http404
+    row = rows[index] if index is not None else None
+    sections = []
+    if row:
+        for chunk in row["chunks"]:
+            rendered = render_lesson(chunk["markdown"], {"path": "docs/ds101/DS101_V1.0_Module_01.md"}, "", {})
+            sections.append({"html": mark_safe(rendered["html"]), "simulation": chunk["simulation"]})
+    response = render(request, "ds101_classroom.html", {
+        "title": row["title"] if row else TITLE,
+        "course_title": TITLE, "key": key, "links": links, "sections": sections,
+        "public_classroom_v13": True, "guest_course": True,
+        "module_label": "Module 01 — Scientific Problem Framing",
+        "previous": links[index-1] if index is not None and index > 0 else None,
+        "following": links[index+1] if index is not None and index+1 < len(links) else (links[0] if row is None else None),
+    })
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["Content-Security-Policy"] = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+    return response

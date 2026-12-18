@@ -36,6 +36,22 @@ COURSES = (
         "classroom_route": "public_learning:guest_home",
         "available": enabled,
     },
+    {
+        "slug": "ds101",
+        "title": "DS101 — Data Science Foundations",
+        "category": "specialisation",
+        "category_label": "Specialisation",
+        "level": "Intermediate",
+        "summary": "Scientific problem framing, sampling, decision intelligence and responsible data science. Module 01 available.",
+        "modules": 1,
+        "labs": 4,
+        "labs_pending": True,
+        "skills": ("Python", "Statistics", "Data Science", "Research", "SQL"),
+        "fields": ("data-science",),
+        "route": "public_learning:ds101_home",
+        "classroom_route": "public_learning:ds101_home",
+        "available": enabled,
+    },
 )
 CATEGORIES = (("all", "All courses"), ("foundation", "Foundations"), ("specialisation", "Specialisation"))
 
