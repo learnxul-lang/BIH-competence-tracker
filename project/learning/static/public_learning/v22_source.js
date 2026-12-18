@@ -95,7 +95,7 @@ function mount(root){
  const id=root.dataset.v22Demo;let spec=specs[id];if(!spec||root.dataset.v22Mounted)return;
  root.dataset.v22Mounted='true';
  const hybrid=document.body.classList.contains('public-classroom-v13');
- if(hybrid&&id==='numpy-multiply'){spec={...spec,controls:[...spec.controls,S('operator','Array operator',['*','+','-'],'*')],fn:s=>{const a=[10,20,30],b=a.map(x=>s.operator==='+'?x+s.n:s.operator==='-'?x-s.n:x*s.n);return 'Array input:'+tiles(a)+'Array result:'+tiles(b)+metric(JSON.stringify(b),'Result');}};}
+ if(hybrid&&id==='numpy-multiply'){spec={...spec,controls:[...spec.controls,S('operator','Array operator',['*','+','-'],'*')],fn:s=>{const a=[10,20,30],b=a.map(x=>s.operator==='+'?x+s.n:s.operator==='-'?x-s.n:x*s.n);return (s.operator==='*'?'List repetition:'+tiles(Array.from({length:3*s.n},(_,i)=>a[i%3])):'Python list: cannot apply this scalar operation')+'Array input:'+tiles(a)+'Array result:'+tiles(b)+metric(JSON.stringify(b),'Result');}};}
  const s=Object.fromEntries(spec.controls.map(c=>[c.key,c.value]));
  const shortNotes={discrete:"Move the slider to count whole products.",stock:"Change the number sold.",packing:"Choose the quantity and box capacity.",continuous:"Change the temperature and display precision.","branch-order":"Compare the branch order at 74, 75, 89 and 90%.","weighted-groups":"Change each group’s size and mean.","type-predict":"Choose text and a conversion."};
  root.innerHTML='<h3>'+esc(spec.title)+'</h3>'+(spec.note?'<small class="chat-sim-caption">'+esc(shortNotes[id]||spec.note)+'</small>':'')+'<div class="chat-sim-visual" data-chat-visual></div><div class="controls chat-sim-controls"></div><div class="result" aria-live="polite"></div>';

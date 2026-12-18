@@ -16,6 +16,8 @@ class SimulationV14Browser(SimpleTestCase):
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.set_content('<body class="public-classroom-v13"><main class="v22-reader">' + "".join(f'<section class="v22-demo" data-v22-demo="{i}"></section>' for i in ids) + '</main></body>')
+            page.add_style_tag(path=finders.find('learning/chat_simulations.css'))
+            page.add_style_tag(path=finders.find('learning/public_classroom_v13.css'))
             page.add_script_tag(path=source)
             cards = page.locator("[data-sim-layout]")
             expect(cards).to_have_count(len(ids))
@@ -60,3 +62,33 @@ class SimulationV14Browser(SimpleTestCase):
             experiment("mask-trace","t = 200","220")
             self.assertFalse(errors,errors)
             browser.close()
+
+    def test_sql_filter_code_updates_same_visual(self):
+        import json
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width":360,"height":800})
+            errors = []
+            page.on("pageerror",lambda error:errors.append(str(error)))
+            fixture=[{"id":"filter-test","kind":"filter","title":"Filter products"}]
+            page.set_content('<body class="public-classroom-v13"><textarea id="sql-code" readonly></textarea><script type="application/json" id="sql-visuals">'+json.dumps(fixture)+'</script><div id="sql-visual-cards"></div></body>')
+            page.add_script_tag(path=finders.find("learning/sql_mastery.js"))
+            card=page.locator(".sql-visual")
+            editor=card.locator(".sim-code-panel textarea")
+            run=card.get_by_role("button",name="Run query")
+            editor.fill("SELECT product_name,price,stock FROM products WHERE price <= 200 AND stock>0 ORDER BY price DESC,product_id;")
+            run.click()
+            expect(card.locator(".sql-result table tbody tr")).to_have_count(1)
+            expect(card.locator(".sql-result table")).to_contain_text("Mouse")
+            expect(card.locator("input[type=range]")).to_have_value("200")
+            expect(card.locator("select").nth(1)).to_have_value("DESC")
+            editor.fill("DROP TABLE products;")
+            run.click()
+            expect(card.get_by_role("status")).to_contain_text("Unsupported query")
+            expect(card.locator(".sql-result table tbody tr")).to_have_count(1)
+            card.locator("input[type=range]").fill("500")
+            expect(editor).to_have_value("SELECT product_name,price,stock FROM products WHERE price <= 500 AND stock>0 ORDER BY price DESC,product_id;")
+            expect(card.locator(".sql-result table tbody tr")).to_have_count(3)
+            self.assertFalse(errors,errors)
+            browser.close()
+
