@@ -15,6 +15,9 @@ class PublicClassroomV13Tests(SimpleTestCase):
             self.assertContains(response, "public-classroom-v13")
             self.assertContains(response, "data-pc-focus")
             self.assertContains(response, "public_classroom_v13.css")
+            self.assertContains(response, "data-rp-dialog")
+            self.assertContains(response, "reading_preferences.js")
+            self.assertNotContains(self.client.get(url), "data-rp-dialog")
             self.assertNotContains(self.client.get(url), "data-pc-focus")
         protected = reverse("public_learning:guest_unit", args=["lab-06"]) + "?stage=practice"
         self.assertEqual(self.client.get(protected, HTTP_HOST=HOST).status_code, 302)
