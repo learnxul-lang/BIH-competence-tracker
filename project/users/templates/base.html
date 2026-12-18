@@ -5,10 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{% block title %}BIH Competence Tracker{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
 {% if guest_canonical %}<link rel="canonical" href="{{ guest_canonical }}">{% endif %}
 {% if guest_breadcrumb %}<script type="application/ld+json">{{ guest_breadcrumb }}</script>{% endif %}
 {% if guest_gsc_verification %}<meta name="google-site-verification" content="{{ guest_gsc_verification }}">{% endif %}
-<link rel="stylesheet" href="{% static 'css/style.css' %}">
 {% block extra_styles %}{% endblock %}
 <link rel="stylesheet" href="{% static 'css/site-shell.css' %}">
 <link rel="stylesheet" href="{% static 'css/learner-ux.css' %}">
@@ -17,7 +17,8 @@
 </head>
 <body{% block body_attributes %}{% endblock %}>
 <a class="ux-skip" href="#site-content">Skip to content</a>
-{% if user.is_authenticated %}
+{% if public_classroom_v13 %}
+{% elif user.is_authenticated %}
 <div class="site-frame">
  <aside class="site-sidebar">
   <a class="site-brand" href="{% url 'users:home' %}"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="36" height="40"><span>BIH <small>Competence Tracker</small></span></a>
@@ -46,7 +47,7 @@
  {% if guest_analytics.enabled %}{% include "public_learning/guest_analytics.html" %}{% endif %}
 </main>
 <footer class="main-footer"><div class="container"><p>&copy; {% now "Y" %} Beacon Innovation Hub</p></div></footer>
-{% if user.is_authenticated %}</div></div>{% endif %}
+{% if user.is_authenticated and not public_classroom_v13 %}</div></div>{% endif %}
 {% block scripts %}{% endblock %}
 <script src="{% static 'js/site-ux.js' %}" defer></script>
 {% if public_classroom_v13 %}<script src="{% static 'learning/reading_preferences.js' %}" defer></script>{% endif %}
