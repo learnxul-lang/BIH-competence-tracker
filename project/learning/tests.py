@@ -472,7 +472,8 @@ class InteractiveActivityTests(TestCase):
         self.assertEqual(self.client.post(self.submit_url, data).status_code, 302)
         record = LessonSubmission.objects.get()
         self.assertEqual(record.status, "draft")
-        self.assertContains(self.client.get(self.mine), "&lt;script&gt;private answer&lt;/script&gt;")
+        self.assertNotContains(self.client.get(self.mine), "private answer")
+        self.assertContains(self.client.get(self.mine, {"view": "evidence"}), "&lt;script&gt;private answer&lt;/script&gt;")
         self.assertEqual(self.client.get(self.inbox).status_code, 403)
         self.client.force_login(self.admin)
         self.assertNotContains(self.client.get(self.inbox), "private answer")
@@ -490,6 +491,7 @@ class InteractiveActivityTests(TestCase):
         User_Registration_Table.objects.create(user=other, active_status="approved", study_path="FRT_DEV")
         self.client.force_login(other)
         self.assertNotContains(self.client.get(self.mine), "private answer")
+        self.assertNotContains(self.client.get(self.mine, {"view": "evidence"}), "private answer")
 
     @patch("learning.activity_views.lesson_markdown", return_value=ACTIVITY_SAMPLE)
     def test_write_guards_and_evidence_validation(self, source):
@@ -1641,7 +1643,7 @@ class IntegratedCompetenceDashboardTests(TestCase):
         self.assertEqual(response.context["counts"], {"draft": 1, "pending": 1, "assessed": 2})
         self.assertEqual([g.total for g in response.context["trend"]], [78, 0])
         self.assertNotContains(response, "Other learner secret")
-        self.assertContains(response, "Official assessment performance")
+        self.assertContains(response, "Official results")
         self.assertContains(response, "Mobile workspace navigation")
         self.assertContains(response, "Desktop workspace navigation")
         self.assertContains(response, "learning/competence.css")
@@ -1652,6 +1654,25 @@ class IntegratedCompetenceDashboardTests(TestCase):
         self.assertContains(result, "25/100")
         self.assertContains(result, "Assessor feedback")
         self.assertEqual(self.client.get(reverse("learning:grade_results", args=[other.pk])).status_code, 404)
+
+    def test_compact_results_preserve_details_and_navigation(self):
+        record = self.record("Compact assessment")
+        self.grade(record, 40, 20, 5)
+        overview = self.client.get(self.url)
+        self.assertContains(overview, "<h1>My results</h1>", html=True)
+        self.assertContains(overview, "cp-shell cp-compact")
+        self.assertContains(overview, "<summary>About these results</summary>", html=True)
+        self.assertContains(overview, "Not a course pass.")
+        self.assertContains(overview, "65.0%")
+        self.assertNotContains(overview, "Private solution Compact assessment")
+        skills = self.client.get(self.url, {"view": "skills"})
+        self.assertContains(skills, "<summary>Assessor feedback</summary>", html=True)
+        self.assertContains(skills, "65/100")
+        self.assertContains(skills, "Full assessment")
+        evidence = self.client.get(self.url, {"view": "evidence"})
+        self.assertContains(evidence, "Private solution Compact assessment")
+        self.assertContains(evidence, "Historical source version")
+        self.assertContains(evidence, "Search submissions")
 
     def test_filters_search_and_private_evidence(self):
         self.record("Draft task", status="draft", answer="<script>private content</script>",
