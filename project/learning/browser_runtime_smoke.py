@@ -752,12 +752,12 @@ class V5WholeCourseVisualSweep(StaticLiveServerTestCase):
                     self.assertTrue(result["text"], identity)
                     self.assertNotIn("This teaching visual could not be rendered.",result["text"],identity)
                     self.assertLessEqual(result["scroll"],result["width"]+4,identity)
-                source_urls = [reverse("public_learning:course")]
-                source_urls.extend(reverse("public_learning:lesson",args=[row["module"],row["slug"]])
-                                   for row in catalogue()["lessons"])
+                from .route_consolidation import canonical_paths
+                source_urls = sorted(canonical_paths(catalogue()["lessons"]))
                 for url in source_urls:
                     visit(url)
                     for card in page.locator("[data-v22-demo]").all():
+                        card.evaluate("el => { for(let parent=el.parentElement;parent;parent=parent.parentElement) if(parent.tagName==='DETAILS')parent.open=true; }")
                         identity = card.get_attribute("data-v22-demo")
                         expect(card).to_have_attribute("data-v22-mounted","true")
                         exercise(card, identity)

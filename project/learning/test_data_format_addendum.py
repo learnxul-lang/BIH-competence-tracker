@@ -19,7 +19,7 @@ DATA = Path(__file__).parent / "static/public_learning/data_formats"
 class FormatAddendumTests(SimpleTestCase):
     def page(self, lesson_id):
         row = next(r for r in catalogue()["lessons"] if r["id"] == lesson_id)
-        return self.client.get(reverse("public_learning:lesson", args=[row["module"], row["slug"]]))
+        return self.client.get(reverse("public_learning:lesson", args=[row["module"], row["slug"]]), follow=True)
 
     def test_module_zero_conceptual_and_diagram_placement(self):
         response = self.page("v4-00-structure-sources-and-observations")

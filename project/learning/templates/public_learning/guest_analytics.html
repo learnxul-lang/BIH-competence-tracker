@@ -1,0 +1,9 @@
+{% load static %}
+<details class="fv-objectives"><summary>Learning analytics preferences</summary>
+<form method="post" action="{% url 'v4learning:consent' %}" {% if guest_analytics.consented %}data-v4-consented{% endif %}>{% csrf_token %}
+<input type="hidden" name="return_to" value="{{ guest_analytics_path }}"><input type="hidden" name="lesson" value="{{ guest_analytics_lesson }}"><input type="hidden" name="source" value="{{ guest_analytics.source }}">
+<p>Optional first-party analytics measure course discovery and registration. No names, grades or code are sent to marketing services.</p>
+<button name="action" value="{% if guest_analytics.consented %}withdraw{% else %}accept{% endif %}">{% if guest_analytics.consented %}Withdraw analytics consent{% else %}Allow learning analytics{% endif %}</button>
+{% if guest_analytics.consented %}<button name="action" value="register">Continue to registration with attribution</button><button name="action" value="practice">Open member practice with attribution</button>{% endif %}
+</form></details>
+{% if guest_analytics.consented %}<script src="{% static 'public_learning/analytics.js' %}" defer></script>{% endif %}

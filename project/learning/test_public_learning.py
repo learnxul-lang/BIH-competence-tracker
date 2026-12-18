@@ -2,6 +2,8 @@ from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from .public_learning import catalogue, ROOT, published_lessons
 from .public_demos import SPECS
+from urllib.parse import urlsplit
+from .route_consolidation import lesson_target, canonical_paths
 import hashlib
 import xml.etree.ElementTree as ET
 
@@ -14,34 +16,36 @@ class PublicLearningTests(SimpleTestCase):
 
     @override_settings(BIH_PUBLIC_LEARNING_ENABLED=False)
     def test_disabled_by_default_boundary(self):
-        self.assertEqual(self.client.get(reverse("public_learning:home")).status_code,404)
+        self.assertRedirects(self.client.get(reverse("public_learning:home")), reverse("users:home"), status_code=301, fetch_redirect_response=False)
+        self.assertEqual(self.client.get(self.lesson).status_code,404)
 
     @override_settings(BIH_PUBLIC_LEARNING_ENABLED=True,BIH_PUBLIC_LEARNING_PREVIEW=True,ENVIRONMENT="test")
     def test_all_anonymous_teaching_pages(self):
         rows=published_lessons()
         self.assertEqual(len(rows),43)
         self.assertEqual(len({r["module"] for r in rows}),10)
+        approved = {row["id"] for row in rows}
         for item in rows:
             url=reverse("public_learning:lesson",args=[item["module"],item["slug"]])
-            response=self.client.get(url)
-            self.assertContains(response,item["title"])
+            target=lesson_target(item, approved)
+            self.assertRedirects(self.client.get(url), target, status_code=301, fetch_redirect_response=False)
+            response=self.client.get(urlsplit(target).path)
+            self.assertContains(response, item["id"])
             self.assertNotContains(response,"Practise independently:")
             self.assertNotContains(response,"Reveal explanation")
             self.assertNotContains(response,"assessor_tests")
             self.assertNotContains(response,"python_studio.js")
             self.assertNotContains(response,"pyodide.js")
             self.assertEqual(response["X-Robots-Tag"],"noindex, nofollow")
-            self.assertEqual(response["Cache-Control"],"private, no-store")
-        response=self.client.get(self.lesson)
+            self.assertIn("no-store",response["Cache-Control"])
+        response=self.client.get(self.lesson, follow=True)
         self.assertContains(response,"Discrete data")
         self.assertContains(response,"data-v4-demo")
-        course_response = self.client.get(reverse("public_learning:course"))
-        self.assertContains(course_response, self.lesson)
-        self.assertContains(course_response, "<h1>Common Data Foundations</h1>", html=True)
-        self.assertContains(course_response, "Beginner to Intermediate Competency Programme")
-        self.assertContains(course_response, "A comprehensive, practice-driven programme designed to develop foundational and intermediate competencies in Python programming, data processing, data manipulation, visualisation and exploratory data analysis, preparing learners for specialised data career pathways.")
-        self.assertContains(course_response, "Target exit competency:")
-        self.assertNotContains(response, "Beginner to Intermediate Competency Programme")
+        course_response = self.client.get(reverse("public_learning:course"), follow=True)
+        self.assertTemplateUsed(course_response,"foundation_topic.html")
+        self.assertContains(course_response,"Common Data Foundations")
+        self.assertNotContains(course_response,"Individual published lesson index")
+        self.assertContains(course_response,'data-course-module="11"')
         self.assertEqual(self.client.get("/sitemap.xml").status_code,404)
         self.assertContains(self.client.get("/robots.txt"),"Disallow: /")
 
@@ -64,17 +68,19 @@ class PublicLearningTests(SimpleTestCase):
         with patch.dict("os.environ",{"VERCEL":"0"}),override_settings(
                 BIH_PUBLIC_LEARNING_APPROVED_REVISION=catalogue()["blob_sha"],
                 BIH_PUBLIC_LEARNING_APPROVED_LESSONS=self.row["id"]):
-            response=self.client.get(self.lesson,secure=True,HTTP_HOST="learning.example.org")
-            self.assertContains(response,'rel="canonical" href="https://learning.example.org'+self.lesson+'"')
+            target=lesson_target(self.row,{self.row["id"]})
+            response=self.client.get(self.lesson,secure=True,HTTP_HOST="learning.example.org",follow=True)
+            self.assertContains(response,'rel="canonical" href="https://learning.example.org'+target+'"')
             self.assertContains(response,"BreadcrumbList")
             self.assertNotIn("X-Robots-Tag",response)
             sitemap=self.client.get("/sitemap.xml",secure=True,HTTP_HOST="learning.example.org")
             self.assertEqual(sitemap.status_code,200)
             locations=[n.text for n in ET.fromstring(sitemap.content).iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-            self.assertEqual(len(locations),3)
-            self.assertIn("https://learning.example.org"+self.lesson,locations)
+            self.assertEqual(set(locations),{"https://learning.example.org"+path for path in canonical_paths([self.row])})
+            self.assertIn("https://learning.example.org"+target,locations)
+            self.assertNotIn("https://learning.example.org"+self.lesson,locations)
             self.assertEqual(self.client.get("/sitemap.xml",HTTP_HOST="testserver").status_code,404)
-            self.assertEqual(self.client.get(self.lesson,HTTP_HOST="testserver")["X-Robots-Tag"],"noindex, nofollow")
+            self.assertEqual(self.client.get(self.lesson,HTTP_HOST="testserver",follow=True)["X-Robots-Tag"],"noindex, nofollow")
 
     def test_pinned_blob_and_demo_coverage(self):
         data=catalogue()
