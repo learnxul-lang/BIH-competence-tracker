@@ -79,7 +79,7 @@ def code_highlight(code, lang, attrs):
         return escape(code)
 
 
-def render_lesson(markdown, item, revision, eligible, video_card=None, activity_card=None, data_foundation_locked=False):
+def render_lesson(markdown, item, revision, eligible, video_card=None, activity_card=None, data_foundation_locked=False, math_blocks=False):
     # Raw HTML is never interpreted; the parser also rejects unsafe link schemes.
     md = MarkdownIt("commonmark", {"html": False, "linkify": False, "maxNesting": 24,
                                     "highlight": code_highlight}).enable("table")
@@ -98,6 +98,29 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
                 and re.fullmatch(r"\s*<!--(?:(?!-->)[\s\S])*-->\s*", token.content)):
             hidden.update((index-1, index, index+1))
     tokens = [token for index, token in enumerate(tokens) if index not in hidden]
+    if math_blocks:
+        # Explicit standalone Markdown display equations, only on opted-in
+        # trusted curriculum pages. Fenced and inline code remain untouched.
+        from latex2mathml.converter import convert
+        expanded_math = []
+        index = 0
+        while index < len(tokens):
+            if (index + 2 < len(tokens)
+                    and tokens[index].type == "paragraph_open"
+                    and tokens[index + 1].type == "inline"
+                    and tokens[index + 2].type == "paragraph_close"):
+                source = tokens[index + 1].content.strip()
+                match = re.fullmatch(r"\$\$\s*([\s\S]+?)\s*\$\$", source)
+                if match and len(match.group(1)) <= 2000:
+                    formula = match.group(1)
+                    math_token = Token("html_block", "", 0)
+                    math_token.content = '<div class="bih-display-math">' + convert(formula, display="block") + '</div>\n'
+                    expanded_math.append(math_token)
+                    index += 3
+                    continue
+            expanded_math.append(tokens[index])
+            index += 1
+        tokens = expanded_math
     activities = discover_activities(tokens, activity_card)
     inline_cards = {}
     for i, token in enumerate(tokens):

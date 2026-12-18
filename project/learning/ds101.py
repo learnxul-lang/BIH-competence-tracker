@@ -32,7 +32,7 @@ def classroom(request, key=None):
     sections = []
     if row:
         for chunk in row["chunks"]:
-            rendered = render_lesson(chunk["markdown"], {"path": "docs/ds101/DS101_V1.0_Module_01.md"}, "", {})
+            rendered = render_lesson(chunk["markdown"], {"path": "docs/ds101/DS101_V1.0_Module_01.md"}, "", {}, math_blocks=True)
             sections.append({"html": mark_safe(rendered["html"]), "simulation": chunk["simulation"]})
     response = render(request, "ds101_classroom.html", {
         "title": row["title"] if row else TITLE,
