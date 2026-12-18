@@ -18,7 +18,7 @@
 {% include "engineering_panel.html" %}
 </section>
 <section class="reader-panel"><h2>Independent practice</h2><p>Predict the answer before opening each explanation.</p>{% for q in lesson.questions %}<details class="sql-question"><summary>{{ forloop.counter }}. {{ q.prompt }}</summary><p>{{ q.answer }}</p></details>{% endfor %}</section>{% endif %}
-<nav class="reader-actions" aria-label="Lesson navigation">{% if previous %}<a class="reader-action" href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}{% if following %}<a class="reader-action" href="{{ following.url }}">{{ following.title }} →</a>{% endif %}</nav>
+{% if public_classroom_v13 %}{% include "public_lesson_navigation.html" %}{% else %}<nav class="reader-actions" aria-label="Lesson navigation">{% if previous %}<a class="reader-action" href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}{% if following %}<a class="reader-action" href="{{ following.url }}">{{ following.title }} →</a>{% endif %}</nav>{% endif %}
 </main>{% if not guest_course %}<script src="{% static 'learning/engineering_sql.js' %}" defer></script><script src="{% static 'learning/engineering_studio.js' %}" defer></script>{% endif %}<script src="{% static 'learning/sql_mastery.js' %}" defer></script>
 {% if public_classroom_v13 %}<script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>{% endif %}
 {% endblock %}

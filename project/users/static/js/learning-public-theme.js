@@ -1,0 +1,2 @@
+/* Reuse the saved classroom appearance; never modify preferences or learner records. */
+(()=>{"use strict";const body=document.body;if(!body.classList.contains("bl-home"))return;try{const saved=JSON.parse(localStorage.getItem("bih-learning-reading-v15")||"null");if(["light","dark","paper"].includes(saved?.theme))body.dataset.blTheme=saved.theme;if(saved?.motion===true)body.dataset.blMotion="reduce";}catch{}})();
