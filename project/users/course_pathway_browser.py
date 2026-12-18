@@ -1,0 +1,49 @@
+from urllib.parse import urlsplit
+
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.test import override_settings
+from playwright.sync_api import sync_playwright, expect
+
+HOST = "learn.beaconinnovationhub.co.za"
+
+@override_settings(ALLOWED_HOSTS=[HOST, "localhost", "127.0.0.1"], BIH_PUBLIC_LEARNING_ENABLED=True,
+                   BIH_PUBLIC_LEARNING_PREVIEW=True, ENVIRONMENT="test")
+class CoursePathwayBrowser(StaticLiveServerTestCase):
+    def test_pathway_keyboard_links_and_mobile(self):
+        port = urlsplit(self.live_server_url).port
+        url = f"http://{HOST}:{port}"
+        with sync_playwright() as p:
+            browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1", "--no-proxy-server"])
+            context = browser.new_context(viewport={"width":1280,"height":850}, reduced_motion="reduce")
+            context.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(url + "/fields/data-science/", wait_until="domcontentloaded")
+            page.get_by_role("link", name="Open course").click()
+            expect(page.get_by_role("heading", name="Common Data Foundations", exact=True)).to_be_visible()
+            expect(page.locator("[data-pathway-module]")).to_have_count(12)
+            first = page.locator('[data-pathway-module="00"] details')
+            expect(first).to_have_attribute("open", "")
+            second = page.locator('[data-pathway-module="01"] details')
+            second.locator("summary").focus()
+            page.keyboard.press("Enter")
+            expect(second).to_have_attribute("open", "")
+            expect(first).not_to_have_attribute("open", "")
+            expect(second.get_by_role("link", name="Open module")).to_be_visible()
+            page.set_viewport_size({"width":360,"height":800})
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+            expect(page.locator(".cp-wire")).to_have_css("animation-name", "none")
+            href = second.get_by_role("link", name="Open module").get_attribute("href")
+            second.get_by_role("link", name="Open module").click()
+            self.assertTrue(page.url.endswith(href), page.url)
+            self.assertFalse(errors, errors)
+            offline = browser.new_context(java_script_enabled=False, viewport={"width":360,"height":800})
+            offline.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+            static = offline.new_page()
+            static.goto(url + "/courses/common-data-foundations/", wait_until="domcontentloaded")
+            static.locator('[data-pathway-module="07"] summary').click()
+            expect(static.locator('[data-pathway-module="07"] details')).to_have_attribute("open", "")
+            expect(static.locator('[data-pathway-module="07"]').get_by_role("link", name="Open module")).to_be_visible()
+            self.assertLessEqual(static.evaluate("document.documentElement.scrollWidth"),360)
+            browser.close()

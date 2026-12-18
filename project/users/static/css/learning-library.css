@@ -3,3 +3,5 @@
 @media(max-width:900px){.cl-shell,.cl-shell:has(.cl-fields:not([open])){grid-template-columns:200px minmax(0,1fr);gap:18px}}
 @media(max-width:720px){.cl-shell,.cl-shell:has(.cl-fields:not([open])){display:block;padding-top:18px}.cl-sidebar{position:static;margin-bottom:20px}.cl-field-nav{max-height:52vh}.cl-course{max-width:none}.cl-page .bl-nav-links{gap:12px}.cl-course-footer .bl-btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.cl-course *, .cl-fields *{animation:none!important;transition:none!important}}
+
+.cl-classroom-link{color:#5728ce;font-size:.82rem;font-weight:600;min-height:44px;display:inline-flex;align-items:center}

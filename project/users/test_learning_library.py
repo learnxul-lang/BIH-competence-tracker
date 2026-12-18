@@ -19,6 +19,7 @@ class LearningLibraryTests(SimpleTestCase):
                 self.assertContains(response, 'data-course-card', count=int(field["foundation"]))
                 if field["foundation"]:
                     self.assertContains(response, reverse("public_learning:guest_home"))
+                    self.assertContains(response, reverse("users:course_pathway"))
                     self.assertContains(response, "34 core labs · Member access")
                 else:
                     self.assertContains(response, "No public courses published yet")
