@@ -53,3 +53,12 @@ body.public-classroom-v13{background:var(--rp-bg);color:var(--rp-fg)}
 .public-classroom-v13[data-rp-lite=true] img[data-rp-thumbnail]{display:none!important}
 .public-classroom-v13[data-rp-lite=true] .fv-video-thumbnail{min-height:44px;aspect-ratio:auto}
 @media(max-width:480px){.public-classroom-v13 .rp-dialog{width:calc(100% - 16px);max-height:calc(100dvh - 16px)}.public-classroom-v13 .rp-body{padding:12px}}
+
+/* Retain readable links and control labels on fixed light scientific surfaces. */
+.public-classroom-v13 :is(.v22-demo,.df-card,.df-prof-card,.sql-visual,.bilm,.dn-card,.v4-integrated-demo,section.demo,.fv-trace,.fv-objectives,.fv-analogy,.fv-video-resources) a:not(.btn){color:#174491}
+.public-classroom-v13[data-rp-theme=dark] :is(.reader-panel,.fv-sidebar,.df-course-menu) :is(summary,small){color:var(--rp-muted)}
+.public-classroom-v13[data-rp-theme=dark] :is(.reader-panel,.fv-sidebar,.df-course-menu) :is(.reader-action,.btn:not(.btn-primary),a[aria-current],summary[aria-current]){color:#174491;background:#eaf1ff}
+.public-classroom-v13[data-rp-theme=dark] .reader-panel :is(.python-editor,textarea){background:#151c2c;color:#e2e8f0;border-color:var(--rp-border)}
+.public-classroom-v13[data-rp-focus-ring=true] :is(.v22-demo,.df-card,.df-prof-card,.sql-visual,.bilm,.dn-card,.v4-integrated-demo,section.demo,.fv-trace) :focus-visible{outline-color:#174491!important}
+.public-classroom-v13[data-rp-contrast=true] :is(.v22-demo,.df-card,.df-prof-card,.sql-visual,.bilm,.dn-card,.v4-integrated-demo,section.demo,.fv-trace){border-color:#333}
+.public-classroom-v13 .rp-dialog :is(button,select,input,summary){scroll-margin-block:64px}

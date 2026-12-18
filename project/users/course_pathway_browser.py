@@ -52,12 +52,25 @@ class CoursePathwayBrowser(StaticLiveServerTestCase):
             panel.locator("#rp-size").fill("22")
             expect(page.locator("body")).to_have_attribute("data-rp-theme", "dark")
             expect(page.locator("body")).to_have_attribute("data-rp-size", "22")
+            self.assertLessEqual(panel.evaluate("(el) => el.scrollWidth - el.clientWidth"), 1)
+            self.assertGreaterEqual(panel.evaluate("""el => {
+                const rgb=c=>c.match(/\\d+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});
+                const lum=c=>rgb(c).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
+                const style=getComputedStyle(el),a=lum(style.color),b=lum(style.backgroundColor);
+                return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+            }"""),4.5)
             panel.get_by_role("button", name="Done").click()
             expect(panel).not_to_be_visible()
             expect(settings).to_be_focused()
             page.reload(wait_until="domcontentloaded")
             expect(page.locator("body")).to_have_attribute("data-rp-theme", "dark")
             expect(page.locator("body")).to_have_attribute("data-rp-size", "22")
+            settings.click()
+            panel.locator("#rp-preset").select_option("focus")
+            expect(focus).to_have_attribute("aria-pressed", "true")
+            panel.get_by_role("button", name="Done").click()
+            page.reload(wait_until="domcontentloaded")
+            expect(focus).to_have_attribute("aria-pressed", "true")
             settings.click()
             panel.locator("#rp-preset").select_option("lite")
             expect(page.locator("body")).to_have_attribute("data-rp-lite", "true")

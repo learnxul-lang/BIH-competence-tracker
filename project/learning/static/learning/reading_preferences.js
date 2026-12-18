@@ -4,7 +4,7 @@
 const body=document.body,dialog=document.querySelector("[data-rp-dialog]"),open=document.querySelector("[data-rp-open]");
 if(!body.classList.contains("public-classroom-v13")||!dialog||!open||typeof dialog.showModal!=="function")return;
 const KEY="bih-learning-reading-v15";
-const defaults={theme:"light",size:17,font:"inter",spacing:"comfortable",width:"standard",contrast:false,motion:false,links:false,focusRing:false,lite:false};
+const defaults={theme:"light",size:17,font:"inter",spacing:"comfortable",width:"standard",contrast:false,motion:false,links:false,focusRing:false,lite:false,focused:false};
 const choices={theme:["light","dark","paper"],font:["inter","arial","georgia","mono"],spacing:["compact","comfortable","relaxed"],width:["narrow","standard","wide"]};
 function sanitize(raw){const out={...defaults};for(const key of Object.keys(defaults)){const value=raw?.[key];if(choices[key]?.includes(value))out[key]=value;else if(key==="size"&&Number.isInteger(value)&&value>=14&&value<=24)out[key]=value;else if(typeof defaults[key]==="boolean"&&typeof value==="boolean")out[key]=value;}return out;}
 let state={...defaults};try{state=sanitize(JSON.parse(localStorage.getItem(KEY)||"null"));}catch{}
@@ -24,11 +24,13 @@ preset.addEventListener("change",()=>{
  if(mode==="focus")Object.assign(state,{width:"narrow",spacing:"relaxed",size:19});
  if(mode==="developer")Object.assign(state,{width:"wide",font:"mono",size:16});
  if(mode==="lite")Object.assign(state,{lite:true,motion:true});
- focus(mode==="focus");apply();preset.value="";
+ state.focused=mode==="focus";focus(state.focused);apply();preset.value="";
 });
 dialog.querySelector("[data-rp-reset]").addEventListener("click",()=>{state={...defaults};preset.value="";focus(false);apply();});
 for(const btn of dialog.querySelectorAll("[data-rp-close],[data-rp-done]"))btn.addEventListener("click",()=>dialog.close());
 open.addEventListener("click",()=>{dialog.showModal();dialog.querySelector("[data-rp-close]").focus();});
 dialog.addEventListener("close",()=>open.focus());
+const focusButton=document.querySelector("[data-pc-focus]");
+if(focusButton){focus(state.focused);document.addEventListener("pc-focus-change",e=>{state.focused=Boolean(e.detail);apply();});}
 apply(false);open.hidden=false;
 })();
