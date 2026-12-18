@@ -1,0 +1,365 @@
+{
+  "version": "5.0-review.1",
+  "status": "proposed-not-graded",
+  "labs": [
+    {
+      "id": "df001-l01",
+      "title": "Relational schema",
+      "proposed_contract": "Design three linked tables for student enrolments; enforce primary/foreign keys and uniqueness; demonstrate rejected orphan and duplicate records."
+    },
+    {
+      "id": "df001-l02",
+      "title": "Analytical SQL",
+      "proposed_contract": "Answer a question using a parameterised multi-table query; reconcile counts and totals against independent calculation, including NULLs and ties."
+    },
+    {
+      "id": "df001-l03",
+      "title": "Python database pipeline",
+      "proposed_contract": "Use a parameterised extraction into pandas, check column types and row counts, and close connections; demonstrate empty results."
+    },
+    {
+      "id": "df002-l01",
+      "title": "Data dictionary",
+      "proposed_contract": "Create a field catalogue including type, unit, business definition, nullability, valid range, source and owner; validate a synthetic sample."
+    },
+    {
+      "id": "df002-l02",
+      "title": "Lifecycle policy",
+      "proposed_contract": "Classify records for active, archive and disposal review; document exceptions, legal holds and approval steps."
+    },
+    {
+      "id": "df002-l03",
+      "title": "Governance accountability",
+      "proposed_contract": "Assign owners, stewards and custodians to a fictional dataset; document escalation and evidence for unowned assets."
+    },
+    {
+      "id": "df003-l01",
+      "title": "Privacy transformation",
+      "proposed_contract": "Compare masking and pseudonymisation for synthetic records, test short identifiers and collisions, and explain residual reidentification risk."
+    },
+    {
+      "id": "df003-l02",
+      "title": "Least privilege",
+      "proposed_contract": "Build and test a deny-by-default role matrix, including conflicting permissions, unknown roles and audit records."
+    },
+    {
+      "id": "df003-l03",
+      "title": "POPIA review",
+      "proposed_contract": "Review a fictional workflow against documented purpose, access, retention and incident procedures; produce a gap register, not a legal compliance certificate."
+    },
+    {
+      "id": "df004-l01",
+      "title": "Quality profile",
+      "proposed_contract": "Profile completeness, validity, uniqueness and consistency across multiple fields; include denominators and failure reasons."
+    },
+    {
+      "id": "df004-l02",
+      "title": "Audited cleaning",
+      "proposed_contract": "Process a malformed CSV, preserve raw rows, quarantine failures and reconcile accepted, rejected and duplicate counts."
+    },
+    {
+      "id": "df004-l03",
+      "title": "Quality dashboard",
+      "proposed_contract": "Compare before/after quality metrics, report denominator definitions and investigate any degradation."
+    },
+    {
+      "id": "df005-l01",
+      "title": "Sampling and intervals",
+      "proposed_contract": "Compare random and biased samples, compute an appropriate interval and explain assumptions and coverage."
+    },
+    {
+      "id": "df005-l02",
+      "title": "Hypothesis test",
+      "proposed_contract": "Choose hypotheses and appropriate test, calculate statistic and p-value, report effect size and assumptions."
+    },
+    {
+      "id": "df005-l03",
+      "title": "Regression",
+      "proposed_contract": "Fit a model, inspect residuals and influential points, evaluate holdout predictions and state limitations."
+    },
+    {
+      "id": "df005-l04",
+      "title": "Histogram density",
+      "proposed_contract": "Construct unequal-width frequency and density histograms, reconcile counts and verify area normalization."
+    },
+    {
+      "id": "df005-l05",
+      "title": "Measurement quality",
+      "proposed_contract": "Compare bias, precision and uncertainty with replicates and a reference; distinguish sample and population SD."
+    },
+    {
+      "id": "df005-l06",
+      "title": "Manufacturing",
+      "proposed_contract": "Calculate probability and expected acceptable units; compare alternative tolerances and distribution assumptions."
+    },
+    {
+      "id": "df005-l07",
+      "title": "Probability models",
+      "proposed_contract": "Compare exact binomial and Poisson approximation across several n,p values; quantify approximation error."
+    },
+    {
+      "id": "df005-l08",
+      "title": "Standardisation",
+      "proposed_contract": "Standardise two measurements using documented population or sample statistics, handle zero spread and interpret units."
+    },
+    {
+      "id": "df005-l09",
+      "title": "Outliers",
+      "proposed_contract": "Calculate quartiles using declared method, show fences and distinguish outliers from proven errors."
+    },
+    {
+      "id": "df005-l10",
+      "title": "Central limit theorem",
+      "proposed_contract": "Generate seeded repeated samples from a skewed population and compare empirical means/SE with theory."
+    },
+    {
+      "id": "df005-l11",
+      "title": "Calibration",
+      "proposed_contract": "Fit a calibration curve from standards, estimate concentrations, examine residuals and flag extrapolation."
+    },
+    {
+      "id": "df005-l12",
+      "title": "Forecasting",
+      "proposed_contract": "Use chronological training/holdout split, compare moving average and naive baseline using MAE/RMSE."
+    },
+    {
+      "id": "df005-l13",
+      "title": "Survey",
+      "proposed_contract": "Compare Wald and Wilson intervals on small or extreme proportions; discuss sampling frame and nonresponse."
+    },
+    {
+      "id": "df005-l14",
+      "title": "Group comparison",
+      "proposed_contract": "Compare groups using ANOVA with assumptions, effect size and alternative if assumptions fail; interpret evidence."
+    },
+    {
+      "id": "df005-l15",
+      "title": "Statistical investigation",
+      "proposed_contract": "Design a question, choose methods, produce reproducible analysis with uncertainty and defend decisions."
+    },
+    {
+      "id": "df006-l01",
+      "title": "Multi-source ingest",
+      "proposed_contract": "Parse CSV, JSON and XML into one declared schema; log malformed and missing fields and reconcile sources."
+    },
+    {
+      "id": "df006-l02",
+      "title": "Transformation pipeline",
+      "proposed_contract": "Build separate validation, normalization and transformation stages, preserve raw input and quantify rejects."
+    },
+    {
+      "id": "df006-l03",
+      "title": "Reliable ETL",
+      "proposed_contract": "Load to SQLite with an explicit conflict policy, transaction, audit log and retry/idempotence evidence."
+    },
+    {
+      "id": "df007-l01",
+      "title": "KPI validation",
+      "proposed_contract": "Calculate revenue, profit, margin and conversion with stated denominators and source periods; handle zero denominators."
+    },
+    {
+      "id": "df007-l02",
+      "title": "Dashboard",
+      "proposed_contract": "Create a working dashboard with category and time filters, accessible charts and reconciled totals."
+    },
+    {
+      "id": "df007-l03",
+      "title": "Management report",
+      "proposed_contract": "Compare periods, quantify absolute/relative changes, explain limitations and avoid causal claims."
+    },
+    {
+      "id": "df008-l01",
+      "title": "Architecture design",
+      "proposed_contract": "Choose storage and compute for transactional, batch and analytical workloads; justify access, availability and recovery."
+    },
+    {
+      "id": "df008-l02",
+      "title": "Object store",
+      "proposed_contract": "Simulate keys, metadata, versions, permissions and failed requests locally; document limits of simulation."
+    },
+    {
+      "id": "df008-l03",
+      "title": "Cost and resilience",
+      "proposed_contract": "Compare storage, retrieval, transfer, replica and recovery assumptions using fictional prices and workload."
+    },
+    {
+      "id": "df009-l01",
+      "title": "Chart correction",
+      "proposed_contract": "Identify misleading axes and denominators, create corrected charts and explain the impact."
+    },
+    {
+      "id": "df009-l02",
+      "title": "Evidence report",
+      "proposed_contract": "Prepare a report for a defined audience with validated evidence, source period and uncertainty."
+    },
+    {
+      "id": "df009-l03",
+      "title": "Forecast communication",
+      "proposed_contract": "Distinguish point forecast, scenario and prediction interval; report assumptions and actionable limits."
+    },
+    {
+      "id": "df010-l01",
+      "title": "Preparation project",
+      "proposed_contract": "Combine source inspection, schema validation, cleaning, joining and record reconciliation on unfamiliar data."
+    },
+    {
+      "id": "df010-l02",
+      "title": "Analytical investigation",
+      "proposed_contract": "Formulate a question, select techniques, analyze alternatives and justify findings with reproducible evidence."
+    },
+    {
+      "id": "df010-l03",
+      "title": "End-to-end project",
+      "proposed_contract": "Deliver raw/processed data, analysis, tests, dashboard or report, reproducible instructions and live technical defence."
+    }
+  ],
+  "sql_labs": [
+    {
+      "id": "sql-l04",
+      "title": "ERD",
+      "proposed_contract": "Create an ERD with students, courses and enrolment junction; prove the key and cardinality choices."
+    },
+    {
+      "id": "sql-l05",
+      "title": "Normalization",
+      "proposed_contract": "Decompose a deliberately redundant order dataset to 3NF and demonstrate eliminated anomalies."
+    },
+    {
+      "id": "sql-l06",
+      "title": "Constraints",
+      "proposed_contract": "Create PK/FK/UNIQUE/CHECK constraints and test successful and rejected inserts."
+    },
+    {
+      "id": "sql-l07",
+      "title": "Transactions",
+      "proposed_contract": "Perform related changes in a transaction; provoke a failure and show rollback preserves balances."
+    },
+    {
+      "id": "sql-l08",
+      "title": "Retrieval",
+      "proposed_contract": "Write independent queries for an unfamiliar product table including missing values and deterministic ordering."
+    },
+    {
+      "id": "sql-l09",
+      "title": "Logic",
+      "proposed_contract": "Use parentheses and three-valued logic, sorting with ties and NULL handling; explain results."
+    },
+    {
+      "id": "sql-l10",
+      "title": "Aggregates",
+      "proposed_contract": "Reconcile sales totals with group summaries; distinguish count and sum semantics."
+    },
+    {
+      "id": "sql-l11",
+      "title": "HAVING",
+      "proposed_contract": "Apply WHERE and HAVING to measurements with small and missing groups; justify thresholds."
+    },
+    {
+      "id": "sql-l12",
+      "title": "Joins",
+      "proposed_contract": "Test unmatched rows and many-to-many matches; detect inflated revenue and correct grain."
+    },
+    {
+      "id": "sql-l13",
+      "title": "Set operations",
+      "proposed_contract": "Compare UNION, UNION ALL, INTERSECT and EXCEPT on repeat transactions."
+    },
+    {
+      "id": "sql-l14",
+      "title": "Subqueries",
+      "proposed_contract": "Compare EXISTS and correlated subqueries with equivalent joins; include no-match cases."
+    },
+    {
+      "id": "sql-l15",
+      "title": "Functions",
+      "proposed_contract": "Standardize inconsistent text/dates, preserve raw fields and record failures."
+    },
+    {
+      "id": "sql-l16",
+      "title": "CTEs and views",
+      "proposed_contract": "Build a multi-stage analytical query, validate intermediate results and explain scope."
+    },
+    {
+      "id": "sql-l17",
+      "title": "Indexes",
+      "proposed_contract": "Use EXPLAIN QUERY PLAN and repeated timing trials with/without indexes; explain write cost."
+    },
+    {
+      "id": "sql-l18",
+      "title": "Debugging",
+      "proposed_contract": "Repair syntax and plausible-but-wrong logic; verify against independent expected totals."
+    },
+    {
+      "id": "sql-l19",
+      "title": "Python SQL",
+      "proposed_contract": "Bind parameters, fetch a dataset into pandas and verify empty and normal outputs."
+    },
+    {
+      "id": "sql-l20",
+      "title": "Retail intelligence",
+      "proposed_contract": "Deliver a reproducible database, reports, reconciliation, constraints and technical defence."
+    },
+    {
+      "id": "sql-l21",
+      "title": "NULL and text",
+      "proposed_contract": "Build display labels with explicit NULL policy; test empty and missing fields."
+    },
+    {
+      "id": "sql-l22",
+      "title": "Binding",
+      "proposed_contract": "Demonstrate value binding, single-element tuples and identifier allowlists; distinguish authorization."
+    },
+    {
+      "id": "sql-l23",
+      "title": "Facts/dimensions",
+      "proposed_contract": "Verify fact grain and foreign keys; calculate totals without double counting."
+    },
+    {
+      "id": "sql-l24",
+      "title": "Star/snowflake",
+      "proposed_contract": "Compare equivalent reports, explain join cost and consistency tradeoffs."
+    },
+    {
+      "id": "sql-l25",
+      "title": "SCD history",
+      "proposed_contract": "Use effective-date boundaries and surrogate keys to preserve history; validate historical attribution."
+    }
+  ],
+  "phase_assessments": [
+    {
+      "phase": 1,
+      "proposed_evidence": "Build an independent Python application with reusable validation, multiple outputs and tests."
+    },
+    {
+      "phase": 2,
+      "proposed_evidence": "Analyze a multidimensional numerical dataset with masks, axes and justified statistics."
+    },
+    {
+      "phase": 3,
+      "proposed_evidence": "Import and reshape multiple sources, derive variables and reconcile grouped results."
+    },
+    {
+      "phase": 4,
+      "proposed_evidence": "Preserve raw input, clean and integrate several tables, and produce reconciliation evidence."
+    },
+    {
+      "phase": 5,
+      "proposed_evidence": "Construct appropriate labelled charts and defend evidence-based findings, denominators and limitations."
+    },
+    {
+      "phase": 6,
+      "proposed_evidence": "Deliver modular code, tests, dependencies, README and reproducible execution in a clean environment."
+    }
+  ],
+  "capstone": {
+    "proposed_evidence": [
+      "Independent research question and source description",
+      "Raw and cleaned datasets; acquisition, schema and lineage",
+      "Integration and reconciliation evidence",
+      "Appropriate statistical methods and assumptions",
+      "At least five supported findings and labelled visuals",
+      "Reproducible code, tests and dependency instructions",
+      "Technical defence and unfamiliar modification"
+    ]
+  }
+}

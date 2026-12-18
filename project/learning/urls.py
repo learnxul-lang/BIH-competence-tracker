@@ -1,16 +1,26 @@
 from django.urls import path
 from . import views, centre, activity_views, python_runtime, python_views, engineering, engineering_runtime, foundation_views, mastery_views
 
+from . import df_professional, df_laboratories, sql_mastery, cdf_review
+
 app_name = 'learning'
 
 urlpatterns = [
+    path('learning/foundation/professional/df001/sql/<slug:key>/', sql_mastery.lesson, name='sql_lesson'),
+    path('learning/foundation/professional/df001/sql-labs/<slug:key>/', sql_mastery.laboratory, name='sql_lab'),
+    path('learning/foundation/topics/<slug:topic>/', foundation_views.foundation_topic, name='foundation_topic'),
+    path('learning/foundation/professional/review/', cdf_review.review, name='cdf_review'),
+    path('learning/foundation/professional/<slug:key>/laboratories/', df_laboratories.laboratories, name='df_laboratories'),
+    path('learning/foundation/professional/<slug:key>/laboratories/<slug:lab_id>/', df_laboratories.laboratories, name='df_laboratory'),
+    path('learning/foundation/professional/<slug:key>/', df_professional.professional, name='df_professional'),
     path('learning/mastery-review/', mastery_views.review_content, name='mastery_review'),
+    path('learning/foundation/<slug:key>/source-runtime.js', foundation_views.v22_source_runtime, name='v22_source_runtime'),
     path('learning/foundation/<slug:key>/study/history/', mastery_views.history, name='mastery_history'),
     path('learning/foundation/<slug:key>/study/', mastery_views.study, name='mastery_study'),
     path('learning/foundation-bank/', foundation_views.question_bank, name='foundation_v3_bank'),
-    path('learning/foundation/', foundation_views.foundation_home, name='foundation_v3_home'),
+    path('learning/foundation/', foundation_views.foundation_entry, name='foundation_v3_home'),
     path('learning/foundation/<slug:key>/', foundation_views.foundation_workspace, name='foundation_v3'),
-    path('learning/foundation-v3/', foundation_views.foundation_home),
+    path('learning/foundation-v3/', foundation_views.foundation_entry),
     path('learning/foundation-v3/<slug:key>/', foundation_views.foundation_workspace),
     path("learning/engineering/", engineering.engineering_studio, name="engineering_studio"),
     path("learning/engineering/frame/", engineering_runtime.engineering_frame, name="engineering_frame"),

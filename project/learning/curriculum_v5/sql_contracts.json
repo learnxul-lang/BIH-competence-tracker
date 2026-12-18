@@ -1,0 +1,757 @@
+{
+  "version": "cdf-v5-sql-review-1",
+  "status": "advisory-review",
+  "contracts": [
+    {
+      "unit": "sql-l04",
+      "language": "sql",
+      "task": "Write one SELECT returning course ID and enrolment count, including courses with no enrolments, sorted by ID. Separately create the schema, draw the ERD and demonstrate constraint rejection.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE learners(id TEXT PRIMARY KEY);CREATE TABLE courses(id TEXT PRIMARY KEY);CREATE TABLE enrolment(learner TEXT REFERENCES learners(id),course TEXT REFERENCES courses(id),PRIMARY KEY(learner,course));INSERT INTO learners VALUES ('a'),('b');INSERT INTO courses VALUES ('x'),('y');INSERT INTO enrolment VALUES ('a','x'),('b','x');",
+          "expected": [
+            [
+              "x",
+              2
+            ],
+            [
+              "y",
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE learners(id TEXT PRIMARY KEY);CREATE TABLE courses(id TEXT PRIMARY KEY);CREATE TABLE enrolment(learner TEXT REFERENCES learners(id),course TEXT REFERENCES courses(id),PRIMARY KEY(learner,course));INSERT INTO courses VALUES ('z');",
+          "expected": [
+            [
+              "z",
+              0
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l05",
+      "language": "sql",
+      "task": "Return product ID and its current supplier contact, ordered by product ID. Separately normalize the unnormalized source and verify update anomaly elimination.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE supplier(id INT PRIMARY KEY,contact TEXT);CREATE TABLE product(id INT PRIMARY KEY,supplier_id INT REFERENCES supplier(id));INSERT INTO supplier VALUES(1,'old');INSERT INTO product VALUES(10,1),(20,1);UPDATE supplier SET contact='new' WHERE id=1;",
+          "expected": [
+            [
+              10,
+              "new"
+            ],
+            [
+              20,
+              "new"
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE supplier(id INT PRIMARY KEY,contact TEXT);CREATE TABLE product(id INT PRIMARY KEY,supplier_id INT REFERENCES supplier(id));INSERT INTO supplier VALUES(1,'A'),(2,'B');INSERT INTO product VALUES(9,2),(8,1);",
+          "expected": [
+            [
+              8,
+              "A"
+            ],
+            [
+              9,
+              "B"
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l06",
+      "language": "sql",
+      "task": "Return staged IDs whose parent is missing, quantity is NULL, or quantity is negative; sorted by id. Separately implement PK/FK/CHECK/NOT NULL constraints and show failed insertions.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE parent(id INT PRIMARY KEY);CREATE TABLE staging(id INT,parent_id INT,quantity INT);INSERT INTO parent VALUES(1);INSERT INTO staging VALUES(1,1,0),(2,9,3),(3,1,-1),(4,1,NULL);",
+          "expected": [
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE parent(id INT PRIMARY KEY);CREATE TABLE staging(id INT,parent_id INT,quantity INT);INSERT INTO parent VALUES(1);INSERT INTO staging VALUES(2,1,5);",
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l07",
+      "language": "sql",
+      "task": "Return total balance and minimum account balance (NULL if no accounts). Use this check before/after a separately demonstrated transfer transaction and rollback.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE account(id TEXT PRIMARY KEY,balance INT NOT NULL CHECK(balance>=0));INSERT INTO account VALUES('a',90),('b',10);",
+          "expected": [
+            [
+              100,
+              10
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE account(id TEXT PRIMARY KEY,balance INT NOT NULL CHECK(balance>=0));INSERT INTO account VALUES('x',0);",
+          "expected": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l08",
+      "language": "sql",
+      "task": "Return ID and price for items with positive stock and price at most 500, sorted price ascending then ID ascending; NULLs excluded.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE items(id INT PRIMARY KEY,price INT,stock INT,category TEXT);INSERT INTO items VALUES(1,500,2,'A'),(2,500,1,'B'),(3,200,0,'A'),(4,NULL,3,'A');",
+          "expected": [
+            [
+              1,
+              500
+            ],
+            [
+              2,
+              500
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE items(id INT PRIMARY KEY,price INT,stock INT,category TEXT);INSERT INTO items VALUES(8,70,1,'C'),(2,30,2,'A');",
+          "expected": [
+            [
+              2,
+              30
+            ],
+            [
+              8,
+              70
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l09",
+      "language": "sql",
+      "task": "Return IDs where stock>0 AND (category='A' OR price<100), exclude NULL predicate results, sort by ID.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE items(id INT PRIMARY KEY,price INT,stock INT,category TEXT);INSERT INTO items VALUES(1,200,1,'A'),(2,50,0,'B'),(3,80,1,'B'),(4,NULL,1,'B');",
+          "expected": [
+            [
+              1
+            ],
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE items(id INT PRIMARY KEY,price INT,stock INT,category TEXT);INSERT INTO items VALUES(5,NULL,1,'A'),(6,10,NULL,'A');",
+          "expected": [
+            [
+              5
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l10",
+      "language": "sql",
+      "task": "Group by region, return region, total rows, non-NULL amount count and summed amount (0 if all missing), sort region.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE sales(id INT PRIMARY KEY,region TEXT,amount INT);INSERT INTO sales VALUES(1,'N',10),(2,'N',NULL),(3,'S',0);",
+          "expected": [
+            [
+              "N",
+              2,
+              1,
+              10
+            ],
+            [
+              "S",
+              1,
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE sales(id INT PRIMARY KEY,region TEXT,amount INT);INSERT INTO sales VALUES(1,'A',NULL);",
+          "expected": [
+            [
+              "A",
+              1,
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l11",
+      "language": "sql",
+      "task": "Return sensor, count of non-null values and average rounded 2 for groups with at least two valid readings and mean >=10, sorted sensor.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE readings(sensor TEXT,value REAL);INSERT INTO readings VALUES('a',8),('a',12),('b',20),('b',NULL),('c',3),('c',4);",
+          "expected": [
+            [
+              "a",
+              2,
+              10
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE readings(sensor TEXT,value REAL);INSERT INTO readings VALUES('z',10),('z',11),('a',12),('a',15);",
+          "expected": [
+            [
+              "a",
+              2,
+              13.5
+            ],
+            [
+              "z",
+              2,
+              10.5
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l12",
+      "language": "sql",
+      "task": "Return buyers including those without orders; sum each buyer's order amount with zero for no known amount; return [id,order count,total] ordered ID. Separately test many-to-many inflation.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE buyers(id TEXT PRIMARY KEY);CREATE TABLE orders(id TEXT,customer TEXT,amount INT);INSERT INTO buyers VALUES('a'),('b');INSERT INTO orders VALUES('o1','a',5),('o2','a',8),('o3','x',99);",
+          "expected": [
+            [
+              "a",
+              2,
+              13
+            ],
+            [
+              "b",
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE buyers(id TEXT PRIMARY KEY);CREATE TABLE orders(id TEXT,customer TEXT,amount INT);INSERT INTO buyers VALUES('q');INSERT INTO orders VALUES('o','q',NULL);",
+          "expected": [
+            [
+              "q",
+              1,
+              0
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l13",
+      "language": "sql",
+      "task": "Return distinct IDs appearing in both January and February in lexical order; separately compare UNION ALL with UNION on source counts.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE jan(id TEXT);CREATE TABLE feb(id TEXT);INSERT INTO jan VALUES('a'),('b'),('b');INSERT INTO feb VALUES('b'),('c');",
+          "expected": [
+            [
+              "b"
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE jan(id TEXT);CREATE TABLE feb(id TEXT);INSERT INTO jan VALUES('x');INSERT INTO feb VALUES('y');",
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l14",
+      "language": "sql",
+      "task": "Using a correlated EXISTS or equivalent join, return each buyer having at least one order with amount >20, once, ordered by ID.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE buyers(id TEXT PRIMARY KEY);CREATE TABLE orders(id TEXT,customer TEXT,amount INT);INSERT INTO buyers VALUES('a'),('b'),('c');INSERT INTO orders VALUES('o1','a',21),('o2','a',90),('o3','b',20);",
+          "expected": [
+            [
+              "a"
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE buyers(id TEXT PRIMARY KEY);CREATE TABLE orders(id TEXT,customer TEXT,amount INT);INSERT INTO buyers VALUES('a');INSERT INTO orders VALUES('o','a',NULL);",
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l15",
+      "language": "sql",
+      "task": "For rows with non-null category and ten-character ISO-shaped date strings, return id, lower(trim(category)), date_text sorted ID. Input dates are guaranteed valid if ISO-shaped; investigate actual invalid calendar dates separately.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE source(id INT,category TEXT,date_text TEXT);INSERT INTO source VALUES(1,' A ','2026-01-01'),(2,NULL,'2026-01-01'),(3,'B','1/2/26');",
+          "expected": [
+            [
+              1,
+              "a",
+              "2026-01-01"
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE source(id INT,category TEXT,date_text TEXT);INSERT INTO source VALUES(4,' Z ','2025-12-31');",
+          "expected": [
+            [
+              4,
+              "z",
+              "2025-12-31"
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l16",
+      "language": "sql",
+      "task": "Use a CTE to sum amounts by region then return regions whose total exceeds 20, ordered region. NULL amounts ignored; all-null groups excluded. Separately persist equivalent view and verify intermediate results.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE sales(id INT PRIMARY KEY,region TEXT,amount INT);INSERT INTO sales VALUES(1,'N',10),(2,'N',11),(3,'S',20),(4,'Q',NULL);",
+          "expected": [
+            [
+              "N",
+              21
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE sales(id INT PRIMARY KEY,region TEXT,amount INT);INSERT INTO sales VALUES(1,'B',25),(2,'A',30);",
+          "expected": [
+            [
+              "A",
+              30
+            ],
+            [
+              "B",
+              25
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l17",
+      "language": "sql",
+      "task": "Return IDs and prices where category='A' and price>=100 ordered ID. Separately compare EXPLAIN QUERY PLAN and repeated query timings before and after an index, keeping outputs identical.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE items(id INT PRIMARY KEY,price INT,stock INT,category TEXT);INSERT INTO items VALUES(1,100,1,'A'),(2,150,1,'A'),(3,90,1,'A');",
+          "expected": [
+            [
+              1,
+              100
+            ],
+            [
+              2,
+              150
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE items(id INT PRIMARY KEY,price INT,stock INT,category TEXT);CREATE INDEX ix_items_category_price ON items(category,price);INSERT INTO items VALUES(3,200,1,'A'),(1,500,1,'B');",
+          "expected": [
+            [
+              3,
+              200
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l18",
+      "language": "sql",
+      "task": "Correct an erroneous report counting all rows as observed amounts: return region and percentage of rows with non-null amount, rounded 2, ordered region.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE sales(id INT PRIMARY KEY,region TEXT,amount INT);INSERT INTO sales VALUES(1,'A',0),(2,'A',NULL),(3,'A',2),(4,'B',NULL);",
+          "expected": [
+            [
+              "A",
+              66.67
+            ],
+            [
+              "B",
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE sales(id INT PRIMARY KEY,region TEXT,amount INT);INSERT INTO sales VALUES(1,'X',12);",
+          "expected": [
+            [
+              "X",
+              100
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l19",
+      "language": "sql",
+      "task": "Return region, sum of amount for rows whose amount is >=10, ordered region. Separately implement a parameterised Python-to-Pandas extraction and reconcile output.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE sales(id INT PRIMARY KEY,region TEXT,amount INT);INSERT INTO sales VALUES(1,'N',9),(2,'N',10),(3,'S',12),(4,'S',NULL);",
+          "expected": [
+            [
+              "N",
+              10
+            ],
+            [
+              "S",
+              12
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE sales(id INT PRIMARY KEY,region TEXT,amount INT);INSERT INTO sales VALUES(1,'A',0);",
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l20",
+      "language": "sql",
+      "task": "Return product, sum of quantities, total revenue cents ordered by revenue descending then product. Complete the retail database, reports, reconciliation and defence independently.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE sale_line(id INT PRIMARY KEY,product TEXT,quantity INT,price_cents INT);INSERT INTO sale_line VALUES(1,'A',2,100),(2,'B',1,200),(3,'A',1,100);",
+          "expected": [
+            [
+              "A",
+              3,
+              300
+            ],
+            [
+              "B",
+              1,
+              200
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE sale_line(id INT PRIMARY KEY,product TEXT,quantity INT,price_cents INT);INSERT INTO sale_line VALUES(1,'B',1,50),(2,'A',2,25);",
+          "expected": [
+            [
+              "A",
+              2,
+              50
+            ],
+            [
+              "B",
+              1,
+              50
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l21",
+      "language": "sql",
+      "task": "Return ID and display name made of first and surname separated by one space, treating missing values as empty and trimming outer spaces; sort ID.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE person(id INT,first TEXT,surname TEXT);INSERT INTO person VALUES(1,'Ada',NULL),(2,NULL,'Moyo'),(3,NULL,NULL);",
+          "expected": [
+            [
+              1,
+              "Ada"
+            ],
+            [
+              2,
+              "Moyo"
+            ],
+            [
+              3,
+              ""
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE person(id INT,first TEXT,surname TEXT);INSERT INTO person VALUES(1,'Kim','Lee');",
+          "expected": [
+            [
+              1,
+              "Kim Lee"
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l23",
+      "language": "sql",
+      "task": "Return product name and revenue cents for products with facts, ordered name. Reconcile fact grain and avoid treating unit price as additive.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE product(key INT PRIMARY KEY,name TEXT,category TEXT);CREATE TABLE fact(id INT PRIMARY KEY,product_key INT REFERENCES product(key),qty INT,price INT);INSERT INTO product VALUES(1,'Pen','Office'),(2,'Bag','Office');INSERT INTO fact VALUES(1,1,2,5),(2,1,1,8),(3,2,1,20);",
+          "expected": [
+            [
+              "Bag",
+              20
+            ],
+            [
+              "Pen",
+              18
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE product(key INT PRIMARY KEY,name TEXT,category TEXT);CREATE TABLE fact(id INT PRIMARY KEY,product_key INT REFERENCES product(key),qty INT,price INT);INSERT INTO product VALUES(1,'Pen','Office');",
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l24",
+      "language": "sql",
+      "task": "Return category name and total revenue from the snowflake schema, ordered category. Independently build an equivalent star and compare outputs.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE category(key INT PRIMARY KEY,name TEXT);CREATE TABLE product(key INT PRIMARY KEY,category_key INT);CREATE TABLE fact(id INT PRIMARY KEY,product_key INT,qty INT,price INT);INSERT INTO category VALUES(1,'A'),(2,'B');INSERT INTO product VALUES(1,1),(2,1),(3,2);INSERT INTO fact VALUES(1,1,2,5),(2,2,1,20),(3,3,1,4);",
+          "expected": [
+            [
+              "A",
+              30
+            ],
+            [
+              "B",
+              4
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE category(key INT PRIMARY KEY,name TEXT);CREATE TABLE product(key INT PRIMARY KEY,category_key INT);CREATE TABLE fact(id INT PRIMARY KEY,product_key INT,qty INT,price INT);INSERT INTO category VALUES(1,'A');INSERT INTO product VALUES(1,1);INSERT INTO fact VALUES(1,1,0,5);",
+          "expected": [
+            [
+              "A",
+              0
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "unit": "sql-l25",
+      "language": "sql",
+      "task": "Return event ID, historical city and revenue using customer identity and half-open date validity (valid_to NULL means open); include unmatched events with NULL city, order ID. Verify history intervals separately.",
+      "starter": "-- Write one SELECT or WITH query, then run the independent tests.\n",
+      "cases": [
+        {
+          "name": "Independent database 1",
+          "setup": "CREATE TABLE history(customer TEXT,city TEXT,valid_from TEXT,valid_to TEXT);CREATE TABLE event(id INT PRIMARY KEY,customer TEXT,day TEXT,revenue INT);INSERT INTO history VALUES('a','Old','2026-01-01','2026-07-01'),('a','New','2026-07-01',NULL);INSERT INTO event VALUES(1,'a','2026-06-30',20),(2,'a','2026-07-01',30),(3,'b','2026-07-01',5);",
+          "expected": [
+            [
+              1,
+              "Old",
+              20
+            ],
+            [
+              2,
+              "New",
+              30
+            ],
+            [
+              3,
+              null,
+              5
+            ]
+          ]
+        },
+        {
+          "name": "Independent database 2",
+          "setup": "CREATE TABLE history(customer TEXT,city TEXT,valid_from TEXT,valid_to TEXT);CREATE TABLE event(id INT PRIMARY KEY,customer TEXT,day TEXT,revenue INT);INSERT INTO history VALUES('a','City','2026-01-01',NULL);INSERT INTO event VALUES(1,'a','2025-12-31',8);",
+          "expected": [
+            [
+              1,
+              null,
+              8
+            ]
+          ]
+        }
+      ],
+      "manual_evidence": "Complete the broader SQL project, including schema/transaction/optimization evidence where required. Query checks are advisory."
+    },
+    {
+      "id": "sql-l22",
+      "task": "Implement lookup_names(records, name, min_score) using SQLite parameter binding for both filter values. Rows [id,name,score]; return matching IDs and scores ordered ID. Demonstrate that quoted names are handled correctly; document authorization and identifier limitations separately.",
+      "language": "python",
+      "starter": "def lookup_names(records, name, min_score):\n    raise NotImplementedError\n",
+      "cases": [
+        {
+          "name": "Independent quoted name",
+          "function": "lookup_names",
+          "args": [
+            [
+              [
+                2,
+                "O'Brien",
+                90
+              ],
+              [
+                1,
+                "O'Brien",
+                85
+              ],
+              [
+                3,
+                "Other",
+                99
+              ]
+            ],
+            "O'Brien",
+            85
+          ],
+          "expected": [
+            [
+              1,
+              85
+            ],
+            [
+              2,
+              90
+            ]
+          ]
+        },
+        {
+          "name": "Empty results",
+          "function": "lookup_names",
+          "args": [
+            [
+              [
+                1,
+                "Ada",
+                70
+              ]
+            ],
+            "Ada",
+            80
+          ],
+          "expected": []
+        }
+      ],
+      "manual_evidence": "Use actual bound parameters and explain the distinction between data values, identifiers and access control.",
+      "unit": "sql-l22"
+    }
+  ]
+}

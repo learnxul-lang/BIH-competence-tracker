@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}V4 data library sandbox{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}">{% endblock %}
+{% block content %}<main class="academic-reader"><header class="reader-heading"><h1>Data library sandbox</h1><p>Fictional retail transactions. Experiment with NumPy, pandas and Matplotlib in the existing isolated browser Python runtime.</p><a href="{% url 'v4learning:practice' %}">Back to supplementary practice</a> · <a href="{% url 'v4learning:dataset_csv' %}">Download synthetic CSV</a></header>
+<section class="reader-panel"><p>StringIO supplies the CSV as an in-memory file. Calculate revenue, group by product and plot a bar chart. Use Run code for numerical output or Preview plot for a small bounded PNG. No data is sent to the server by the runtime.</p><label for="v4-dataset-code">Python example</label><textarea id="v4-dataset-code" class="python-editor" rows="18" maxlength="16000" spellcheck="false">{{ starter }}</textarea>
+{% include "python_studio_panel.html" with classroom_open=True %}<p>Plot preview is advisory and limited in size. Full-quality charts should be generated in a local notebook if needed.</p></section>
+</main><script src="{% static 'learning/python_studio.js' %}" defer></script>{% endblock %}

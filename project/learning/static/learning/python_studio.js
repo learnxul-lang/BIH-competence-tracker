@@ -41,6 +41,9 @@
     const test = root.querySelector("[data-python-test]");
     const load = root.querySelector("[data-python-install]");
     const trace = root.querySelector("[data-python-trace]");
+    const plot = root.querySelector("[data-python-plot]"), plotOutput=root.querySelector("[data-python-plot-output]");
+    let plotURL=null;
+    const clearPlot=()=>{if(plotURL){URL.revokeObjectURL(plotURL);plotURL=null;}plotOutput?.replaceChildren();};
     const tracePanel = root.querySelector("[data-python-trace-panel]");
     let traceRows=[],traceIndex=0;
     function renderTraceStep(){
@@ -59,13 +62,13 @@
     let lastReport = "";
     const send = data => frame?.contentWindow?.postMessage(data, "*");
     function controls(busy) {
-      run.disabled = busy; test.disabled = busy || !cases.length; load.disabled = busy;if(trace)trace.disabled=busy||!window.BIHMasteryTrace;
+      run.disabled = busy; test.disabled = busy || !cases.length; load.disabled = busy;if(plot)plot.disabled=busy;if(trace)trace.disabled=busy||!window.BIHMasteryTrace;
     }
     function clearTimer() { if (timer !== null) clearTimeout(timer); timer = null; }
     function clearHandshake() { if (handshake !== null) clearInterval(handshake); handshake = null; }
     function arm(ms) { clearTimer(); timer = setTimeout(() => reset("Execution or input timed out. Runtime reset."), ms); }
     function reset(message) {
-      clearTimer(); clearHandshake(); frame?.remove(); frame = null; ready = false;
+      clearTimer(); clearHandshake(); clearPlot(); frame?.remove(); frame = null; ready = false;
       pending = null; sequence = null; inputRow.hidden = true; controls(false);
       status.textContent = message;
       if (activeStudio === api) activeStudio = null;
@@ -93,11 +96,11 @@
       activeStudio = api;
       const id = crypto.randomUUID();
       pending = {id, kind, code, original};
-      sequence = null; inputRow.hidden = true; results.replaceChildren(); out.textContent = "";
+      sequence = null; inputRow.hidden = true; results.replaceChildren(); clearPlot(); out.textContent = "";
       controls(true); status.textContent = ready ? "Running Python…" : "Starting Python (first download may take time)…";
       arm(180000);
       if (!frame) makeFrame();
-      if (ready) send({type:"run",id,code});
+      if (ready) send({type:"run",id,code,importSource:original});
     }
     function renderTests(output, job) {
       const marker = output.lastIndexOf(MARKER);
@@ -143,7 +146,7 @@
       if (data.type === "runtime-ready" && !ready) {
         ready = true;
         status.textContent = "Python runtime ready.";
-        if (pending) send({type:"run",id:pending.id,code:pending.code});
+        if (pending) send({type:"run",id:pending.id,code:pending.code,importSource:pending.original});
         return;
       }
       if (data.type === "runtime-status" && pending && typeof data.message === "string") {
@@ -163,6 +166,21 @@
         out.textContent = output || "Completed with no output.";
         status.textContent = "Execution finished. Inspect output for errors.";
         if (job.kind === "test") renderTests(output,job);
+        if(job.kind==="plot" && plotOutput){
+          const marker="__BIH_V4_PNG__:",index=output.lastIndexOf(marker);
+          try{
+            if(index<0)throw Error("No preview. Create a Matplotlib figure using Agg.");
+            const encoded=output.slice(index+marker.length).trim();
+            if(encoded.length>16000||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw Error("Preview exceeds limit.");
+            const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+            if(bytes.length<24||![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))throw Error("Invalid PNG preview.");
+            const dimensions=new DataView(bytes.buffer);
+            if(![73,72,68,82].every((v,i)=>bytes[12+i]===v)||dimensions.getUint32(16)>512||dimensions.getUint32(20)>512||!dimensions.getUint32(16)||!dimensions.getUint32(20))throw Error("Invalid preview dimensions.");
+            plotURL=URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
+            const img=document.createElement("img");img.src=plotURL;img.alt="Learner-generated Matplotlib chart preview";img.style.maxWidth="100%";plotOutput.append(img);
+            out.textContent=output.slice(0,index).trimEnd()||"Plot preview generated.";
+          }catch(error){plotOutput.textContent=String(error.message||error);}
+        }
         if(job.kind==="trace"){
           const parsed=window.BIHMasteryTrace?.parse(output);
           if(parsed&&tracePanel){out.textContent=parsed.output||"Completed with no printed output.";traceRows=parsed.rows;traceIndex=0;tracePanel.hidden=!traceRows.length;renderTraceStep();status.textContent="Trace completed · advisory browser output.";}else{status.textContent="Trace unavailable or output limit reached. Inspect the terminal.";
@@ -178,8 +196,26 @@
     root.querySelector("[data-python-send]").addEventListener("click",sendInput);
     input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();sendInput();}});
     run.addEventListener("click",()=>start("run",editor.value,editor.value));
+    if(plot)plot.addEventListener("click",()=>start("plot",editor.value+"\n"+[
+      "import io as _bih_io, base64 as _bih_b64",
+      "import matplotlib.pyplot as _bih_plt",
+      "if not _bih_plt.get_fignums(): raise ValueError(\"Create a figure first\")",
+      "_bih_fig = _bih_plt.gcf()",
+      "_bih_fig.set_size_inches(4, 3)",
+      "_bih_buffer = _bih_io.BytesIO()",
+      "_bih_fig.savefig(_bih_buffer, format=\"png\", dpi=55)",
+      "_bih_encoded = _bih_b64.b64encode(_bih_buffer.getvalue()).decode(\"ascii\")",
+      "if len(_bih_encoded) > 16000: raise ValueError(\"Plot preview too large\")",
+      "print(\"__BIH_V4_PNG__:\" + _bih_encoded)"
+    ].join("\n"),editor.value));
     if(trace)trace.addEventListener("click",()=>{try{start("trace",window.BIHMasteryTrace.program(editor.value),editor.value);}catch(error){status.textContent=String(error.message||error);}});
-    test.addEventListener("click",()=>{if(cases.length)start("test",harness(editor.value,cases),editor.value);});
+    test.addEventListener("click",()=>{
+      // The learner source is embedded in a string inside the test harness;
+      // Pyodide cannot discover its imports statically. Explicitly preload the
+      // trusted, fixed dependency for SQLite activities before executing tests.
+      const prelude = root.hasAttribute("data-python-sqlite") ? "import sqlite3\n" : "";
+      if(cases.length)start("test",prelude+harness(editor.value,cases),editor.value);
+    });
     load.addEventListener("click",()=>{
       const pkg = PACKAGES[root.querySelector("[data-python-package]").value];
       if (pkg) start("package","import " + pkg + "\nprint('Library loaded: " + pkg + "')",editor.value);

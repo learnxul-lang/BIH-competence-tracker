@@ -1,0 +1,1056 @@
+{
+  "version": "5.0-review.1",
+  "status": "proposed-not-graded",
+  "questions": [
+    {
+      "id": "v5-s001",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A survey stores student numbers as integers. Should they be averaged?",
+      "answer": "No; identifiers are nominal labels, even when numeric."
+    },
+    {
+      "id": "v5-s002",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A thermometer records 0°C. Does this mean absence of temperature?",
+      "answer": "No; zero Celsius is a reference point, not absolute zero or an absence of thermal motion."
+    },
+    {
+      "id": "v5-s003",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "Customers choose poor, fair, good, excellent. What scale is this?",
+      "answer": "Ordinal; meaningful order but no guaranteed equal intervals."
+    },
+    {
+      "id": "v5-s004",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A warehouse reports 4.5 boxes as a count. What should you check?",
+      "answer": "Whether this is an estimated equivalent volume or a discrete count; the latter must be integer."
+    },
+    {
+      "id": "v5-s005",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A CSV has one row per line item, but the analyst counts orders. What key is needed?",
+      "answer": "Count distinct order identifiers; rows represent lines rather than orders."
+    },
+    {
+      "id": "v5-s006",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A single customer owns several emails. How should the relationship be represented?",
+      "answer": "A separate contact table keyed to the customer; one-to-many."
+    },
+    {
+      "id": "v5-s007",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A product belongs to several categories. How can a relational schema represent it?",
+      "answer": "A product-category junction with foreign keys and unique pairs."
+    },
+    {
+      "id": "v5-s008",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A database has an ID column with repeated values. Can it be the primary key?",
+      "answer": "No, not without a unique non-null identifier or composite key."
+    },
+    {
+      "id": "v5-s009",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A table records a product's latest price but historic revenue changes when the price changes. Why?",
+      "answer": "Historical transactions need the sale-time price or historically valid dimension reference."
+    },
+    {
+      "id": "v5-s010",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A report is stored as PDF and contains scanned text. Can it be treated as tabular input?",
+      "answer": "Not directly; extraction and validation are required, and layout may not be structured."
+    },
+    {
+      "id": "v5-s011",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "An API returns a list of orders containing arrays of line items. Which format best preserves nesting?",
+      "answer": "JSON is a natural choice; define field structure and validate."
+    },
+    {
+      "id": "v5-s012",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "Two systems exchange XML with different element names. What is required before combining?",
+      "answer": "Schema mapping and validation; distinguish missing elements from empty ones."
+    },
+    {
+      "id": "v5-s013",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A graph query traverses friendships across several levels. Which model is a natural candidate?",
+      "answer": "A graph database; evaluate traversal requirements and alternatives."
+    },
+    {
+      "id": "v5-s014",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A login service repeatedly retrieves sessions by unique token. Which data model is suitable?",
+      "answer": "A key-value store may fit low-latency lookup; require expiry and security controls."
+    },
+    {
+      "id": "v5-s015",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A service records large volumes of flexible telemetry documents. What is a plausible storage approach?",
+      "answer": "Document or object storage depending on access patterns, with schema/version management."
+    },
+    {
+      "id": "v5-s016",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A financial service needs atomic transfers between accounts. What storage properties matter?",
+      "answer": "Transactions, integrity constraints and reliable recovery; relational DBMS is a candidate."
+    },
+    {
+      "id": "v5-s017",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A monthly BI report runs expensive aggregates on the payment database. What design reduces impact?",
+      "answer": "A separately loaded analytical store with freshness and reconciliation controls."
+    },
+    {
+      "id": "v5-s018",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "An analytics team queries only three columns from a billion-row table. Why consider columnar storage?",
+      "answer": "It can reduce reads for projected columns and support compression; measure workload."
+    },
+    {
+      "id": "v5-s019",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A company needs to preserve unprocessed logs for multiple future projects. What layer should hold them?",
+      "answer": "A governed raw landing/object storage layer with retention and lineage."
+    },
+    {
+      "id": "v5-s020",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A marketing team needs a curated subset of a warehouse. What is this called?",
+      "answer": "A data mart scoped to the reporting subject or team."
+    },
+    {
+      "id": "v5-s021",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A team wants governed tables and raw object storage in one architecture. What is a candidate?",
+      "answer": "A lakehouse; assess catalog, transaction and query requirements."
+    },
+    {
+      "id": "v5-s022",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A sales fact stores unit price. Should unit prices be summed across products?",
+      "answer": "No; unit price is non-additive. Use appropriate weighted measures or revenue."
+    },
+    {
+      "id": "v5-s023",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A daily inventory snapshot is summed across dates. What is the risk?",
+      "answer": "Inventory is often semi-additive over time; sum across products if appropriate, not across snapshot dates."
+    },
+    {
+      "id": "v5-s024",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A store changes its region, and historical reports must retain the old region. What strategy?",
+      "answer": "Type 2 history with time-valid rows and correct fact linkage."
+    },
+    {
+      "id": "v5-s025",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A spelling error in a dimension needs correction without historical tracking. What strategy?",
+      "answer": "Type 1 overwrite if policy permits; retain audit history separately if required."
+    },
+    {
+      "id": "v5-s026",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A sales schema repeats category descriptions in each product dimension. What trade-off does this represent?",
+      "answer": "Star denormalization simplifies joins but can repeat values and require consistency controls."
+    },
+    {
+      "id": "v5-s027",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "An order table contains order_id and line_number; neither alone is unique. What key is plausible?",
+      "answer": "Composite (order_id,line_number) if the combination is guaranteed unique."
+    },
+    {
+      "id": "v5-s028",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A company wants the provider to manage OS and runtime while developers deploy code. Which cloud model?",
+      "answer": "PaaS, subject to the provider's actual shared-responsibility terms."
+    },
+    {
+      "id": "v5-s029",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "A SaaS dashboard exports only aggregated data. Can the analyst reconstruct the original records reliably?",
+      "answer": "No; aggregation loses detail unless original data is separately available."
+    },
+    {
+      "id": "v5-s030",
+      "type": "Scenario-based",
+      "domain": "Data concepts and environments",
+      "prompt": "Two databases record different timestamps for the same transaction. What must the data dictionary clarify?",
+      "answer": "Timestamp meaning, timezone, source, event versus processing time and expected alignment."
+    },
+    {
+      "id": "v5-s031",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "An import contains UTF-8 names but displays garbled characters. What should be investigated?",
+      "answer": "Encoding and decoding configuration; retain raw bytes and verify sample text."
+    },
+    {
+      "id": "v5-s032",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A CSV includes quoted commas in addresses. Why avoid splitting lines on commas?",
+      "answer": "Quoted fields can contain delimiters; use a standards-aware parser."
+    },
+    {
+      "id": "v5-s033",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A file contains only a header. How distinguish an empty valid dataset from failed ingestion?",
+      "answer": "Validate the schema and source metadata; report zero rows separately from parse failure."
+    },
+    {
+      "id": "v5-s034",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A JSON payload omits quantity for some records. Should quantity become zero?",
+      "answer": "Not by default; missing is unknown, validate or quarantine according to policy."
+    },
+    {
+      "id": "v5-s035",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A source stores weight as kg in one file and grams in another. What transformation is required?",
+      "answer": "Convert to a common documented unit while retaining original units."
+    },
+    {
+      "id": "v5-s036",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "Dates include 03/04/2026 from two countries. What is the safest approach?",
+      "answer": "Use documented source formats or flag ambiguous dates; do not guess."
+    },
+    {
+      "id": "v5-s037",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A DataFrame column contains 12, 'unknown', and 0. How prepare it for arithmetic?",
+      "answer": "Preserve raw values, parse numeric values, explicitly flag invalid/missing entries."
+    },
+    {
+      "id": "v5-s038",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "An employee appears twice with identical names but different IDs. Should deduplication use name?",
+      "answer": "No; use a verified business identity, not a name alone."
+    },
+    {
+      "id": "v5-s039",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "The same order ID has different amounts in two imports. What is the appropriate first action?",
+      "answer": "Flag conflict; identify authoritative source/version before resolution."
+    },
+    {
+      "id": "v5-s040",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A cleaning script lowercases all email addresses. What nuance matters?",
+      "answer": "Domain case is insensitive; local-part handling should follow a documented policy rather than blanket assumptions."
+    },
+    {
+      "id": "v5-s041",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A dashboard join loses customers with no orders. Which join should be considered?",
+      "answer": "Start from customers with LEFT JOIN orders; count non-null order identifiers."
+    },
+    {
+      "id": "v5-s042",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A right-side dimension has repeated keys. What should you check before merging?",
+      "answer": "Expected many-to-one relationship and uniqueness; prevent unintended row multiplication."
+    },
+    {
+      "id": "v5-s043",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A pipeline appends monthly records with different column names. What first step is needed?",
+      "answer": "Harmonize schema and validate types before concatenation."
+    },
+    {
+      "id": "v5-s044",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A query uses WHERE score = NULL and returns no rows. Repair it.",
+      "answer": "Use WHERE score IS NULL."
+    },
+    {
+      "id": "v5-s045",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A query tries WHERE AVG(mark)>70. What is the appropriate clause?",
+      "answer": "Use HAVING AVG(mark)>70 after aggregation; add GROUP BY when the question asks for separate groups."
+    },
+    {
+      "id": "v5-s046",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A LEFT JOIN is followed by WHERE right.status='active'. What may happen?",
+      "answer": "Unmatched rows are removed; put matching restriction in ON if left retention is required."
+    },
+    {
+      "id": "v5-s047",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A SQL query uses DISTINCT to fix an inflated total after a join. What is the deeper issue?",
+      "answer": "Wrong grain/cardinality; correct the join or preaggregate instead of masking multiplication."
+    },
+    {
+      "id": "v5-s048",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A report uses UNION but legitimate identical rows from two months disappear. What operator may fit?",
+      "answer": "UNION ALL, with source period and explicit identity policy."
+    },
+    {
+      "id": "v5-s049",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A query picks the top five rows with tied prices. How make it reproducible?",
+      "answer": "Add a deterministic secondary ORDER BY such as unique product ID."
+    },
+    {
+      "id": "v5-s050",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A database import fails midway through a batch. What protects against partial state?",
+      "answer": "Transaction and rollback where supported; audit failure and retry under a defined policy."
+    },
+    {
+      "id": "v5-s051",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "An ETL job retries after a network interruption. How prevent duplicate loads?",
+      "answer": "Idempotent keys/versioning, transaction checkpoints and reconciliation."
+    },
+    {
+      "id": "v5-s052",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A new file has an extra optional column. Should all rows automatically be rejected?",
+      "answer": "Not necessarily; apply documented schema-evolution policy and record the change."
+    },
+    {
+      "id": "v5-s053",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A source field silently changes units without changing its name. How detect this?",
+      "answer": "Validate metadata and units; monitor distributions/ranges and source contracts."
+    },
+    {
+      "id": "v5-s054",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "An API returns only 100 results per page. What must ingestion handle?",
+      "answer": "Pagination, termination, retries and deduplication, with count checks."
+    },
+    {
+      "id": "v5-s055",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A source endpoint throttles requests. What behaviour is appropriate?",
+      "answer": "Respect limits, back off, log retries and checkpoint; do not silently skip records."
+    },
+    {
+      "id": "v5-s056",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "An incremental load uses timestamp > last_seen. A late record arrives with an older timestamp. What remedy?",
+      "answer": "Use a change log or overlap window with deduplication and stable identity."
+    },
+    {
+      "id": "v5-s057",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A processing job updates the source file in place. Why is this risky?",
+      "answer": "It destroys raw evidence and makes reproducibility difficult; write separate derived output."
+    },
+    {
+      "id": "v5-s058",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A transformation turns five records into four, with no audit note. What control is missing?",
+      "answer": "Reconciliation showing retained, rejected, merged or duplicate records and reasons."
+    },
+    {
+      "id": "v5-s059",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A query incorporates a user-provided string directly into SQL. What is the appropriate correction?",
+      "answer": "Bind values with parameters; separately authorize and validate identifiers if dynamic."
+    },
+    {
+      "id": "v5-s060",
+      "type": "Scenario-based",
+      "domain": "Data acquisition and preparation",
+      "prompt": "A cleaned table passes type checks but fails end-date >= start-date. Which layer catches it?",
+      "answer": "Cross-field business-rule validation; report and quarantine failures."
+    },
+    {
+      "id": "v5-s061",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A salary dataset has one very large value. Which center statistic is usually less affected?",
+      "answer": "Median; compare both and investigate the extreme."
+    },
+    {
+      "id": "v5-s062",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "Two datasets have mean 50 but SDs 2 and 15. What does this indicate?",
+      "answer": "The second is more dispersed around its mean; not necessarily less accurate."
+    },
+    {
+      "id": "v5-s063",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A machine target is 100; readings center at 104 with tiny spread. What problem is indicated?",
+      "answer": "Bias/accuracy issue despite high precision."
+    },
+    {
+      "id": "v5-s064",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A sample contains one measurement. Can sample SD be estimated with ddof=1?",
+      "answer": "No; there are zero degrees of freedom, so it is undefined."
+    },
+    {
+      "id": "v5-s065",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A histogram's bins are unequal widths. How should bar heights be defined for density?",
+      "answer": "Count divided by total count and bin width; area represents proportion."
+    },
+    {
+      "id": "v5-s066",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A measurement falls exactly on an interior half-open bin boundary. Where does it belong?",
+      "answer": "The bin beginning at that boundary, under [left,right) convention."
+    },
+    {
+      "id": "v5-s067",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "An outlier is beyond the IQR fence. Does this establish a recording error?",
+      "answer": "No; it is a flag for investigation."
+    },
+    {
+      "id": "v5-s068",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A line graph connects observations at irregular intervals with equal spacing. What is distorted?",
+      "answer": "Temporal spacing/rate interpretation; use actual time coordinates."
+    },
+    {
+      "id": "v5-s069",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A group has 5 observations, mean 20; another has 15, mean 40. Overall mean?",
+      "answer": "(5*20+15*40)/20=35."
+    },
+    {
+      "id": "v5-s070",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A missing value is filled with a group mean. What happens to within-group variation?",
+      "answer": "It generally reduces apparent variability; assess bias and disclose imputation."
+    },
+    {
+      "id": "v5-s071",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A variable is constant across all rows. What is Pearson correlation with another variable?",
+      "answer": "Undefined because its variance is zero."
+    },
+    {
+      "id": "v5-s072",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A scatter plot forms a U shape with r near zero. What conclusion is justified?",
+      "answer": "Little linear association may coexist with strong nonlinear structure."
+    },
+    {
+      "id": "v5-s073",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "Ice cream and swimming incidents both rise in summer. Does one cause the other?",
+      "answer": "The association alone does not establish causation; weather or season may confound the relationship."
+    },
+    {
+      "id": "v5-s074",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A model predicts an observation outside the range of training data. What risk arises?",
+      "answer": "Extrapolation may be unreliable; disclose and validate with relevant data."
+    },
+    {
+      "id": "v5-s075",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "Actual value 12, predicted 9. What is the residual under actual-minus-predicted convention?",
+      "answer": "3."
+    },
+    {
+      "id": "v5-s076",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "Errors are -3 and +3. Why is mean signed error insufficient?",
+      "answer": "They cancel despite substantial errors; inspect MAE or RMSE and bias."
+    },
+    {
+      "id": "v5-s077",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A random sample increases from 25 to 100 observations, with fixed sigma. What happens to standard error?",
+      "answer": "It halves because SE is proportional to 1/sqrt(n)."
+    },
+    {
+      "id": "v5-s078",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A survey recruits only existing subscribers. What limitation affects generalization?",
+      "answer": "Selection bias; not representative of all potential customers."
+    },
+    {
+      "id": "v5-s079",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A 95% confidence interval excludes zero for an effect. What does that suggest under corresponding assumptions?",
+      "answer": "Evidence against a zero effect at two-sided 5% significance under matching test conditions."
+    },
+    {
+      "id": "v5-s080",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A p-value is 0.04. Does it mean the null hypothesis is 4% likely?",
+      "answer": "No; assuming the null model and its assumptions, it is the probability of a test statistic at least as extreme as observed, in the defined test direction(s)."
+    },
+    {
+      "id": "v5-s081",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A study fails to reject its null. Does it prove there is no effect?",
+      "answer": "No; power, sample size and uncertainty matter."
+    },
+    {
+      "id": "v5-s082",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "Twenty hypotheses are tested at 0.05. What concern increases?",
+      "answer": "Multiple-comparison false-positive risk; plan correction or disclose exploratory analysis."
+    },
+    {
+      "id": "v5-s083",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A very large sample finds a tiny significant effect. What else must be assessed?",
+      "answer": "Practical importance/effect size and uncertainty."
+    },
+    {
+      "id": "v5-s084",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A defect model assumes independent items but failures occur in batches. What assumption is violated?",
+      "answer": "Independence; a simple binomial model may be inappropriate."
+    },
+    {
+      "id": "v5-s085",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A Poisson approximation uses p=0.6 and small n. What is the concern?",
+      "answer": "Events are not rare; compare with exact binomial rather than assuming approximation."
+    },
+    {
+      "id": "v5-s086",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A standardization divides by zero SD for a constant feature. What should happen?",
+      "answer": "Handle the constant explicitly; z-scores are undefined without nonzero SD."
+    },
+    {
+      "id": "v5-s087",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A time series has strong yearly seasonality. What limitation affects a short moving average?",
+      "answer": "It may fail to model the seasonal pattern; use suitable seasonal comparison and holdout."
+    },
+    {
+      "id": "v5-s088",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "An analyst randomly splits chronological sales data into train/test. What problem may occur?",
+      "answer": "Temporal leakage; evaluate with chronological holdout or rolling validation."
+    },
+    {
+      "id": "v5-s089",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A three-group ANOVA is significant. Does it identify which groups differ?",
+      "answer": "No; use appropriate follow-up comparisons with multiplicity control."
+    },
+    {
+      "id": "v5-s090",
+      "type": "Scenario-based",
+      "domain": "Data analysis",
+      "prompt": "A calibration line is fitted over 0–10 mg/L; a sample predicts 30 mg/L. What should be done?",
+      "answer": "Flag extrapolation and use a validated range or appropriate dilution/remeasurement."
+    },
+    {
+      "id": "v5-s091",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A branch comparison uses a line chart ordered alphabetically. Why may this mislead?",
+      "answer": "The connection implies continuity/order that may not be meaningful; use bars."
+    },
+    {
+      "id": "v5-s092",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A dashboard displays money without currency or reporting period. What is missing?",
+      "answer": "Units, currency, period and source context."
+    },
+    {
+      "id": "v5-s093",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A pie chart contains negative revenue values. Is it appropriate?",
+      "answer": "No; parts-of-whole proportions require meaningful nonnegative components."
+    },
+    {
+      "id": "v5-s094",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A report compares three groups with unequal sizes using only totals. What should be added?",
+      "answer": "Relevant rates/means and denominators; show totals and context."
+    },
+    {
+      "id": "v5-s095",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "Sales rise from R200 to R240. Calculate relative change.",
+      "answer": "20%."
+    },
+    {
+      "id": "v5-s096",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "Completion rises from 65% to 70%. State the percentage-point change.",
+      "answer": "5 percentage points."
+    },
+    {
+      "id": "v5-s097",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A rate's baseline is zero. Can ordinary relative percentage change be calculated?",
+      "answer": "No; denominator zero; report absolute change and label relative change undefined."
+    },
+    {
+      "id": "v5-s098",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A KPI counts 80 purchases from 200 sessions, but some users have multiple sessions. What must be specified?",
+      "answer": "Whether conversion is per session or per unique user, with aligned numerator/denominator."
+    },
+    {
+      "id": "v5-s099",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A dashboard filters region but its revenue total remains nationwide. What is likely wrong?",
+      "answer": "Filter scope or metric query; verify consistent cohort and clearly label exceptions."
+    },
+    {
+      "id": "v5-s100",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A table shows a missing sales figure as R0. What interpretation risk arises?",
+      "answer": "Unknown is mistaken for confirmed no sales."
+    },
+    {
+      "id": "v5-s101",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A chart y-axis begins at 99 for values 100 and 102. What is the risk?",
+      "answer": "Visually exaggerated differences; ordinary bars should start at zero."
+    },
+    {
+      "id": "v5-s102",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "Two charts comparing locations use different y-axis limits. What should be checked?",
+      "answer": "Comparable scales or clearly disclosed differences; avoid visual miscomparison."
+    },
+    {
+      "id": "v5-s103",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A heatmap uses dark colours for both high values and missing cells. What should change?",
+      "answer": "Use a distinct missing encoding and numeric legend."
+    },
+    {
+      "id": "v5-s104",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A line graph has many series with similar colours. How improve accessibility?",
+      "answer": "Use labels, contrasting colours/patterns and simplify or provide table alternatives."
+    },
+    {
+      "id": "v5-s105",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A scatter plot has no axis labels. What does this prevent?",
+      "answer": "Interpreting variables, units and relationship meaning."
+    },
+    {
+      "id": "v5-s106",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A box plot shows one group with much wider IQR. What can be stated?",
+      "answer": "Its middle 50% is more spread; avoid claims about cause or full distribution without more evidence."
+    },
+    {
+      "id": "v5-s107",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A chart compares monthly totals with different month lengths. What alternative helps?",
+      "answer": "Per-day rates if appropriate, alongside totals and period definitions."
+    },
+    {
+      "id": "v5-s108",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A conversion funnel uses visitors from May and purchases from June. What is wrong?",
+      "answer": "Mismatched periods/cohorts; align definitions before calculating."
+    },
+    {
+      "id": "v5-s109",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A dashboard shows a single overall mean despite regional differences. What view helps?",
+      "answer": "Group breakdowns with counts and distribution, alongside weighted total."
+    },
+    {
+      "id": "v5-s110",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A management report lists 20 charts without a question. What improvement is needed?",
+      "answer": "Organize around decisions, prioritize supported findings and move detail to appendices."
+    },
+    {
+      "id": "v5-s111",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A sales chart after a campaign increases, but no comparison group exists. How state finding?",
+      "answer": "Describe observed change; do not attribute it causally to campaign."
+    },
+    {
+      "id": "v5-s112",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A forecast chart labels best/worst scenarios as 95% CI. What is wrong?",
+      "answer": "Scenario bounds are not necessarily probabilistic confidence intervals; use accurate labels."
+    },
+    {
+      "id": "v5-s113",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "An executive wants a prediction without uncertainty. What should analyst communicate?",
+      "answer": "Provide uncertainty/assumptions and limitations alongside point estimate."
+    },
+    {
+      "id": "v5-s114",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A report uses a metric called profit but excludes some expenses. What must be clarified?",
+      "answer": "Metric definition and included/excluded costs; avoid calling it operating profit without basis."
+    },
+    {
+      "id": "v5-s115",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A dashboard drills from regions to individuals. What additional concern arises?",
+      "answer": "Access control and privacy; aggregate/suppress sensitive detail."
+    },
+    {
+      "id": "v5-s116",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "An automated report has outdated data after a failed job. What indicator is needed?",
+      "answer": "Last successful refresh and failure/staleness status."
+    },
+    {
+      "id": "v5-s117",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A chart uses an unlabelled log axis. What should change?",
+      "answer": "Label scale and units, explain multiplicative interpretation, handle nonpositive values."
+    },
+    {
+      "id": "v5-s118",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A histogram has fewer observations than source count. What should report disclose?",
+      "answer": "Excluded invalid/missing/out-of-range values and valid denominator."
+    },
+    {
+      "id": "v5-s119",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A report presents an average without sample size. Why include n?",
+      "answer": "It contextualizes reliability and comparability."
+    },
+    {
+      "id": "v5-s120",
+      "type": "Scenario-based",
+      "domain": "Visualisation and reporting",
+      "prompt": "A KPI changed definition between quarters. Can values be compared directly?",
+      "answer": "Not without harmonization or disclosure of the break; version definitions."
+    },
+    {
+      "id": "v5-s121",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A data owner is missing for a critical table. What action is appropriate?",
+      "answer": "Assign accountable owner and escalation responsibility before relying on it."
+    },
+    {
+      "id": "v5-s122",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A steward discovers inconsistent category labels. What role should they play?",
+      "answer": "Coordinate quality rule, documentation and remediation with owner approval."
+    },
+    {
+      "id": "v5-s123",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A database administrator needs access to backups but not report content. What principle applies?",
+      "answer": "Least privilege and separation of duties; grant only necessary access."
+    },
+    {
+      "id": "v5-s124",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A shared dashboard includes personal contact details unnecessary for decisions. What principle applies?",
+      "answer": "Data minimization; remove unnecessary fields and restrict access."
+    },
+    {
+      "id": "v5-s125",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A dataset collected for registration is proposed for unrelated marketing. What should be checked?",
+      "answer": "Purpose compatibility, lawful basis and relevant notices/rights before reuse."
+    },
+    {
+      "id": "v5-s126",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A fictional dataset retains masked IDs that can be linked back through a lookup table. Is it anonymous?",
+      "answer": "No; it is pseudonymized if reidentification is possible; protect mapping and data."
+    },
+    {
+      "id": "v5-s127",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A password is stored as reversible encrypted text. What is a better standard for verification?",
+      "answer": "Use an appropriate salted password-hashing scheme; no need to recover plaintext."
+    },
+    {
+      "id": "v5-s128",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "An analyst needs to transmit a sensitive file. What controls are relevant?",
+      "answer": "Approved secure transfer, encryption, recipient authorization and audit."
+    },
+    {
+      "id": "v5-s129",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A backup exists but has never been restored. What evidence is missing?",
+      "answer": "Restore test demonstrating integrity, recovery time and achievable recovery point."
+    },
+    {
+      "id": "v5-s130",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A business tolerates 30 minutes of lost transactions and four hours of downtime. Identify targets.",
+      "answer": "RPO 30 minutes; RTO four hours."
+    },
+    {
+      "id": "v5-s131",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A retention period ends but records are needed for a documented legal hold. What should happen?",
+      "answer": "Suspend disposal under approved hold, restrict access and review."
+    },
+    {
+      "id": "v5-s132",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "An employee leaves but still has system access. What control failed?",
+      "answer": "Offboarding/revocation; disable access and review logs."
+    },
+    {
+      "id": "v5-s133",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A dashboard exposes one person's value in a category with one member. What risk exists?",
+      "answer": "Reidentification through small cells; suppress or aggregate and review access."
+    },
+    {
+      "id": "v5-s134",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A data breach is suspected. Should staff delete logs to remove sensitive traces?",
+      "answer": "No; preserve evidence securely, contain incident and follow authorized response procedures."
+    },
+    {
+      "id": "v5-s135",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A table is edited manually without recording why. What governance evidence is needed?",
+      "answer": "Audit trail with actor, time, change, reason and approval."
+    },
+    {
+      "id": "v5-s136",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "An analysis cannot trace a KPI to source fields. What governance capability is missing?",
+      "answer": "Data lineage and documented metric definitions."
+    },
+    {
+      "id": "v5-s137",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A new field is introduced without a description. What artifact should be updated?",
+      "answer": "Data dictionary/schema documentation, including type, units and meaning."
+    },
+    {
+      "id": "v5-s138",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A team shares production credentials in a chat. What response is appropriate?",
+      "answer": "Revoke/rotate exposed credentials, use secure secret storage and audit access."
+    },
+    {
+      "id": "v5-s139",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A report contains plausible but unverified AI-generated numbers. What should occur before publication?",
+      "answer": "Independent verification against source and human review."
+    },
+    {
+      "id": "v5-s140",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "An AI model is more inaccurate for a small subgroup. What risk requires review?",
+      "answer": "Potential performance disparity/bias; investigate data, metrics and appropriate mitigation."
+    },
+    {
+      "id": "v5-s141",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A researcher asks for real student data to demonstrate a lesson. What alternative is preferred?",
+      "answer": "Synthetic or properly de-identified data with approved purpose and access."
+    },
+    {
+      "id": "v5-s142",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A record's data subject requests correction. What should organization do?",
+      "answer": "Handle under authorized rights process, verify request and correct/record as applicable."
+    },
+    {
+      "id": "v5-s143",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A cloud provider manages infrastructure. Is customer privacy responsibility eliminated?",
+      "answer": "No; shared responsibilities remain for data use, configuration, identity and access."
+    },
+    {
+      "id": "v5-s144",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A backup is stored in the same failure domain as primary storage. What risk arises?",
+      "answer": "Correlated failure; consider independent recovery locations and tested restore."
+    },
+    {
+      "id": "v5-s145",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A report's aggregate totals disagree with source after deployment. Who should investigate?",
+      "answer": "Responsible owner/steward with engineering support; quarantine or flag unreliable outputs."
+    },
+    {
+      "id": "v5-s146",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A role allows analysts to modify source transactions. What concern arises?",
+      "answer": "Excess privilege and integrity risk; separate read/analysis from authorized writes."
+    },
+    {
+      "id": "v5-s147",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A dataset's source date is unknown. Can timeliness be established?",
+      "answer": "Not reliably; record collection/refresh metadata and disclose missing provenance."
+    },
+    {
+      "id": "v5-s148",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A company wants to delete expired files, but backups retain them. What policy issue arises?",
+      "answer": "Retention must address backups, expiry, legal holds and practical restoration handling."
+    },
+    {
+      "id": "v5-s149",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A privacy policy states encryption guarantees anonymity. Why is this inaccurate?",
+      "answer": "Encryption protects confidentiality when keys are controlled; it does not remove identifiability."
+    },
+    {
+      "id": "v5-s150",
+      "type": "Scenario-based",
+      "domain": "Data governance",
+      "prompt": "A security incident plan exists but staff have never rehearsed it. What should be added?",
+      "answer": "Tabletop exercises, role clarity, escalation, evidence handling and improvement records."
+    }
+  ]
+}

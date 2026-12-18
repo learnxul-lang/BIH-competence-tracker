@@ -1,0 +1,57 @@
+/* V1.3: public learning host only; no assessment or simulation runtime changes. */
+body.public-classroom-v13{background:#fff;color:#24272d;font-family:Inter,system-ui,sans-serif}
+.public-classroom-v13 #site-content{width:min(100% - 28px,1280px);padding-top:12px}
+.public-classroom-v13 .bih-tech-controls,.public-classroom-v13 .classroom-top{display:none!important}
+.public-classroom-v13 .fv-header[hidden]{display:none!important}
+.public-classroom-v13 .pc-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;border-bottom:1px solid #dfe7f1;padding:8px 0 12px;margin-bottom:18px}
+.public-classroom-v13 .pc-toolbar a,.public-classroom-v13 .pc-toolbar button{display:inline-flex;align-items:center;min-height:44px;color:#5728ce;font-size:.85rem;font-weight:600}
+.public-classroom-v13 .pc-toolbar button{border:1px solid #dfe7f1;background:#fff;border-radius:8px;padding:0 12px;cursor:pointer}
+.public-classroom-v13 .pc-toolbar button[hidden]{display:none}
+.public-classroom-v13 .pc-course-name{flex:1;font-weight:600;font-size:.9rem}
+.public-classroom-v13 .fv-layout{grid-template-columns:minmax(230px,270px) minmax(0,1fr);gap:24px}
+.public-classroom-v13 .fv-sidebar{background:#f7f9fc;border:1px solid #dfe7f1;box-shadow:none;min-width:0;align-self:start}
+.public-classroom-v13 .course-nav-meta{display:none}
+.public-classroom-v13 .fv-unit,.public-classroom-v13 .reader-heading{background:linear-gradient(115deg,#f4f0ff,#eef7ff);color:#111318;border:1px solid #e1d9f7;border-radius:14px;padding:20px;margin:0 0 16px;box-shadow:none}
+.public-classroom-v13 .fv-unit small,.public-classroom-v13 .reader-kicker{color:#5728ce;font-size:.75rem;letter-spacing:.04em}
+.public-classroom-v13 .fv-unit h2,.public-classroom-v13 .reader-heading h1{color:#111318;font-family:Outfit,system-ui,sans-serif;font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.25;margin:8px 0 0}
+.public-classroom-v13 .fv-tabs{gap:6px;margin-bottom:12px}
+.public-classroom-v13 .fv-tabs a{font-size:.82rem;min-height:44px}
+.public-classroom-v13 .fv-tabs [aria-current]{background:#6734e7;border-color:#6734e7;color:white}
+.public-classroom-v13 .fv-teaching{background:white;border:0;box-shadow:none;padding:clamp(8px,2vw,24px)}
+.public-classroom-v13 .fv-teaching>article,.public-classroom-v13 .academic-note{max-width:800px;margin-inline:auto;line-height:1.75;font-size:1rem;min-width:0}
+.public-classroom-v13 .academic-note{background:white;box-shadow:none}
+.public-classroom-v13 .fv-main{min-width:0}
+.public-classroom-v13 .fv-teaching article :is(h2,h3,h4),.public-classroom-v13 .academic-note :is(h2,h3,h4){line-height:1.35}
+.public-classroom-v13 :is(.fv-teaching,.academic-note) pre{max-width:100%;overflow-x:auto;white-space:pre}
+.public-classroom-v13 :is(.fv-teaching,.academic-note) img{max-width:100%;height:auto}
+.public-classroom-v13 .fv-next,.public-classroom-v13 .reader-actions[aria-label="Lesson navigation"]{border-top:1px solid #dfe7f1;padding:12px 0;gap:10px;flex-wrap:wrap}
+.public-classroom-v13 .fv-next a,.public-classroom-v13 .reader-actions[aria-label="Lesson navigation"] a{min-height:44px;overflow-wrap:anywhere;max-width:100%}
+.public-classroom-v13 :is(a,button,summary):focus-visible{outline:3px solid #087ee8;outline-offset:3px}
+.public-classroom-v13.pc-focused .fv-sidebar,.public-classroom-v13.pc-focused .df-course-menu{display:none}
+.public-classroom-v13.pc-focused .fv-layout{grid-template-columns:minmax(0,1fr)}
+.public-classroom-v13.pc-focused .fv-main{width:min(100%,880px);margin-inline:auto}
+.public-classroom-v13.pc-focused .pc-toolbar button{background:#f4f0ff}
+@media(max-width:900px){.public-classroom-v13 .fv-layout{grid-template-columns:minmax(0,1fr);gap:12px}.public-classroom-v13 .pc-course-name{order:-1;flex-basis:100%}}
+@media(max-width:480px){.public-classroom-v13 .fv-unit,.public-classroom-v13 .reader-heading{padding:14px}.public-classroom-v13 .fv-teaching{padding:6px 0}.public-classroom-v13 .fv-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.public-classroom-v13 .pc-toolbar{gap:6px 12px}}
+@media(prefers-reduced-motion:reduce){.public-classroom-v13 .pc-toolbar *{transition:none}}
+
+/* V1.4 five simulation families; existing diagrams and event handlers remain intact. */
+.public-classroom-v13 [data-sim-layout]{border-color:#dfe7f1;border-radius:16px;background:#fff;gap:14px}
+.public-classroom-v13 [data-sim-layout="instrument"] .chat-sim-visual{background:#eef7ff;border-radius:12px;padding:12px}
+.public-classroom-v13 [data-sim-layout="dashboard"] .result{background:#f7f9fc;border-color:#dfe7f1}
+.public-classroom-v13 [data-sim-layout="explorer"] .result,.public-classroom-v13 .df-formats .df-card,.public-classroom-v13 .sql-visual{border-color:#dfe7f1}
+.public-classroom-v13 [data-sim-layout="canvas"] .chat-sim-visual{background:#f7f9fc;border-radius:10px}
+.public-classroom-v13 [data-sim-layout] input[type=range]{accent-color:#6734e7}
+.public-classroom-v13 .sim-code-panel{display:grid;gap:8px;min-width:0;border:1px solid #dfe7f1;border-radius:12px;padding:12px;background:#f7f9fc}
+.public-classroom-v13 .sim-code-panel label{display:grid;gap:6px}
+.public-classroom-v13 .sim-code-panel textarea{box-sizing:border-box;width:100%;min-width:0;background:#151c2c;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:12px;font:14px/1.6 ui-monospace,Consolas,monospace;resize:vertical}
+.public-classroom-v13 .sim-code-panel .sim-run{justify-self:start;background:#6734e7;color:white;border:0;min-height:44px}
+.public-classroom-v13 .sim-code-panel [role=status]{color:#334155;min-height:1.4em}
+.public-classroom-v13 .sim-code-panel textarea:focus-visible{outline:3px solid #087ee8;outline-offset:2px}
+.public-classroom-v13 .df-prof-card .df-metrics,.public-classroom-v13 .sql-visual .sql-result{gap:10px}
+
+.public-classroom-v13 .sim-code-reference{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:#151c2c;color:#c4b5fd;border-radius:8px;padding:12px;font:14px/1.55 ui-monospace,Consolas,monospace}
+.public-classroom-v13 [data-sim-layout="dashboard"] .metric{color:#6734e7}
+.public-classroom-v13 [data-sim-layout="explorer"] .result{overflow-x:auto}
+.public-classroom-v13 [data-sim-layout="code"] .result{border-left:3px solid #6734e7}
+.public-classroom-v13 [data-sim-layout] .controls{grid-template-columns:minmax(0,1fr)}

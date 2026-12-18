@@ -1,23 +1,18 @@
 {% extends "base.html" %}{% load static %}
-{% block title %}Learning pathways | BIH{% endblock %}
-{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/library.css' %}"><link rel="stylesheet" href="{% static 'learning/roadmap.css' %}">{% endblock %}
-{% block body_attributes %} class="bih-roadmap-page"{% endblock %}
+{% block title %}My Learning | BIH{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/library.css' %}"><link rel="stylesheet" href="{% static 'learning/roadmap.css' %}"><link rel="stylesheet" href="{% static 'learning/signature_portal.css' %}"><link rel="stylesheet" href="{% static 'learning/course_navigation.css' %}">{% endblock %}
+{% block body_attributes %} class="bih-roadmap-page bih-signature-portal"{% endblock %}
 {% block content %}
 <div class="learning-library">
 <div class="roadmap-shell">
 
 <div class="roadmap-content">
 
-<header class="roadmap-hero">
- <p class="roadmap-kicker">YOUR STUDY PATHWAY</p>
- <h1>{{ department_name }}</h1>
- <p>{{ level_name }} · Career development journey</p>
-</header>
-<div class="library-heading"><div><h2>Learning resource library</h2></div>{% if can_review %}<a class="library-secondary" href="{% url 'learning:reviews' %}">Reviews</a>{% endif %}</div>
-<div class="library-toolbar">
+<div class="library-toolbar modern-library-toolbar">
+<header class="modern-library-title"><h1>My Learning</h1></header>
 <nav class="library-tabs" aria-label="Learning resource categories">
-<a href="?scope=department" {% if scope == 'department' %}aria-current="page"{% endif %}>{% if foundation_gate.bypass %}All courses{% else %}My courses{% endif %}</a>
-<a href="?scope=shared" {% if scope == 'shared' %}aria-current="page"{% endif %}>Shared resources</a>
+<a href="?scope=department" {% if scope == 'department' and not query %}aria-current="page"{% endif %}>My courses</a>
+<a href="?scope=shared" aria-label="Shared resources" {% if scope == 'shared' %}aria-current="page"{% endif %}>Resources</a>
 </nav>
 <form class="library-search" method="get" action="{% url 'learning:content_list' %}">
 <input type="hidden" name="scope" value="{{ scope }}">
@@ -25,45 +20,70 @@
 <div class="library-search-field"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="resource-search" type="search" name="q" maxlength="120" value="{{ query }}" placeholder="Search lessons"></div>
 <button class="library-primary" type="submit">Search</button>{% if query %}<a class="library-secondary" href="?scope={{ scope }}">Clear</a>{% endif %}
 </form>
+{% if can_review %}<a class="library-secondary portal-reviews" href="{% url 'learning:reviews' %}">Reviews</a>{% endif %}
 </div>
+{% if scope == 'department' and not query and foundation_gate or not query and roadmap_resume %}
 <section class="ux-courses" aria-labelledby="roadmap-heading">
-<h2 id="roadmap-heading">Your learning roadmap</h2>
+<h2 id="roadmap-heading" class="library-sr-only">My courses</h2>
 {% if foundation_gate and scope == 'department' and not query %}
-<article class="ux-panel ux-course-card"><div><h3>Common Data Foundations</h3><p>{% if foundation_gate.bypass %}Superadmin access · no prerequisites{% elif foundation_gate.passed %}Foundation requirements met{% else %}Required for specialist access{% endif %}</p><p>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }} Labs submitted · {{ foundation_gate.phases_passed }}/{{ foundation_gate.phases_total }} Phases passed</p></div><a class="library-primary" href="{{ foundation_url }}">{% if foundation_gate.passed or foundation_gate.bypass %}Open course{% else %}Continue course{% endif %} →</a>
-<details class="ux-disclosure"><summary>Course contents and progress</summary><p>Practice mastery: {{ foundation_gate.mastered }}/{{ foundation_gate.labs_total }} · Final capstone: {% if foundation_gate.mark is not None %}{{ foundation_gate.mark }}/100{% elif foundation_gate.capstone_submitted %}Awaiting grade{% else %}Not submitted{% endif %}</p>{% for phase in foundation_modules %}<details class="roadmap-phase"><summary><span>{{ phase.title }}</span><small>{{ phase.done }}/{{ phase.total }}</small></summary><ul>{% for unit in phase.units %}<li><div>{% if unit.url %}<a href="{{ unit.url }}">{{ unit.title }}</a>{% else %}{{ unit.title }}{% endif %}</div><span class="library-status">{{ unit.status }}</span></li>{% endfor %}</ul></details>{% endfor %}</details></article>
+<article class="ux-panel ux-course-card portal-foundation" id="foundation-course">
+<div class="portal-course-title"><span class="portal-course-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 27h22" stroke-width="2"/><rect x="7" y="17" width="4" height="10" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="7" width="4" height="20" rx="1" fill="currentColor" stroke="none"/><rect x="21" y="12" width="4" height="15" rx="1" fill="currentColor" stroke="none"/></svg></span><div><h3>Common Data Foundations</h3><p>{{ foundation_gate.labs_total }} labs · {{ foundation_gate.phases_total }} phases</p></div></div>
+<p><strong>Beginner to Intermediate Competency Programme</strong></p>
+<p>A comprehensive, practice-driven programme designed to develop foundational and intermediate competencies in Python programming, data processing, data manipulation, visualisation and exploratory data analysis, preparing learners for specialised data career pathways.</p>
+<p><strong>Entry level:</strong> Beginner · <strong>Target exit competency:</strong> Intermediate</p>
+<div class="modern-course-progress">
+<progress value="{{ foundation_gate.labs_done }}" max="{{ foundation_gate.labs_total }}" aria-label="Labs submitted"></progress>
+<p><strong>{% widthratio foundation_gate.labs_done foundation_gate.labs_total 100 %}%</strong> of labs submitted <span>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</span></p>
+</div>
+<a class="library-primary portal-open" href="{{ foundation_url }}">{% if foundation_gate.passed or foundation_gate.bypass %}Open course{% else %}Continue course{% endif %} →</a>
+<details class="ux-disclosure" id="course-progress"><summary>Course contents</summary><dl class="portal-metrics"><div><dt>Labs submitted</dt><dd>{{ foundation_gate.labs_done }}/{{ foundation_gate.labs_total }}</dd></div><div><dt>Phases passed</dt><dd>{{ foundation_gate.phases_passed }}/{{ foundation_gate.phases_total }}</dd></div><div><dt>Practice mastery</dt><dd>{{ foundation_gate.mastered }}/{{ foundation_gate.labs_total }}</dd></div></dl><p>Final capstone: {% if foundation_gate.mark is not None %}{{ foundation_gate.mark }}/100{% elif foundation_gate.capstone_submitted %}Awaiting grade{% else %}Not submitted{% endif %}</p>{% include 'unified_course_contents.html' with library_menu=True %}</details></article>
 {% endif %}
-{% if roadmap_resume and not query %}<article class="ux-panel ux-course-card"><div><h3>{{ roadmap_resume.title }}</h3><p>Published lesson</p></div><a class="library-primary" href="{% url 'learning:lesson' roadmap_resume.key %}">{% if roadmap_resume.personal.progress == 'in_progress' %}Resume{% else %}Start{% endif %} lesson →</a></article>{% endif %}
-{% if scope == 'department' %}<p class="ux-subtle"><a href="?scope=shared">Optional career development and collaboration resources →</a></p>{% endif %}
-{% if scope == 'department' and foundation_gate and not foundation_gate.passed and not foundation_gate.bypass %}<p>Specialist learning unlocks after the foundation requirements are met.</p>{% elif scope == 'department' %}<h3>Department learning</h3>{% endif %}
-</section>
+{% if roadmap_resume and not query %}<article class="ux-panel ux-course-card"><div><h3>{{ roadmap_resume.title }}</h3><p>Lesson</p></div><a class="library-primary" href="{% url 'learning:lesson' roadmap_resume.key %}">{% if roadmap_resume.personal.progress == 'in_progress' %}Resume{% else %}Start{% endif %} lesson →</a></article>{% endif %}
+</section>{% endif %}
 <section id="resource-catalogue" aria-labelledby="catalogue-heading">
-<h2 id="catalogue-heading" class="roadmap-section-title">{% if scope == 'shared' %}Shared resources{% else %}Lessons and resources{% endif %}</h2>
-<p class="roadmap-note">{% if query %}Search results for “{{ query }}”. {% endif %}{{ roadmap_completed }}/{{ roadmap_published }} eligible published lessons marked complete. Lesson completion is self-reported, not verified competence.</p>
-{% for group in groups %}
-<details class="library-group roadmap-resource-group" {% if query or forloop.first %}open{% endif %}>
-<summary><span><strong>{{ group.label }}</strong><small>{{ group.resource_count }} resources · {{ group.completed_count }}/{{ group.published_count }} eligible published lessons complete{% if group.locked_count %} · {{ group.locked_count }} locked{% endif %}</small></span></summary>
-<div class="library-grid">
-{% for resource in group.items %}
-<article class="library-tile">
-<div class="library-tile-head"><span class="library-book" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v15"/></svg></span>
-{% if resource.foundation_locked %}<span class="library-status">Locked</span>{% elif resource.review_status == 'published' %}<span class="library-status library-published">Published lesson</span>{% if resource.personal.progress == 'completed' %}<span class="library-status library-done">Complete</span>{% elif resource.personal.progress == 'in_progress' %}<span class="library-status">In progress</span>{% endif %}
-{% elif resource.review_status == 'blocked' %}<span class="library-status">Withheld</span>{% elif resource.review_status == 'link_only' %}<span class="library-status">Resource</span>{% else %}<span class="library-status">Pending review</span>{% endif %}</div>
-<h3>{{ resource.title }}</h3>
-<div class="library-tile-actions">
-{% if resource.foundation_locked %}<a class="library-secondary" href="{% url 'learning:foundation_v3_home' %}">Complete foundations</a>{% if can_review %}<a class="library-secondary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% endif %}
-{% elif resource.review_status == 'blocked' %}{% if can_review %}<a class="library-secondary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% endif %}
-{% elif resource.review_status == 'published' %}<a class="library-primary" href="{% url 'learning:lesson' resource.key %}">{% if resource.personal.progress == 'in_progress' %}Resume{% else %}Open lesson{% endif %}</a>{% if can_review %}<a class="library-secondary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% endif %}
-{% elif can_review %}<a class="library-primary" href="{% url 'learning:review_lesson' resource.key %}">Review</a>{% else %}<a class="library-primary" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">Open resource <span aria-hidden="true">↗</span></a>{% endif %}
-{% if resource.personal.bookmarked and resource.review_status == 'published' %}<span class="library-bookmarked" aria-label="Bookmarked" title="Bookmarked"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>{% endif %}
-</div>
-</article>
+<h2 id="catalogue-heading" class="roadmap-section-title">{% if scope == 'shared' %}Shared resources{% else %}Departments{% endif %}</h2>
+{% if query %}<p class="roadmap-note">Results for “{{ query }}”</p>{% endif %}
+{% if scope == 'department' and foundation_gate and not foundation_gate.passed and not foundation_gate.bypass %}<p class="portal-gate">Complete foundations to unlock specialist learning.</p>{% endif %}
+{% if roadmap_published %}<p class="roadmap-note">{{ roadmap_completed }}/{{ roadmap_published }} lessons complete</p>{% endif %}
+<div class="modern-department-grid">
+{% if scope == 'department' %}
+{% for department in department_cards %}
+<details class="library-group roadmap-resource-group official-department" data-department="{{ department.code }}" {% if query %}open{% endif %}>
+<summary><span class="official-department-icon" aria-hidden="true">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+{% if department.code == 'CYBER' %}<path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6zM9 12l2 2 4-4"/>
+{% elif department.code == 'DS' %}<path d="M4 19h16M6 16v-5m6 5V5m6 11V8"/>
+{% elif department.code == 'DE' %}<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>
+{% elif department.code == 'FRT_DEV' %}<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>
+{% elif department.code == 'BCK_DEV' %}<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7h1m-1 9h1"/>
+{% elif department.code == 'FS_DEV' %}<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>
+{% elif department.code == 'CLOUD' %}<path d="M6 18a4 4 0 0 1 0-8 6 6 0 0 1 11-2 5 5 0 0 1 1 10z"/>
+{% elif department.code == 'NET' %}<rect x="9" y="3" width="6" height="6" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 9v4M6 16v-3h12v3"/>
+{% else %}<path d="M9 3h6m-5 0v7L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M8 16h8"/>{% endif %}
+</svg></span><span class="modern-department-label"><strong>{{ department.label }}</strong><small>{{ department.resource_count }} resource{{ department.resource_count|pluralize }}{% if department.published_count %} · {{ department.completed_count }}/{{ department.published_count }} complete{% endif %}</small></span></summary>
+<div class="official-department-content">
+{% for section in department.sections %}
+<details class="department-topic" {% if query or department.sections|length == 1 %}open{% endif %}>
+<summary>{{ section.label }} <small>{{ section.items|length }}</small></summary>
+{% include "library_resource_tiles.html" with resources=section.items %}
+</details>
+{% empty %}<p class="department-empty">No lessons available</p>{% endfor %}
+</div></details>
+{% empty %}<section class="library-empty"><h2>{% if query %}No matching resources{% else %}No lessons available{% endif %}</h2><a href="{% if query %}?scope=department{% else %}?scope=shared{% endif %}">{% if query %}Clear search{% else %}Shared resources{% endif %}</a></section>
 {% endfor %}
-</div>
+{% if unassigned_sections %}<details class="unassigned-resources"><summary>Unassigned resources</summary>{% for section in unassigned_sections %}<h3>{{ section.label }}</h3>{% include "library_resource_tiles.html" with resources=section.items %}{% endfor %}</details>{% endif %}
+{% else %}
+{% for group in groups %}
+<details class="library-group roadmap-resource-group" {% if query %}open{% endif %}>
+<summary><span class="modern-department-icon" aria-hidden="true"></span><span class="modern-department-label"><strong>{{ group.label }}</strong><small>{{ group.resource_count }} resources{% if group.published_count %} · {{ group.completed_count }}/{{ group.published_count }} complete{% endif %}{% if group.locked_count %} · {{ group.locked_count }} locked{% endif %}</small></span></summary>
+{% include "library_resource_tiles.html" with resources=group.items %}
 </details>
 {% empty %}<section class="library-empty"><h2>{% if query %}No matching resources{% else %}No lessons available{% endif %}</h2><a href="{% if query %}?scope={{ scope }}{% elif scope == 'department' %}?scope=shared{% else %}?scope=department{% endif %}">{% if query %}Clear search{% elif scope == 'department' %}Shared foundations{% else %}My study path{% endif %}</a></section>
 {% endfor %}
+{% endif %}
+</div>
 </section>
-<footer class="library-footer"><details><summary>Library information</summary><p>Published lessons open in BIH. Other material remains an original source link or administrator review. Empty files are hidden. Availability is not competence.</p><p><a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">GitHub source</a> · Version {{ revision|slice:":12" }}</p><p><a href="{% url 'learning:saved_lessons' %}">Saved lessons</a></p></details></footer>
+<footer class="library-footer"><details><summary>Library information</summary><p>Published lessons open in BIH. Other material remains an original source link or administrator review. Empty files are hidden. Availability and self-reported lesson completion are not verified competence.</p><p><a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">GitHub source</a> · Version {{ revision|slice:":12" }}</p><p><a href="{% url 'learning:saved_lessons' %}">Saved lessons</a></p></details></footer>
 </div></div>
 
 </div>

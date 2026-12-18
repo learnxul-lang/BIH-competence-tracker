@@ -1,0 +1,190 @@
+[
+  {
+    "id": "sql-l21",
+    "lesson": "sql-11",
+    "title": "Concatenate text and handle missing values",
+    "tasks": [
+      "Use || to combine two synthetic names and test NULL propagation.",
+      "Return product_id and a label of product_name, space, hyphen, space, and department name; use Unassigned for missing departments. Order by product_id.",
+      "Compare NULL and empty strings, and explain dialect differences.",
+      "Prepare inventory display labels without modifying raw records."
+    ],
+    "starter": "-- Return product_id and the required display label.\n",
+    "reference": "SELECT p.product_id,p.product_name || ' - ' || COALESCE(d.department_name,'Unassigned') FROM products p LEFT JOIN departments d ON p.department_id=d.id ORDER BY p.product_id;",
+    "cases": [
+      {
+        "name": "Labels including missing department",
+        "expected": [
+          [
+            101,
+            "Laptop - Computing"
+          ],
+          [
+            102,
+            "Mouse - Accessories"
+          ],
+          [
+            103,
+            "Keyboard - Accessories"
+          ],
+          [
+            104,
+            "Thermometer - Science"
+          ],
+          [
+            105,
+            "Notebook - Unassigned"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sql-l22",
+    "lesson": "sql-14",
+    "title": "Bind parameters in Python and SQLite",
+    "language": "python",
+    "tasks": [
+      "Create a fictional SQLite inventory from the starter fixture.",
+      "Complete find_products(max_price, min_stock) using two bound value placeholders, returning lists of product names ordered by ID.",
+      "Run the advisory tests and separately test a name containing an apostrophe using a bound parameter. Explain the one-element tuple.",
+      "Build a reusable search function; explain why validation and authorisation still matter."
+    ],
+    "starter": "import sqlite3\n\ndef find_products(max_price, min_stock):\n    with sqlite3.connect(':memory:') as db:\n        db.execute('CREATE TABLE products(id INTEGER PRIMARY KEY, name TEXT, price INTEGER, stock INTEGER)')\n        db.executemany('INSERT INTO products VALUES (?,?,?,?)', [(1,'Laptop',12000,3),(2,'Mouse',180,30),(3,'Keyboard',450,12),(4,'Thermometer',250,8),(5,'Notebook',60,0)])\n        # TODO: execute a SELECT using two bound parameters, then return lists of names.\n        raise NotImplementedError\n",
+    "reference": "import sqlite3\n\ndef find_products(max_price,min_stock):\n    with sqlite3.connect(':memory:') as db:\n        db.execute('CREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT,price INTEGER,stock INTEGER)')\n        db.executemany('INSERT INTO products VALUES (?,?,?,?)',[(1,'Laptop',12000,3),(2,'Mouse',180,30),(3,'Keyboard',450,12),(4,'Thermometer',250,8),(5,'Notebook',60,0)])\n        return [list(r) for r in db.execute('SELECT name FROM products WHERE price<=? AND stock>=? ORDER BY id',(max_price,min_stock))]\n",
+    "cases": [
+      {
+        "name": "Affordable available stock",
+        "function": "find_products",
+        "args": [
+          500,
+          1
+        ],
+        "expected": [
+          [
+            "Mouse"
+          ],
+          [
+            "Keyboard"
+          ],
+          [
+            "Thermometer"
+          ]
+        ]
+      },
+      {
+        "name": "No matches",
+        "function": "find_products",
+        "args": [
+          100,
+          1
+        ],
+        "expected": []
+      },
+      {
+        "name": "Include zero stock",
+        "function": "find_products",
+        "args": [
+          100,
+          0
+        ],
+        "expected": [
+          [
+            "Notebook"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sql-l23",
+    "lesson": "sql-02",
+    "title": "Analyse fact and dimension tables",
+    "warehouse": true,
+    "tasks": [
+      "Identify fact grain, measures, business and surrogate keys in the warehouse fixture.",
+      "Return product name and total revenue in cents per product, ordered by product key.",
+      "Compare joined and raw totals; explain why price itself is not additive.",
+      "Design an analogous fact/dimension model for laboratory measurements."
+    ],
+    "starter": "-- Calculate revenue by product from warehouse facts.\n",
+    "reference": "SELECT p.product_name,SUM(f.quantity*f.unit_price_cents) FROM dw_fact_sales f JOIN dw_dim_product p ON p.product_key=f.product_key GROUP BY p.product_key,p.product_name ORDER BY p.product_key;",
+    "cases": [
+      {
+        "name": "Product revenue",
+        "expected": [
+          [
+            "Mouse",
+            54000
+          ],
+          [
+            "Keyboard",
+            45000
+          ],
+          [
+            "Thermometer",
+            75000
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sql-l24",
+    "lesson": "sql-03",
+    "title": "Compare star and snowflake schemas",
+    "warehouse": true,
+    "tasks": [
+      "Draw the star model with product, date and store dimensions.",
+      "Return category and total revenue in cents using the snowflake product and category tables, ordered by category.",
+      "Run the equivalent star query and reconcile totals; compare query plans.",
+      "Explain the trade-off between descriptive duplication and additional joins."
+    ],
+    "starter": "-- Join the snowflake category dimension and aggregate by category.\n",
+    "reference": "SELECT c.category,SUM(f.quantity*f.unit_price_cents) FROM dw_fact_sales f JOIN dw_snow_product p ON p.product_key=f.product_key JOIN dw_category c ON c.category_key=p.category_key GROUP BY c.category ORDER BY c.category;",
+    "cases": [
+      {
+        "name": "Category revenue",
+        "expected": [
+          [
+            "Accessories",
+            99000
+          ],
+          [
+            "Science",
+            75000
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sql-l25",
+    "lesson": "sql-16",
+    "title": "Preserve slowly changing dimension history",
+    "warehouse": true,
+    "tasks": [
+      "Inspect the customer history and identify the current surrogate key.",
+      "Return historical city and revenue in cents from the fact table, ordered by city.",
+      "On a fresh practice session, close the current row at 2028-01-01 and insert a new version in a transaction. Verify no overlaps and exactly one current row. Roll back or reset before repeating.",
+      "Compare Types 0, 1, 2 and 3; explain how event-time lookups avoid attributing past sales to the new city."
+    ],
+    "starter": "-- Return historical city and revenue grouped by city.\n",
+    "reference": "SELECT d.city,SUM(f.revenue_cents) FROM dw_customer_sales f JOIN dw_customer_history d ON f.customer_key=d.customer_key GROUP BY d.city ORDER BY d.city;",
+    "cases": [
+      {
+        "name": "Historical attribution",
+        "expected": [
+          [
+            "Durban",
+            36000
+          ],
+          [
+            "Pretoria",
+            75000
+          ]
+        ]
+      }
+    ]
+  }
+]

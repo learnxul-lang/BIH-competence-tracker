@@ -1,0 +1,111 @@
+/* One typographic system for the shared course navigation. No teaching styles. */
+.course-nav-module {
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  color: #172554;
+  min-width: 0;
+  margin: 0;
+}
+.course-nav-module.roadmap-phase {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+.course-nav-module[data-course-module] > .course-nav-summary {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 10px;
+  align-items: start;
+  gap: 10px;
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 11px 8px;
+  border-radius: 8px;
+  background: transparent;
+  list-style: none;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+.course-nav-module > .course-nav-summary::-webkit-details-marker { display: none; }
+.course-nav-module > .course-nav-summary::marker { content: ""; }
+.course-nav-module[data-course-module] > .course-nav-summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid #64748b;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  margin-top: 8px;
+  justify-self: center;
+}
+.course-nav-module[data-course-module][open] > .course-nav-summary::after { transform: rotate(45deg); }
+.course-nav-module > .course-nav-summary > .course-nav-number {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: #eef2f7;
+  border-radius: 7px;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.course-nav-module > .course-nav-summary > .course-nav-label { min-width: 0; display: block; }
+.course-nav-module .course-nav-title {
+  display: block;
+  color: #1e293b;
+  font-size: .875rem;
+  font-weight: 550;
+  line-height: 1.45;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.course-nav-module[data-course-module] .course-nav-meta {
+  float: none;
+  display: block;
+  margin: 3px 0 0;
+  color: #526176;
+  font-size: .75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.course-nav-module[data-course-module][open] > .course-nav-summary,
+.course-nav-module[data-course-module] > .course-nav-summary:hover { background: #eff6ff; }
+.course-nav-module[data-course-module][open] .course-nav-title { color: #1e40af; font-weight: 600; }
+.course-nav-module[open] .course-nav-number { background: #dbeafe; color: #1e40af; }
+.course-nav-module[data-course-module="capstone"] { margin-top: 6px; border-top: 1px solid #dce6f1; padding-top: 6px; }
+.course-nav-module[data-course-module="capstone"] .course-nav-number { background: #172554; color: #fff; }
+.course-nav-module[data-course-module] > nav { padding: 4px 4px 8px 12px; gap: 2px; }
+.course-nav-module[data-course-module] > nav > :is(a,span),
+.course-nav-module[data-course-module] > ul li a {
+  font-family: inherit;
+  font-size: .8125rem;
+  line-height: 1.5;
+  font-weight: 450;
+  min-height: 44px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.course-nav-module[data-course-module] [aria-current="page"] { font-weight: 600; }
+.course-nav-module[data-course-module] a[aria-label$=" laboratories"] {
+  color: #1e40af;
+  font-weight: 500;
+  padding-inline-start: 12px;
+}
+.course-nav-module :is(summary,a):focus-visible { outline: 2px solid #1e40af; outline-offset: 2px; }
+.bih-classroom-page .fv-sidebar .course-nav-module { border-top: 1px solid #edf1f6; }
+.bih-classroom-page .fv-sidebar > details > summary,
+.df-course-menu > summary {
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #172554;
+}
+@media (min-width: 1100px) {
+  .bih-classroom-page .fv-layout { grid-template-columns: minmax(255px, 290px) minmax(0, 1fr); }
+  .bih-classroom-page .classroom-focused .fv-layout { grid-template-columns: minmax(0, 1fr); }
+}

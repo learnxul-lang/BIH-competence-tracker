@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ title }} | Common Data Foundations{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}"><link rel="stylesheet" href="{% static 'learning/classroom.css' %}"><link rel="stylesheet" href="{% static 'public_learning/v22_source.css' %}"><link rel="stylesheet" href="{% static 'public_learning/data_formats.css' %}"><link rel="stylesheet" href="{% static 'learning/bih_signature.css' %}"><link rel="stylesheet" href="{% static 'learning/course_navigation.css' %}"><link rel="stylesheet" href="{% static 'learning/chat_simulations.css' %}">{% if public_classroom_v13 %}<link rel="stylesheet" href="{% static 'learning/public_classroom_v13.css' %}">{% endif %}{% endblock %}
+{% block body_attributes %} class="bih-classroom-page{% if public_classroom_v13 %} public-classroom-v13{% endif %}"{% endblock %}
+{% block content %}
+{% if public_classroom_v13 %}{% include "public_classroom_toolbar.html" %}{% endif %}
+<main class="foundation-workspace academic-reader">
+<header class="fv-header"{% if public_classroom_v13 %} hidden{% endif %}><div>{% if guest_course %}<a href="{% url 'public_learning:guest_home' %}">Course overview</a>{% else %}<a href="{% url 'learning:content_list' %}">My Learning</a>{% endif %}<h1>Common Data Foundations</h1>{% if guest_course %}<p>Beginner to Intermediate Competency Programme</p>{% endif %}</div></header>
+<div class="fv-layout">
+<aside class="fv-sidebar"><details open><summary>Course contents</summary>{% include "unified_course_contents.html" %}</details></aside>
+<div class="fv-main">
+<header class="fv-unit"><small>{{ module_label }}</small><h2>{{ title }}</h2></header>
+<section class="fv-panel fv-teaching classroom-reader">
+{% if key == 'source-overview' %}<div class="fv-objectives"><strong>Course guide</strong><p>Use Course contents for the current module sequence and assessments. The reference map below describes the earlier curriculum.</p></div>{% endif %}
+{% if guest_home %}<p>A comprehensive, practice-driven programme designed to develop foundational and intermediate competencies in Python programming, data processing, data manipulation, visualisation and exploratory data analysis, preparing learners for specialised data career pathways.</p><p>Free learning notes, examples and interactive teaching demonstrations. No account required. Sign in for assessed practice, laboratories, studios and saved progress.</p>{% endif %}<article>{% if v22_source_active %}{% include "foundation_v22_source.html" %}{% else %}{% include "foundation_expanded.html" %}{% endif %}</article>
+{% if guest_home %}<details class="fv-objectives"><summary>Individual published lesson index</summary>{% for group in guest_groups %}<h4>{{ group.title }}</h4><ul>{% for item in group.items %}<li><a href="{{ item.url }}">{{ item.title }}</a></li>{% endfor %}</ul>{% endfor %}</details>{% endif %}
+</section>
+<nav class="fv-next" aria-label="Topic navigation">{% if previous %}<a href="{{ previous.url }}">← {{ previous.title }}</a>{% endif %}<span></span>{% if following %}<a class="btn btn-primary" href="{{ following.url }}">{{ following.title }} →</a>{% endif %}</nav>
+</div></div></main>
+<script src="{% static 'public_learning/data_formats.js' %}" defer></script>
+{% if v22_source_active %}<script src="{% static 'public_learning/v22_source.js' %}" defer></script>{% if v22_private_runtime %}<script src="{% url 'learning:v22_source_runtime' runtime_unit %}" defer></script>{% endif %}{% else %}<script src="{% static 'public_learning/demos.js' %}" defer></script>{% endif %}
+{% if public_classroom_v13 %}<script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>{% endif %}
+{% endblock %}

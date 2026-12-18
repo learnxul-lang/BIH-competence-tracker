@@ -1,10 +1,13 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
-from . import views
+from . import views, learning_library, course_pathway
 
 app_name = "users"
 urlpatterns = [
     path("", views.home, name="home"),
+    path("fields/", learning_library.library, name="learning_library"),
+    path("courses/common-data-foundations/", course_pathway.overview, name="course_pathway"),
+    path("fields/<slug:field_slug>/", learning_library.library, name="learning_field"),
     path("login/", views.login_view, name="login"),
     path("register/", views.register_view, name="register"),
     path("logout/", views.logout_view, name="logout"),

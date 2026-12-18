@@ -1,0 +1,20 @@
+{% if not standalone_topic %}<div class="fv-objectives"><h4>Expanded learning notes</h4><p>Study the concepts and worked examples before moving to the demonstration.</p><nav aria-label="Topics in this activity">{% for note in expanded_notes %}<a href="#{{ note.id }}">{{ note.title }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</nav></div>{% endif %}
+{% for note in expanded_notes %}
+<section id="{{ note.id }}" class="v4-integrated-note" data-v4-lesson="{{ note.id }}">
+<div class="lesson-body">{{ note.body }}</div>
+{% for demo in note.demos %}
+<section class="fv-objectives v4-integrated-demo" data-v4-demo="{{ demo.id }}" aria-labelledby="{{ note.id }}-demo-title-{{ forloop.counter }}">
+<h4 id="{{ note.id }}-demo-title-{{ forloop.counter }}">{{ demo.label }}</h4>
+<p>{{ demo.explanation }}</p>
+<label for="{{ note.id }}-demo-input-{{ forloop.counter }}">{{ demo.label }}</label>
+<input id="{{ note.id }}-demo-input-{{ forloop.counter }}" type="range" min="{{ demo.minimum|stringformat:'s' }}" max="{{ demo.maximum|stringformat:'s' }}" step="{{ demo.step|stringformat:'s' }}" value="{{ demo.initial|stringformat:'s' }}">
+<output for="{{ note.id }}-demo-input-{{ forloop.counter }}" aria-live="polite">Initial input: {{ demo.initial }}.</output>
+<button type="button">Reset</button>
+<noscript>Enable JavaScript to explore the demonstration.</noscript>
+</section>
+{% endfor %}
+{% if note.references %}<details><summary>Further reading</summary><ul>{% for label,url in note.references %}<li><a href="{{ url }}" rel="noopener noreferrer">{{ label }}</a></li>{% endfor %}</ul></details>{% endif %}
+</section>
+{% endfor %}
+{% if not standalone_topic %}{% include "foundation_video_resources.html" %}
+{% include "foundation_answer_format.html" %}{% endif %}

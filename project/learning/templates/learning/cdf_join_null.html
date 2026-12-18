@@ -1,0 +1,7 @@
+<section class="df-card" data-cdf-join-null><h3>Important difference: Pandas and SQL missing join keys</h3><p>SQL equality does not match NULL to NULL; pandas merge matches missing keys to missing keys. This can unintentionally combine unrelated records. Choose a missing-key policy before joining, and check cardinality using validate. Preserve unmatched left records when a left join is required.</p><pre><code class="language-python">import pandas as pd
+left = pd.DataFrame({"id": [1, None], "name": ["Ayanda","Unknown"]})
+right = pd.DataFrame({"id": [1, None], "mark": [85, 70]})
+print(left.merge(right, on="id", how="left")["mark"].tolist())
+# SQL-like left join: remove missing lookup keys first.
+matched = left.merge(right.dropna(subset=["id"]), on="id", how="left", validate="many_to_one")
+print(matched["mark"].tolist())</code></pre><p>Expected: [85, 70] in the first merge, [85.0, nan] in the second (numeric types may vary by pandas version). The unknown learner must not automatically inherit the unknown lookup mark. Run both and check the result. In production resolve missing identifiers according to documented policy.</p></section>

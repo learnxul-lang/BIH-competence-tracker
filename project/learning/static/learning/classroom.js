@@ -94,8 +94,31 @@
     return Boolean(response(question).trim()) &&
       Array.from(question.querySelectorAll("input")).every(field => field.validity.valid);
   }
+  function animate(element, className) {
+    if (!element) return;
+    element.classList.remove(className);
+    // Restart only on a deliberate selection, first entry or stage change.
+    void element.offsetWidth;
+    element.classList.add(className);
+  }
+  function syncAnswer(question, celebrate = false) {
+    const answered = valid(question);
+    const wasAnswered = question.classList.contains("has-answer");
+    question.classList.toggle("has-answer", answered);
+    question.querySelectorAll(".fv-choice").forEach(choice => {
+      const radio = choice.querySelector('input[type="radio"]');
+      choice.classList.toggle("is-selected", Boolean(radio && radio.checked));
+    });
+    const status = question.querySelector("[data-practice-entry-status]");
+    if (status) {
+      status.hidden = !answered;
+      if (answered && !wasAnswered && celebrate) animate(status, "practice-entry-pop");
+    }
+    // These styles acknowledge entry only; correctness remains server-side.
+  }
   function updateCount() {
-    count.textContent = questions.filter(valid).length + " of " + questions.length + " answered";
+    const answered = questions.filter(valid).length;
+    count.textContent = answered + " of " + questions.length + " answered";
   }
   function clearError() {
     error.hidden = true;
@@ -106,7 +129,8 @@
     reviewing = false;
     clearError();
     review.hidden = true;
-    questions.forEach((question, n) => { question.hidden = n !== i; });
+    questions.forEach((question, n) => { question.hidden = n !== i; syncAnswer(question); });
+    if (moveFocus) animate(questions[i], "practice-enter");
     position.textContent = "Question " + (i + 1) + " of " + questions.length;
     bar.value = i + 1;
     back.hidden = i === 0;
@@ -144,6 +168,7 @@
       list.append(item);
     });
     review.hidden = false;
+    animate(review, "practice-enter");
     position.textContent = "Final answer review";
     bar.value = questions.length;
     back.hidden = false;
@@ -159,8 +184,20 @@
   }
   back.addEventListener("click", () => showQuestion(reviewing ? questions.length - 1 : Math.max(0, index - 1)));
   next.addEventListener("click", advance);
-  form.addEventListener("input", () => { clearError(); updateCount(); saveDraft(); });
-  form.addEventListener("change", () => { updateCount(); saveDraft(); });
+  function onAnswer(event) {
+    const question = event.target.closest("[data-practice-question]");
+    if (!question || !(event.target instanceof HTMLInputElement)) return;
+    clearError();
+    syncAnswer(question, true);
+    updateCount();
+    saveDraft();
+  }
+  form.addEventListener("input", onAnswer);
+  form.addEventListener("change", onAnswer);
+  const feedback = root.querySelector("[data-practice-feedback]");
+  if (feedback) feedback.addEventListener("toggle", () => {
+    if (feedback.open) animate(feedback.querySelector(".practice-feedback-body"), "practice-enter");
+  });
   form.addEventListener("submit", event => {
     if (sending) { event.preventDefault(); return; }
     if (!reviewing) { event.preventDefault(); advance(); return; }

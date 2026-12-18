@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ heading }} | BIH Learning</title>
+<meta name="description" content="Explore published Beacon Innovation Hub learning resources and technology courses.">
+{% if filtered %}<meta name="robots" content="noindex, follow">{% endif %}
+<link rel="canonical" href="https://learn.beaconinnovationhub.co.za{{ catalogue_url }}">
+<link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="{% static 'css/learning-home.css' %}">
+<link rel="stylesheet" href="{% static 'css/learning-library.css' %}">
+</head>
+<body class="bl-home cl-page">
+<a class="bl-skip" href="#main-content">Skip to content</a>
+<header class="bl-header"><nav class="bl-wrap bl-nav" aria-label="Primary navigation">
+  <a class="bl-brand" href="{% url 'users:home' %}"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="36" height="40"><span>BIH <strong>Learning</strong></span></a>
+  <div class="bl-nav-links"><a href="{% url 'users:home' %}">Home</a><a href="{% url 'users:learning_library' %}">Courses</a><a href="https://beaconinnovationhub.co.za/">Main website</a></div>
+  <div class="bl-auth">{% if user.is_authenticated %}<a class="bl-btn bl-btn-primary" href="{% url 'users:workspace' %}">My workspace</a>{% else %}<a href="{% url 'users:login' %}">Sign in</a><a class="bl-btn bl-btn-primary" href="{% url 'users:register' %}">Register</a>{% endif %}</div>
+</nav></header>
+<div class="cl-shell bl-wrap" data-library-shell>
+  <aside class="cl-sidebar">
+    <details class="cl-fields" open data-field-drawer>
+      <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Learning fields</span><svg class="cl-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <nav class="cl-field-nav" aria-label="Learning fields">
+        <a href="{% url 'users:learning_library' %}" {% if not selected %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>All courses</span></a>
+        {% for field in fields %}<a href="{% url 'users:learning_field' field.slug %}" {% if selected.slug == field.slug %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ field.icon }}"/></svg><span>{{ field.name }}</span>{% if field.available %}<span class="cl-live-dot" aria-label="Published course available"></span>{% endif %}</a>{% endfor %}
+        <a class="cl-back" href="{% url 'users:home' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg><span>Homepage</span></a>
+      </nav>
+    </details>
+  </aside>
+  <main id="main-content" class="cl-main">
+    <nav class="cl-crumbs" aria-label="Breadcrumb"><a href="{% url 'users:home' %}">Learning</a><span aria-hidden="true">/</span><span aria-current="page">{{ heading }}</span></nav>
+    <h1>{{ heading }}</h1>
+    {% if selected %}<p class="cl-subtitle">{{ selected.description }}</p>{% else %}<p class="cl-subtitle">Explore published courses across BIH learning fields.</p>{% endif %}
+    <form method="get" action="{{ catalogue_url }}" class="cl-search" role="search">
+      <label for="course-search">Search courses and skills</label>
+      <div class="cl-search-row"><input id="course-search" name="q" type="search" maxlength="160" value="{{ query }}" placeholder="Python, SQL, statistics…"><button class="bl-btn bl-btn-primary" type="submit">Search</button></div>
+      <fieldset class="cl-filters"><legend>Course category</legend>{% for key, label in categories %}<button type="submit" name="choose_category" value="{{ key }}" aria-pressed="{% if category == key %}true{% else %}false{% endif %}">{{ label }}</button>{% endfor %}</fieldset>
+      <input type="hidden" name="category" value="{{ category }}">
+    </form>
+    <div class="cl-results-head"><h2>Courses</h2><span role="status">{{ courses|length }} course{{ courses|length|pluralize }}</span></div>
+    {% if courses %}
+    <div class="cl-cards">
+      {% for course in courses %}<article class="cl-course" data-course-card>
+        <div class="cl-course-art" aria-hidden="true">
+          <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" focusable="false"><g stroke="#c9baf5" stroke-width=".7" opacity=".7"><path d="M0 24H320M0 48H320M0 72H320M0 96H320M40 0V120M80 0V120M120 0V120M160 0V120M200 0V120M240 0V120M280 0V120"/></g><g class="cl-bars" fill="#6734e7" opacity=".38"><rect x="20" y="78" width="25" height="30" rx="4"/><rect x="62" y="61" width="25" height="47" rx="4"/><rect x="104" y="67" width="25" height="41" rx="4"/><rect x="146" y="43" width="25" height="65" rx="4"/><rect x="188" y="51" width="25" height="57" rx="4"/><rect x="230" y="26" width="25" height="82" rx="4"/><rect x="272" y="15" width="25" height="93" rx="4"/></g><path class="cl-trend" d="M32 77 74 60 116 66 158 42 200 50 242 25 284 14" fill="none" stroke="#087ee8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/><g fill="#087ee8"><circle cx="32" cy="77" r="3"/><circle cx="74" cy="60" r="3"/><circle cx="116" cy="66" r="3"/><circle cx="158" cy="42" r="3"/><circle cx="200" cy="50" r="3"/><circle cx="242" cy="25" r="3"/><circle cx="284" cy="14" r="3"/></g></svg>
+        </div>
+        <div class="cl-course-body"><span class="cl-category">{{ course.category_label }}</span><h3>{{ course.title }}</h3><p class="cl-level">{{ course.level }}</p><p>{{ course.summary }}</p>
+          <div class="cl-metadata"><span>{{ course.modules }} modules</span><span>{{ course.labs }} core labs · Member access</span></div>
+          <ul class="cl-skills" aria-label="Skills covered">{% for skill in course.skills %}<li>{{ skill }}</li>{% endfor %}</ul>
+          <div class="cl-course-footer"><span class="cl-free">Free learning</span><a class="bl-btn bl-btn-primary" href="{{ course.url }}">Open course <span aria-hidden="true">→</span></a><a class="cl-classroom-link" href="{{ course.classroom_url }}">Enter classroom</a></div>
+        </div>
+      </article>{% endfor %}
+    </div>
+    {% else %}
+    <div class="cl-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a3 3 0 0 0-3-3H4zm16 0h-6a2 2 0 0 0-2 2v14a3 3 0 0 1 3-3h5z"/></svg>
+      {% if has_published_courses %}<h3>No matching courses</h3><p>Try another skill or category.</p><a class="bl-btn bl-btn-secondary" href="{{ catalogue_url }}">Clear filters</a>
+      {% else %}<h3>No public courses published yet</h3><p>Approved courses will appear here when available.</p><a class="bl-btn bl-btn-secondary" href="{% url 'users:learning_library' %}">Browse available courses</a>{% endif %}
+    </div>
+    {% endif %}
+  </main>
+</div>
+<footer class="bl-footer"><div class="bl-wrap"><a href="https://beaconinnovationhub.co.za/">Beacon Innovation Hub</a><span>© {% now "Y" %} · Where ideas transform the future.</span></div></footer>
+<script src="{% static 'js/learning-library.js' %}" defer></script>
+</body></html>

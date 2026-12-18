@@ -1,6 +1,6 @@
-<section class="fv-panel classroom-lab adaptive-lab" data-laboratory aria-labelledby="lab-title">
+<section class="fv-panel classroom-lab adaptive-lab{% if unit.kind == 'capstone' %} capstone-assessment{% endif %}" data-laboratory aria-labelledby="lab-title">
 <header class="lab-heading">
- <div><p class="lab-kicker">INDEPENDENT WORK · ATTEMPT {{ unit.attempt_no }}</p><h3 id="lab-title">{% if unit.kind == 'lab' %}Independent laboratory{% else %}{{ unit.kind|title }} assessment{% endif %}</h3></div>
+ <div><p class="lab-kicker">{% if unit.kind == 'capstone' %}ATTEMPT {{ unit.attempt_no }}{% else %}INDEPENDENT WORK · ATTEMPT {{ unit.attempt_no }}{% endif %}</p><h3 id="lab-title">{% if unit.kind == 'capstone' %}Capstone Assessment{% elif unit.kind == 'lab' %}Independent laboratory{% else %}{{ unit.kind|title }} assessment{% endif %}</h3></div>
  <span class="lab-badge">{% if record.status == 'submitted' %}Submitted{% elif unit.kind == 'lab' %}Python · Browser runtime{% else %}Manual assessment{% endif %}</span>
 </header>
 {% if record.status == 'submitted' %}
@@ -10,7 +10,7 @@
 {% else %}
 <nav class="lab-tabs" data-lab-tabs aria-label="Laboratory sections" hidden>
  <button type="button" data-lab-tab="task" aria-controls="lab-task">Task</button>
- <button type="button" data-lab-tab="editor" aria-controls="lab-editor">Editor</button>
+ <button type="button" data-lab-tab="editor" aria-controls="lab-editor">{% if unit.kind == 'capstone' %}Response{% else %}Editor{% endif %}</button>
  
  <button type="button" data-lab-tab="evidence" aria-controls="lab-evidence">Submit</button>
 </nav>
@@ -18,16 +18,17 @@
  {% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="attempt" value="{{ unit.attempt_no }}"><input type="hidden" name="practice_report" data-practice-report value="{{ record.practice_report }}">
  <div class="lab-layout">
   <section id="lab-task" class="lab-card lab-task" data-lab-panel="task">
-   <h4>Task requirements</h4><p class="lab-task-text">{{ unit.task }}</p>
+   <h4>Task requirements</h4>{% if unit.kind == 'capstone' %}<ol class="capstone-requirements">{% for requirement in capstone_task_sections %}<li>{{ requirement }}</li>{% endfor %}</ol>{% else %}{% if lab01_enhanced %}<h5>{{ lab01_title }}</h5>{% endif %}<p class="lab-task-text">{{ unit.task }}</p>{% if lab01_enhanced %}<ol class="capstone-requirements" data-lab01-challenge>{% for requirement in lab01_requirements %}<li>{{ requirement }}</li>{% endfor %}</ol><p class="lab-help">Seven advisory tests: three basic conversions and four independent inventory cases.</p>{% elif lab01_upgrade_available %}<details class="lab-reference"><summary>Try the more challenging Lab 01</summary><p>Upgrade this draft to the inventory challenge. Your current solution and repository evidence will be retained; old test results will be cleared.</p><button type="submit" class="btn btn-primary" name="action" value="upgrade_lab" formnovalidate>Upgrade to challenge</button></details>{% endif %}{% endif %}
    {% if unit.kind == 'lab' %}
    <details class="lab-reference" data-fv-reference><summary>Lesson reference</summary><p><a href="?stage=learn">Open full teaching notes and videos</a> · <a href="?stage=demo">Review demonstration</a></p>{% for paragraph in teaching.explanation %}<p>{{ paragraph }}</p>{% endfor %}<pre><code>{{ unit.example }}</code></pre><details><summary>Syntax reminders</summary>{% for row in teaching.syntax %}<p><code>{{ row.code }}</code> — {{ row.meaning }}</p>{% endfor %}</details></details>
    {% endif %}
-   <details class="lab-rubric"><summary>Official assessment rubric</summary><dl><div><dt>Practical</dt><dd>60</dd></div><div><dt>Technical defence</dt><dd>30</dd></div><div><dt>Documentation and modification</dt><dd>10</dd></div></dl><p>Official marks are awarded by an assessor, not by browser tests. Pass mark: {{ pass_mark }}%.</p></details>
-   <button type="button" class="btn btn-primary ux-lab-next" data-lab-go="editor" hidden>Start coding →</button>
+   {% if unit.kind == 'capstone' %}<details class="lab-card" data-cdf-capstone-extension><summary>Optional professional extension — portfolio evidence</summary><p>The official task, rubric and pass mark above remain unchanged. These suggested additions are not extra graded requirements and do not affect previous or future official marks.</p><ol><li>Module 07: load synthetic records into SQLite, document keys and fact grain, and verify at least three analytical queries against Python totals.</li><li>Module 08: justify the sampling design and statistical method, report effect size and uncertainty, and distinguish association from causation.</li><li>Module 09: document lineage, idempotent loading, error logging, recovery and storage choices.</li><li>Module 10: produce a filtered dashboard with labelled charts and independently reconcile KPIs.</li><li>Module 06: include a data dictionary, retention and access policy, synthetic records and reproducible evidence.</li><li>Module 11: review the professional practice bank and document what you learned from a timed mock.</li></ol><p><a href="{% url 'learning:cdf_review' %}">Professional review</a> · <a href="{% url 'learning:df_professional' 'df001' %}">SQL notes</a> · <a href="{% url 'learning:df_professional' 'df005' %}">Statistics notes</a></p></details>{% endif %}
+   <details class="lab-rubric"{% if unit.kind == 'capstone' %} open{% endif %}><summary>Official assessment rubric</summary><dl><div><dt>Practical</dt><dd>60</dd></div><div><dt>Technical defence</dt><dd>30</dd></div><div><dt>Documentation and modification</dt><dd>10</dd></div></dl><p>Official marks are awarded by an assessor, not by browser tests. Pass mark: {{ pass_mark }}%.</p></details>
+   <button type="button" class="btn btn-primary ux-lab-next" data-lab-go="editor" hidden>{% if unit.kind == 'capstone' %}Write response →{% else %}Start coding →{% endif %}</button>
   </section>
   <div class="lab-work">
    <section class="lab-card lab-editor" id="lab-editor" data-lab-panel="editor">
-    <div class="lab-editor-heading"><label for="foundation-code">Your solution / analysis</label><span>{% if unit.kind == 'lab' %}solution.py{% else %}Written evidence{% endif %}</span></div>
+    <div class="lab-editor-heading"><label for="foundation-code">{% if unit.kind == 'capstone' %}Your investigation and findings{% else %}Your solution / analysis{% endif %}</label><span>{% if unit.kind == 'lab' %}solution.py{% else %}Written evidence{% endif %}</span></div>
     <div class="lab-editor-tools" data-lab-sizing hidden><button type="button" data-lab-smaller>Smaller editor</button><button type="button" data-lab-larger>Larger editor</button></div>
     <div class="lab-editor-shell{% if unit.kind == 'lab' %} lab-code-shell{% endif %}">
      {% if unit.kind == 'lab' %}<pre class="lab-line-numbers" data-lab-lines aria-hidden="true" hidden>1</pre>{% endif %}

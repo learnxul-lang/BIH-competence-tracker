@@ -1,0 +1,1271 @@
+[
+  {
+    "id": "sql-01",
+    "number": "07.01",
+    "title": "Introduction to databases",
+    "notes": "A database is an organised collection of information. Imagine a supermarket with 10,000 customers. Paper receipts become difficult to search, update and reconcile. A database stores products, customers, suppliers, stock and transactions in a consistent way. A DBMS (database management system) is the software that manages stored information; SQL is the language used to instruct it. PostgreSQL is a DBMS; SQLite is an embedded database engine that needs no separate server.\n\n| Type | Organisation | Example | Application |\n|---|---|---|---|\n| Relational | Related tables | PostgreSQL, SQLite, MySQL | Student registrations |\n| Document | Flexible documents | MongoDB | Product catalogues |\n| Key-value | Keys and values | Redis | Shopping carts |\n| Graph | Nodes and relationships | Neo4j | Recommendations |\n| Column-oriented | Columns for analytical workloads | ClickHouse | Millions of sales |\n\nA supermarket uses its checkout, stock and supplier records to produce reports and decide when to reorder. The physical product is represented by a digital record. A purchase changes stock, not the product's identity. The database must keep the original transaction as evidence.\n\n## Technical implementation\n~~~sql\nSELECT product_name, price FROM products;\nUPDATE products SET stock = stock - 2 WHERE product_id = 101 AND stock >= 2;\n~~~\nThe second command changes one product's stock. In production, the sale and stock deduction should be in a transaction, with a check that the update succeeded. Use only the fictional database in SQL Studio.\n\n## Apply\nDesign tables for a supermarket, university and hospital. Identify five fields for each; do not store real patient information in practice.",
+    "visuals": [
+      {
+        "title": "Supermarket database",
+        "kind": "flow",
+        "items": [
+          "Checkout → sales",
+          "Warehouse → inventory",
+          "Supplier → deliveries",
+          "DBMS → reports"
+        ],
+        "caption": "A central database connects independent operational records.",
+        "sql": "SELECT product_name, stock FROM products ORDER BY product_id;",
+        "id": "sql-s01"
+      },
+      {
+        "title": "Database type explorer",
+        "kind": "choice",
+        "items": [
+          "Relational|Related tables and SQL|University registration",
+          "Document|Flexible document fields|Catalogue",
+          "Key-value|Unique keys and cached values|Shopping cart",
+          "Graph|Nodes and edges|Social connections",
+          "Column-oriented|Analytical column storage|Transaction analysis"
+        ],
+        "caption": "Choose the type that fits the data and workload.",
+        "sql": "",
+        "id": "sql-s02"
+      },
+      {
+        "title": "Database, DBMS and SQL",
+        "kind": "flow",
+        "items": [
+          "Application requests information",
+          "SQL expresses the instruction",
+          "DBMS executes the instruction",
+          "Database stores the records"
+        ],
+        "caption": "The database is the information, not the query language.",
+        "sql": "SELECT COUNT(*) AS products FROM products;",
+        "id": "sql-s03"
+      },
+      {
+        "title": "Inventory transaction",
+        "kind": "inventory",
+        "items": [],
+        "caption": "Change quantity sold and the reorder threshold; compare the remaining stock.",
+        "sql": "",
+        "id": "sql-s04"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What is a database?",
+        "answer": "An organised collection of information."
+      },
+      {
+        "prompt": "What is a DBMS?",
+        "answer": "Software that manages databases."
+      },
+      {
+        "prompt": "What does SQL stand for?",
+        "answer": "Structured Query Language."
+      },
+      {
+        "prompt": "Which database type uses nodes and edges?",
+        "answer": "Graph database."
+      },
+      {
+        "prompt": "Why keep sale records separate from stock totals?",
+        "answer": "To retain transaction history and reconcile inventory."
+      },
+      {
+        "prompt": "Write a query to retrieve product names.",
+        "answer": "SELECT product_name FROM products;"
+      }
+    ]
+  },
+  {
+    "id": "sql-02",
+    "number": "07.02",
+    "title": "Relational database architecture",
+    "notes": "A table is like a carefully structured spreadsheet. Each row is a record; each column describes an attribute. A schema defines table names, columns, data types, constraints and relationships. For example, a thermometer is represented as product ID 104, name Thermometer, price 250 and stock 8.\n\nA primary key uniquely identifies a row. A foreign key references an existing key in another table. Two students may share a name but must have different IDs. A one-to-one relationship connects one employee to one profile; one-to-many connects a customer to orders; many-to-many connects students and courses through enrolments.\n\n| Type | Meaning | Example |\n|---|---|---|\n| INTEGER | Whole number | Stock |\n| DECIMAL | Exact fixed-point in supporting engines | Price |\n| REAL | Approximate numeric value | Temperature |\n| TEXT / VARCHAR | Text | Name |\n| DATE | Calendar date in supporting engines | Sale date |\n| BOOLEAN | Logical value | Active |\n| BLOB | Binary data | Document |\n\nSQLite uses flexible type affinity. DECIMAL does not guarantee exact arithmetic there; use integer cents for money in a real SQLite application.\n\n~~~sql\nCREATE TABLE student_records (\n student_id INTEGER PRIMARY KEY,\n student_name TEXT NOT NULL\n);\nCREATE TABLE results (\n result_id INTEGER PRIMARY KEY,\n student_id INTEGER NOT NULL REFERENCES student_records(student_id),\n subject TEXT NOT NULL,\n mark REAL NOT NULL CHECK(mark BETWEEN 0 AND 100)\n);\n~~~\nForeign keys are enabled in the BIH runtime. A foreign key prevents an academic result referring to a nonexistent student.\n\n## Apply\nDraw an ERD for students, courses and enrolments. Mark primary and foreign keys and the one-to-many relationships. Add fictional records and verify the join.\n\n## Fact and dimension tables\n\nA fact table stores measurable business events. A dimension table provides descriptive context. Imagine a receipt: quantity and the price charged are facts, while product, store, customer and date explain what happened.\n\n| Fact table | Dimension tables |\n|---|---|\n| Sale ID, product key, store key, date key, quantity, unit price in cents | Product name/category, store city, calendar month |\n| One row per order item (grain) | One row per dimension key |\n\nGrain means exactly what one row represents. State the grain before designing the table. A fact table can also contain events with no numeric measure (a factless fact table). Revenue is an additive measure across disjoint sale items; unit price is not additive. Average price must be calculated with a suitable denominator. A dimension surrogate key is a warehouse-generated ID, distinct from a source business key.\n\n~~~sql\nSELECT p.product_name, SUM(f.quantity*f.unit_price_cents) AS revenue_cents\nFROM dw_fact_sales f\nJOIN dw_dim_product p ON p.product_key=f.product_key\nGROUP BY p.product_key,p.product_name ORDER BY p.product_key;\n~~~\nUse the warehouse setup in SQL Studio. Each fact is linked to exactly one matching product, so joining to that dimension does not multiply revenue.\n\n**Technical application:** Create a fact table at order-item grain, identify descriptive dimensions, calculate sales by product and compare the result with the raw fact total.",
+    "visuals": [
+      {
+        "title": "Physical object to record",
+        "kind": "object",
+        "items": [
+          "Thermometer",
+          "104",
+          "250",
+          "8"
+        ],
+        "caption": "A physical product becomes a row with named fields.",
+        "sql": "SELECT * FROM products WHERE product_id=104;",
+        "id": "sql-s05"
+      },
+      {
+        "title": "Table structure and types",
+        "kind": "table",
+        "items": [
+          "ID|Product|Price|Stock",
+          "101|Laptop|12000|3",
+          "102|Mouse|180|30",
+          "104|Thermometer|250|8"
+        ],
+        "caption": "Each row is one product; each column has a purpose.",
+        "sql": "PRAGMA table_info(products);",
+        "id": "sql-s06"
+      },
+      {
+        "title": "Primary and foreign keys",
+        "kind": "relationship",
+        "items": [],
+        "caption": "Select a department ID to follow matching product records.",
+        "sql": "",
+        "id": "sql-s07"
+      },
+      {
+        "title": "University ERD",
+        "kind": "flow",
+        "items": [
+          "Students (PK student_id)",
+          "Enrolments (FK student_id, FK course_id)",
+          "Courses (PK course_id)"
+        ],
+        "caption": "The junction table represents many-to-many membership.",
+        "sql": "",
+        "id": "sql-s08"
+      },
+      {
+        "id": "sql-s54",
+        "title": "Fact versus dimension explorer",
+        "kind": "factdim",
+        "items": [],
+        "caption": "Choose a sale event and follow its product and store keys.",
+        "sql": ""
+      },
+      {
+        "id": "sql-s55",
+        "title": "Fact measures and grain",
+        "kind": "query",
+        "items": [
+          "Number of line items|SELECT COUNT(*) AS line_items FROM dw_fact_sales;",
+          "Total units|SELECT SUM(quantity) AS units FROM dw_fact_sales;",
+          "Revenue by product|SELECT p.product_name,SUM(f.quantity*f.unit_price_cents) AS cents FROM dw_fact_sales f JOIN dw_dim_product p ON p.product_key=f.product_key GROUP BY p.product_key,p.product_name ORDER BY p.product_key;"
+        ],
+        "caption": "Distinguish event count, units and revenue.",
+        "sql": ""
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What is a row?",
+        "answer": "One record."
+      },
+      {
+        "prompt": "What is a schema?",
+        "answer": "The definition of tables, fields, constraints and relationships."
+      },
+      {
+        "prompt": "What makes a primary key useful?",
+        "answer": "It uniquely identifies a row."
+      },
+      {
+        "prompt": "Why use a foreign key?",
+        "answer": "To link records and enforce referential integrity."
+      },
+      {
+        "prompt": "How do students and courses relate?",
+        "answer": "Many-to-many via enrolments."
+      },
+      {
+        "prompt": "What type is appropriate for stock?",
+        "answer": "INTEGER, with validation."
+      },
+      {
+        "prompt": "What is a fact table?",
+        "answer": "A table representing measurable events at a defined grain."
+      },
+      {
+        "prompt": "What is a dimension?",
+        "answer": "Descriptive context for a fact."
+      },
+      {
+        "prompt": "What does grain mean?",
+        "answer": "Exactly what one fact row represents."
+      },
+      {
+        "prompt": "Is unit price additive?",
+        "answer": "No; summing prices is generally not meaningful."
+      },
+      {
+        "prompt": "What is a surrogate key?",
+        "answer": "A warehouse-generated identifier."
+      }
+    ]
+  },
+  {
+    "id": "sql-03",
+    "number": "07.03",
+    "title": "Database design and normalisation",
+    "notes": "Normalisation organises data to reduce unnecessary repetition. If a lecturer's contact information is repeated for hundreds of students, one changed phone number can leave inconsistent records. Store the lecturer once and reference the ID. An update anomaly is inconsistent repeated updates; an insertion anomaly prevents adding independent information; a deletion anomaly removes unrelated facts.\n\nFirst normal form (1NF) removes repeating groups and puts one value in each cell. Second normal form (2NF) removes partial dependencies on a candidate key: course details depend on course ID, not the entire student-course composite key. Third normal form (3NF) removes inappropriate transitive dependencies: lecturer name depends on lecturer ID rather than course ID.\n\nStart with student IDs and comma-separated courses. Expand into enrolment rows, separate course information, then separate lecturer information. A learner who deletes an enrolment must not accidentally delete the lecturer. Preserve the enrolments and student tables throughout.\n\n~~~sql\nCREATE TABLE lecturers(id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE courses(id INTEGER PRIMARY KEY, name TEXT, lecturer_id INTEGER REFERENCES lecturers(id));\nCREATE TABLE students_normalised(student_id INTEGER PRIMARY KEY, student_name TEXT NOT NULL);\nCREATE TABLE enrolments(student_id INTEGER NOT NULL REFERENCES students_normalised(student_id), course_id INTEGER NOT NULL REFERENCES courses(id),\n PRIMARY KEY(student_id,course_id));\n~~~\nThe student foreign key now enforces the relationship to students_normalised. Both enrolment keys are required. Database normalisation is most useful in transactional systems. Some analytical systems deliberately denormalise for performance after considering trade-offs.\n\n## Apply\nNormalise a supermarket order table with repeated supplier phone numbers. Draw the ERD, then update one supplier record and verify consistency.\n\n## Star and snowflake schemas\n\nA star schema has a central fact table surrounded by descriptive dimension tables. Imagine a shop receipt at the centre, connected to product, store and date. In a star, product category is stored in the product dimension. A snowflake normalises dimensions into related tables: product links to category, and store can link to region. The fact grain stays unchanged.\n\n| Star | Snowflake |\n|---|---|\n| Dimensions often denormalised | Dimensions split into related tables |\n| Fewer joins for common reports | More joins to retrieve descriptive attributes |\n| May repeat category descriptions | Reduces repeated descriptive values |\n| Often simpler for BI users | Useful when hierarchy reuse or consistency matters |\n\nNeither design is automatically faster; test the actual database and workload. Dimensional modelling is not the same as normalising an operational database.\n\n~~~sql\n-- Star\nSELECT p.category,SUM(f.quantity*f.unit_price_cents) AS cents\nFROM dw_fact_sales f JOIN dw_dim_product p ON p.product_key=f.product_key\nGROUP BY p.category ORDER BY p.category;\n-- Snowflake\nSELECT c.category,SUM(f.quantity*f.unit_price_cents) AS cents\nFROM dw_fact_sales f\nJOIN dw_snow_product p ON p.product_key=f.product_key\nJOIN dw_category c ON c.category_key=p.category_key\nGROUP BY c.category ORDER BY c.category;\n~~~\nThe two queries must return the same category totals for the supplied fixture. A different result suggests mismatched keys or unintended multiplication.\n\n**Technical application:** Draw both ERDs, compare join paths, write equivalent category reports and verify their totals.",
+    "visuals": [
+      {
+        "title": "Normalisation explorer",
+        "kind": "normalise",
+        "items": [],
+        "caption": "Move repeating information into separate related tables.",
+        "sql": "",
+        "id": "sql-s09"
+      },
+      {
+        "title": "Duplication and update anomalies",
+        "kind": "duplication",
+        "items": [],
+        "caption": "Compare repeated copies of a lecturer phone number against one shared record.",
+        "sql": "",
+        "id": "sql-s10"
+      },
+      {
+        "id": "sql-s56",
+        "title": "Star versus snowflake schema",
+        "kind": "schema",
+        "items": [],
+        "caption": "Switch designs and inspect the relationships and query path.",
+        "sql": ""
+      },
+      {
+        "id": "sql-s57",
+        "title": "Compare analytical results",
+        "kind": "query",
+        "items": [
+          "Star|SELECT p.category,SUM(f.quantity*f.unit_price_cents) AS cents FROM dw_fact_sales f JOIN dw_dim_product p ON p.product_key=f.product_key GROUP BY p.category ORDER BY p.category;",
+          "Snowflake|SELECT c.category,SUM(f.quantity*f.unit_price_cents) AS cents FROM dw_fact_sales f JOIN dw_snow_product p ON p.product_key=f.product_key JOIN dw_category c ON c.category_key=p.category_key GROUP BY c.category ORDER BY c.category;"
+        ],
+        "caption": "Both designs should yield identical category totals.",
+        "sql": ""
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What is the purpose of normalisation?",
+        "answer": "Reduce unnecessary duplication and improve consistency."
+      },
+      {
+        "prompt": "What is an update anomaly?",
+        "answer": "A repeated fact must be updated in many places, risking inconsistency."
+      },
+      {
+        "prompt": "What does 1NF require?",
+        "answer": "Single values and no repeating groups."
+      },
+      {
+        "prompt": "What does 2NF address?",
+        "answer": "Partial dependencies on a candidate key."
+      },
+      {
+        "prompt": "What does 3NF address?",
+        "answer": "Inappropriate transitive dependencies."
+      },
+      {
+        "prompt": "Why separate lecturers from enrolments?",
+        "answer": "Lecturer details belong to lecturer ID, not each enrolment."
+      },
+      {
+        "prompt": "What is at the centre of a star schema?",
+        "answer": "The fact table."
+      },
+      {
+        "prompt": "How does a snowflake differ?",
+        "answer": "Dimensions are normalised into related tables."
+      },
+      {
+        "prompt": "Which typically needs fewer joins for category reporting?",
+        "answer": "Star schema."
+      },
+      {
+        "prompt": "Should the fact grain change between designs?",
+        "answer": "No."
+      },
+      {
+        "prompt": "How do you verify the designs?",
+        "answer": "Compare equivalent results and reconcile totals."
+      }
+    ]
+  },
+  {
+    "id": "sql-04",
+    "number": "07.04",
+    "title": "Creating and modifying tables",
+    "notes": "DDL changes structures (CREATE, ALTER, DROP); DML changes records (INSERT, UPDATE, DELETE); DQL retrieves data (SELECT); TCL manages transactions (COMMIT, ROLLBACK). DCL manages permissions (GRANT, REVOKE) in supporting databases.\n\n~~~sql\nCREATE TABLE equipment (\n id INTEGER PRIMARY KEY,\n name TEXT NOT NULL,\n stock INTEGER NOT NULL CHECK(typeof(stock) = 'integer' AND stock >= 0)\n);\nINSERT INTO equipment VALUES (1,'Calculator',15);\nUPDATE equipment SET stock=12 WHERE id=1;\nALTER TABLE equipment ADD COLUMN category TEXT;\nDELETE FROM equipment WHERE id=1;\n~~~\nCREATE builds a table; INSERT adds a row; UPDATE changes matching records; DELETE removes matching rows. Always preview the WHERE condition with SELECT before modifying rows. DROP TABLE removes the structure and records. Constraints include PRIMARY KEY, UNIQUE, NOT NULL, CHECK and FOREIGN KEY. A CHECK on its own may allow NULL, so use NOT NULL when required.\n\nIn SQLite, INTEGER affinity is not a guarantee of whole numbers: CHECK(typeof(stock) = 'integer') rejects fractional stock. Other engines enforce integer types differently.\n\nTransactions group operations. The standard practice setup supplies warehouses 1 and 2 with stock 20 and 10. If stock is transferred from warehouse A to B, both changes must succeed together.\n~~~sql\nBEGIN;\nUPDATE warehouses SET stock=stock-5 WHERE id=1;\nUPDATE warehouses SET stock=stock+5 WHERE id=2;\nCOMMIT;\n~~~\nAfter the transfer on a fresh setup, stock is 15 in each warehouse; total stock remains 30. A real application must verify available stock and that each update affected the expected row, otherwise roll back. Run only on synthetic data.\n\n## Apply\nCreate five records, test duplicate IDs, negative stock and missing required values; document errors. Practise ROLLBACK and confirm the original records remain.",
+    "visuals": [
+      {
+        "title": "SQL command categories",
+        "kind": "choice",
+        "items": [
+          "DDL|CREATE ALTER DROP|Structure",
+          "DML|INSERT UPDATE DELETE|Records",
+          "DQL|SELECT|Retrieval",
+          "TCL|BEGIN COMMIT ROLLBACK|Transactions",
+          "DCL|GRANT REVOKE|Permissions in supporting systems"
+        ],
+        "caption": "Choose a command category.",
+        "sql": "",
+        "id": "sql-s11"
+      },
+      {
+        "title": "Create and modify table",
+        "kind": "query",
+        "items": [
+          "Create a table|CREATE TABLE IF NOT EXISTS demo_equipment(id INTEGER PRIMARY KEY, name TEXT NOT NULL);",
+          "Inspect columns|PRAGMA table_info(demo_equipment);"
+        ],
+        "caption": "Run CREATE first; inspect the resulting schema.",
+        "sql": "",
+        "id": "sql-s12"
+      },
+      {
+        "title": "CRUD operations",
+        "kind": "query",
+        "items": [
+          "Insert|INSERT INTO products VALUES(106,'Calculator',250,15,3);",
+          "Update|UPDATE products SET stock=25 WHERE product_id=102;",
+          "Delete|DELETE FROM products WHERE product_id=103;",
+          "View|SELECT * FROM products ORDER BY product_id;"
+        ],
+        "caption": "These commands modify only the isolated practice database. Reset before repeating.",
+        "sql": "",
+        "id": "sql-s13"
+      },
+      {
+        "title": "Transaction and rollback",
+        "kind": "query",
+        "items": [
+          "Start transaction|BEGIN;",
+          "Change stock|UPDATE products SET stock=stock-1 WHERE product_id=101;",
+          "Inspect|SELECT stock FROM products WHERE product_id=101;",
+          "Undo|ROLLBACK;",
+          "Commit instead|COMMIT;"
+        ],
+        "caption": "Run in sequence; COMMIT and ROLLBACK are alternatives.",
+        "sql": "",
+        "id": "sql-s14"
+      },
+      {
+        "title": "Constraint validation",
+        "kind": "constraints",
+        "items": [],
+        "caption": "Experiment with product ID, name, price and stock.",
+        "sql": "",
+        "id": "sql-s15"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Which command creates a table?",
+        "answer": "CREATE TABLE."
+      },
+      {
+        "prompt": "Which command changes existing rows?",
+        "answer": "UPDATE."
+      },
+      {
+        "prompt": "Why use WHERE with DELETE?",
+        "answer": "To avoid deleting unrelated records."
+      },
+      {
+        "prompt": "How do you prevent negative stock?",
+        "answer": "CHECK(stock >= 0), NOT NULL and suitable type validation."
+      },
+      {
+        "prompt": "What does ROLLBACK do?",
+        "answer": "Undoes uncommitted changes."
+      },
+      {
+        "prompt": "Why test constraints?",
+        "answer": "To verify invalid records are rejected."
+      }
+    ]
+  },
+  {
+    "id": "sql-05",
+    "number": "07.05",
+    "title": "Retrieving and filtering data",
+    "notes": "SELECT chooses columns; FROM identifies a table; WHERE filters rows. ORDER BY arranges results. Think of choosing product names and prices from a shelf of products costing at most R500.\n\n~~~sql\nSELECT product_name, price FROM products\nWHERE price <= 500 ORDER BY price ASC;\n~~~\nExpected: Notebook 60, Mouse 180, Thermometer 250, Keyboard 450. The laptop does not qualify. BETWEEN includes endpoints. IN matches a listed value. LIKE 'M%' matches a name beginning with M (case rules vary). IS NULL identifies a missing value; = NULL is not correct. LIMIT restricts returned rows after sorting; without ORDER BY there is no guaranteed result order.\n\n~~~sql\nSELECT product_name, stock FROM products WHERE stock <= 8 ORDER BY stock, product_id;\n~~~\nReturns Notebook 0, Laptop 3, Thermometer 8.\n\n## Apply\nRetrieve prices between 100 and 500; retrieve departments 1 or 2; find names beginning with M; find unassigned products; return three cheapest products. Predict each result before running it. Scientists can retrieve readings within a specified temperature range.",
+    "visuals": [
+      {
+        "title": "SQL Query Explorer",
+        "kind": "filter",
+        "items": [],
+        "caption": "Adjust maximum price, in-stock condition and sorting.",
+        "sql": "",
+        "id": "sql-s16"
+      },
+      {
+        "title": "NULL filtering",
+        "kind": "query",
+        "items": [
+          "Missing department|SELECT product_name FROM products WHERE department_id IS NULL;",
+          "Known department|SELECT product_name FROM products WHERE department_id IS NOT NULL;",
+          "Incorrect comparison|SELECT product_name FROM products WHERE department_id = NULL;"
+        ],
+        "caption": "Compare SQL's actual output for NULL.",
+        "sql": "",
+        "id": "sql-s17"
+      },
+      {
+        "title": "Rows versus columns",
+        "kind": "projection",
+        "items": [],
+        "caption": "Choose which rows and columns to retain.",
+        "sql": "",
+        "id": "sql-s18"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does SELECT choose?",
+        "answer": "Result columns or expressions."
+      },
+      {
+        "prompt": "What does WHERE do?",
+        "answer": "Filters individual rows."
+      },
+      {
+        "prompt": "Is BETWEEN inclusive?",
+        "answer": "Yes, both endpoints."
+      },
+      {
+        "prompt": "How do you find a missing department?",
+        "answer": "WHERE department_id IS NULL."
+      },
+      {
+        "prompt": "What does LIKE 'M%' match?",
+        "answer": "Names beginning with M under the engine's case rules."
+      },
+      {
+        "prompt": "Query the cheapest three products.",
+        "answer": "SELECT * FROM products ORDER BY price, product_id LIMIT 3;"
+      }
+    ]
+  },
+  {
+    "id": "sql-06",
+    "number": "07.06",
+    "title": "Sorting and logical operators",
+    "notes": "AND requires both conditions; OR requires at least one; NOT reverses a condition. SQL evaluates AND before OR unless parentheses change grouping. NULL can produce UNKNOWN; WHERE retains only TRUE.\n\nTo find products costing at most R500 that are either out of stock or belong to Science:\n~~~sql\nSELECT product_name FROM products\nWHERE price <= 500 AND (stock=0 OR department_id=3);\n~~~\nWithout parentheses, an expensive Science product might incorrectly qualify. ORDER BY stock DESC, price ASC sorts by stock first, then price. DISTINCT removes repeated result values; it is not a replacement for careful duplicate identification.\n\n| Expression | Result |\n|---|---|\n| 5=5 | TRUE |\n| 5=3 | FALSE |\n| 5=NULL | UNKNOWN |\n| NULL=NULL | UNKNOWN |\n| NULL IS NULL | TRUE |\n\n## Apply\nWrite a stock prioritisation query for fictional hospital supplies, sorting by stock then expiry date. Compare AND and OR, and explain how missing category values affect NOT.",
+    "visuals": [
+      {
+        "title": "AND, OR and NOT",
+        "kind": "logic",
+        "items": [],
+        "caption": "Observe how different Boolean operators retain different products.",
+        "sql": "",
+        "id": "sql-s19"
+      },
+      {
+        "title": "Sorting and tie breaking",
+        "kind": "query",
+        "items": [
+          "Stock descending|SELECT product_name,stock FROM products ORDER BY stock DESC, product_id;",
+          "Price ascending|SELECT product_name,price FROM products ORDER BY price, product_id;",
+          "Distinct departments|SELECT DISTINCT department_id FROM products ORDER BY department_id;"
+        ],
+        "caption": "SQL result order is guaranteed only by ORDER BY.",
+        "sql": "",
+        "id": "sql-s20"
+      },
+      {
+        "title": "Logical decision flow",
+        "kind": "flow",
+        "items": [
+          "Price at most R500?",
+          "Out of stock OR Science?",
+          "Both true → include",
+          "Otherwise → exclude"
+        ],
+        "caption": "Parentheses preserve the intended business rule.",
+        "sql": "SELECT product_name FROM products WHERE price <= 500 AND (stock=0 OR department_id=3);",
+        "id": "sql-s21"
+      },
+      {
+        "title": "Three-valued logic",
+        "kind": "query",
+        "items": [
+          "TRUE|SELECT 5=5 AS result;",
+          "FALSE|SELECT 5=3 AS result;",
+          "UNKNOWN|SELECT 5=NULL AS result;",
+          "IS NULL|SELECT NULL IS NULL AS result;"
+        ],
+        "caption": "SQLite displays true as 1, false as 0 and unknown as NULL.",
+        "sql": "",
+        "id": "sql-s22"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Which has precedence, AND or OR?",
+        "answer": "AND."
+      },
+      {
+        "prompt": "What does NOT do?",
+        "answer": "Reverses true/false; unknown remains unknown."
+      },
+      {
+        "prompt": "What does WHERE retain?",
+        "answer": "Only rows where the predicate is true."
+      },
+      {
+        "prompt": "How do you sort highest price first?",
+        "answer": "ORDER BY price DESC."
+      },
+      {
+        "prompt": "What does DISTINCT remove?",
+        "answer": "Duplicate result rows."
+      },
+      {
+        "prompt": "Why use parentheses?",
+        "answer": "To make logical grouping explicit."
+      }
+    ]
+  },
+  {
+    "id": "sql-07",
+    "number": "07.07",
+    "title": "Aggregation and grouping",
+    "notes": "Aggregation converts many rows into a summary: COUNT(*) counts rows; COUNT(column) counts non-NULL values; SUM totals; AVG calculates mean; MIN and MAX find extremes. For measurements 12,14,13,11,15 mg/L, sum=65 and average=13. NULL is not zero. The mean of 80,90,NULL,70,60 is 75; replacing NULL by zero gives 60.\n\nGROUP BY summarises each group; WHERE filters rows before grouping; HAVING filters groups after aggregation.\n~~~sql\nSELECT department_id,COUNT(*) AS product_count,SUM(stock) AS units,\n SUM(price*stock) AS inventory_value\nFROM products GROUP BY department_id;\n~~~\nValues: Computing 36000, Accessories 10800, Science 2000, Unassigned 0.\n~~~sql\nSELECT department_id,SUM(price*stock) AS value\nFROM products GROUP BY department_id HAVING SUM(price*stock)>=5000;\n~~~\nWeighted average price per physical unit is SUM(price*stock)/NULLIF(SUM(stock),0), whereas AVG(price) averages product rows. They answer different questions.\n\n## Apply\nCompare total stock, mean price and weighted mean. Calculate batch means from synthetic laboratory measurements, document units and report missing observations.",
+    "visuals": [
+      {
+        "title": "Aggregate laboratory readings",
+        "kind": "aggregate",
+        "items": [],
+        "caption": "Choose COUNT, SUM, AVG, MIN or MAX on five readings.",
+        "sql": "",
+        "id": "sql-s23"
+      },
+      {
+        "title": "GROUP BY and HAVING",
+        "kind": "having",
+        "items": [],
+        "caption": "Change the minimum inventory value to filter grouped totals.",
+        "sql": "",
+        "id": "sql-s24"
+      },
+      {
+        "title": "Missing observations",
+        "kind": "missing",
+        "items": [],
+        "caption": "Compare NULL against a recorded zero.",
+        "sql": "",
+        "id": "sql-s25"
+      },
+      {
+        "title": "Weighted average",
+        "kind": "query",
+        "items": [
+          "Per product|SELECT AVG(price) AS average_price FROM products;",
+          "Per physical unit|SELECT SUM(price*stock)/NULLIF(SUM(stock),0) AS weighted_average FROM products;"
+        ],
+        "caption": "Compare the denominator of each result.",
+        "sql": "",
+        "id": "sql-s26"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does COUNT(*) count?",
+        "answer": "All result rows."
+      },
+      {
+        "prompt": "What does COUNT(mark) exclude?",
+        "answer": "NULL values."
+      },
+      {
+        "prompt": "Mean of 12,14,13,11,15?",
+        "answer": "13."
+      },
+      {
+        "prompt": "How is HAVING different from WHERE?",
+        "answer": "HAVING filters groups after aggregation."
+      },
+      {
+        "prompt": "Why not replace NULL with zero?",
+        "answer": "It changes the meaning and denominator of the calculation."
+      },
+      {
+        "prompt": "Write an inventory-value expression.",
+        "answer": "SUM(price*stock)."
+      }
+    ]
+  },
+  {
+    "id": "sql-08",
+    "number": "07.08",
+    "title": "SQL joins",
+    "notes": "A join combines columns from related rows. Product prices and quantities sold may be stored separately. A join matches their product IDs so revenue can be calculated. Historical sales should retain the price charged, not the current catalogue price.\n\n~~~sql\nSELECT p.product_name,d.department_name\nFROM products p INNER JOIN departments d ON p.department_id=d.id;\n~~~\nINNER keeps matching rows. LEFT retains all left rows, including unmatched records. RIGHT retains all right rows; FULL OUTER retains both sets of unmatched rows. CROSS produces every pairing. SELF joins a table to itself (employees to managers). PostgreSQL and modern SQLite support FULL OUTER JOIN; MySQL does not directly.\n\nOne customer with three orders and two contacts produces six joined rows when both tables are joined on customer ID alone. Summing order amounts after that join can double-count revenue. Aggregate at the intended grain before joining, or join to a unique dimension.\n\n~~~sql\nSELECT d.department_name,COALESCE(SUM(p.stock),0) AS units\nFROM departments d LEFT JOIN products p ON p.department_id=d.id\nGROUP BY d.id,d.department_name;\n~~~\nBooks is retained with zero units. A product with NULL department does not match any department.\n\n## Apply\nIdentify registered students without submissions using LEFT JOIN and IS NULL. Count submissions with COUNT(submission_id), not COUNT(*). Explain why a student with two submissions creates two joined rows.",
+    "visuals": [
+      {
+        "title": "JOIN explorer",
+        "kind": "join",
+        "items": [],
+        "caption": "Switch between INNER, LEFT, RIGHT and FULL OUTER joins.",
+        "sql": "",
+        "id": "sql-s27"
+      },
+      {
+        "title": "Join cardinality",
+        "kind": "multiplication",
+        "items": [],
+        "caption": "Change the number of orders and contacts; see the multiplication effect.",
+        "sql": "",
+        "id": "sql-s28"
+      },
+      {
+        "title": "Unmatched records",
+        "kind": "query",
+        "items": [
+          "Products without departments|SELECT p.product_name FROM products p LEFT JOIN departments d ON p.department_id=d.id WHERE d.id IS NULL;",
+          "Departments without products|SELECT d.department_name FROM departments d LEFT JOIN products p ON p.department_id=d.id WHERE p.product_id IS NULL;",
+          "Every pairing|SELECT COUNT(*) AS pairs FROM products CROSS JOIN departments;"
+        ],
+        "caption": "Verify which side retains unmatched rows.",
+        "sql": "",
+        "id": "sql-s29"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Which join retains matched rows only?",
+        "answer": "INNER JOIN."
+      },
+      {
+        "prompt": "Which join keeps all left rows?",
+        "answer": "LEFT JOIN."
+      },
+      {
+        "prompt": "How many pairs from five products and four departments?",
+        "answer": "20."
+      },
+      {
+        "prompt": "Why can joins inflate revenue?",
+        "answer": "Multiple matches can repeat the same order."
+      },
+      {
+        "prompt": "Which count excludes unmatched rows?",
+        "answer": "COUNT(non-null right-side ID)."
+      },
+      {
+        "prompt": "What does a self join do?",
+        "answer": "Joins a table to itself."
+      }
+    ]
+  },
+  {
+    "id": "sql-09",
+    "number": "07.09",
+    "title": "UNION and set operations",
+    "notes": "JOIN combines columns using relationships. UNION and UNION ALL append compatible result rows. UNION removes identical result rows; UNION ALL keeps duplicates. INTERSECT returns shared rows and EXCEPT returns left-side rows absent from the right. Both queries need the same number of compatible columns. Use IDs rather than names to identify a person reliably.\n\n~~~sql\nSELECT student_name FROM python_class\nUNION ALL\nSELECT student_name FROM sql_class;\n~~~\nPython class: Ayanda, Sam, Lerato. SQL class: Sam, Nandi, Mika. UNION produces five distinct names, UNION ALL six rows; INTERSECT returns Sam; EXCEPT returns Ayanda and Lerato. SQL does not guarantee ordering without ORDER BY.\n\n## Apply\nCombine two monthly transaction tables containing overlapping IDs. Determine whether duplicates are legitimate purchases or duplicate ingestion. Use INTERSECT to find overlaps and EXCEPT for missing IDs.",
+    "visuals": [
+      {
+        "title": "Set operations",
+        "kind": "sets",
+        "items": [],
+        "caption": "Compare UNION, UNION ALL, INTERSECT and EXCEPT.",
+        "sql": "",
+        "id": "sql-s30"
+      },
+      {
+        "title": "Horizontal versus vertical integration",
+        "kind": "choice",
+        "items": [
+          "JOIN|Match related records and combine columns|Key-based integration",
+          "UNION ALL|Append compatible rows|Monthly files",
+          "UNION|Append then remove identical rows|Distinct results"
+        ],
+        "caption": "Choose the operation based on the question.",
+        "sql": "",
+        "id": "sql-s31"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does UNION ALL retain?",
+        "answer": "All rows, including duplicates."
+      },
+      {
+        "prompt": "What does UNION remove?",
+        "answer": "Identical result rows."
+      },
+      {
+        "prompt": "What does INTERSECT return?",
+        "answer": "Rows in both result sets."
+      },
+      {
+        "prompt": "What does EXCEPT return?",
+        "answer": "Rows from the first set absent from the second."
+      },
+      {
+        "prompt": "What must compatible set queries have?",
+        "answer": "The same number of compatible columns."
+      },
+      {
+        "prompt": "Why avoid automatic deduplication of sales?",
+        "answer": "Identical-looking rows may represent legitimate transactions."
+      }
+    ]
+  },
+  {
+    "id": "sql-10",
+    "number": "07.10",
+    "title": "Subqueries and nested queries",
+    "notes": "A subquery is a query placed inside another SQL statement. Solve the inner problem before the outer problem. The average price of 12000,180,450,250,60 is 2588. Only Laptop is above that average.\n\n~~~sql\nSELECT product_name,price FROM products\nWHERE price > (SELECT AVG(price) FROM products);\n~~~\nThis is non-correlated: the inner query is independent. A correlated subquery uses the outer record, for example:\n~~~sql\nSELECT p.product_name,p.price FROM products p\nWHERE p.price > (SELECT AVG(p2.price) FROM products p2\n WHERE p2.department_id=p.department_id);\n~~~\nKeyboard is above its department average of 315. NULL department keys do not match through equality.\n\nEXISTS checks whether a subquery returns at least one row. NOT EXISTS finds records without related information.\n~~~sql\nSELECT department_name FROM departments d\nWHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.department_id=d.id);\n~~~\nReturns Books. NOT EXISTS avoids some NULL-related problems with NOT IN.\n\n## Apply\nFind above-average products, above-department-average products, departments with products and departments without products. Compare the queries and verify manually.",
+    "visuals": [
+      {
+        "title": "Nested query explorer",
+        "kind": "nested",
+        "items": [],
+        "caption": "Choose AVG, MIN or MAX for the inner query.",
+        "sql": "",
+        "id": "sql-s32"
+      },
+      {
+        "title": "EXISTS and NOT EXISTS",
+        "kind": "query",
+        "items": [
+          "Departments with products|SELECT department_name FROM departments d WHERE EXISTS (SELECT 1 FROM products p WHERE p.department_id=d.id) ORDER BY d.id;",
+          "Departments without products|SELECT department_name FROM departments d WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.department_id=d.id);",
+          "Above department average|SELECT product_name FROM products p WHERE price>(SELECT AVG(price) FROM products q WHERE q.department_id=p.department_id);"
+        ],
+        "caption": "Check existence without returning unnecessary columns.",
+        "sql": "",
+        "id": "sql-s33"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What is a subquery?",
+        "answer": "A query inside another SQL statement."
+      },
+      {
+        "prompt": "What is the average product price?",
+        "answer": "2588."
+      },
+      {
+        "prompt": "Which product exceeds the overall mean?",
+        "answer": "Laptop."
+      },
+      {
+        "prompt": "What makes a correlated subquery different?",
+        "answer": "It refers to the outer row."
+      },
+      {
+        "prompt": "What does EXISTS test?",
+        "answer": "Whether the subquery returns at least one row."
+      },
+      {
+        "prompt": "Which department has no products?",
+        "answer": "Books."
+      }
+    ]
+  },
+  {
+    "id": "sql-11",
+    "number": "07.11",
+    "title": "String, numerical and date functions",
+    "notes": "Raw records may contain inconsistent names and formats. TRIM removes surrounding spaces, LOWER/UPPER change case, LENGTH counts characters and REPLACE substitutes text. SUBSTR extracts text. ROUND controls precision, ABS calculates absolute value, POWER and SQRT are available in supporting engines. COALESCE chooses the first non-NULL value; NULLIF returns NULL if arguments match.\n\n~~~sql\nSELECT LOWER(TRIM(' DATA SCIENCE '));\nSELECT ROUND(36.726,2), ABS(36.72-37);\nSELECT strftime('%Y-%m','2027-03-18');\n~~~\nSQLite uses strftime for dates; PostgreSQL supports EXTRACT(YEAR FROM sale_date). A date stored as text should use a consistent ISO format. LOWER and TRIM alone cannot merge 'datascience' and 'data science'; apply a documented business rule.\n\n~~~sql\nSELECT CASE\n WHEN LOWER(TRIM(department)) IN ('datascience','data science') THEN 'Data Science'\n WHEN LOWER(TRIM(department))='cloud' THEN 'Cloud'\n ELSE 'Needs review' END AS clean_department\nFROM participants;\n~~~\nCASE returns different values depending on a condition, like Python if/elif/else. Missing marks should be explicitly handled before classifying pass/fail.\n\n## Apply\nStandardise names, decimal readings and dates from fictional branches. Compare raw and cleaned values. Preserve original data and document each transformation.\n\n## Concatenation and missing text\n\nConcatenation means joining text together, like combining a first name and surname into a single display label. In SQLite and PostgreSQL use the || operator; MySQL normally uses CONCAT(). These are not identical across engines. CONCAT in PostgreSQL ignores NULL arguments, while MySQL CONCAT returns NULL if any argument is NULL. SQLite's || produces NULL if either operand is NULL.\n\n~~~sql\nSELECT 'Ayanda' || ' ' || 'Dlamini' AS full_name;\nSELECT 'Ayanda' || ' ' || NULL AS missing_name;\nSELECT TRIM('Ayanda' || ' ' || COALESCE(NULL,'')) AS display_name;\n~~~\nExpected: Ayanda Dlamini, NULL, Ayanda. COALESCE supplies a display fallback, not proof that a missing value is known. Avoid inventing personal data. An empty string and NULL mean different things. Use CASE to choose a display label when both names are absent.\n\n~~~sql\nSELECT product_name || ' — R' || CAST(price AS TEXT) AS label\nFROM products ORDER BY product_id;\n~~~\nConcatenating display values is appropriate; concatenating user input into executable SQL is not. Use bound parameters for that.\n\n**Technical application:** Create synthetic customer names, join the text with a space, handle missing surnames and produce a human-readable inventory label. Verify all five product labels.",
+    "visuals": [
+      {
+        "title": "Text standardisation",
+        "kind": "string",
+        "items": [],
+        "caption": "Choose TRIM, UPPER, LOWER or LENGTH and change the input.",
+        "sql": "",
+        "id": "sql-s34"
+      },
+      {
+        "title": "Date extraction",
+        "kind": "date",
+        "items": [],
+        "caption": "Choose a date and inspect year, month and day.",
+        "sql": "",
+        "id": "sql-s35"
+      },
+      {
+        "title": "CASE classification",
+        "kind": "case",
+        "items": [],
+        "caption": "Change a mark to observe the illustrative classification.",
+        "sql": "",
+        "id": "sql-s36"
+      },
+      {
+        "title": "Data cleaning pipeline",
+        "kind": "query",
+        "items": [
+          "Raw|SELECT * FROM participants;",
+          "Trim and lowercase|SELECT LOWER(TRIM(department)) FROM participants;",
+          "Map aliases|SELECT CASE WHEN LOWER(TRIM(department)) IN ('datascience','data science') THEN 'Data Science' WHEN LOWER(TRIM(department))='cloud' THEN 'Cloud' ELSE 'Needs review' END FROM participants;"
+        ],
+        "caption": "Do not treat unknown categories as valid without review.",
+        "sql": "",
+        "id": "sql-s37"
+      },
+      {
+        "id": "sql-s50",
+        "title": "Concatenation and NULL",
+        "kind": "concat",
+        "items": [],
+        "caption": "Change the first name, last name and missing-value policy; compare the output.",
+        "sql": ""
+      },
+      {
+        "id": "sql-s51",
+        "title": "Display label construction",
+        "kind": "query",
+        "items": [
+          "Product labels|SELECT product_name || ' — R' || CAST(price AS TEXT) AS label FROM products ORDER BY product_id;",
+          "Missing value|SELECT 'Ayanda' || ' ' || NULL AS name;",
+          "Fallback|SELECT TRIM('Ayanda' || ' ' || COALESCE(NULL,'')) AS name;"
+        ],
+        "caption": "Run the examples in SQLite and inspect the actual result.",
+        "sql": ""
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does TRIM remove?",
+        "answer": "Leading and trailing spaces by default."
+      },
+      {
+        "prompt": "What does COALESCE do?",
+        "answer": "Returns the first non-NULL argument."
+      },
+      {
+        "prompt": "What does NULLIF(a,b) return when a=b?",
+        "answer": "NULL."
+      },
+      {
+        "prompt": "Why use CASE?",
+        "answer": "To classify or transform values based on conditions."
+      },
+      {
+        "prompt": "What is the SQLite date formatting function?",
+        "answer": "strftime."
+      },
+      {
+        "prompt": "Why keep raw data?",
+        "answer": "To audit and reproduce transformations."
+      },
+      {
+        "prompt": "What does concatenation do?",
+        "answer": "Joins text values."
+      },
+      {
+        "prompt": "What does SQLite || return if either input is NULL?",
+        "answer": "NULL."
+      },
+      {
+        "prompt": "How can you supply a fallback for a missing surname?",
+        "answer": "COALESCE(surname,'')."
+      },
+      {
+        "prompt": "Why use CAST(price AS TEXT)?",
+        "answer": "Make the conversion to display text explicit."
+      },
+      {
+        "prompt": "Why not concatenate input into SQL commands?",
+        "answer": "Use parameter binding to keep values separate from instructions."
+      }
+    ]
+  },
+  {
+    "id": "sql-12",
+    "number": "07.12",
+    "title": "Views, temporary tables and CTEs",
+    "notes": "A regular view stores a named query definition, not a separate copy of its rows. A temporary table stores intermediate records, usually for a connection/session. A common table expression (CTE) names a result within one statement. These tools help break a large analytical question into manageable steps.\n\n~~~sql\nCREATE VIEW available_products AS\nSELECT product_name,price,stock FROM products WHERE stock>0;\nSELECT * FROM available_products WHERE price<=500;\nCREATE TEMP TABLE high_value_stock AS\nSELECT * FROM products WHERE price*stock>=5000;\nWITH summary AS (\n SELECT department_id,SUM(price*stock) AS value FROM products GROUP BY department_id\n)\nSELECT * FROM summary WHERE value>=5000;\n~~~\nThe CTE returns Computing 36000 and Accessories 10800. Appropriate permissions on views in a server DBMS can expose only needed fields; SQLite itself has no per-user SQL permission system. Temporary tables are useful for intermediates reused within a session; CTEs clarify a single query.\n\n## Apply\nSolve the same problem using a subquery, CTE and temporary table. Explain each lifetime. Create a view of available affordable products.",
+    "visuals": [
+      {
+        "title": "Views",
+        "kind": "query",
+        "items": [
+          "Create view|CREATE VIEW IF NOT EXISTS available_products AS SELECT product_name,price,stock FROM products WHERE stock>0;",
+          "Query view|SELECT * FROM available_products WHERE price<=500;"
+        ],
+        "caption": "Create the view first, then retrieve its result.",
+        "sql": "",
+        "id": "sql-s38"
+      },
+      {
+        "title": "Temporary tables",
+        "kind": "query",
+        "items": [
+          "Create temporary table|CREATE TEMP TABLE IF NOT EXISTS high_value_stock AS SELECT * FROM products WHERE price*stock>=5000;",
+          "Inspect intermediate|SELECT * FROM high_value_stock;"
+        ],
+        "caption": "Reset clears the practice session.",
+        "sql": "",
+        "id": "sql-s39"
+      },
+      {
+        "title": "CTE analytical stages",
+        "kind": "flow",
+        "items": [
+          "Raw products",
+          "Group inventory value",
+          "Filter qualifying departments",
+          "Final report"
+        ],
+        "caption": "A CTE names the intermediate within one statement.",
+        "sql": "WITH summary AS (SELECT department_id,SUM(price*stock) AS value FROM products GROUP BY department_id) SELECT * FROM summary WHERE value>=5000;",
+        "id": "sql-s40"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does a regular view store?",
+        "answer": "A query definition."
+      },
+      {
+        "prompt": "How long does a CTE last?",
+        "answer": "One statement."
+      },
+      {
+        "prompt": "What is a temporary table?",
+        "answer": "A session-scoped intermediate table in SQLite."
+      },
+      {
+        "prompt": "What does WITH introduce?",
+        "answer": "A common table expression."
+      },
+      {
+        "prompt": "Why use named intermediate results?",
+        "answer": "Readability and reuse where appropriate."
+      },
+      {
+        "prompt": "Does SQLite provide per-user GRANT permissions?",
+        "answer": "No."
+      }
+    ]
+  },
+  {
+    "id": "sql-13",
+    "number": "07.13",
+    "title": "Indexing and query optimisation",
+    "notes": "An index is an organised data structure that helps a database locate matching records without always scanning every row. Think of a textbook index. An illustrative tree with fan-out 100 has about ceil(log base 100 of N) levels; this is not a benchmark. Actual speed depends on storage, selectivity, caching and query planner. Indexes consume storage and add write maintenance; a scan can be faster for small tables.\n\n~~~sql\nCREATE TABLE measurements(id INTEGER PRIMARY KEY,batch_id INTEGER,reading REAL);\nWITH RECURSIVE numbers(n) AS (\n SELECT 1 UNION ALL SELECT n+1 FROM numbers WHERE n<10000\n)\nINSERT INTO measurements SELECT n,n%100,20+(n%50)/10.0 FROM numbers;\nEXPLAIN QUERY PLAN SELECT * FROM measurements WHERE batch_id=42;\nCREATE INDEX idx_measurements_batch ON measurements(batch_id);\nEXPLAIN QUERY PLAN SELECT * FROM measurements WHERE batch_id=42;\n~~~\nThe typical SQLite plan changes from SCAN to SEARCH USING INDEX. Run Explain on a single SELECT to inspect the actual plan. PostgreSQL provides EXPLAIN and EXPLAIN ANALYZE; the latter executes the query. Retrieve necessary columns, use suitable indexes, verify join conditions, measure repeated trials and compare composite indexes.\n\n## Apply\nRecord before/after plans and repeated timings using a local SQLite file. Explain the difference between measured results and conceptual estimates.",
+    "visuals": [
+      {
+        "title": "Index search tree",
+        "kind": "index",
+        "items": [],
+        "caption": "Compare sequential scanning to an illustrative tree search.",
+        "sql": "",
+        "id": "sql-s41"
+      },
+      {
+        "title": "Search cost comparison",
+        "kind": "cost",
+        "items": [],
+        "caption": "Change database size and compare conceptual search costs.",
+        "sql": "",
+        "id": "sql-s42"
+      },
+      {
+        "title": "Execution plan experiment",
+        "kind": "query",
+        "items": [
+          "Before index|EXPLAIN QUERY PLAN SELECT * FROM measurements WHERE batch_id=42;",
+          "Create index|CREATE INDEX IF NOT EXISTS idx_measurements_batch ON measurements(batch_id);",
+          "After index|EXPLAIN QUERY PLAN SELECT * FROM measurements WHERE batch_id=42;"
+        ],
+        "caption": "Use actual returned query plans, not invented timings.",
+        "sql": "",
+        "id": "sql-s43"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What does an index do?",
+        "answer": "Helps locate records efficiently."
+      },
+      {
+        "prompt": "Why might an index slow writes?",
+        "answer": "The index must also be maintained."
+      },
+      {
+        "prompt": "How do you inspect SQLite query plans?",
+        "answer": "EXPLAIN QUERY PLAN."
+      },
+      {
+        "prompt": "When may a scan be preferable?",
+        "answer": "Small tables or queries returning most records."
+      },
+      {
+        "prompt": "What is a composite index?",
+        "answer": "An index over multiple columns."
+      },
+      {
+        "prompt": "Why repeat timing trials?",
+        "answer": "To reduce the influence of incidental variation."
+      }
+    ]
+  },
+  {
+    "id": "sql-14",
+    "number": "07.14",
+    "title": "SQL troubleshooting",
+    "notes": "Troubleshooting means reading the error, inspecting table and column names, checking syntax, testing individual sections, then verifying actual rows. A syntax error violates grammar, a runtime error occurs during execution and a logical error may return incorrect results without an error.\n\n~~~sql\nPRAGMA table_info(products);\nPRAGMA index_list(products);\nPRAGMA foreign_key_list(products);\n~~~\nThe restricted browser runtime permits these inspection commands, but blocks many administrative PRAGMAs (including changing foreign_keys and integrity_check). On a trusted local SQLite file, PRAGMA integrity_check can inspect integrity.\n\nExamples: SELEC is a typo; product is not product_name; stock=NULL is wrong; SUM in WHERE should be a grouped HAVING condition; CROSS JOIN may unintentionally multiply rows. An average over stock>0 excludes zero-stock products. Always test the business meaning.\n\nUse parameterised queries with Python, not string concatenation:\n~~~python\ncursor.execute(\"SELECT * FROM products WHERE product_id = ?\", (product_id,))\n~~~\nThis separates the instruction from its value and helps prevent SQL injection. Never run learner queries against BIH production.\n\n## Apply\nFor each incorrect statement, submit the original query, correction, explanation and actual output.\n\n## Parameterised queries\n\nA parameter is a value supplied separately from the SQL instruction. Think of an order form: the printed form stays the same, while each customer supplies a different value. The database receives the SQL template and bound values separately. The placeholder is not enclosed in quotes.\n\n~~~python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT)\")\ndb.executemany(\"INSERT INTO customers VALUES (?,?)\", [(1,\"Ayanda\"),(2,\"O'Brien\")])\nname = \"O'Brien\"\nrows = db.execute(\"SELECT id,name FROM customers WHERE name = ?\", (name,)).fetchall()\nprint(rows)  # [(2, \"O'Brien\")]\ndb.close()\n~~~\nThe comma in (name,) creates a one-element tuple. Multiple placeholders require the same number of values. A named SQLite parameter uses :name with a dictionary. Driver syntax differs: psycopg uses %s for value placeholders, but never Python string formatting. Binding values does not bind table names or column names; choose identifiers from a fixed allowlist.\n\n~~~python\nrows = db.execute(\n    \"SELECT id,name FROM customers WHERE id >= ? AND name = ?\",\n    (1,\"O'Brien\")\n).fetchall()\n~~~\nRun this before closing the connection. Test a matching name, unknown name, empty string and a name containing an apostrophe. Treat every input as data. Parameter binding protects the query structure; it does not replace authorisation or input validation.\n\n**Technical application:** Build a small fictional inventory search using parameterised price and stock conditions, and verify it with two different parameter sets in the Python laboratory.",
+    "visuals": [
+      {
+        "title": "SQL debugging explorer",
+        "kind": "debug",
+        "items": [],
+        "caption": "Choose an error, predict the correction, then reveal it.",
+        "sql": "",
+        "id": "sql-s44"
+      },
+      {
+        "id": "sql-s52",
+        "title": "Bound parameter explorer",
+        "kind": "binding",
+        "items": [],
+        "caption": "Observe the fixed SQL template and the separately supplied value.",
+        "sql": ""
+      },
+      {
+        "id": "sql-s53",
+        "title": "Parameter binding workflow",
+        "kind": "flow",
+        "items": [
+          "User provides a value",
+          "Application validates the value",
+          "Driver binds it to a placeholder",
+          "Database executes the fixed query"
+        ],
+        "caption": "The query structure does not change when the value changes.",
+        "sql": ""
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What is a logical error?",
+        "answer": "The query runs but answers the wrong question."
+      },
+      {
+        "prompt": "What should you inspect for a missing column?",
+        "answer": "The schema or PRAGMA table_info."
+      },
+      {
+        "prompt": "Correct stock = NULL.",
+        "answer": "stock IS NULL."
+      },
+      {
+        "prompt": "Where should group aggregate conditions go?",
+        "answer": "HAVING."
+      },
+      {
+        "prompt": "Why parameterise user inputs?",
+        "answer": "Separate data from SQL instructions."
+      },
+      {
+        "prompt": "Why verify results after fixing syntax?",
+        "answer": "A valid query may still be logically wrong."
+      },
+      {
+        "prompt": "What is a bound parameter?",
+        "answer": "A value supplied separately from the SQL template."
+      },
+      {
+        "prompt": "Which placeholder does sqlite3 commonly use?",
+        "answer": "?."
+      },
+      {
+        "prompt": "Why is (name,) different from (name)?",
+        "answer": "The comma creates a one-element tuple."
+      },
+      {
+        "prompt": "Can a value placeholder represent a table name?",
+        "answer": "No; use a fixed allowlist for identifiers."
+      },
+      {
+        "prompt": "Does parameter binding replace authorisation?",
+        "answer": "No."
+      }
+    ]
+  },
+  {
+    "id": "sql-15",
+    "number": "07.15",
+    "title": "Python, Pandas and SQL integration",
+    "notes": "SQL retrieves and summarises data; Pandas transforms and analyses labelled data; Matplotlib visualises it. Push suitable filters and aggregation into SQL instead of unnecessarily transferring all rows.\n~~~python\nimport sqlite3\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\nconnection = sqlite3.connect(\":memory:\")\nconnection.execute(\"CREATE TABLE sales(department TEXT,revenue REAL)\")\nconnection.executemany(\"INSERT INTO sales VALUES (?,?)\",[\n (\"Computing\",12000),(\"Computing\",24000),(\"Accessories\",1800),\n (\"Accessories\",2700),(\"Science\",750)])\ndf = pd.read_sql_query(\"SELECT department,SUM(revenue) AS total FROM sales GROUP BY department\",connection)\nprint(df)\ndf.plot(kind=\"bar\",x=\"department\",y=\"total\",legend=False)\nplt.ylabel(\"Revenue (R)\")\nplt.tight_layout()\nplt.show()\nconnection.close()\n~~~\nTotals: Computing 36000, Accessories 4500, Science 750. Use Python Studio for this Python program, SQL Studio for raw SQL. For a local laboratory.db created in the index lesson, use pd.read_sql_query with params=(10,20,30,40,42) and WHERE batch_id IN (?,?,?,?,?). Group by batch_id and aggregate count, mean and std. Generated data are constant within each batch; real readings vary.\n\nWindow functions retain individual rows while computing group statistics, unlike GROUP BY.\n~~~sql\nSELECT product_name,price,AVG(price) OVER(PARTITION BY department_id) AS department_average\nFROM products;\n~~~\nROW_NUMBER assigns sequential numbers; RANK permits gaps after ties; DENSE_RANK does not; LAG and LEAD access adjacent rows; SUM OVER calculates running or partition totals. Supply ORDER BY for meaningful rank or time sequence. These extend introductory SQL rather than claiming official exam requirements.\n\n## Apply\nExtract a dataset, calculate grouped statistics, plot the results and document assumptions. Data analysts report KPIs; scientists extract features; engineers build pipelines; developers support applications.",
+    "visuals": [
+      {
+        "title": "Database to dashboard",
+        "kind": "flow",
+        "items": [
+          "Relational database",
+          "SQL filters and aggregates",
+          "Pandas DataFrame",
+          "Matplotlib chart"
+        ],
+        "caption": "Each stage has a distinct role.",
+        "sql": "SELECT department,SUM(revenue) AS total FROM sales GROUP BY department ORDER BY department;",
+        "id": "sql-s45"
+      },
+      {
+        "title": "Window functions and ranking",
+        "kind": "query",
+        "items": [
+          "Group average retained on rows|SELECT product_name,price,AVG(price) OVER(PARTITION BY department_id) AS department_average FROM products ORDER BY product_id;",
+          "Ranking|SELECT product_name,price,DENSE_RANK() OVER(ORDER BY price DESC) AS price_rank FROM products ORDER BY price DESC;",
+          "Running total|SELECT product_name, SUM(stock) OVER(ORDER BY product_id) AS running_units FROM products ORDER BY product_id;"
+        ],
+        "caption": "Compare row counts and window partitions.",
+        "sql": "",
+        "id": "sql-s46"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Which tool retrieves rows from a DBMS?",
+        "answer": "SQL."
+      },
+      {
+        "prompt": "How does Pandas read a query?",
+        "answer": "pd.read_sql_query(query, connection)."
+      },
+      {
+        "prompt": "Why aggregate before transferring rows?",
+        "answer": "Reduce data transfer and use database processing."
+      },
+      {
+        "prompt": "What distinguishes a window from GROUP BY?",
+        "answer": "A window retains individual rows."
+      },
+      {
+        "prompt": "Which ranking function has no gaps after ties?",
+        "answer": "DENSE_RANK."
+      },
+      {
+        "prompt": "What does LAG retrieve?",
+        "answer": "A preceding row's value within the window ordering."
+      }
+    ]
+  },
+  {
+    "id": "sql-16",
+    "number": "07.16",
+    "title": "Integrated SQL analytical project",
+    "notes": "## BIH Retail Intelligence System\nAct as a junior analyst for a fictional South African retailer. Management needs branch revenue, popular products, returning customers and stock alerts. Create a reproducible synthetic dataset using a fixed seed: 250 customers, 100 products, 8 departments, 5 branches, 15 suppliers, 1000 orders and 3000 order items. Use integer cents for exact money and store unit price at sale time. Define customer, order, product, branch, supplier and order-item keys; connect orders to customers and items to orders/products.\n\nRevenue = quantity × unit_price. Average order value = total revenue / distinct orders. Returning customer rate = customers with more than one order / purchasing customers. Define the time window. Do not multiply revenue by joining to unrelated many-side records. Stock replenishment point = daily demand × lead time + safety stock; it is an illustrative rule, not a guarantee.\n\n~~~sql\nSELECT product_name,stock FROM inventory\nWHERE stock<=daily_demand*lead_time_days+safety_stock;\n~~~\nFor demand 20/day, lead time 4 days and safety stock 15, the point is 95. Current stock 90 is below it. In practice account for incoming stock, variability and service levels.\n\n## Deliverables\nERD, schema, data dictionary, reproducible data generation, cleaning and validation, at least 20 analytical SQL queries, query plans and index comparisons, Python analysis, at least five charts, README, technical report and independent defence. Explain decisions and modify a query independently. Ask: Which branch generates most revenue? Which products sell most frequently? Which customers stopped purchasing? Which departments have low turnover? Which products require replenishment?\n\nThe illustrative dashboard uses fictional revenue R125000, 500 orders, average order value R250 and returning customers 38%; monthly revenue 14000,17000,19000,22000,25000,28000. These demonstration figures are not the generated project dataset. This optional project supplements the official capstone, not replaces it.\n\n## Slowly changing dimensions (SCD)\n\nA slowly changing dimension records descriptive information that changes over time, such as a customer's city or a product's category. A business may want past sales reported using the city at the time of purchase, not today's city.\n\nType 0 retains the original value. Type 1 overwrites the old value (no history). Type 2 creates a new dimension version with a new surrogate key and validity period (full history). Type 3 keeps limited previous values in extra columns. Type 2 is important when reports must preserve historical context.\n\nCustomer C001 lived in Durban before 2027-07-01, then moved to Pretoria. Type 1 would show Pretoria for all sales. Type 2 stores key 1 for Durban valid from 2027-01-01 until 2027-07-01 (exclusive) and key 2 for Pretoria from 2027-07-01 onward. Facts store the key of the version valid when the event happened.\n\n~~~sql\nSELECT f.sale_date,d.city,f.revenue_cents\nFROM dw_customer_sales f JOIN dw_customer_history d\nON f.customer_key=d.customer_key\nORDER BY f.sale_date;\n~~~\nA lookup at load time uses event_date >= valid_from AND (valid_to IS NULL OR event_date < valid_to). Validity intervals are half-open: the end date belongs to the next version. Avoid overlaps and multiple current versions; close the old version and insert the new one atomically. Preserve existing facts.\n\n**Technical application:** Compare historical revenue by city under Types 1 and 2, then create a Type 2 change for a fictional customer in a transaction. Validate one current version, non-overlapping intervals and correct fact keys.",
+    "visuals": [
+      {
+        "title": "Retail database architecture",
+        "kind": "flow",
+        "items": [
+          "Customers → Orders",
+          "Products → Order items",
+          "Branches → Orders",
+          "Suppliers → Products",
+          "Queries → analytical report"
+        ],
+        "caption": "Use primary/foreign keys and retain transaction prices.",
+        "sql": "",
+        "id": "sql-s47"
+      },
+      {
+        "title": "Retail analytics dashboard",
+        "kind": "dashboard",
+        "items": [],
+        "caption": "Fictional demonstration dashboard, not live business data.",
+        "sql": "SELECT department,SUM(revenue) AS total FROM sales GROUP BY department;",
+        "id": "sql-s48"
+      },
+      {
+        "title": "Stock replenishment intelligence",
+        "kind": "reorder",
+        "items": [],
+        "caption": "Experiment with demand, lead time, safety stock and current stock.",
+        "sql": "",
+        "id": "sql-s49"
+      },
+      {
+        "id": "sql-s58",
+        "title": "Slowly changing dimension timeline",
+        "kind": "scd",
+        "items": [],
+        "caption": "Switch Type 0, 1, 2 and 3 and inspect the impact on history.",
+        "sql": ""
+      },
+      {
+        "id": "sql-s59",
+        "title": "Historical revenue attribution",
+        "kind": "query",
+        "items": [
+          "Type 1 current city|SELECT 'Pretoria' AS city,SUM(revenue_cents) AS cents FROM dw_customer_sales;",
+          "Type 2 historical city|SELECT d.city,SUM(f.revenue_cents) AS cents FROM dw_customer_sales f JOIN dw_customer_history d ON f.customer_key=d.customer_key GROUP BY d.city ORDER BY d.city;",
+          "As-of lookup|SELECT customer_key,city FROM dw_customer_history WHERE customer_id='C001' AND '2027-07-01'>=valid_from AND (valid_to IS NULL OR '2027-07-01'<valid_to);"
+        ],
+        "caption": "Compare current and historical reporting, including the boundary date.",
+        "sql": ""
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "What is the purpose of the retail project?",
+        "answer": "Turn transactional data into reliable business information."
+      },
+      {
+        "prompt": "Why store price at sale time?",
+        "answer": "So historical revenue does not change with catalogue prices."
+      },
+      {
+        "prompt": "Calculate the reorder point for demand 20, lead time 4, safety stock 15.",
+        "answer": "95 units."
+      },
+      {
+        "prompt": "What does average order value measure?",
+        "answer": "Total revenue divided by distinct orders in the specified period."
+      },
+      {
+        "prompt": "Why use a fixed random seed?",
+        "answer": "Reproducible synthetic data."
+      },
+      {
+        "prompt": "What is the official capstone relationship?",
+        "answer": "The SQL project is optional practice and does not replace the official capstone."
+      },
+      {
+        "prompt": "What should an ERD show?",
+        "answer": "Entities, keys and relationships."
+      },
+      {
+        "prompt": "Why validate revenue after joins?",
+        "answer": "To detect duplication or missing records."
+      },
+      {
+        "prompt": "How many analytical queries are requested in this project?",
+        "answer": "At least 20."
+      },
+      {
+        "prompt": "What should a technical defence demonstrate?",
+        "answer": "Independent understanding and ability to modify a query."
+      },
+      {
+        "prompt": "What does Type 1 do?",
+        "answer": "Overwrites the old value."
+      },
+      {
+        "prompt": "What does Type 2 do?",
+        "answer": "Creates a new dimension version and retains history."
+      },
+      {
+        "prompt": "What is Type 3?",
+        "answer": "Limited previous values in additional columns."
+      },
+      {
+        "prompt": "Which city applies on 2027-07-01?",
+        "answer": "Pretoria, using half-open intervals."
+      },
+      {
+        "prompt": "Why store the historical surrogate key in facts?",
+        "answer": "Preserve the context at the time of the event."
+      }
+    ]
+  }
+]

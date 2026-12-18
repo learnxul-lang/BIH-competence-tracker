@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     'dashboard',
     'learning',
     'grading',
+    'v4learning.apps.V4LearningConfig',
 ]
 
 MIDDLEWARE = [

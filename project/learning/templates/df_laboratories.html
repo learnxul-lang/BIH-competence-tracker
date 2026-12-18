@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ title }} laboratories | Common Data Foundations{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/df_professional.css' %}"><link rel="stylesheet" href="{% static 'learning/df_laboratories.css' %}"><link rel="stylesheet" href="{% static 'learning/chat_simulations.css' %}">{% endblock %}
+{% block body_attributes %} class="bih-classroom-page"{% endblock %}
+{% block content %}
+<main class="academic-reader df-professional df-labs">
+<nav class="reader-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'learning:content_list' %}">My Learning</a> / <a href="{% url 'learning:df_professional' key %}">{{ title }}</a> / Laboratories</nav>
+<header class="reader-heading"><span class="reader-kicker">Common Data Foundations · {{ key|upper }}</span><h1>{{ title }} laboratories</h1><p>{{ done }}/{{ total_labs }} self-completed · Optional practice</p><progress value="{{ done }}" max="{{ total_labs }}" aria-label="Self-completed laboratories"></progress></header>
+{% if lab %}
+<section class="academic-note" data-df-laboratory="{{ lab.id }}">
+<a href="{% url 'learning:df_laboratories' key %}">← All laboratories</a>
+<h2>{{ lab.id|upper }} · {{ lab.title }}</h2>
+{% if lab.id == 'df005-l14' %}
+<details class="reader-panel" data-lab-concept="anova"><summary>Concept refresher — one-way ANOVA</summary>
+<p>One-way analysis of variance compares the means of independent groups. The null hypothesis is that all population means are equal. The alternative is that at least one differs.</p>
+<p>Let N be the total observations, k the number of groups, nᵢ the size of group i, mᵢ its mean, and m the overall mean.</p>
+<ul><li>Between-group sum of squares: Σ nᵢ(mᵢ − m)².</li><li>Within-group sum of squares: Σᵢ Σⱼ(xᵢⱼ − mᵢ)².</li><li>Mean squares: divide the between-group sum by k − 1 and the within-group sum by N − k.</li><li>F = between-group mean square / within-group mean square.</li></ul>
+<p>Example: three synthetic samples [2, 4, 6], [4, 6, 8], [6, 8, 10]. Their means are 4, 6 and 8, with overall mean 6. Between-group sum of squares is 24; within-group sum is 24. The respective degrees of freedom are 2 and 6, so F = 12 / 4 = 3.</p>
+<p>For classical ANOVA, observations should be independent, group residuals approximately normal, and population variances approximately equal. A large F may indicate differences; compare it with the F distribution or use scipy.stats.f_oneway to obtain a p-value. A significant result alone does not identify which group means differ.</p>
+</details>{% endif %}
+{% if additional_tasks %}<details><summary>Extended technical practice</summary><ol>{% for task in additional_tasks %}<li>{{ task }}</li>{% endfor %}</ol></details>{% endif %}
+{% if lab.id == "df007-l02" %}{% include "cdf_dashboard_lab.html" %}<script src="{% static 'learning/cdf_dashboard.js' %}" defer></script>{% endif %}
+{% if v5_proposed_lab %}<details class="reader-panel" data-v5-lab-review><summary>V5 proposed laboratory · administrator review</summary><h3>{{ v5_proposed_lab.title }}</h3><p>{{ v5_proposed_lab.proposed_contract }}</p><p>Draft only; existing task and saved work remain unchanged.</p><p><a href="?v5_preview=1">Open runnable V5 preview →</a></p></details>{% endif %}<h3>1. Practical task</h3><p>{{ lab.task }}</p>
+<h3>2. Implement and test</h3>
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+<label for="df-lab-code">solution.py</label><textarea id="df-lab-code" name="code" rows="12" maxlength="14000" class="python-editor" spellcheck="false">{{ code }}</textarea>
+{% include "python_studio_panel.html" with classroom_open=True %}
+<h3>3. Applied investigation</h3><p>{{ lab.review }}</p>
+<label for="df-lab-reflection">Your findings and limitations</label><textarea id="df-lab-reflection" name="reflection" rows="5" maxlength="1500">{{ reflection }}</textarea>
+<div class="reader-actions"><button class="reader-action" name="action" value="save">Save draft</button><button class="btn btn-primary" name="action" value="complete">Mark self-complete</button></div>
+</form>
+{% if v5_executable_lab %}<details class="reader-panel" data-v5-executable-review open><summary>Run the V5 laboratory preview</summary><p>Review only · {{ v5_executable_lab.version }} · revision {{ v5_executable_lab.revision|slice:":12" }}</p><p>{{ v5_executable_lab.task }}</p><label for="v5-review-code">Independent solution.py</label><textarea id="v5-review-code" class="python-editor" rows="10" maxlength="16000" spellcheck="false">{{ v5_executable_lab.starter }}</textarea>{% include "python_studio_panel.html" with studio_id="v5-review-studio" studio_cases_id="v5-review-cases" python_target="v5-review-code" cases=v5_executable_lab.cases classroom_open=True trace_enabled=False plot_enabled=False sqlite_required=True assessor_mode=False %}<p>{{ v5_executable_lab.manual_evidence }}</p><small>Not saved or graded.</small></details>{% endif %}{% if draft %}<p role="status">{% if draft.completed %}Self-completed — not an assessed grade.{% else %}Draft saved.{% endif %}</p>{% endif %}
+<p class="activity-help">Tests check the function only. Review your graphs, interpretation and assumptions independently. This activity does not change official grades or unlock assessed units.</p>
+</section><script src="{% static 'learning/python_studio.js' %}" defer></script>
+{% endif %}
+<section class="reader-panel"><h2>Laboratories</h2><div class="df-lab-list">{% for item in labs %}<a class="df-lab-row" href="{{ item.url }}"{% if lab.id == item.id %} aria-current="page"{% endif %}><span><small>{{ item.id|upper }}</small><strong>{{ item.title }}</strong></span><span class="df-lab-status">{{ item.status }}</span></a>{% endfor %}</div></section>
+{% if sql_lab_links %}<section class="reader-panel"><h2>Additional SQL laboratories</h2><p>22 further practical investigations using SQL Studio.</p><div class="df-lab-list">{% for item in sql_lab_links %}<a class="df-lab-row" href="{{ item.url }}"><span><small>{{ item.id|upper }}</small><strong>{{ item.title }}</strong></span><span class="df-lab-status">{{ item.status }}</span></a>{% endfor %}</div></section>{% endif %}
+</main>{% endblock %}

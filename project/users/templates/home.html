@@ -22,6 +22,7 @@
     <p class="bih-tagline">Learn. Practise. Demonstrate competence.</p>
     
     <div class="bih-actions">
+      <a class="bih-action bih-action--secondary" href="{% url 'public_learning:guest_home' %}">Common Data Foundations · Free access</a>
       {% if user.is_authenticated %}
       <a class="bih-action bih-action--primary" href="{% url 'users:workspace' %}">Open workspace</a>
       {% else %}

@@ -1,0 +1,17 @@
+from django.urls import path
+from . import public_learning, guest_foundations
+
+app_name = "public_learning"
+urlpatterns = [
+    path("learn/common-data-foundations/", guest_foundations.home, name="guest_home"),
+    path("learn/common-data-foundations/topic/<slug:key>/", guest_foundations.topic, name="guest_topic"),
+    path("learn/common-data-foundations/unit/<slug:key>/", guest_foundations.unit, name="guest_unit"),
+    path("learn/common-data-foundations/professional/<slug:key>/", guest_foundations.professional, name="guest_professional"),
+    path("learn/common-data-foundations/sql/<slug:key>/", guest_foundations.sql, name="guest_sql"),
+    path("learn/", public_learning.home, name="home"),
+    path("learn/python-for-data/", public_learning.course, name="course"),
+    path("learn/python-for-data/<slug:module>/", public_learning.course, name="module"),
+    path("learn/python-for-data/<slug:module>/<slug:slug>/", public_learning.lesson, name="lesson"),
+    path("sitemap.xml", public_learning.sitemap, name="sitemap"),
+    path("robots.txt", public_learning.robots, name="robots"),
+]

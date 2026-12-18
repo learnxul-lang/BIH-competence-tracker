@@ -3,7 +3,7 @@ import random
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -12,9 +12,11 @@ from django.views.decorators.http import require_http_methods
 from users.access import learning_access, administrator_required, unrestricted_learning, learning_study_path
 from .activity_views import valid_evidence
 from .foundation_v3 import (VERSION, REVISION, LESSON_KEY, THRESHOLD, PASS_MARK,
-    snapshot, curriculum, practice_feedback, activity_key, exercise_defaults)
+    snapshot, curriculum, practice_feedback, activity_key)
 from .models import FoundationUnitProgress, FoundationPracticeAttempt, LessonSubmission, PythonExercise
 from .python_views import studio_response
+from .lab01_challenge import (TITLE as LAB01_TITLE, REQUIREMENTS as LAB01_REQUIREMENTS,
+    active_unit as lab_active_unit, attempt_defaults, is_enhanced_record)
 
 STAGES=("learn","demo","practice","lab","results")
 VISUALS={"lab-09":"numpy-array","lab-13":"project-heatmap","lab-16":"participant-table",
@@ -38,6 +40,15 @@ def resume(rows):
     opened=[u for u in rows if u["unlocked"]]
     unfinished=next((u for u in opened if not u["complete"]),None)
     return unfinished or opened[-1]
+
+@never_cache
+def foundation_entry(request):
+    """Send anonymous readers to the public course, not the member workspace."""
+    from .public_learning import enabled
+    if request.method in ("GET", "HEAD") and not request.user.is_authenticated and enabled():
+        return redirect("public_learning:guest_home")
+    return foundation_home(request)
+
 
 @learning_access
 @never_cache
@@ -101,7 +112,7 @@ def foundation_workspace(request,key):
                 FoundationPracticeAttempt.objects.create(user=request.user,version=VERSION,unit=key,
                     answers=answers,correct=correct,total=len(feedback))
                 progress.last_stage="practice"
-            elif action in {"draft","submit","retry"}:
+            elif action in {"draft","submit","retry","upgrade_lab"}:
                 if not unit["lab_open"]:
                     raise PermissionDenied("Practice mastery required.")
                 record=unit["record"]
@@ -110,13 +121,15 @@ def foundation_workspace(request,key):
                         return error("Reassessment is available after a failed official assessment.",409)
                     number=unit["attempt_no"]+1
                     exercise=PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=REVISION,
-                        activity_key=activity_key(key,number),**exercise_defaults(unit))
+                        activity_key=activity_key(key,number),**attempt_defaults(unit))
                     LessonSubmission.objects.create(user=request.user,lesson_key=LESSON_KEY,revision=REVISION,
                         activity_key=activity_key(key,number),activity_title=unit["title"],
                         lesson_title="Common Data Foundations",python_exercise=exercise,
                         answer=record.answer,evidence_url=record.evidence_url)
                     progress.last_stage="lab"
                 else:
+                    if action=="upgrade_lab" and (key!="lab-01" or not record or is_enhanced_record(record)):
+                        return error("No legacy Lab 01 draft to upgrade.",409)
                     if record and record.status=="submitted":
                         return error("Submitted work is locked.",409)
                     if request.POST.get("attempt")!=str(unit["attempt_no"]):
@@ -131,10 +144,15 @@ def foundation_workspace(request,key):
                     if not record:
                         akey=activity_key(key,unit["attempt_no"])
                         exercise=PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=REVISION,
-                            activity_key=akey,**exercise_defaults(unit))
+                            activity_key=akey,**attempt_defaults(unit))
                         record=LessonSubmission(user=request.user,lesson_key=LESSON_KEY,revision=REVISION,
                             activity_key=akey,activity_title=unit["title"],lesson_title="Common Data Foundations",
                             python_exercise=exercise)
+                    if action=="upgrade_lab":
+                        # Keep the draft code/evidence, but pin a fresh exercise and clear its obsolete report.
+                        record.python_exercise=PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=REVISION,
+                            activity_key=record.activity_key,**attempt_defaults(unit))
+                        report=""
                     record.answer,record.evidence_url,record.practice_report=answer,evidence,report
                     if action=="submit":
                         record.status="submitted"
@@ -221,6 +239,56 @@ def foundation_workspace(request,key):
         "capstone_passed":rows[-1]["complete"],"record":record,"grade":grade,"next_unit":next_unit,"previous":previous,
         "teaching":teaching,"mastery_note":supplement(unit) if reviewed else None, "mastery_pending":ready and not reviewed,"guided":guided,"videos":videos,"visual":visual,"cases":unit.get("tests",[]) if stage=="lab" else [],"studio_id":"foundation-studio",
         "studio_cases_id":"foundation-cases","python_target":"foundation-code"}
+    if stage == "lab" and key == "lab-01":
+        selected = lab_active_unit(unit, record)
+        context["unit"] = selected
+        context["cases"] = selected["tests"]
+        context["lab01_enhanced"] = selected is not unit
+        context["lab01_upgrade_available"] = bool(record and record.status != "submitted" and not is_enhanced_record(record))
+        context["lab01_title"] = LAB01_TITLE
+        context["lab01_requirements"] = LAB01_REQUIREMENTS
+    from .public_learning import enabled as v4_enabled
+    from .foundation_expanded import module_zero_links
+    context["module_zero_links"] = module_zero_links()
+    from .roadmap import foundation_modules
+    from .course_contents import course_contents
+    context["unified_course_contents"] = course_contents(
+        foundation_modules(request.user, True, rows=rows), context["module_zero_links"], key)
+    context["v4_learning_available"]=v4_enabled()
+    if unit["kind"] == "capstone":
+        import re
+        context["capstone_task_sections"] = re.split(r"(?<=\.)\s+", unit["task"].strip())
+    # Draft V5 material does not enter POST handling, scoring or unlock checks.
+    if unit["kind"] == "lab" and stage in {"practice", "lab"}:
+        from .curriculum_v5 import practice_review, proposed_lab, executable_core_preview
+        if stage == "practice":
+            context["v5_independent_practice"] = practice_review(key)
+        elif request.user.is_superuser:
+            context["v5_proposed_lab"] = proposed_lab(key)
+            context["v5_executable_lab"] = executable_core_preview(key) if request.GET.get("v5_preview") == "1" else None
+    if request.user.is_superuser and stage == "lab" and unit["kind"] in {"phase", "capstone"}:
+        from .curriculum_v5 import professional_review
+        proposals = professional_review()
+        if unit["kind"] == "capstone":
+            context["v5_milestone_review"] = proposals["capstone"]["proposed_evidence"]
+        else:
+            # Phase identity is stable in the official curriculum; do not alter its task.
+            phase_key = key.rsplit("-", 1)[-1]
+            if phase_key.isdigit():
+                proposal = next((r for r in proposals["phase_assessments"] if r["phase"] == int(phase_key)), None)
+                if proposal:
+                    context["v5_milestone_review"] = [proposal["proposed_evidence"]]
+    if stage == "learn":
+        from .foundation_expanded import assessed_notes
+        context["expanded_notes"] = assessed_notes(key)
+        if key == "lab-06":
+            context["dictionary_depth"] = next((n for n in context["expanded_notes"] if n["id"] == "depth-lab-06"), None)
+            context["expanded_notes"] = [n for n in context["expanded_notes"] if n["id"] != "depth-lab-06"]
+        context["v22_source_active"] = any(n.get("source") for n in context["expanded_notes"])
+        if context["v22_source_active"]:
+            from .v22_source import private_pack, unit_private_runtime
+            context["v22_private_available"] = bool(private_pack())
+            context["v22_private_runtime"] = bool(unit_private_runtime(key))
     response = studio_response(request,"foundation_v3_workspace.html",context)
     # The official player is permitted only on teaching pages with curated videos.
     # Do not relax the Python runtime or any other page's content security policy.
@@ -234,9 +302,70 @@ def foundation_workspace(request,key):
     return response
 
 
+@learning_access
+@never_cache
+@require_http_methods(["GET", "HEAD"])
+def v22_source_runtime(request, key):
+    scoped(request)
+    unit = locate(snapshot(request.user), key)
+    if unit is None or unit["kind"] != "lab":
+        raise Http404
+    if not unit["unlocked"]:
+        raise PermissionDenied("Complete preceding activities first.")
+    from .v22_source import unit_private_runtime
+    code = unit_private_runtime(key)
+    if not code:
+        raise Http404
+    response = HttpResponse(code, content_type="application/javascript; charset=utf-8")
+    response["X-Content-Type-Options"] = "nosniff"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
 @administrator_required
 @never_cache
 @require_http_methods(["GET"])
 def question_bank(request):
     # Versioned, reviewed curriculum in Git; no mutable questions in an active course.
     return studio_response(request,"foundation_v3_bank.html",{"labs":curriculum()["labs"],"version":VERSION})
+
+
+@learning_access
+@never_cache
+@require_http_methods(["GET", "HEAD"])
+def foundation_topic(request, topic):
+    """Read-only topic page retaining the source unit’s original access gate."""
+    scoped(request)
+    from .foundation_expanded import PREPARATORY_KEYS, SETUP_KEY, PROJECT_TOPICS, topic_owner, preparatory_links, expanded_notes, module_zero_links
+    if topic not in (*PREPARATORY_KEYS, *PROJECT_TOPICS) or not preparatory_links((topic,)):
+        raise Http404
+    rows = snapshot(request.user)
+    owner = topic_owner(topic)
+    original_unit = locate(rows, owner)
+    if not original_unit or not original_unit["unlocked"]:
+        raise PermissionDenied("Complete preceding activities first.")
+    note = next((n for n in expanded_notes(owner) if n["id"] == topic), None)
+    if note is None:
+        raise Http404
+    from .roadmap import foundation_modules
+    from .course_contents import course_contents, adjacent_lessons
+    from .v22_source import private_pack, unit_private_runtime
+    modules = course_contents(foundation_modules(request.user, True, rows=rows), module_zero_links(), topic)
+    previous, following = adjacent_lessons(modules, topic)
+    from .curriculum_v5 import depth_note
+    supplement_note = depth_note(topic)
+    response = studio_response(request, "foundation_topic.html", {
+        "key": topic, "title": preparatory_links((topic,))[0]["title"],
+        "module_label": ("Module 11 — Professional Data+ Preparation" if topic in PROJECT_TOPICS else
+                         "Module 01 — Python Programming" if topic == SETUP_KEY else "Module 00 — Introduction to Data"),
+        "expanded_notes": [note] + ([supplement_note] if supplement_note else []), "unified_course_contents": modules,
+        "v22_source_active": bool(note.get("source")), "v22_private_available": bool(private_pack()),
+        "v22_private_runtime": bool(note.get("source") and unit_private_runtime(owner)),
+        "runtime_unit": owner,
+        "standalone_topic": True,
+        "previous": previous if previous and previous.get("url") else None,
+        "following": following if following and following.get("url") else None,
+    })
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response

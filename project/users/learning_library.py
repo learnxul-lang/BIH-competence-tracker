@@ -1,0 +1,87 @@
+"""Public learning catalogue. No member records, grading or assessment data."""
+from django.http import Http404
+from django.shortcuts import render
+from django.urls import reverse
+from django.views.decorators.http import require_safe
+from django.utils.cache import add_never_cache_headers
+
+from learning.public_learning import enabled
+
+LEARNING_HOST = "learn.beaconinnovationhub.co.za"
+FIELDS = (
+    {"slug":"data-analytics","kind":"data","icon":"M3 3v18h18M7 16v-5m5 5V7m5 9V4","name":"Data Analytics","description":"Analyse and visualise data.","foundation": True},
+    {"slug":"data-science","kind":"data","icon":"M9 3h6m-5 0v7l-6 9q-1 2 1 2h14q2 0 1-2l-6-9V3M7 15h10","name":"Data Science","description":"Statistics, modelling and Python.","foundation": True},
+    {"slug":"data-engineering","kind":"data","icon":"M4 5c0-4 16-4 16 0s-16 4-16 0Zm0 0v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0","name":"Data Engineering","description":"Databases and data pipelines.","foundation": True},
+    {"slug":"cybersecurity","kind":"security","icon":"M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Zm-3-10 2 2 4-4","name":"Cybersecurity","description":"Security and digital trust.","foundation": False},
+    {"slug":"front-end","kind":"code","icon":"M3 4h18v16H3zM3 9h18M9 9v11","name":"Front-End Development","description":"Responsive user interfaces.","foundation": False},
+    {"slug":"back-end","kind":"server","icon":"M3 3h18v8H3zM3 13h18v8H3zM7 7h1m-1 10h1m4-10h5m-5 10h5","name":"Back-End Development","description":"APIs and application systems.","foundation": False},
+    {"slug":"full-stack","kind":"code","icon":"m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5","name":"Full-Stack Development","description":"End-to-end web applications.","foundation": False},
+    {"slug":"cloud-devops","kind":"cloud","icon":"M7 18a5 5 0 1 1 .7-10A6 6 0 0 1 19 10a4 4 0 0 1-1 8H7Z","name":"Cloud & DevOps","description":"Infrastructure and automation.","foundation": False},
+    {"slug":"networking","kind":"network","icon":"M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4H5v4m7-4h7v4","name":"Networking","description":"Connectivity and protocols.","foundation": False},
+    {"slug":"research","kind":"research","icon":"M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 5 7 7","name":"Research","description":"Experimentation and innovation.","foundation": False},
+)
+COURSES = (
+    {
+        "slug": "common-data-foundations",
+        "title": "Common Data Foundations",
+        "category": "foundation",
+        "category_label": "Foundation",
+        "level": "Beginner to Intermediate",
+        "summary": "Build practical data and Python competencies before specialising.",
+        "modules": 12,
+        "labs": 34,
+        "skills": ("Python", "NumPy", "Pandas", "SQL", "Statistics", "Data visualisation", "EDA"),
+        "fields": ("data-analytics", "data-science", "data-engineering"),
+        "route": "users:course_pathway",
+        "classroom_route": "public_learning:guest_home",
+        "available": enabled,
+    },
+)
+CATEGORIES = (("all", "All courses"), ("foundation", "Foundations"), ("specialisation", "Specialisation"))
+
+def is_learning_host(request):
+    return request.get_host().split(":", 1)[0].lower().rstrip(".") == LEARNING_HOST
+
+def field_cards():
+    return [
+        {**field, "available": any(field["slug"] in course["fields"] and course["available"]()
+                                   for course in COURSES)}
+        for field in FIELDS
+    ]
+
+@require_safe
+def library(request, field_slug=None):
+    if not is_learning_host(request):
+        raise Http404
+    fields = field_cards()
+    selected = next((f for f in fields if f["slug"] == field_slug), None)
+    if field_slug and not selected:
+        raise Http404
+    category = request.GET.get("choose_category", request.GET.get("category", "all"))
+    if category not in dict(CATEGORIES):
+        category = "all"
+    query = request.GET.get("q", "").strip()[:160]
+    available = [
+        c for c in COURSES
+        if c["available"]() and (not selected or selected["slug"] in c["fields"])
+    ]
+    def matches(course):
+        haystack = " ".join((course["title"], course["summary"], course["level"],
+                              course["category_label"], *course["skills"],
+                              *(f["name"] for f in fields if f["slug"] in course["fields"]))).casefold()
+        return (category == "all" or category == course["category"]) and all(
+            token in haystack for token in query.casefold().split()
+        )
+    courses = [{**c, "url": reverse(c["route"]), "classroom_url": reverse(c["classroom_route"])}
+               for c in available if matches(c)]
+    response = render(request, "learning_library.html", {
+        "fields": fields, "selected": selected,
+        "heading": selected["name"] if selected else "Course library",
+        "courses": courses, "has_published_courses": bool(available),
+        "categories": CATEGORIES, "category": category, "query": query,
+        "filtered": bool(query or category != "all"),
+        "catalogue_url": reverse("users:learning_field", args=[field_slug]) if selected
+                         else reverse("users:learning_library"),
+    })
+    add_never_cache_headers(response)
+    return response

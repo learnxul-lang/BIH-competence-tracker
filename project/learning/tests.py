@@ -25,7 +25,7 @@ class ResourceLibraryTests(TestCase):
 
     def test_frontend_catalog_uses_actual_department_resources(self):
         response = self.client.get(self.url)
-        self.assertContains(response, "Learning resource library")
+        self.assertContains(response, "<h1>My Learning</h1>", html=True)
         self.assertContains(response, "HTML Foundations")
         self.assertNotContains(response, "Advanced Machine Learning")
         self.assertContains(response, "Beacon-Innovation-Hub/LEARNING-RESOURCES/blob/")
@@ -1305,11 +1305,17 @@ class AdaptiveCareerRoadmapTests(TestCase):
     def test_roadmap_uses_catalogue_without_invented_foundation_requirements(self):
         from django.contrib.staticfiles import finders
         response = self.client.get(self.url)
-        self.assertContains(response, "Your learning roadmap")
-        self.assertContains(response, "Front-End Development")
-        self.assertContains(response, "Beginner")
-        self.assertContains(response, "Optional career development and collaboration resources")
-        self.assertContains(response, "Department learning")
+        self.assertContains(response, "<h1>My Learning</h1>", html=True)
+        self.assertEqual(response.context["department_name"], "Front-End Development")
+        self.assertEqual(response.context["level_name"], "Beginner")
+        self.assertContains(response, "Shared resources")
+        self.assertContains(response, "Departments")
+        self.assertNotContains(response, "YOUR STUDY PATHWAY")
+        self.assertNotContains(response, "Your competence journey")
+        self.assertContains(response, 'class="modern-department-grid"')
+        self.assertContains(response, 'class="library-toolbar modern-library-toolbar"')
+        self.assertContains(response, "learning/signature_portal.css")
+        self.assertIsNotNone(finders.find("learning/signature_portal.css"))
         self.assertContains(response, "Desktop workspace navigation")
         self.assertContains(response, "Mobile workspace navigation")
         self.assertContains(response, 'name="csrfmiddlewaretoken"')
@@ -1356,6 +1362,13 @@ class AdaptiveCareerRoadmapTests(TestCase):
         self.assertContains(response, "Labs submitted")
         self.assertContains(response, "Phases passed")
         self.assertContains(response, "Final capstone")
+        self.assertContains(response, 'class="portal-metrics"')
+        self.assertContains(response, 'class="modern-course-progress"')
+        self.assertContains(response, '<progress value="0" max="34" aria-label="Labs submitted"></progress>', html=True)
+        self.assertContains(response, "Course contents")
+        self.assertContains(response, reverse("learning:foundation_v3_home"))
+        self.assertContains(response, "Complete foundations to unlock specialist learning.")
+        self.assertNotContains(response, "Required for specialist access")
         modules = response.context["foundation_modules"]
         self.assertEqual(len(modules), 7)
         activities = [unit for module in modules for unit in module["units"]]
@@ -1455,6 +1468,45 @@ class ImmersiveClassroomTests(TestCase):
         self.assertContains(response, "data-fv-draft")
         self.assertContains(response, "data-fv-reference")
         self.assertContains(response, "Save draft")
+
+    def test_unsuccessful_practice_feedback_is_collapsed_after_questions(self):
+        from learning.models import FoundationPracticeAttempt
+        self.post_stage("learn")
+        self.post_stage("demo")
+        answers = {q["id"]: "not-a-valid-answer" for q in self.questions}
+        self.assertEqual(self.post_stage("practice", **answers).status_code, 302)
+        attempt = FoundationPracticeAttempt.objects.get(user=self.user)
+        self.assertLess(attempt.correct, attempt.total)
+        response = self.client.get(self.url, {"stage": "practice"})
+        self.assertContains(response, '<details class="practice-feedback-panel" data-practice-feedback>')
+        self.assertNotContains(response, '<details open class="practice-feedback-panel"')
+        self.assertContains(response, "Review feedback")
+        self.assertContains(response, "Review this question")
+        self.assertContains(response, "data-practice-entry-status", count=len(self.questions))
+        html = response.content.decode()
+        self.assertLess(html.index("data-classroom-practice"), html.index("data-practice-feedback"))
+
+    def test_mastery_display_preserves_completion_after_a_lower_retry(self):
+        import json
+        self.post_stage("learn")
+        self.post_stage("demo")
+        initial = self.client.get(self.url, {"stage": "practice"})
+        self.assertNotContains(initial, "Want to go again!")
+        self.assertNotContains(initial, "practice-mastered-badge")
+        answers = {q["id"]: json.dumps(q["answer"]) if q["kind"] == "output" else q["answer"]
+                   for q in self.questions}
+        self.assertEqual(self.post_stage("practice", **answers).status_code, 302)
+        mastered = self.client.get(self.url, {"stage": "practice"})
+        self.assertContains(mastered, "Want to go again!")
+        self.assertContains(mastered, "practice-mastered-badge")
+        self.assertContains(mastered, "practice-score-perfect")
+        self.assertContains(mastered, f"<strong>{len(self.questions)}/{len(self.questions)}</strong>", html=True)
+        retry = {q["id"]: "not-a-valid-answer" for q in self.questions}
+        self.assertEqual(self.post_stage("practice", **retry).status_code, 302)
+        after_retry = self.client.get(self.url, {"stage": "practice"})
+        self.assertContains(after_retry, "Want to go again!")
+        self.assertContains(after_retry, "practice-mastered-badge")
+        self.assertNotContains(after_retry, "practice-score-perfect")
 
     def test_practice_still_requires_csrf(self):
         from django.test import Client
@@ -1699,8 +1751,10 @@ class SuperadminLearningAccessTests(TestCase):
     def test_superadmin_can_open_all_departments_without_profile(self, source):
         from learning.prerequisites import foundation_status
         response=self.client.get(reverse("learning:content_list"))
-        self.assertContains(response,"All departments")
-        self.assertContains(response,"All levels")
+        self.assertEqual(response.context["department_name"],"All departments")
+        self.assertIn("All levels",response.context["level_name"])
+        self.assertContains(response,"My Learning")
+        self.assertNotContains(response,"Superadmin access · no prerequisites")
         self.assertContains(response,self.web["title"])
         self.assertContains(response,self.data["title"])
         for item in (self.data,self.web):
@@ -2020,3 +2074,82 @@ class MasteryExperienceTests(TestCase):
         self.assertEqual(self.client.get(late).status_code,403)
         MasteryContentReview.objects.create(version=self.version,unit="lab-34",approved=True,notes="Test fixture")
         self.assertEqual(self.client.get(late).status_code,200)
+
+
+class OfficialDepartmentLibraryTests(TestCase):
+    def setUp(self):
+        self.url = reverse("learning:content_list")
+        self.admin = User.objects.create_superuser(username="department-grid-admin")
+        self.client.force_login(self.admin)
+
+    def test_admin_sees_exactly_nine_official_departments(self):
+        from .catalog import DEPARTMENTS, PATHS
+        response = self.client.get(self.url)
+        cards = response.context["department_cards"]
+        self.assertEqual(len(cards), 9)
+        self.assertEqual({card["code"]: card["label"] for card in cards}, DEPARTMENTS)
+        self.assertContains(response, 'class="library-group roadmap-resource-group official-department"', count=9)
+        self.assertFalse(response.context["unassigned_sections"])
+        visible = {item["key"] for group in response.context["groups"] for item in group["items"]}
+        nested = {item["key"] for card in cards for section in card["sections"] for item in section["items"]}
+        self.assertEqual(visible, nested)
+        for card in cards:
+            for section in card["sections"]:
+                self.assertTrue(all(item["path"].startswith(PATHS[card["code"]]) for item in section["items"]))
+        by_code = {card["code"]: card for card in cards}
+        self.assertEqual(by_code["FS_DEV"]["resource_count"],
+                         by_code["FRT_DEV"]["resource_count"] + by_code["BCK_DEV"]["resource_count"])
+
+    def test_search_and_shared_scope_do_not_create_false_departments(self):
+        response = self.client.get(self.url, {"q": "HTML Foundations"})
+        self.assertEqual({card["code"] for card in response.context["department_cards"]},
+                         {"FRT_DEV", "FS_DEV"})
+        self.assertNotContains(response, 'data-department="CYBER"')
+        response = self.client.get(self.url, {"scope": "shared"})
+        self.assertEqual(response.context["department_cards"], [])
+        self.assertNotContains(response, 'data-department=')
+
+    def test_participant_only_sees_assigned_department(self):
+        user = User.objects.create_user(username="department-grid-participant")
+        User_Registration_Table.objects.create(user=user, active_status="approved", study_path="FRT_DEV")
+        self.client.force_login(user)
+        response = self.client.get(self.url)
+        self.assertEqual([card["code"] for card in response.context["department_cards"]], ["FRT_DEV"])
+        self.assertNotContains(response, 'data-department="BCK_DEV"')
+        self.assertNotContains(response, 'data-department="FS_DEV"')
+        self.assertNotContains(response, reverse("learning:reviews"))
+
+
+class FoundationNavigationReadabilityTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(username="foundation-navigation-admin")
+        self.client.force_login(self.admin)
+
+    @patch("learning.foundation_expanded.enabled", return_value=True)
+    @patch("learning.foundation_expanded.published_lessons")
+    def test_module_zero_links_appear_in_both_course_menus(self, published, enabled):
+        from .foundation_expanded import UNIT_LESSONS
+        from .public_learning import catalogue
+        ids = {key for key in UNIT_LESSONS["lab-01"] if key.startswith("v4-00-")}
+        published.return_value = [row for row in catalogue()["lessons"] if row["id"] in ids]
+        self.assertEqual(len(published.return_value), 3)
+        for url in (reverse("learning:content_list"),
+                    reverse("learning:foundation_v3", args=["lab-01"])+"?stage=learn"):
+            response = self.client.get(url)
+            self.assertContains(response, "Module 00 — Introduction to Data")
+            for row in published.return_value:
+                self.assertContains(response, reverse("learning:foundation_topic", args=[row["id"]]))
+        self.assertEqual(len(self.client.get(reverse("learning:content_list")).context["foundation_modules"]), 7)
+
+    def test_capstone_preserves_task_and_rubric_in_readable_layout(self):
+        from .foundation_v3 import curriculum, PASS_MARK
+        response = self.client.get(reverse("learning:foundation_v3", args=["capstone"]), {"stage":"lab"})
+        self.assertContains(response, "capstone-assessment")
+        self.assertContains(response, "capstone-requirements")
+        self.assertEqual(" ".join(response.context["capstone_task_sections"]), curriculum()["capstone"]["task"])
+        self.assertContains(response, "Your investigation and findings")
+        self.assertContains(response, "Official assessment rubric")
+        self.assertContains(response, "Pass mark: "+str(PASS_MARK)+"%")
+        self.assertContains(response, 'name="answer"')
+        self.assertContains(response, 'name="evidence_url"')
+        self.assertContains(response, 'name="action" value="submit"')
