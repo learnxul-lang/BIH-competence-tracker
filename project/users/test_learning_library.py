@@ -1,0 +1,40 @@
+from django.test import SimpleTestCase, override_settings
+from django.urls import reverse
+
+from .learning_library import FIELDS
+from .test_learning_home import HOST
+
+@override_settings(ALLOWED_HOSTS=[HOST, "testserver"], BIH_PUBLIC_LEARNING_ENABLED=True)
+class LearningLibraryTests(SimpleTestCase):
+    def get(self, field=None, **params):
+        url = reverse("users:learning_field", args=[field]) if field else reverse("users:learning_library")
+        return self.client.get(url, params, HTTP_HOST=HOST)
+
+    def test_all_fields_and_single_shared_course(self):
+        for field in FIELDS:
+            with self.subTest(field=field["slug"]):
+                response = self.get(field["slug"])
+                self.assertContains(response, field["name"])
+                self.assertContains(response, 'data-course-card', count=int(field["foundation"]))
+                if field["foundation"]:
+                    self.assertContains(response, reverse("public_learning:guest_home"))
+                    self.assertContains(response, "34 core labs · Member access")
+                else:
+                    self.assertContains(response, "No public courses published yet")
+        self.assertContains(self.get(), "data-course-card", count=1)
+
+    def test_search_filter_and_empty_states(self):
+        self.assertContains(self.get("data-science", q="python SQL", category="foundation"), "data-course-card", count=1)
+        self.assertContains(self.get("data-science", q="not-a-course"), "No matching courses")
+        self.assertContains(self.get(category="specialisation"), "No matching courses")
+        self.assertContains(self.get(category="specialisation", choose_category="all"), "data-course-card", count=1)
+        self.assertContains(self.get(category="unknown"), "data-course-card", count=1)
+        self.assertEqual(self.get("unknown").status_code, 404)
+        self.assertEqual(self.client.get(reverse("users:learning_library")).status_code, 404)
+        self.assertNotContains(self.get(q="<script>alert(1)</script>"), "<script>alert(1)</script>")
+
+    @override_settings(BIH_PUBLIC_LEARNING_ENABLED=False)
+    def test_disabled_course_not_listed(self):
+        response = self.get()
+        self.assertNotContains(response, "data-course-card")
+        self.assertNotContains(response, reverse("public_learning:guest_home"))

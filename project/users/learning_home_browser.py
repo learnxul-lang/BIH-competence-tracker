@@ -38,7 +38,7 @@ class LearningHomeBrowser(StaticLiveServerTestCase):
             expect(page.locator("#fields")).to_be_visible()
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 360)
             expect(page.locator("[data-learning-field]")).to_have_count(10)
-            expect(page.get_by_role("link", name="Start Common Data Foundations for Data Analytics")).to_have_attribute("href", "/learn/common-data-foundations/")
+            expect(page.get_by_role("link", name="Explore Data Analytics courses")).to_have_attribute("href", "/fields/data-analytics/")
             page.emulate_media(reduced_motion="reduce")
             expect(toggle).to_be_hidden()
             expect(page.locator(".bl-logo")).to_have_css("opacity", "1")
