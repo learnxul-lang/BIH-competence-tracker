@@ -49,3 +49,9 @@ body.public-classroom-v13{background:#fff;color:#24272d;font-family:Inter,system
 .public-classroom-v13 .sim-code-panel [role=status]{color:#334155;min-height:1.4em}
 .public-classroom-v13 .sim-code-panel textarea:focus-visible{outline:3px solid #087ee8;outline-offset:2px}
 .public-classroom-v13 .df-prof-card .df-metrics,.public-classroom-v13 .sql-visual .sql-result{gap:10px}
+
+.public-classroom-v13 .sim-code-reference{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:#151c2c;color:#c4b5fd;border-radius:8px;padding:12px;font:14px/1.55 ui-monospace,Consolas,monospace}
+.public-classroom-v13 [data-sim-layout="dashboard"] .metric{color:#6734e7}
+.public-classroom-v13 [data-sim-layout="explorer"] .result{overflow-x:auto}
+.public-classroom-v13 [data-sim-layout="code"] .result{border-left:3px solid #6734e7}
+.public-classroom-v13 [data-sim-layout] .controls{grid-template-columns:minmax(0,1fr)}

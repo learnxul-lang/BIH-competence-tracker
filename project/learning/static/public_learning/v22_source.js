@@ -74,22 +74,42 @@ function teachingVisual(id,s){
  if(id==="iqr"){const a=[10,12,14,16,18,20,22,s.v],q=p=>{const i=(a.length-1)*p,j=Math.floor(i);return a[j]+(a[Math.ceil(i)]-a[j])*(i-j)},q1=q(.25),q3=q(.75),lo=q1-1.5*(q3-q1),hi=q3+1.5*(q3-q1),min=Math.min(0,lo),max=Math.max(70,hi),x=v=>20+300*(v-min)/(max-min);let art='<path d="M20 100H320" stroke="#64748b"/>';art+='<path d="M'+x(lo)+' 18V94M'+x(hi)+' 18V94" stroke="#d97706" stroke-dasharray="4 3"/>'+box(x(q1),25,x(q3)-x(q1),33,"#dbeafe","#2563eb",3)+'<path d="M'+x(q(.5))+' 25V58" stroke="#1d4ed8" stroke-width="2"/>';a.forEach((v,i)=>art+='<circle cx="'+x(v)+'" cy="'+(77+(i%2)*8)+'" r="4" fill="'+(v<lo||v>hi?"#dc2626":"#2563eb")+'"/>');return svg(116,"Quartiles, fences and observations",art+text(x(q1),16,"Q1",10)+text(x(q3),16,"Q3",10)+text(x(lo),113,lo.toFixed(1),10)+text(x(hi),113,hi.toFixed(1),10));}
  return "";
 }
+// Bounded arithmetic expressions: no arbitrary execution, calls, properties or loops.
+function inputExpression(raw,variables){
+ if(raw.length>160)throw Error('Expression is too long.');
+ const tokens=raw.match(/(?:\d+(?:\.\d*)?|\.\d+)|[A-Za-z_][A-Za-z_0-9]*|[()+*/-]|\S/g)||[];
+ if(tokens.length>80)throw Error('Expression is too complex.');
+ let i=0;
+ function atom(depth){if(depth>20)throw Error('Too many nested expressions.');const t=tokens[i++];
+  if(t==='+'||t==='-'){const v=atom(depth+1);return t==='-'?-v:v;}
+  if(t==='('){const v=expr(depth+1);if(tokens[i++]!==')')throw Error('Expected closing parenthesis.');return v;}
+  if(t&&/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(t))return Number(t);
+  if(t&&Object.hasOwn(variables,t)&&typeof variables[t]==='number')return variables[t];
+  throw Error('Expected a number or an earlier numeric variable.');
+ }
+ function product(depth){let v=atom(depth);while(tokens[i]==='*'||tokens[i]==='/'){const op=tokens[i++],b=atom(depth);if(op==='/'&&b===0)throw Error('Division by zero.');v=op==='*'?v*b:v/b;}return v;}
+ function expr(depth){let v=product(depth);while(tokens[i]==='+'||tokens[i]==='-'){const op=tokens[i++],b=product(depth);v=op==='+'?v+b:v-b;}return v;}
+ const v=expr(0);if(i!==tokens.length||!Number.isFinite(v))throw Error('Invalid or non-finite arithmetic expression.');return v;
+}
 function mount(root){
- const id=root.dataset.v22Demo,spec=specs[id];if(!spec||root.dataset.v22Mounted)return;
+ const id=root.dataset.v22Demo;let spec=specs[id];if(!spec||root.dataset.v22Mounted)return;
  root.dataset.v22Mounted='true';
+ const hybrid=document.body.classList.contains('public-classroom-v13');
+ if(hybrid&&id==='numpy-multiply'){spec={...spec,controls:[...spec.controls,S('operator','Array operator',['*','+','-'],'*')],fn:s=>{const a=[10,20,30],b=a.map(x=>s.operator==='+'?x+s.n:s.operator==='-'?x-s.n:x*s.n);return 'Array input:'+tiles(a)+'Array result:'+tiles(b)+metric(JSON.stringify(b),'Result');}};}
  const s=Object.fromEntries(spec.controls.map(c=>[c.key,c.value]));
  const shortNotes={discrete:"Move the slider to count whole products.",stock:"Change the number sold.",packing:"Choose the quantity and box capacity.",continuous:"Change the temperature and display precision.","branch-order":"Compare the branch order at 74, 75, 89 and 90%.","weighted-groups":"Change each group’s size and mean.","type-predict":"Choose text and a conversion."};
  root.innerHTML='<h3>'+esc(spec.title)+'</h3>'+(spec.note?'<small class="chat-sim-caption">'+esc(shortNotes[id]||spec.note)+'</small>':'')+'<div class="chat-sim-visual" data-chat-visual></div><div class="controls chat-sim-controls"></div><div class="result" aria-live="polite"></div>';
  const controls=root.querySelector('.controls'),result=root.querySelector('.result'),visual=root.querySelector('[data-chat-visual]');
  const fields=[];
- const hybrid=document.body.classList.contains('public-classroom-v13');
  const layouts={discrete:'canvas',continuous:'instrument',stock:'instrument',packing:'instrument','precision-compare':'instrument',customers:'dashboard',spread:'dashboard',bars:'dashboard',line:'dashboard',hist:'dashboard','outlier-mean':'dashboard','eda-scatter':'dashboard',iqr:'dashboard','stats-reinforce':'dashboard',filter:'explorer',group:'explorer',missing:'explorer',dedup:'explorer',normalize:'explorer','cleaning-workflow':'explorer','database-relations':'explorer',joins:'explorer',multiplicity:'explorer','weighted-groups':'dashboard','numpy-array':'canvas',broadcast:'canvas',axis:'dashboard'};
- const codeIds=new Set(['stock','packing','conditional','precedence','index','slice','loop','attendance','numpy-multiply','numpy-array','tolerance','axis','filter','group','bars','line','outlier-mean','shape-reshape','mask-trace','loop-count','function-trace','weighted-groups','stats-reinforce','test-boundary']);
+ const codeIds=new Set(['discrete','continuous','customers','logic','types','branch-order','set-operations','dict-lookup','multiplicity','chart-scale','hist','iqr','validator','tests','stock','packing','conditional','precedence','index','slice','loop','attendance','numpy-multiply','numpy-array','tolerance','axis','filter','group','bars','line','outlier-mean','shape-reshape','mask-trace','loop-count','function-trace','weighted-groups','stats-reinforce','test-boundary']);
  if(hybrid)root.dataset.simLayout=layouts[id]||(codeIds.has(id)?'code':'canvas');
+ const examples={'numpy-multiply':s=>'data = np.array([10, 20, 30])\nresult = data '+s.operator+' n',stock:()=> 'quantity = 10 - sold',packing:()=> 'full_boxes = n // c\nremaining = n % c',conditional:()=> 'if cpu >= 90:\n    status = "Critical"\nelif cpu >= 75:\n    status = "Warning"\nelse:\n    status = "Normal"',index:()=> 'marks = [75, 80, 90, 65, 85]\nresult = marks[i]',slice:()=> 'marks = [75, 80, 90, 65, 85]\nresult = marks[a:b]', 'mask-trace':()=> 'data = np.array([20, 150, 35, 220])\nresult = data[data >= t]', 'shape-reshape':()=> 'result = np.arange(12).reshape(r, c)', 'function-trace':()=> 'density = m / v',precedence:()=> 'result = a + b * c\ngrouped = (a + b) * c'};
+ let example=null;
  let editor=null,status=null;
  const pythonLiteral=v=>typeof v==='string'?JSON.stringify(v):String(v);
  const source=()=>spec.controls.map(c=>c.key+' = '+pythonLiteral(s[c.key])).join('\n');
- function update(){visual.innerHTML=teachingVisual(id,s);result.innerHTML=spec.fn(s);if(editor)editor.value=source();if(status)status.textContent='';}
+ function update(){visual.innerHTML=teachingVisual(id,s);result.innerHTML=spec.fn(s);if(editor)editor.value=source();if(example)example.textContent=examples[id](s);if(status)status.textContent='';}
  for(const c of spec.controls){
   const div=document.createElement('div');div.className='control';
   const lab=document.createElement('label');lab.textContent=c.label;
@@ -106,9 +126,9 @@ function mount(root){
  else controls.hidden=true;
  if(hybrid&&codeIds.has(id)&&fields.length){
   const panel=document.createElement('section');panel.className='sim-code-panel';
-  const label=document.createElement('label');label.textContent='Python inputs (editable)';
+  const label=document.createElement('label');label.textContent='Python-style inputs (editable)';
   editor=document.createElement('textarea');editor.rows=Math.min(6,fields.length+1);editor.maxLength=1200;editor.spellcheck=false;label.append(editor);
-  const note=document.createElement('small');note.textContent='Edit assignments, then run the simulation. Only the displayed input variables are supported; this is not a general Python interpreter.';
+  const note=document.createElement('small');note.textContent='Edit assignments using numbers, quoted choices or arithmetic (+, −, *, /, parentheses), then run. This is a local teaching model, not a Python interpreter.';
   const run=document.createElement('button');run.type='button';run.textContent='Run code';run.className='sim-run';
   status=document.createElement('p');status.setAttribute('role','status');
   run.onclick=()=>{try{
@@ -116,13 +136,13 @@ function mount(root){
    for(const line of lines){const m=line.match(/^\s*([A-Za-z_][A-Za-z_0-9]*)\s*=\s*(.*?)\s*$/);if(!m)throw Error('Use one variable assignment per line.');
     const c=spec.controls.find(x=>x.key===m[1]);if(!c||Object.hasOwn(next,c.key))throw Error('Unknown or repeated variable: '+m[1]);
     let v;if(c.options||c.text){v=JSON.parse(m[2]);if(typeof v!=='string'||(c.options&&!c.options.includes(v))||v.length>200)throw Error('Invalid value for '+c.key);}
-    else{if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(m[2]))throw Error('Enter a numeric literal for '+c.key);v=Number(m[2]);if(!Number.isFinite(v)||v<c.min||v>c.max||Math.abs((v-c.min)/c.step-Math.round((v-c.min)/c.step))>1e-6)throw Error(c.key+' must be within '+c.min+'–'+c.max+' in steps of '+c.step);}
+    else{v=inputExpression(m[2],next);if(!Number.isFinite(v)||v<c.min||v>c.max||Math.abs((v-c.min)/c.step-Math.round((v-c.min)/c.step))>1e-6)throw Error(c.key+' must be within '+c.min+'–'+c.max+' in steps of '+c.step);}
     next[c.key]=v;
    }
    if(Object.keys(next).length!==fields.length)throw Error('Keep every displayed input variable.');
    fields.forEach(({c,inp,out})=>{s[c.key]=next[c.key];inp.value=s[c.key];out.textContent=c.options||c.text?'':inp.value;});update();status.textContent='Simulation updated.';
   }catch(e){status.textContent=e.message;}};
-  panel.append(label,note,run,status);root.insertBefore(panel,visual);
+  panel.append(label,note);if(examples[id]){const caption=document.createElement('small');caption.textContent='Related Python / NumPy logic (reference)';example=document.createElement('pre');example.className='sim-code-reference';panel.append(caption,example);}panel.append(run,status);root.insertBefore(panel,visual);
  }
  update();
 }
