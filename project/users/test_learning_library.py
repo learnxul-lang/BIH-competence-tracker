@@ -1,5 +1,6 @@
 from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
+from django.utils.html import escape
 
 from .learning_library import FIELDS
 from .test_learning_home import HOST
@@ -14,7 +15,7 @@ class LearningLibraryTests(SimpleTestCase):
         for field in FIELDS:
             with self.subTest(field=field["slug"]):
                 response = self.get(field["slug"])
-                self.assertContains(response, field["name"])
+                self.assertContains(response, f'<h1>{escape(field["name"])}</h1>', html=True)
                 self.assertContains(response, 'data-course-card', count=int(field["foundation"]))
                 if field["foundation"]:
                     self.assertContains(response, reverse("public_learning:guest_home"))
