@@ -1,0 +1,10 @@
+<header class="bl-icon-header" data-learning-navigation>
+ <div class="bl-icon-inner">
+ {% include "learning_brand_row.html" %}
+ <nav class="bl-icon-links" aria-label="Primary navigation">
+ <a href="{% url 'users:home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg><span>Home</span></a>
+ <a href="{% url 'users:home' %}#fields"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Fields</span></a>
+ <a href="{% url 'users:learning_library' %}"{% if request.resolver_match.url_name == 'learning_library' or request.resolver_match.url_name == 'learning_field' %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7C9 4 5 4 2 5v15c4-1 7 0 10 2 3-2 6-3 10-2V5c-3-1-7-1-10 2zm0 0v15"/></svg><span>Courses</span></a>
+ <a href="https://beaconinnovationhub.co.za/" aria-label="Main website"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18"/></svg><span>BIH site</span></a>
+ </nav></div>
+</header>

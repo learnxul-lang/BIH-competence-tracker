@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Create account | BIH Competence Tracker{% endblock %}
+{% block title %}Create account | {% if learning_account_page %}BIH Learning{% else %}BIH Competence Tracker{% endif %}{% endblock %}
 {% block extra_styles %}<link rel="stylesheet" href="{% static 'css/registration.css' %}" />{% endblock %}
 {% block body_attributes %} class="bih-registration-page"{% endblock %}
 {% block content %}
 <section class="bih-registration" aria-labelledby="registration-title">
-  <a class="bih-reg-home" href="{% url 'users:home' %}">← Home</a>
+  {% if not learning_account_page %}<a class="bih-reg-home" href="{% url 'users:home' %}">← Home</a>
   <header class="bih-reg-brand">
     <img src="{% static 'images/bih-logo.svg' %}" width="44" height="49" alt="" />
     <p>Beacon <span>Innovation Hub</span></p>
-  </header>
+  </header>{% endif %}
   <h1 id="registration-title">Create your account</h1>
   <p class="bih-reg-intro">Administrator approval is required before access.</p>
   <div class="bih-reg-progress" id="reg-progress" hidden>

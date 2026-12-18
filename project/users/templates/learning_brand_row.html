@@ -1,0 +1,5 @@
+{% load static %}
+ <div class="pc-brand-row">
+  <a class="pc-brand" href="{% url 'users:home' %}" aria-label="BIH Learning home"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="30" height="33"><span>BIH <strong>Learning</strong></span></a>
+  <details class="pc-account"><summary aria-label="Account menu"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 7 0 0 1 13 0"/></svg></summary><nav aria-label="Account options">{% if user.is_authenticated %}<a href="{% url 'users:workspace' %}">My workspace</a>{% else %}<a href="{% url 'users:login' %}">Sign in</a><a href="{% url 'users:register' %}">Register</a>{% endif %}</nav></details>
+ </div>

@@ -11,14 +11,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800&amp;display=swap">
 <link rel="stylesheet" href="{% static 'css/learning-home.css' %}">
 <link rel="stylesheet" href="{% static 'css/learning-library.css' %}">
+<link rel="stylesheet" href="{% static 'css/learning-navigation.css' %}">
 </head>
 <body class="bl-home cl-page">
 <a class="bl-skip" href="#main-content">Skip to content</a>
-<header class="bl-header"><nav class="bl-wrap bl-nav" aria-label="Primary navigation">
-  <a class="bl-brand" href="{% url 'users:home' %}"><img src="{% static 'images/bih-logo.svg' %}" alt="" width="36" height="40"><span>BIH <strong>Learning</strong></span></a>
-  <div class="bl-nav-links"><a href="{% url 'users:home' %}">Home</a><a href="{% url 'users:learning_library' %}">Courses</a><a href="https://beaconinnovationhub.co.za/">Main website</a></div>
-  <div class="bl-auth">{% if user.is_authenticated %}<a class="bl-btn bl-btn-primary" href="{% url 'users:workspace' %}">My workspace</a>{% else %}<a href="{% url 'users:login' %}">Sign in</a><a class="bl-btn bl-btn-primary" href="{% url 'users:register' %}">Register</a>{% endif %}</div>
-</nav></header>
+{% include "learning_public_nav.html" %}
 <div class="cl-shell bl-wrap" data-library-shell>
   <aside class="cl-sidebar">
     <details class="cl-fields" open data-field-drawer>
@@ -64,4 +61,5 @@
 </div>
 <footer class="bl-footer"><div class="bl-wrap"><a href="https://beaconinnovationhub.co.za/">Beacon Innovation Hub</a><span>© {% now "Y" %} · Where ideas transform the future.</span></div></footer>
 <script src="{% static 'js/learning-library.js' %}" defer></script>
+<script src="{% static 'js/learning-navigation.js' %}" defer></script>
 </body></html>
