@@ -27,7 +27,7 @@
         <span class="bl-eyebrow">Beacon Innovation Hub</span>
         <h1 id="bl-title">Learn. Build.<br><span class="bl-gradient">Demonstrate competence.</span></h1>
         <p>Develop practical technology skills through structured learning, interactive simulations and real-world applications.</p>
-        <div class="bl-actions"><a class="bl-btn bl-btn-primary" href="#fields">Explore learning <span aria-hidden="true">→</span></a>{% if public_learning_available %}<a class="bl-btn bl-btn-secondary" href="{% url 'public_learning:guest_home' %}">Common Data Foundations</a>{% endif %}</div>
+        <div class="bl-actions"><a class="bl-btn bl-btn-primary" href="#fields">Explore learning <span aria-hidden="true">→</span></a>{% if public_learning_available %}<a class="bl-btn bl-btn-secondary" href="{% url 'users:course_pathway' %}">Common Data Foundations</a><a class="bl-field-link" href="{% url 'public_learning:guest_home' %}">Enter classroom</a>{% endif %}</div>
       </div>
       <div class="bl-visual">
         <svg class="bl-circuit" viewBox="0 0 620 430" aria-hidden="true" focusable="false">
@@ -72,7 +72,7 @@
   <section class="bl-wrap bl-section" id="courses" aria-labelledby="bl-course-title">
     <div class="bl-section-head"><span class="bl-eyebrow">Open learning</span><h2 id="bl-course-title">Explore courses.</h2><a class="bl-field-link" href="{% url 'users:learning_library' %}">View all courses →</a></div>
     {% if public_learning_available %}
-    <article class="bl-course"><div class="bl-course-art" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/></svg></div><div><h3>Common Data Foundations</h3><p>Beginner to Intermediate · 12 modules · Free learning</p><p>Python, NumPy, pandas, SQL, statistics and data analysis.</p></div><a class="bl-btn bl-btn-primary" href="{% url 'public_learning:guest_home' %}">Open course <span aria-hidden="true">→</span></a></article>
+    <article class="bl-course"><div class="bl-course-art" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/></svg></div><div><h3>Common Data Foundations</h3><p>Beginner to Intermediate · 12 modules · Free learning</p><p>Python, NumPy, pandas, SQL, statistics and data analysis.</p></div><a class="bl-btn bl-btn-primary" href="{% url 'users:course_pathway' %}">Open course <span aria-hidden="true">→</span></a></article>
     {% else %}<p>Public courses will appear here when published.</p>{% endif %}
   </section>
   <section class="bl-wrap bl-member" aria-labelledby="bl-member-title"><div><h2 id="bl-member-title">Already a BIH member?</h2><p>Access assessed practice, laboratories and your competency progress.</p></div><a class="bl-btn bl-btn-secondary" href="{% url 'users:login' %}">Member sign in</a></section>

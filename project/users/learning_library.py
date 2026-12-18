@@ -32,7 +32,8 @@ COURSES = (
         "labs": 34,
         "skills": ("Python", "NumPy", "Pandas", "SQL", "Statistics", "Data visualisation", "EDA"),
         "fields": ("data-analytics", "data-science", "data-engineering"),
-        "route": "public_learning:guest_home",
+        "route": "users:course_pathway",
+        "classroom_route": "public_learning:guest_home",
         "available": enabled,
     },
 )
@@ -71,7 +72,8 @@ def library(request, field_slug=None):
         return (category == "all" or category == course["category"]) and all(
             token in haystack for token in query.casefold().split()
         )
-    courses = [{**c, "url": reverse(c["route"])} for c in available if matches(c)]
+    courses = [{**c, "url": reverse(c["route"]), "classroom_url": reverse(c["classroom_route"])}
+               for c in available if matches(c)]
     response = render(request, "learning_library.html", {
         "fields": fields, "selected": selected,
         "heading": selected["name"] if selected else "Course library",
