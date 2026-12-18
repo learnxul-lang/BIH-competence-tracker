@@ -84,7 +84,7 @@ class SimulationV14Browser(SimpleTestCase):
             expect(card.locator("select").nth(1)).to_have_value("DESC")
             editor.fill("DROP TABLE products;")
             run.click()
-            expect(card.get_by_role("status")).to_contain_text("Unsupported query")
+            expect(card.locator(".sim-code-panel").get_by_role("status")).to_contain_text("Unsupported query")
             expect(card.locator(".sql-result table tbody tr")).to_have_count(1)
             card.locator("input[type=range]").fill("500")
             expect(editor).to_have_value("SELECT product_name,price,stock FROM products WHERE price <= 500 AND stock>0 ORDER BY price DESC,product_id;")
