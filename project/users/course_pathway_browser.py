@@ -20,7 +20,7 @@ class CoursePathwayBrowser(StaticLiveServerTestCase):
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(url + "/fields/data-science/", wait_until="domcontentloaded")
-            page.get_by_role("link", name="Open course").click()
+            page.locator('a[href="/learn/common-data-foundations/"]').click()
             expect(page.locator("[data-pc-lesson-heading] h1")).to_have_text("Common Data Foundations")
             self.assertTrue(page.url.endswith("/learn/common-data-foundations/"))
             page.set_viewport_size({"width":360,"height":800})

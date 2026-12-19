@@ -72,9 +72,14 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
                 ["On time: 88.00%", "Relative change: 30.77%"],
                 ["Survey: 77.0%", "Signed error: 4.00%", "Synthetic direct identifiers visible."]
             ]
-            for key, expected in zip(keys, defaults):
+            for key, expected, math_count in zip(keys, defaults, [5, 10, 8, 8, 9], strict=True):
                 page.goto(url + "/learn/ds101/lesson/" + key + "/", wait_until="domcontentloaded")
-                expect(page.locator(".bih-display-math math").first).to_be_visible()
+                expect(page.locator(".bih-display-math math")).to_have_count(math_count)
+                for equation in page.locator(".bih-display-math math").all():
+                    expect(equation).to_be_visible()
+                prose = page.locator(".ds101-classroom .academic-note").inner_text()
+                self.assertNotRegex(prose, r"(?m)^\s*\$")
+                self.assertNotRegex(prose, r"\\(?:frac|max|quad|mathrm|sum|bar|hat|Delta|times|approx|leq)\b")
                 expect(page.locator(".bih-display-math").first).not_to_contain_text("$")
                 cards = page.locator("[data-ds101]")
                 expect(cards).to_have_count(len(expected))

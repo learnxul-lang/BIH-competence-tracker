@@ -36,10 +36,16 @@ class DS101PublicTests(SimpleTestCase):
         self.assertEqual(html.count("<math "), 1)
         self.assertIn("<mfrac>", html)
         self.assertIn("x^2", html)
-        for row in lessons():
+        expected = [5, 10, 8, 8, 9]
+        for row, count in zip(lessons(), expected, strict=True):
             response = self.client.get(reverse("public_learning:ds101_lesson", args=[row["key"]]), HTTP_HOST=HOST)
-            count = sum(c["markdown"].count("$$") // 2 for c in row["chunks"])
-            self.assertGreater(count, 0)
+            import re
+            source = "\n".join(c["markdown"] for c in row["chunks"])
+            prose = re.sub(r"```[\s\S]*?```", "", source)
+            self.assertEqual(len(re.findall(r"(?m)^\$\$", prose)), count * 2)
+            self.assertNotRegex(prose, r"(?m)^\$(?!\$)")
+            self.assertNotRegex(prose, r"(?m)^\$\$[^\n]+")
             self.assertContains(response, '<math ', count=count)
-            self.assertNotContains(response, "$$")
+            self.assertNotContains(response, "$")
+            self.assertNotRegex(response.content.decode(), r"\\(?:frac|max|quad|mathrm|sum|bar|hat|Delta|times|approx|leq|lceil|rceil)\b")
             self.assertNotContains(response, "**Formula:**")
