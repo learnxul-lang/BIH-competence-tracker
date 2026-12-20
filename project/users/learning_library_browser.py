@@ -128,3 +128,43 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             expect(ds101.locator(".cl-ds101-regression")).to_be_visible()
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
             browser.close()
+
+    def test_ds101_protected_competency_runtime_and_submission(self):
+        from django.contrib.auth import get_user_model
+        from learning.ds101_competency import catalogue, option_order, LESSON_KEY
+        from learning.models import LessonSubmission
+        user = get_user_model().objects.create_superuser(username="ds101-browser-learner")
+        self.client.force_login(user)
+        revision, data = catalogue()
+        port = urlsplit(self.live_server_url).port
+        origin = f"http://{HOST}:{port}"
+        with sync_playwright() as p:
+            browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1", "--no-proxy-server"])
+            context = browser.new_context(viewport={"width":390,"height":844},reduced_motion="reduce")
+            context.add_cookies([{"name":k,"value":m.value,"url":origin} for k,m in self.client.cookies.items()])
+            context.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+            page = context.new_page()
+            page.goto(origin+"/learn/ds101/competency/practice/",wait_until="domcontentloaded")
+            expect(page.locator(".ds101-question")).to_have_count(25)
+            for q in data["questions"]:
+                value = option_order(user,revision,q["id"]).index(q["answer"])
+                page.locator(f'input[name="{q["id"]}"][value="{value}"]').check()
+            page.get_by_role("button",name="Check practice").click()
+            expect(page.get_by_text("Latest: 25/25")).to_be_visible()
+            page.goto(origin+"/learn/ds101/competency/lab002/",wait_until="domcontentloaded")
+            code = "def inventory(stock,demand,order):\n    h=max(0,demand-stock-order)\n    e=max(0,stock+order-demand)\n    return [h,e,15*h+5*e,max(0,demand-stock)]"
+            page.locator("#ds101-code").fill(code)
+            panel = page.locator("[data-python-studio]")
+            panel.locator("[data-python-test]").click()
+            expect(panel.locator("[data-python-results]")).to_contain_text("2 / 2 passed",timeout=190000)
+            page.locator("#ds101-findings").fill("Synthetic scenarios; no purchase cost.")
+            page.locator("#ds101-evidence").fill("https://github.com/example/synthetic")
+            page.get_by_role("button",name="Save draft").click()
+            expect(page.locator("#ds101-code")).to_have_value(code)
+            page.get_by_role("button",name="Submit for review").click()
+            expect(page.get_by_text("Submitted and locked for independent review.")).to_be_visible()
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),390)
+            self.assertFalse(LessonSubmission.objects.get(user=user,lesson_key=LESSON_KEY,activity_key="lab002").grades.exists())
+            page.goto(origin+"/learn/ds101/competency/assessment/",wait_until="domcontentloaded")
+            expect(page.get_by_text("Requires 20/25 in practice",exact=False)).to_be_visible()
+            browser.close()

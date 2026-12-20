@@ -57,7 +57,7 @@ def current_records(user, revision, activities):
             grouped[key].append(row)
     return grouped
 
-def assessment_prompts(user, revision, attempt=1):
+def assessment_content(user, revision, attempt=1):
     # Individualised values; no client-supplied seed or answer key.
     n = int(salted_hmac("ds101-m01-assessment", f"{user.pk}:{revision}:{attempt}").hexdigest()[:8], 16)
     stock = 120 + 10 * (n % 9)
@@ -68,7 +68,7 @@ def assessment_prompts(user, revision, attempt=1):
     sample = 10 + 5 * (n % 3)
     defects = 2 + n % 4
     share = 60 + 5 * (n % 7)
-    return [
+    prompts = [
         "1 (8 marks): A clinic wants to understand waiting time. Formulate a measurable question, specify two variables with units, two validation checks and one causal limitation.",
         "2 (8 marks): Classify and justify four tasks: report weekly wait times; investigate delays; forecast next week's wait time; allocate staff to minimise waiting.",
         f"3 (8 marks): A population of 100 components contains 12 defects. A sample of {sample} contains {defects} defects. Identify population and sample, calculate both rates and signed error in percentage points.",
@@ -76,6 +76,28 @@ def assessment_prompts(user, revision, attempt=1):
         f"5 (8 marks): Of {total} deliveries, {late} are late. Calculate on-time rate and additional on-time deliveries within the fixed batch to reach 95%. Compare a rise from 60% to 78% in percentage points and relative percent.",
         f"6 (8 marks): Equal groups have satisfaction rates 85% and 45%. A sample is {share}% completers. Calculate population and sample satisfaction, identify bias and explain pseudonymisation risk.",
     ]
+    from math import ceil
+    on_time = total - late
+    additional = max(0,ceil(total*95/100)-on_time)
+    estimate = 100*defects/sample
+    shortage = demand-stock-order
+    satisfaction = .85*share+.45*(100-share)
+    memo = (
+        "Written questions /50. Scale verified written mark to practical /60 (multiply by 1.2 and round to nearest integer). "
+        "Technical defence /30: independently verify reasoning, interpretation and novel follow-up. "
+        "Documentation and live modification /10: clarity, reproducibility and adaptation to an unseen scenario.\n\n"
+        "Q1 /8: measurable question 2, two variables with units 2, two validation checks 2, causal limitation 2.\n"
+        "Q2 /8: descriptive, diagnostic, predictive, prescriptive respectively; one mark classification and one mark justification each.\n"
+        f"Q3 /8: population 100 and sample {sample} (2); actual 12% and sample {estimate:.2f}% (4); signed error {estimate-12:+.2f} percentage points (2).\n"
+        f"Q4 /10: shortage {shortage} and surplus 0 (4); penalty R{15*shortage} (2); optimal order {demand-stock} (2); valid deterministic-model limitation (2).\n"
+        f"Q5 /8: on-time {100*on_time/total:.2f}% (2); {additional} additional in fixed batch (2); +18 percentage points and +30% relative (4).\n"
+        f"Q6 /8: population 65%, sample {satisfaction:.2f}% (4); selection bias (2); pseudonymised data may be reidentified (2).\n"
+        "Record independent evidence and do not award marks solely from automated or learner-reported tests."
+    )
+    return prompts, memo
+
+def assessment_prompts(user, revision, attempt=1):
+    return assessment_content(user,revision,attempt)[0]
 
 def passed(record):
     grade = record.grades.first() if record and record.status == "submitted" else None
@@ -166,7 +188,7 @@ def workspace(request, activity=None):
                 exercise = PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=revision,activity_key=active_key,
                     **{"language":"python" if lab else "manual", "starter":lab["starter"] if lab else "",
                     "public_tests":lab["public_tests"] if lab else [], "assessor_tests":lab["assessor_tests"] if lab else [],
-                    "rubric":lab["rubric"] if lab else "Written questions /50, scale to practical /60 (multiply by 1.2 and round to nearest integer). Independent oral defence /30; documentation and live modification /10. Verify against the individualised prompts in the submission."})
+                    "rubric":lab["rubric"] if lab else assessment_content(request.user,revision,attempt_no)[1]})
                 row.python_exercise = exercise
             row.answer, row.evidence_url, row.practice_report = answer, evidence, reflection
             if action == "submit":
