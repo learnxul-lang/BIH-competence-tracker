@@ -39,7 +39,7 @@ class SQLTeachingTests(SimpleTestCase):
             self.assertNotContains(response,"Different population")
             self.assertContains(response,"<strong>")
             import re
-            count = sum(c["markdown"].count("\n$\n") for c in row["chunks"]) // 2
+            count = sum(len(re.findall(r"(?m)^\$\$$",c["markdown"])) for c in row["chunks"]) // 2
             self.assertContains(response,"<math ",count=count)
             self.assertNotRegex(response.content.decode(),r"(?m)^\s*\$\$\s*$")
 
