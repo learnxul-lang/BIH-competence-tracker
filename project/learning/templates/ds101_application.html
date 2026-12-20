@@ -1,0 +1,6 @@
+<figure class="ds101-application" data-ds101-application="{{ app.id }}" aria-label="{{ app.concept }} in {{ app.industry }}">
+<figcaption><strong>{{ app.industry }}</strong></figcaption>
+<div class="ds101-app-group"><h4>{{ app.source }}</h4><div class="ds101-app-items">{% for item in app.source_items %}<div class="ds101-app-item"><small>{{ item.label }}</small><strong>{{ item.value }}</strong></div>{% endfor %}</div></div>
+<div class="ds101-app-operation"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v16m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{{ app.operation }}</span></div>
+<div class="ds101-app-group ds101-app-output"><h4>{{ app.result }}</h4><div class="ds101-app-items">{% for item in app.result_items %}<div class="ds101-app-item"><small>{{ item.label }}</small><strong>{{ item.value }}</strong></div>{% endfor %}</div></div>
+<p>{{ app.caption }}</p></figure>

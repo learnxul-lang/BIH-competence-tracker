@@ -27,6 +27,12 @@ class AlgorithmTeachingTests(SimpleTestCase):
             self.assertContains(response,"data-ds101-algorithm=",count=sum("algorithm" in c for c in row["chunks"]))
             self.assertContains(response,"<strong>")
             self.assertNotContains(response,"assessor_tests")
+            apps=[c["application"] for c in row["chunks"] if "application" in c]
+            self.assertGreaterEqual(len(apps),2)
+            self.assertContains(response,"data-ds101-application=",count=len(apps))
+            for app in apps:
+                self.assertContains(response,app["industry"])
+                self.assertTrue(app["source_items"] and app["result_items"])
             count=0
             for chunk in row["chunks"]:
                 md=chunk["markdown"]

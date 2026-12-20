@@ -231,6 +231,9 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             page.on("pageerror",lambda error:errors.append(str(error)))
             for row in lessons(3):
                 page.goto(origin+"/learn/ds101/lesson/"+row["key"]+"/",wait_until="domcontentloaded")
+                apps=page.locator("[data-ds101-application]")
+                expect(apps).to_have_count(sum("application" in c for c in row["chunks"]))
+                expect(apps.first).to_be_visible()
                 demos=[c["algorithm"] for c in row["chunks"] if "algorithm" in c]
                 cards=page.locator("[data-ds101-algorithm]")
                 expect(cards).to_have_count(len(demos))
