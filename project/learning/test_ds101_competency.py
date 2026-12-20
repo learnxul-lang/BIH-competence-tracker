@@ -70,3 +70,24 @@ class DS101CompetencyTests(TestCase):
             for case in lab["public_tests"] + lab["assessor_tests"]:
                 with self.subTest(lab=lab["id"],case=case["name"]):
                     self.assertEqual(functions[case["function"]](*case["args"]),case["expected"])
+
+    def test_independent_teaching_code_and_sql_fixtures(self):
+        import ast
+        import re
+        import sqlite3
+        from .ds101 import lessons
+        for row in lessons():
+            for chunk in row["chunks"]:
+                for code in re.findall(r"\x60\x60\x60python\n([\s\S]*?)\x60\x60\x60",chunk["markdown"]):
+                    ast.parse(code)
+                    self.assertIn("import ipywidgets",code)
+                for sql in re.findall(r"\x60\x60\x60sql\n([\s\S]*?)\x60\x60\x60",chunk["markdown"]):
+                    with sqlite3.connect(":memory:") as db:
+                        statements = [s.strip() for s in sql.split(";") if s.strip()]
+                        result = None
+                        for statement in statements:
+                            cursor = db.execute(statement)
+                            if cursor.description:
+                                result = cursor.fetchall()
+                        expected = [(9,3)] if "ds101_demo_attendance" in sql else [("A",2,50.0),("B",1,100.0)]
+                        self.assertEqual(result,expected)

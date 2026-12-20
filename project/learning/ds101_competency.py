@@ -131,8 +131,8 @@ def workspace(request, activity=None):
             if row.status == "submitted":
                 return HttpResponseBadRequest("Submitted evidence is locked for independent review.")
             if not row.python_exercise_id:
-                exercise, _ = PythonExercise.objects.get_or_create(lesson_key=LESSON_KEY,revision=revision,activity_key=activity,
-                    defaults={"language":"python" if lab else "manual", "starter":lab["starter"] if lab else "",
+                exercise = PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=revision,activity_key=activity,
+                    **{"language":"python" if lab else "manual", "starter":lab["starter"] if lab else "",
                     "public_tests":lab["public_tests"] if lab else [], "assessor_tests":lab["assessor_tests"] if lab else [],
                     "rubric":lab["rubric"] if lab else "Written questions /50, scale to practical /60 (multiply by 1.2 and round to nearest integer). Independent oral defence /30; documentation and live modification /10. Verify against the individualised prompts in the submission."})
                 row.python_exercise = exercise
