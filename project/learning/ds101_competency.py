@@ -137,7 +137,8 @@ def module1_verified(user):
     revision,data = catalogue(1)
     activities = [lab["id"] for lab in data["labs"]] + ["assessment"]
     grouped = current_records(user,revision,activities)
-    return all(grouped[key] and passed(grouped[key][-1]) for key in activities)
+    practice_pass = FoundationPracticeAttempt.objects.filter(user=user,version=practice_version(revision),unit="module-01",correct__gte=PRACTICE_MIN,total=25).exists()
+    return practice_pass and all(grouped[key] and passed(grouped[key][-1]) for key in activities)
 
 @learning_access
 @never_cache

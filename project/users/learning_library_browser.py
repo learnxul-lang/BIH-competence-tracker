@@ -174,3 +174,25 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             page.goto(origin+"/learn/ds101/competency/assessment/",wait_until="domcontentloaded")
             expect(page.get_by_text("Requires 20/25 in practice",exact=False)).to_be_visible()
             browser.close()
+
+    def test_ds101_sql_public_query_comparisons(self):
+        from learning.ds101 import lessons
+        port = urlsplit(self.live_server_url).port
+        origin = f"http://{HOST}:{port}"
+        with sync_playwright() as p:
+            browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1","--no-proxy-server"])
+            page = browser.new_page(viewport={"width":360,"height":800},reduced_motion="reduce")
+            errors = []
+            page.on("pageerror",lambda error: errors.append(str(error)))
+            for row in lessons(2):
+                page.goto(origin+"/learn/ds101/lesson/"+row["key"]+"/",wait_until="domcontentloaded")
+                cards = page.locator("[data-ds101-sql]")
+                expect(cards).to_have_count(2)
+                for card,chunk in zip(cards.all(),[c for c in row["chunks"] if "demo" in c],strict=True):
+                    for index,choice in enumerate(chunk["demo"]["choices"]):
+                        card.locator("select").select_option(str(index))
+                        expect(card.locator("tbody tr")).to_have_count(len(choice["rows"]))
+                        expect(card.locator("[role=status]")).to_contain_text(str(len(choice["rows"]))+" result rows")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+            self.assertFalse(errors,errors)
+            browser.close()
