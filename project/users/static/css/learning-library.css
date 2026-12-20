@@ -5,3 +5,12 @@
 @media(prefers-reduced-motion:reduce){.cl-course *, .cl-fields *{animation:none!important;transition:none!important}}
 
 .cl-classroom-link{color:#5728ce;font-size:.82rem;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+
+/* DS101-only regression artwork: match the existing card's finite hover/focus motion.
+   SVG remains fully visible without JavaScript or when motion is reduced. */
+@media(prefers-reduced-motion:no-preference){
+  .cl-course:hover .cl-regression-points,.cl-course:focus-within .cl-regression-points{animation:cl-regression-reveal .48s ease-out both}
+  .cl-course:hover .cl-regression-fit,.cl-course:focus-within .cl-regression-fit{animation:cl-regression-sweep .68s .08s ease-out both}
+}
+@keyframes cl-regression-reveal{from{opacity:.18}to{opacity:.7}}
+@keyframes cl-regression-sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
