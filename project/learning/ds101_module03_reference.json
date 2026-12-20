@@ -1,0 +1,7 @@
+{
+  "lab001": "def profile(values):\n    counts={}\n    unique=[]\n    for v in values:\n        if v not in counts:\n            unique.append(v)\n        counts[v]=counts.get(v,0)+1\n    return [counts,unique]",
+  "lab002": "from collections import deque\ndef process_events(events):\n    queue=deque()\n    removed=[]\n    for action,value in events:\n        if action==\"add\": queue.append(value)\n        else: removed.append(queue.popleft() if queue else None)\n    return [removed,list(queue)]",
+  "lab003": "def first_at_least(values,target):\n    lo,hi=0,len(values)\n    while lo<hi:\n        mid=(lo+hi)//2\n        if values[mid]<target: lo=mid+1\n        else: hi=mid\n    return lo if lo<len(values) else -1",
+  "lab004": "def stable_sort(records):\n    result=[list(r) for r in records]\n    for i in range(1,len(result)):\n        item=result[i]\n        j=i-1\n        while j>=0 and result[j][1]>item[1]:\n            result[j+1]=result[j]\n            j-=1\n        result[j+1]=item\n    return result",
+  "lab005": "def compare_membership(values,queries):\n    count=0\n    found=[]\n    for q in queries:\n        match=False\n        for v in values:\n            count+=1\n            if q==v:\n                match=True\n                break\n        found.append(match)\n    return [count,found]\ndef unique_in_order(values):\n    seen=set()\n    result=[]\n    for v in values:\n        if v not in seen:\n            seen.add(v)\n            result.append(v)\n    return result"
+}

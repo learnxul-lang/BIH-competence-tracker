@@ -1,0 +1,800 @@
+[
+  {
+    "key": "algorithm-structures",
+    "number": "03.01",
+    "title": "Choosing data structures",
+    "chunks": [
+      {
+        "markdown": "## Why data structures matter\n\nA **data structure** is a way of organising data so that we can store, find and update it efficiently. Choosing the wrong structure can make an otherwise correct program slow or waste memory.\n\n| Structure | Main properties | Data science use |\n|---|---|---|\n| List | Ordered, mutable, allows duplicates | Raw observations |\n| Tuple | Ordered, immutable sequence | Fixed coordinate or composite key |\n| Dictionary | Key-value mapping, unique keys | Counts by category |\n| Set | Unique hashable elements | Membership and duplicate detection |\n| NumPy array | Fixed-shape homogeneous numeric data (usually) | Numerical computation |\n\nA list stores references and supports indexing. Python lists are dynamic arrays; inserting at the front shifts remaining references. A tuple cannot be changed in place, but it may contain mutable objects. A dictionary or set uses hashing: lookup is expected O(1) under normal conditions, not a worst-case guarantee.\n\n### Worked example — Count categories\n\n```python\nobservations = [\"North\",\"South\",\"North\",\"West\"]\ncounts = {}\nfor region in observations:\n    counts[region] = counts.get(region, 0) + 1\nprint(counts)\n# {'North': 2, 'South': 1, 'West': 1}\n```\n\nUse a set to test whether a key has already been seen. Do not assume that removing duplicate values is appropriate: two equal measurements may be separate valid observations.\n\n**Career application:** Counting survey responses, identifying unique customer IDs and mapping measurements to categories.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 01 — Choose a structure\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "structures",
+          "title": "Choose a structure",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "List",
+              "values": [
+                4,
+                7,
+                4,
+                9
+              ],
+              "focus": [],
+              "note": "Ordered values; duplicate 4 is retained."
+            },
+            {
+              "label": "Tuple",
+              "values": [
+                4,
+                7,
+                4,
+                9
+              ],
+              "focus": [],
+              "note": "Ordered, fixed sequence; items cannot be reassigned."
+            },
+            {
+              "label": "Set (sorted for display)",
+              "values": [
+                4,
+                7,
+                9
+              ],
+              "focus": [],
+              "note": "Distinct values; display sorting is not set ordering."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 02 — Dictionary lookup\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "lookup",
+          "title": "Dictionary lookup",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Student A",
+              "values": [
+                "A:82",
+                "B:65",
+                "C:94"
+              ],
+              "focus": [
+                0
+              ],
+              "note": "Key A maps to 82."
+            },
+            {
+              "label": "Student B",
+              "values": [
+                "A:82",
+                "B:65",
+                "C:94"
+              ],
+              "focus": [
+                1
+              ],
+              "note": "Key B maps to 65."
+            },
+            {
+              "label": "Missing D",
+              "values": [
+                "A:82",
+                "B:65",
+                "C:94"
+              ],
+              "focus": [],
+              "note": "D is absent. get('D') returns None by default."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "algorithm-stacks-queues",
+    "number": "03.02",
+    "title": "Stacks, queues and processing order",
+    "chunks": [
+      {
+        "markdown": "## Processing observations in the correct order\n\nA **stack** follows last in, first out (LIFO). Think of a pile of notebooks: the newest notebook is removed first. A **queue** follows first in, first out (FIFO), like a line of patients at a clinic.\n\n| Operation | Stack | Queue |\n|---|---|---|\n| Add | push | enqueue |\n| Remove | pop newest | dequeue oldest |\n| Python | list.append / pop | collections.deque.append / popleft |\n\n```python\nfrom collections import deque\nqueue = deque([\"A\",\"B\"])\nqueue.append(\"C\")\nprint(queue.popleft())  # A\nstack = [10,20]\nstack.append(30)\nprint(stack.pop())      # 30\n```\n\nPython deque supports efficient operations at either end. In contrast, removing the first element of a list usually shifts all remaining elements. A priority queue processes by priority, not necessarily arrival; ties need a policy. A bounded processing queue can also control memory use.\n\n**Key principle:** handle empty structures explicitly. Do not silently invent a record when the queue is empty.\n\n**Career application:** buffering streaming data, processing tasks in arrival order and maintaining undo history.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 03 — Stack: last in, first out\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "stack",
+          "title": "Stack: last in, first out",
+          "kind": "stack",
+          "states": [
+            {
+              "label": "Start",
+              "values": [
+                10,
+                20
+              ],
+              "focus": [],
+              "note": "20 is the top."
+            },
+            {
+              "label": "Push 30",
+              "values": [
+                10,
+                20,
+                30
+              ],
+              "focus": [
+                2
+              ],
+              "note": "30 becomes the top."
+            },
+            {
+              "label": "Pop",
+              "values": [
+                10,
+                20
+              ],
+              "focus": [
+                1
+              ],
+              "note": "30 was removed; 20 is now the top."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 04 — Queue: first in, first out\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "queue",
+          "title": "Queue: first in, first out",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Start",
+              "values": [
+                "A",
+                "B"
+              ],
+              "focus": [
+                0
+              ],
+              "note": "A is next."
+            },
+            {
+              "label": "Enqueue C",
+              "values": [
+                "A",
+                "B",
+                "C"
+              ],
+              "focus": [
+                0
+              ],
+              "note": "C joins the rear."
+            },
+            {
+              "label": "Dequeue",
+              "values": [
+                "B",
+                "C"
+              ],
+              "focus": [
+                0
+              ],
+              "note": "A leaves first; B is next."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "algorithm-search",
+    "number": "03.03",
+    "title": "Searching and locating observations",
+    "chunks": [
+      {
+        "markdown": "## Linear search\n\n**Linear search** checks values one at a time until a match is found or the list ends. It works on unsorted data. In the worst case it checks all n elements.\n\n```python\ndef linear_search(values,target):\n    for i,value in enumerate(values):\n        if value == target:\n            return i\n    return -1\n\nprint(linear_search([4,7,9,2],9))  # 2\n```\n\n## Binary search\n\n**Binary search** repeatedly halves the search interval. It requires sorted data and efficient access to the middle element. Searching arbitrary unsorted data with this method is incorrect.\n\n$$\nm=\\left\\lfloor\\frac{l+h}{2}\\right\\rfloor\n$$\n\nl and h are inclusive lower and upper indices; m is the midpoint. For a list of n positive elements, the worst-case comparison count of ordinary binary search is:\n\n$$\nC_{\\max}(n)=\\lfloor\\log_2 n\\rfloor+1\n$$\n\nFor n = 64, at most 7 comparisons. Linear search can need 64. Sorting once may be worthwhile for many searches, but not necessarily for one search.\n\n```python\ndef binary_search(values, target):\n    lo, hi = 0, len(values)-1\n    while lo <= hi:\n        mid = (lo+hi)//2\n        if values[mid] == target:\n            return mid\n        if values[mid] < target:\n            lo = mid+1\n        else:\n            hi = mid-1\n    return -1\n\nprint(binary_search([2,4,6,8,10,12,14],14))  # 6\n```\n\nWhen duplicates exist, an ordinary binary search may return any matching index. A first-match requirement needs an explicit boundary-search algorithm.\n\n**Career application:** retrieving sorted measurements, finding threshold boundaries and matching known keys.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 05 — Linear search for 9\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "linear",
+          "title": "Linear search for 9",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Check 4",
+              "values": [
+                4,
+                7,
+                9,
+                2
+              ],
+              "focus": [
+                0
+              ],
+              "note": "Comparison 1: not a match."
+            },
+            {
+              "label": "Check 7",
+              "values": [
+                4,
+                7,
+                9,
+                2
+              ],
+              "focus": [
+                1
+              ],
+              "note": "Comparison 2: not a match."
+            },
+            {
+              "label": "Check 9",
+              "values": [
+                4,
+                7,
+                9,
+                2
+              ],
+              "focus": [
+                2
+              ],
+              "note": "Comparison 3: found at index 2."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 06 — Binary search for 14\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "binary",
+          "title": "Binary search for 14",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Search indices 0–6",
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                10,
+                12,
+                14
+              ],
+              "focus": [
+                3
+              ],
+              "note": "Midpoint 8: discard indices 0–3."
+            },
+            {
+              "label": "Search indices 4–6",
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                10,
+                12,
+                14
+              ],
+              "focus": [
+                5
+              ],
+              "note": "Midpoint 12: discard indices 4–5."
+            },
+            {
+              "label": "Search index 6",
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                10,
+                12,
+                14
+              ],
+              "focus": [
+                6
+              ],
+              "note": "Found 14 at index 6 in 3 comparisons."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "algorithm-sorting",
+    "number": "03.04",
+    "title": "Sorting and ordering data",
+    "chunks": [
+      {
+        "markdown": "## Sorting\n\nSorting places values into a defined order. A **stable sort** preserves the relative order of records with equal keys. For example, sorting by score should preserve arrival order when two scores are equal if stability is required.\n\nBubble sort repeatedly compares neighbouring items and swaps them when out of order. Insertion sort grows a sorted prefix by moving each new item into the correct position. Both can require quadratic work on reversed input.\n\n```python\ndef insertion_sort(values):\n    result = list(values)\n    for i in range(1,len(result)):\n        item = result[i]\n        j = i-1\n        while j >= 0 and result[j] > item:\n            result[j+1] = result[j]\n            j -= 1\n        result[j+1] = item\n    return result\n\nprint(insertion_sort([5,2,4,1]))  # [1,2,4,5]\n```\n\n## Merge sort\n\nDivide the data into halves, sort each half, then merge the sorted halves. Each merge takes linear work in the number of items merged. There are about log₂ n levels.\n\n$$\nT(n)=2T(n/2)+O(n)=O(n\\log n)\n$$\n\nThe recurrence describes a balanced split; standard merge sort needs additional storage proportional to n for its merge buffers. Insertion sort can operate in place, but the example above deliberately copies the input.\n\n### Use library sorting for real projects\n\n```python\nrecords = [(\"A\",85),(\"B\",90),(\"C\",85)]\nordered = sorted(records,key=lambda row: row[1],reverse=True)\nprint(ordered)  # B, then A, then C\n```\n\nPython sorting is stable. sorted returns a new list; list.sort changes the original list. Use a clear key and define how missing values should be handled.\n\n**Career application:** ranking customers, sorting timestamps and preparing ordered observations for temporal analysis.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 07 — Bubble sort: ascending\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "bubble",
+          "title": "Bubble sort: ascending",
+          "kind": "bars",
+          "states": [
+            {
+              "label": "Initial",
+              "values": [
+                5,
+                2,
+                4,
+                1
+              ],
+              "focus": [],
+              "note": "Compare neighbours."
+            },
+            {
+              "label": "Swap 5 and 2",
+              "values": [
+                2,
+                5,
+                4,
+                1
+              ],
+              "focus": [
+                0,
+                1
+              ],
+              "note": "First swap."
+            },
+            {
+              "label": "Swap 5 and 4",
+              "values": [
+                2,
+                4,
+                5,
+                1
+              ],
+              "focus": [
+                1,
+                2
+              ],
+              "note": "Second swap."
+            },
+            {
+              "label": "Swap 5 and 1",
+              "values": [
+                2,
+                4,
+                1,
+                5
+              ],
+              "focus": [
+                2,
+                3
+              ],
+              "note": "Largest value reaches the end."
+            },
+            {
+              "label": "Second pass",
+              "values": [
+                2,
+                1,
+                4,
+                5
+              ],
+              "focus": [
+                1,
+                2
+              ],
+              "note": "4 reaches its final position."
+            },
+            {
+              "label": "Third pass",
+              "values": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "focus": [
+                0,
+                1
+              ],
+              "note": "Sorted."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 08 — Insertion sort: grow a sorted prefix\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "insertion",
+          "title": "Insertion sort: grow a sorted prefix",
+          "kind": "bars",
+          "states": [
+            {
+              "label": "Start",
+              "values": [
+                5,
+                2,
+                4,
+                1
+              ],
+              "focus": [
+                0
+              ],
+              "note": "One-item prefix is sorted."
+            },
+            {
+              "label": "Insert 2",
+              "values": [
+                2,
+                5,
+                4,
+                1
+              ],
+              "focus": [
+                0,
+                1
+              ],
+              "note": "Prefix of two sorted."
+            },
+            {
+              "label": "Insert 4",
+              "values": [
+                2,
+                4,
+                5,
+                1
+              ],
+              "focus": [
+                0,
+                1,
+                2
+              ],
+              "note": "Prefix of three sorted."
+            },
+            {
+              "label": "Insert 1",
+              "values": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "focus": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "note": "All four sorted."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 09 — Merge two sorted sequences\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "merge",
+          "title": "Merge two sorted sequences",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Compare first elements",
+              "values": [
+                2,
+                5,
+                "|",
+                1,
+                4
+              ],
+              "focus": [
+                0,
+                3
+              ],
+              "note": "1 is smaller; append 1."
+            },
+            {
+              "label": "Remaining",
+              "values": [
+                2,
+                5,
+                "|",
+                4
+              ],
+              "focus": [
+                0,
+                3
+              ],
+              "note": "Append 2 next."
+            },
+            {
+              "label": "Remaining",
+              "values": [
+                5,
+                "|",
+                4
+              ],
+              "focus": [
+                0,
+                2
+              ],
+              "note": "Append 4 next."
+            },
+            {
+              "label": "Merged",
+              "values": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "focus": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "note": "Append remaining 5."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "algorithm-complexity",
+    "number": "03.05",
+    "title": "Big O and algorithmic complexity",
+    "chunks": [
+      {
+        "markdown": "## Measuring growth rather than seconds\n\n**Time complexity** describes how operation cost grows with input size. **Space complexity** describes how memory needs grow. Big O is an asymptotic upper bound; it is not an exact operation count or a prediction in seconds.\n\n| Growth | Example |\n|---|---|\n| O(1) | Access a list element by valid index |\n| O(log n) | Binary search on a sorted list |\n| O(n) | Sum all observations |\n| O(n log n) | Standard merge sort |\n| O(n²) | Compare every ordered pair |\n\n### Worked example\n\nA nested loop with n iterations in each loop performs n² body executions:\n\n```python\nn = 8\ncount = 0\nfor i in range(n):\n    for j in range(n):\n        count += 1\nprint(count)  # 64\n```\n\n$$\nC(n)=n^2\n$$\n\nDoubling n multiplies this count by four. A triangular loop visiting unordered distinct pairs has n(n−1)/2 iterations, still quadratic.\n\n$$\nC_{\\mathrm{pairs}}(n)=\\frac{n(n-1)}{2}\n$$\n\n### Time–space trade-offs\n\nA dictionary of counts may require extra space proportional to the number of unique keys, but can avoid repeated scans. Copying a list needs O(n) extra references; updating an element in place needs O(1) extra space. The input itself is not counted as auxiliary memory.\n\n**Important:** specify the input size, operation being counted and best/average/worst-case assumptions. Hash lookup has expected constant time, while collisions can worsen the cost.\n\n**Career application:** choosing scalable data-cleaning and feature-extraction algorithms.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 10 — Compare operation growth\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "growth",
+          "title": "Compare operation growth",
+          "kind": "bars",
+          "states": [
+            {
+              "label": "n = 8",
+              "values": [
+                1,
+                3,
+                8,
+                24,
+                64
+              ],
+              "focus": [],
+              "note": "Illustrative counts for constant, logarithmic, linear, n log n and quadratic growth; not measured times."
+            },
+            {
+              "label": "n = 16",
+              "values": [
+                1,
+                4,
+                16,
+                64,
+                256
+              ],
+              "focus": [],
+              "note": "Illustrative counts for constant, logarithmic, linear, n log n and quadratic growth; not measured times."
+            },
+            {
+              "label": "n = 32",
+              "values": [
+                1,
+                5,
+                32,
+                160,
+                1024
+              ],
+              "focus": [],
+              "note": "Illustrative counts for constant, logarithmic, linear, n log n and quadratic growth; not measured times."
+            },
+            {
+              "label": "n = 64",
+              "values": [
+                1,
+                6,
+                64,
+                384,
+                4096
+              ],
+              "focus": [],
+              "note": "Illustrative counts for constant, logarithmic, linear, n log n and quadratic growth; not measured times."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 11 — Nested loops and pair counts\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "nested",
+          "title": "Nested loops and pair counts",
+          "kind": "bars",
+          "states": [
+            {
+              "label": "n = 4",
+              "values": [
+                4,
+                16
+              ],
+              "focus": [],
+              "note": "One loop visits 4 elements; two full nested loops visit 16 ordered pairs."
+            },
+            {
+              "label": "n = 8",
+              "values": [
+                8,
+                64
+              ],
+              "focus": [],
+              "note": "One loop visits 8 elements; two full nested loops visit 64 ordered pairs."
+            },
+            {
+              "label": "n = 16",
+              "values": [
+                16,
+                256
+              ],
+              "focus": [],
+              "note": "One loop visits 16 elements; two full nested loops visit 256 ordered pairs."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 12 — Time versus extra space\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "memory",
+          "title": "Time versus extra space",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "In-place update",
+              "values": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "focus": [],
+              "note": "The original list is changed; no second list is required."
+            },
+            {
+              "label": "Copy first",
+              "values": [
+                1,
+                2,
+                3,
+                4,
+                "|",
+                1,
+                2,
+                3,
+                4
+              ],
+              "focus": [],
+              "note": "A second list needs storage proportional to the number of items."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "algorithm-benchmarking",
+    "number": "03.06",
+    "title": "Benchmarking and practical optimisation",
+    "chunks": [
+      {
+        "markdown": "## Measure before optimising\n\nAn algorithm's theoretical complexity predicts growth, but actual runtime also depends on implementation, hardware, data distribution and overhead. **Benchmarking** is a controlled comparison of implementations on the same workload.\n\n```python\nfrom time import perf_counter\nfrom statistics import median\n\ndef measure(fn,values,target,repeats=7):\n    times = []\n    for _ in range(repeats):\n        start = perf_counter()\n        fn(values,target)\n        times.append(perf_counter()-start)\n    return median(times)\n\ndef linear(values,target):\n    return target in values\n\ndef hashed(values,target):\n    return target in values\n\ndata = list(range(10000))\nlookup = set(data)\nprint(measure(linear,data,-1))\nprint(measure(hashed,lookup,-1))\n```\n\nThe set is built before timing: this compares repeated lookups, not total one-off cost. Time construction separately. Try several sizes, repeat each measurement and report the median. Check correctness before comparing speed; do not claim a universal speedup from one device.\n\n## Optimise duplicate detection\n\n```python\ndef unique_in_order(values):\n    seen = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n            result.append(value)\n    return result\n\nprint(unique_in_order([2,7,2,9,7,4]))\n```\n\nExpected output: [2,7,9,4]. For hashable input, this uses expected O(n) time and O(u) extra memory for u distinct values. A repeated list membership check may take quadratic time.\n\n### Investigation\n\nCompare a repeated-scan implementation with the set-based implementation at n = 100, 1000 and 10000. Use identical inputs, verify identical results, record construction and lookup costs, and plot the median runtime. Actual timings are device-dependent; the teaching simulations show operation counts, not invented timings.\n\n**Career application:** improving feature pipelines and large dataset transformations while retaining correct outputs.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 13 — Compare search work\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "benchmark",
+          "title": "Compare search work",
+          "kind": "bars",
+          "states": [
+            {
+              "label": "n = 8",
+              "values": [
+                8,
+                4
+              ],
+              "focus": [],
+              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+            },
+            {
+              "label": "n = 16",
+              "values": [
+                16,
+                5
+              ],
+              "focus": [],
+              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+            },
+            {
+              "label": "n = 32",
+              "values": [
+                32,
+                6
+              ],
+              "focus": [],
+              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+            },
+            {
+              "label": "n = 64",
+              "values": [
+                64,
+                7
+              ],
+              "focus": [],
+              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 14 — Remove repeated scans\n\nChoose a step or input size. Compare the visual and explain the result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "optimise",
+          "title": "Remove repeated scans",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Repeated list membership",
+              "values": [
+                2,
+                7,
+                2,
+                9,
+                7,
+                4
+              ],
+              "focus": [],
+              "note": "Repeated scans can cost up to n² comparisons."
+            },
+            {
+              "label": "Use a set",
+              "values": [
+                2,
+                7,
+                9,
+                4
+              ],
+              "focus": [],
+              "note": "Maintain seen values while preserving first occurrence order. Hash lookup is expected constant time, not guaranteed."
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

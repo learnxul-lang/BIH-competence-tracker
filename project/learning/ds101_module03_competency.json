@@ -1,0 +1,869 @@
+{
+  "version": "DS101-M03-v1.0",
+  "questions": [
+    {
+      "id": "q01",
+      "lesson": 1,
+      "prompt": "Which structure retains order and duplicates?",
+      "options": [
+        "List",
+        "Set",
+        "Dictionary keys"
+      ],
+      "answer": 0,
+      "explanation": "A list can store repeated observations in order."
+    },
+    {
+      "id": "q02",
+      "lesson": 1,
+      "prompt": "Which structure maps region names to counts?",
+      "options": [
+        "Dictionary",
+        "Tuple",
+        "Stack"
+      ],
+      "answer": 0,
+      "explanation": "A dictionary maps unique keys to values."
+    },
+    {
+      "id": "q03",
+      "lesson": 1,
+      "prompt": "What does set([4,4,7]) contain?",
+      "options": [
+        "4 and 7",
+        "4,4,7",
+        "Only 4"
+      ],
+      "answer": 0,
+      "explanation": "A set stores unique elements."
+    },
+    {
+      "id": "q04",
+      "lesson": 1,
+      "prompt": "Can a tuple's item be reassigned?",
+      "options": [
+        "No",
+        "Yes",
+        "Only if numeric"
+      ],
+      "answer": 0,
+      "explanation": "Tuple slots are immutable."
+    },
+    {
+      "id": "q05",
+      "lesson": 1,
+      "prompt": "Why not remove every repeated measurement?",
+      "options": [
+        "Repeated values can be distinct observations",
+        "Duplicates never occur",
+        "Sets preserve all records"
+      ],
+      "answer": 0,
+      "explanation": "Business grain determines duplicates."
+    },
+    {
+      "id": "q06",
+      "lesson": 2,
+      "prompt": "Push 3 after [1,2], then pop. Removed?",
+      "options": [
+        "3",
+        "1",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "Stack removes newest first."
+    },
+    {
+      "id": "q07",
+      "lesson": 2,
+      "prompt": "Queue A,B; enqueue C; dequeue. Removed?",
+      "options": [
+        "A",
+        "C",
+        "B"
+      ],
+      "answer": 0,
+      "explanation": "Queue removes oldest first."
+    },
+    {
+      "id": "q08",
+      "lesson": 2,
+      "prompt": "Efficient FIFO structure in Python?",
+      "options": [
+        "deque",
+        "Tuple",
+        "Sorted list"
+      ],
+      "answer": 0,
+      "explanation": "Deque supports efficient popleft."
+    },
+    {
+      "id": "q09",
+      "lesson": 2,
+      "prompt": "Why is list.pop(0) costly for long lists?",
+      "options": [
+        "Remaining references shift",
+        "It sorts the list",
+        "It hashes every item"
+      ],
+      "answer": 0,
+      "explanation": "Removing the first element shifts later references."
+    },
+    {
+      "id": "q10",
+      "lesson": 2,
+      "prompt": "What must empty queue handling do?",
+      "options": [
+        "Define an explicit empty result or error",
+        "Invent a record",
+        "Return the newest record"
+      ],
+      "answer": 0,
+      "explanation": "A defined empty policy avoids false observations."
+    },
+    {
+      "id": "q11",
+      "lesson": 3,
+      "prompt": "Linear search [4,7,9,2] for 9: comparisons?",
+      "options": [
+        "3",
+        "2",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "Checks 4,7,9."
+    },
+    {
+      "id": "q12",
+      "lesson": 3,
+      "prompt": "Binary search requires?",
+      "options": [
+        "Sorted data",
+        "Random order",
+        "No duplicate values"
+      ],
+      "answer": 0,
+      "explanation": "Halving assumes sorted order."
+    },
+    {
+      "id": "q13",
+      "lesson": 3,
+      "prompt": "Worst-case binary comparisons for n=64?",
+      "options": [
+        "7",
+        "64",
+        "6 always"
+      ],
+      "answer": 0,
+      "explanation": "floor(log2(64))+1 = 7."
+    },
+    {
+      "id": "q14",
+      "lesson": 3,
+      "prompt": "Which algorithm suits one unsorted search?",
+      "options": [
+        "Linear search",
+        "Binary search without sorting",
+        "Merge sort only"
+      ],
+      "answer": 0,
+      "explanation": "Linear search works without sorting."
+    },
+    {
+      "id": "q15",
+      "lesson": 3,
+      "prompt": "Ordinary binary search with duplicates returns?",
+      "options": [
+        "Any matching index",
+        "Always first",
+        "Always last"
+      ],
+      "answer": 0,
+      "explanation": "A boundary algorithm is needed for first/last."
+    },
+    {
+      "id": "q16",
+      "lesson": 4,
+      "prompt": "Stable sorting preserves what?",
+      "options": [
+        "Relative order of equal keys",
+        "All original positions",
+        "Only unique values"
+      ],
+      "answer": 0,
+      "explanation": "Equal-key records retain their relative order."
+    },
+    {
+      "id": "q17",
+      "lesson": 4,
+      "prompt": "After one full bubble pass ascending, what is at the end?",
+      "options": [
+        "Largest value",
+        "Smallest value",
+        "Original first value always"
+      ],
+      "answer": 0,
+      "explanation": "Adjacent swaps move the maximum to the end."
+    },
+    {
+      "id": "q18",
+      "lesson": 4,
+      "prompt": "Insertion sort grows what?",
+      "options": [
+        "Sorted prefix",
+        "Hash table",
+        "Queue"
+      ],
+      "answer": 0,
+      "explanation": "Each new item enters the sorted prefix."
+    },
+    {
+      "id": "q19",
+      "lesson": 4,
+      "prompt": "Standard merge sort complexity?",
+      "options": [
+        "O(n log n)",
+        "O(n²) always",
+        "O(1)"
+      ],
+      "answer": 0,
+      "explanation": "Linear merge work per logarithmic level."
+    },
+    {
+      "id": "q20",
+      "lesson": 4,
+      "prompt": "sorted(values) does what?",
+      "options": [
+        "Returns a new list",
+        "Changes original in place",
+        "Deletes duplicate values"
+      ],
+      "answer": 0,
+      "explanation": "sorted creates a new list."
+    },
+    {
+      "id": "q21",
+      "lesson": 5,
+      "prompt": "Two full nested loops n=8: body executions?",
+      "options": [
+        "64",
+        "16",
+        "8"
+      ],
+      "answer": 0,
+      "explanation": "8 times 8."
+    },
+    {
+      "id": "q22",
+      "lesson": 5,
+      "prompt": "Double n for n² operations: factor?",
+      "options": [
+        "4",
+        "2",
+        "8"
+      ],
+      "answer": 0,
+      "explanation": "(2n)^2 = 4n²."
+    },
+    {
+      "id": "q23",
+      "lesson": 5,
+      "prompt": "What does Big O describe?",
+      "options": [
+        "Asymptotic upper bound",
+        "Exact seconds",
+        "Exact RAM bytes"
+      ],
+      "answer": 0,
+      "explanation": "It describes growth under stated assumptions."
+    },
+    {
+      "id": "q24",
+      "lesson": 5,
+      "prompt": "Unordered distinct pairs for n=5?",
+      "options": [
+        "10",
+        "25",
+        "5"
+      ],
+      "answer": 0,
+      "explanation": "5×4/2=10."
+    },
+    {
+      "id": "q25",
+      "lesson": 5,
+      "prompt": "Copying an n-item list uses extra space?",
+      "options": [
+        "O(n)",
+        "O(1)",
+        "O(log n)"
+      ],
+      "answer": 0,
+      "explanation": "A second list stores n references."
+    },
+    {
+      "id": "q26",
+      "lesson": 6,
+      "prompt": "Compare two runtimes fairly by using?",
+      "options": [
+        "Same workload and repeated trials",
+        "Different datasets",
+        "One arbitrary timing"
+      ],
+      "answer": 0,
+      "explanation": "Control the workload and repeat."
+    },
+    {
+      "id": "q27",
+      "lesson": 6,
+      "prompt": "Why time set construction separately?",
+      "options": [
+        "Lookup-only and end-to-end cost differ",
+        "Sets never take time to build",
+        "Construction changes the clock"
+      ],
+      "answer": 0,
+      "explanation": "Construction matters for one-off use."
+    },
+    {
+      "id": "q28",
+      "lesson": 6,
+      "prompt": "Typical set membership complexity?",
+      "options": [
+        "Expected O(1)",
+        "Guaranteed O(1) worst case",
+        "Always O(n²)"
+      ],
+      "answer": 0,
+      "explanation": "Hash collisions can worsen lookup."
+    },
+    {
+      "id": "q29",
+      "lesson": 6,
+      "prompt": "Unique-in-order output for [2,7,2,9,7,4]?",
+      "options": [
+        "[2,7,9,4]",
+        "[2,4,7,9]",
+        "[2,7,2,9]"
+      ],
+      "answer": 0,
+      "explanation": "Keep first occurrence in input order."
+    },
+    {
+      "id": "q30",
+      "lesson": 6,
+      "prompt": "Before claiming an optimisation is better?",
+      "options": [
+        "Verify identical results and measure",
+        "Only compare code length",
+        "Ignore input size"
+      ],
+      "answer": 0,
+      "explanation": "Correctness and representative measurement come first."
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab001",
+      "title": "Category frequency and unique observations",
+      "task": "Implement profile(values) for a list of strings. Return [frequency dictionary, list of distinct values in first-seen order]. Use a dictionary and a set, preserve input, handle empty data, and compare with repeated list scanning. Submit synthetic data, tests and an explanation of the expected time and space cost.",
+      "starter": "def profile(values):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Repeated categories",
+          "function": "profile",
+          "args": [
+            [
+              "N",
+              "S",
+              "N"
+            ]
+          ],
+          "expected": [
+            {
+              "N": 2,
+              "S": 1
+            },
+            [
+              "N",
+              "S"
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "function": "profile",
+          "args": [
+            []
+          ],
+          "expected": [
+            {},
+            []
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Order and repeated values",
+          "function": "profile",
+          "args": [
+            [
+              "Z",
+              "A",
+              "Z",
+              "B",
+              "A"
+            ]
+          ],
+          "expected": [
+            {
+              "Z": 2,
+              "A": 2,
+              "B": 1
+            },
+            [
+              "Z",
+              "A",
+              "B"
+            ]
+          ]
+        },
+        {
+          "name": "Empty string is a value",
+          "function": "profile",
+          "args": [
+            [
+              "",
+              "A",
+              ""
+            ]
+          ],
+          "expected": [
+            {
+              "": 2,
+              "A": 1
+            },
+            [
+              "",
+              "A"
+            ]
+          ]
+        }
+      ],
+      "language": "python",
+      "rubric": "Practical /60: correct output and edge cases 25, suitable data structure and reasoning 20, reproducible investigation 15. Defence /30: independent tests, complexity explanation and interpretation. Documentation and live modification /10."
+    },
+    {
+      "id": "lab002",
+      "title": "Streaming event queue",
+      "task": "Implement process_events(events) using collections.deque. Each event is ['add', id] or ['take', None]. Return [removed IDs (None for take on empty), remaining IDs in FIFO order]. Preserve input. Demonstrate a realistic synthetic processing sequence and explain why deque is preferable to list.pop(0).",
+      "starter": "from collections import deque\n\ndef process_events(events):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "FIFO",
+          "function": "process_events",
+          "args": [
+            [
+              [
+                "add",
+                "A"
+              ],
+              [
+                "add",
+                "B"
+              ],
+              [
+                "take",
+                null
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "A"
+            ],
+            [
+              "B"
+            ]
+          ]
+        },
+        {
+          "name": "Empty take",
+          "function": "process_events",
+          "args": [
+            [
+              [
+                "take",
+                null
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              null
+            ],
+            []
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Interleaved",
+          "function": "process_events",
+          "args": [
+            [
+              [
+                "add",
+                "A"
+              ],
+              [
+                "take",
+                null
+              ],
+              [
+                "take",
+                null
+              ],
+              [
+                "add",
+                "C"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "A",
+              null
+            ],
+            [
+              "C"
+            ]
+          ]
+        },
+        {
+          "name": "Empty events",
+          "function": "process_events",
+          "args": [
+            []
+          ],
+          "expected": [
+            [],
+            []
+          ]
+        }
+      ],
+      "language": "python",
+      "rubric": "Practical /60: correct output and edge cases 25, suitable data structure and reasoning 20, reproducible investigation 15. Defence /30: independent tests, complexity explanation and interpretation. Documentation and live modification /10."
+    },
+    {
+      "id": "lab003",
+      "title": "Boundary search",
+      "task": "Implement first_at_least(values,target) for a sorted integer list. Return the index of the first value >= target, or -1 if none. Use binary search without slicing or scanning; handle duplicates and empty input. Compare measured comparison counts with linear search using different sizes.",
+      "starter": "def first_at_least(values,target):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Duplicate threshold",
+          "function": "first_at_least",
+          "args": [
+            [
+              1,
+              3,
+              3,
+              7
+            ],
+            3
+          ],
+          "expected": 1
+        },
+        {
+          "name": "Missing boundary",
+          "function": "first_at_least",
+          "args": [
+            [
+              1,
+              3,
+              7
+            ],
+            8
+          ],
+          "expected": -1
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Between values",
+          "function": "first_at_least",
+          "args": [
+            [
+              1,
+              3,
+              7
+            ],
+            4
+          ],
+          "expected": 2
+        },
+        {
+          "name": "Empty",
+          "function": "first_at_least",
+          "args": [
+            [],
+            2
+          ],
+          "expected": -1
+        },
+        {
+          "name": "Before all",
+          "function": "first_at_least",
+          "args": [
+            [
+              4,
+              4,
+              9
+            ],
+            0
+          ],
+          "expected": 0
+        }
+      ],
+      "language": "python",
+      "rubric": "Practical /60: correct output and edge cases 25, suitable data structure and reasoning 20, reproducible investigation 15. Defence /30: independent tests, complexity explanation and interpretation. Documentation and live modification /10."
+    },
+    {
+      "id": "lab004",
+      "title": "Stable record sorting",
+      "task": "Implement stable_sort(records) using insertion sort (do not call sorted or list.sort in your implementation). Each record is [id, score], integer score. Return a new ascending-score list, keeping original relative order for ties. Demonstrate sorted, reversed, repeated and empty inputs; discuss time and auxiliary space.",
+      "starter": "def stable_sort(records):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Ties",
+          "function": "stable_sort",
+          "args": [
+            [
+              [
+                "A",
+                2
+              ],
+              [
+                "B",
+                1
+              ],
+              [
+                "C",
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "B",
+              1
+            ],
+            [
+              "A",
+              2
+            ],
+            [
+              "C",
+              2
+            ]
+          ]
+        },
+        {
+          "name": "Empty",
+          "function": "stable_sort",
+          "args": [
+            []
+          ],
+          "expected": []
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Reverse",
+          "function": "stable_sort",
+          "args": [
+            [
+              [
+                "A",
+                9
+              ],
+              [
+                "B",
+                3
+              ],
+              [
+                "C",
+                -1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "C",
+              -1
+            ],
+            [
+              "B",
+              3
+            ],
+            [
+              "A",
+              9
+            ]
+          ]
+        },
+        {
+          "name": "All equal",
+          "function": "stable_sort",
+          "args": [
+            [
+              [
+                "D",
+                2
+              ],
+              [
+                "A",
+                2
+              ],
+              [
+                "B",
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "D",
+              2
+            ],
+            [
+              "A",
+              2
+            ],
+            [
+              "B",
+              2
+            ]
+          ]
+        }
+      ],
+      "language": "python",
+      "rubric": "Practical /60: correct output and edge cases 25, suitable data structure and reasoning 20, reproducible investigation 15. Defence /30: independent tests, complexity explanation and interpretation. Documentation and live modification /10."
+    },
+    {
+      "id": "lab005",
+      "title": "Algorithm benchmarking and optimisation",
+      "task": "Implement compare_membership(values,queries) for integer lists. Return [linear comparison count, matches in query order]. For each query count every equality check until first match or end. Also implement unique_in_order(values) using a set. Benchmark a repeated-scan approach and set-based lookup using identical inputs and several sizes; report median time, construction costs, operation counts, correctness checks and memory trade-offs. Do not infer a universal speedup.",
+      "starter": "def compare_membership(values,queries):\n    raise NotImplementedError\n\ndef unique_in_order(values):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Hits and miss",
+          "function": "compare_membership",
+          "args": [
+            [
+              2,
+              7,
+              9
+            ],
+            [
+              7,
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            6,
+            [
+              true,
+              false,
+              true
+            ]
+          ]
+        },
+        {
+          "name": "First occurrences",
+          "function": "unique_in_order",
+          "args": [
+            [
+              2,
+              7,
+              2,
+              9,
+              7,
+              4
+            ]
+          ],
+          "expected": [
+            2,
+            7,
+            9,
+            4
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Empty input",
+          "function": "compare_membership",
+          "args": [
+            [],
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            0,
+            [
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "name": "Duplicates",
+          "function": "compare_membership",
+          "args": [
+            [
+              1,
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "expected": [
+            4,
+            [
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "name": "Negative values",
+          "function": "unique_in_order",
+          "args": [
+            [
+              -1,
+              0,
+              -1,
+              2,
+              0
+            ]
+          ],
+          "expected": [
+            -1,
+            0,
+            2
+          ]
+        }
+      ],
+      "language": "python",
+      "rubric": "Practical /60: correct output and edge cases 25, suitable data structure and reasoning 20, reproducible investigation 15. Defence /30: independent tests, complexity explanation and interpretation. Documentation and live modification /10."
+    }
+  ]
+}
