@@ -1,0 +1,718 @@
+[
+  {
+    "key": "sql-relational-grain",
+    "number": "02.01",
+    "title": "Relational data and analysis grain",
+    "chunks": [
+      {
+        "markdown": "## Relational databases\n\nA **relational database** stores data in tables that are connected through keys. Think of an online shop: it stores customers in one table and their orders in another, rather than repeating every customer's details for each purchase.\n\n| Term | Meaning |\n|---|---|\n| Primary key (PK) | One or more columns that uniquely identify a row. |\n| Foreign key (FK) | Columns that refer to a key in another table. |\n| Record | A row representing an observation or entity. |\n| Attribute | A column describing a characteristic. |\n| Cardinality | How many records can be related to each other. |\n| Grain | What one row represents. |\n\n### Understand the grain before analysis\n\n| Table | Grain | Key |\n|---|---|---|\n| Clients | One client | id |\n| Orders | One order | id |\n| Attendance | One attendance event | event_id |\n| Daily revenue | One day | day |\n\nA client can have many orders or no orders. If one client places ten orders and another places one, an order-level average can give the first client more influence. A customer study may instead need one row per customer.\n\n**Key principle:** define your unit of analysis before joining or summarising data.\n\n## Our synthetic teaching dataset\n\n**clients**\n\n| id | region |\n|---:|---|\n| 1 | North |\n| 2 | North |\n| 3 | South |\n| 4 | West |\n\n**orders**\n\n| id | client_id | day | amount (R) | status |\n|---:|---:|---:|---:|---|\n| 1 | 1 | 1 | 100 | paid |\n| 2 | 1 | 2 | 200 | paid |\n| 3 | 2 | 2 | 50 | pending |\n| 4 | 3 | 3 | 300 | paid |\n| 5 | 3 | 3 | NULL | paid |\n\nClient 4 has no orders. Order 5 is paid, but its amount is unknown. Run the fixture once in a fresh SQLite database:\n\n```sql\nCREATE TABLE clients(id INTEGER PRIMARY KEY,region TEXT);\nCREATE TABLE orders(id INTEGER PRIMARY KEY,client_id INTEGER REFERENCES clients(id),day INTEGER,amount INTEGER,status TEXT);\nINSERT INTO clients VALUES(1,'North'),(2,'North'),(3,'South'),(4,'West');\nINSERT INTO orders VALUES(1,1,1,100,'paid'),(2,1,2,200,'paid'),(3,2,2,50,'pending'),(4,3,3,300,'paid'),(5,3,3,NULL,'paid');\n```\n\n## Filtering and missing values\n\nSQL uses true, false and unknown. **NULL means missing or unknown, not zero.** Use IS NULL or IS NOT NULL to test missing values. DISTINCT removes duplicate combinations of selected columns; it does not automatically establish the correct business grain.\n\n**Career application:** Build a customer churn dataset with one record per eligible customer.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 01 — Compare result grain\n\nSwitch between order rows and unique clients. Notice which client is absent.",
+        "simulation": null,
+        "demo": {
+          "id": "grain",
+          "title": "Compare result grain",
+          "choices": [
+            {
+              "label": "Order grain",
+              "sql": "SELECT client_id FROM orders ORDER BY id",
+              "columns": [
+                "client_id"
+              ],
+              "rows": [
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  3
+                ]
+              ],
+              "explanation": "One row per order."
+            },
+            {
+              "label": "Distinct customers",
+              "sql": "SELECT DISTINCT client_id FROM orders ORDER BY client_id",
+              "columns": [
+                "client_id"
+              ],
+              "rows": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "explanation": "One row per observed client; client 4 absent."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 02 — Filter paid observations\n\nChange the filter. Identify the missing amount and explain why it is not zero.",
+        "simulation": null,
+        "demo": {
+          "id": "filter",
+          "title": "Filter paid observations",
+          "choices": [
+            {
+              "label": "Paid",
+              "sql": "SELECT id,amount FROM orders WHERE status='paid' ORDER BY id",
+              "columns": [
+                "id",
+                "amount"
+              ],
+              "rows": [
+                [
+                  1,
+                  100
+                ],
+                [
+                  2,
+                  200
+                ],
+                [
+                  4,
+                  300
+                ],
+                [
+                  5,
+                  null
+                ]
+              ],
+              "explanation": "A paid order may have missing amount."
+            },
+            {
+              "label": "Known paid",
+              "sql": "SELECT id,amount FROM orders WHERE status='paid' AND amount IS NOT NULL ORDER BY id",
+              "columns": [
+                "id",
+                "amount"
+              ],
+              "rows": [
+                [
+                  1,
+                  100
+                ],
+                [
+                  2,
+                  200
+                ],
+                [
+                  4,
+                  300
+                ]
+              ],
+              "explanation": "Missing amount excluded, not set to zero."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "sql-multitable-joins",
+    "number": "02.02",
+    "title": "Multi-table joins and cardinality",
+    "chunks": [
+      {
+        "markdown": "## Combining tables\n\nAn **INNER JOIN** keeps matching pairs. A **LEFT JOIN** keeps every left record, adding NULLs where no right record matches. RIGHT and FULL OUTER JOIN retain unmatched right or both-side records respectively (SQLite support depends on version).\n\n| Join | Main purpose |\n|---|---|\n| INNER | Matched observations |\n| LEFT | Preserve the target population |\n| RIGHT | Preserve the right population |\n| FULL OUTER | Preserve both populations |\n| NOT EXISTS | Identify records with no match |\n\n## Join cardinality\n\nIf matching key k occurs a times on the left and b times on the right, an inner join contributes:\n\n$$\nn_k=a_kb_k\n$$\n\nHere n is the number of matched pairs. Three reviews joined to four attendance records by project alone create 12 rows.\n\n$$\n3\\times4=12\n$$\n\n**Avoid double counting:** aggregate each child table to the desired parent grain before joining.\n\n### Three-table investigation\n\nSuppose projects has one row per project, attendance one row per event, and reviews one row per review. Aggregate both child tables independently.\n\n```sql\nWITH a AS (\n    SELECT project_id, COUNT(*) AS attendance_events\n    FROM attendance GROUP BY project_id\n), r AS (\n    SELECT project_id, AVG(score) AS mean_review\n    FROM reviews GROUP BY project_id\n)\nSELECT p.id, COALESCE(a.attendance_events,0) AS events,\n       r.mean_review\nFROM projects p\nLEFT JOIN a ON a.project_id=p.id\nLEFT JOIN r ON r.project_id=p.id;\n```\n\nThis example uses an illustrative project schema, not the retail fixture. Zero events is meaningful; an absent review mean should stay NULL.\n\n## Count matching rows correctly\n\nCOUNT(*) counts all rows, even the placeholder row in a LEFT JOIN. COUNT(o.id) counts only non-NULL order IDs. Put a condition on the right table in ON if you want to keep the entire left population; placing it in WHERE can remove unmatched clients.\n\n**Career application:** Compare project attendance and assessment outcomes without multiplying observations.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 03 — Compare joins\n\nSwitch the join type. Follow client 4.",
+        "simulation": null,
+        "demo": {
+          "id": "join",
+          "title": "Compare joins",
+          "choices": [
+            {
+              "label": "INNER",
+              "sql": "SELECT c.id,o.id FROM clients c JOIN orders o ON c.id=o.client_id ORDER BY c.id,o.id",
+              "columns": [
+                "client",
+                "order"
+              ],
+              "rows": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  3,
+                  5
+                ]
+              ],
+              "explanation": "Matched rows only."
+            },
+            {
+              "label": "LEFT",
+              "sql": "SELECT c.id,o.id FROM clients c LEFT JOIN orders o ON c.id=o.client_id ORDER BY c.id,o.id",
+              "columns": [
+                "client",
+                "order"
+              ],
+              "rows": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  4,
+                  null
+                ]
+              ],
+              "explanation": "Preserves the unmatched client."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 04 — Count matched observations\n\nChange the COUNT expression. Compare the unmatched client's result.",
+        "simulation": null,
+        "demo": {
+          "id": "count",
+          "title": "Count matched observations",
+          "choices": [
+            {
+              "label": "COUNT(*)",
+              "sql": "SELECT c.id,COUNT(*) FROM clients c LEFT JOIN orders o ON c.id=o.client_id GROUP BY c.id ORDER BY c.id",
+              "columns": [
+                "client",
+                "n"
+              ],
+              "rows": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  1
+                ]
+              ],
+              "explanation": "NULL-extended row counts."
+            },
+            {
+              "label": "COUNT(o.id)",
+              "sql": "SELECT c.id,COUNT(o.id) FROM clients c LEFT JOIN orders o ON c.id=o.client_id GROUP BY c.id ORDER BY c.id",
+              "columns": [
+                "client",
+                "n"
+              ],
+              "rows": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "explanation": "NULL identifier ignored."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "sql-subqueries-cte",
+    "number": "02.03",
+    "title": "Subqueries, CTEs and aggregate reasoning",
+    "chunks": [
+      {
+        "markdown": "## Subqueries\n\nA **subquery** is a query inside another query. Find orders larger than the mean known amount:\n\n```sql\nSELECT id, amount\nFROM orders\nWHERE amount > (SELECT AVG(amount) FROM orders)\nORDER BY id;\n```\n\n$$\n\\bar{x}=\\frac{100+200+50+300}{4}=162.5\n$$\n\nOrders 2 and 4 qualify. AVG ignores NULL.\n\n## Common table expressions (CTEs)\n\nA **CTE** gives an intermediate query result a name for one SQL statement. Divide a complex question into steps: select relevant records, aggregate by the intended grain, then apply the threshold.\n\n$$\nR_i=\\sum_{j\\in P_i}a_{ij}\n$$\n\nR is known paid revenue for client i; P is their set of known paid orders and a is the amount in rand. The fixture gives R300 each for clients 1 and 3.\n\n| WHERE | HAVING |\n|---|---|\n| Filters rows before aggregation | Filters groups after aggregation |\n| Example: status = paid | Example: SUM(amount) >= 300 |\n\n```sql\nSELECT client_id,SUM(amount) AS total\nFROM orders\nWHERE status='paid'\nGROUP BY client_id\nHAVING SUM(amount)>=300\nORDER BY client_id;\n```\n\nSUM over no known values returns NULL, not zero.\n\n## Correlated subqueries\n\nA correlated subquery refers to a value from the outer query. Compare each order with the mean for its own client:\n\n```sql\nSELECT o.id,o.amount\nFROM orders o\nWHERE o.amount > (\n    SELECT AVG(i.amount) FROM orders i\n    WHERE i.client_id=o.client_id\n)\nORDER BY o.id;\n```\n\nOnly order 2 qualifies. A client with one known amount has no amount above its own mean.\n\nEXISTS checks for at least one match; NOT EXISTS finds parents without a match. Unlike a join, an existence test does not multiply parent rows.\n\n**Career application:** Segment customers and investigate activity without changing the population accidentally.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 05 — Filter aggregate results\n\nSwitch the revenue threshold. Explain the difference between inclusive and strict comparisons.",
+        "simulation": null,
+        "demo": {
+          "id": "cte",
+          "title": "Filter aggregate results",
+          "choices": [
+            {
+              "label": "At least 300",
+              "sql": "WITH t AS (SELECT client_id,SUM(amount) AS total FROM orders WHERE status='paid' GROUP BY client_id) SELECT * FROM t WHERE total>=300 ORDER BY client_id",
+              "columns": [
+                "client_id",
+                "total"
+              ],
+              "rows": [
+                [
+                  1,
+                  300
+                ],
+                [
+                  3,
+                  300
+                ]
+              ],
+              "explanation": "Filter after aggregation."
+            },
+            {
+              "label": "Above 300",
+              "sql": "WITH t AS (SELECT client_id,SUM(amount) AS total FROM orders WHERE status='paid' GROUP BY client_id) SELECT * FROM t WHERE total>300 ORDER BY client_id",
+              "columns": [
+                "client_id",
+                "total"
+              ],
+              "rows": [],
+              "explanation": "Strict threshold excludes ties."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 06 — Existence and anti-join\n\nChange the existence condition. Identify the selected clients.",
+        "simulation": null,
+        "demo": {
+          "id": "exists",
+          "title": "Existence and anti-join",
+          "choices": [
+            {
+              "label": "EXISTS",
+              "sql": "SELECT c.id FROM clients c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.client_id=c.id AND o.status='paid') ORDER BY c.id",
+              "columns": [
+                "id"
+              ],
+              "rows": [
+                [
+                  1
+                ],
+                [
+                  3
+                ]
+              ],
+              "explanation": "Each qualifying client appears once."
+            },
+            {
+              "label": "NOT EXISTS",
+              "sql": "SELECT c.id FROM clients c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.client_id=c.id AND o.status='paid') ORDER BY c.id",
+              "columns": [
+                "id"
+              ],
+              "rows": [
+                [
+                  2
+                ],
+                [
+                  4
+                ]
+              ],
+              "explanation": "Includes pending-only and no-order clients."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "sql-window-functions",
+    "number": "02.04",
+    "title": "Window functions and temporal features",
+    "chunks": [
+      {
+        "markdown": "## Window functions\n\nA **window function** calculates across related rows without collapsing them into groups. GROUP BY changes grain; a window adds a new column to the existing grain.\n\n| Component | Meaning |\n|---|---|\n| OVER | Defines the window |\n| PARTITION BY | Separates groups |\n| ORDER BY | Defines sequence |\n| ROWS | Specifies which rows contribute |\n\n### Ranking\n\n| Value | ROW_NUMBER | RANK | DENSE_RANK |\n|---:|---:|---:|---:|\n| 95 | 1 | 1 | 1 |\n| 85 | 2 | 2 | 2 |\n| 85 | 3 | 2 | 2 |\n| 70 | 4 | 4 | 3 |\n\nROW_NUMBER needs a unique tie-breaker for deterministic positions. RANK leaves gaps after ties; DENSE_RANK does not.\n\n## Running totals\n\n$$\nS_t=\\sum_{j=1}^{t}a_j\n$$\n\nS is the accumulated amount in rand up to observation t. a is an individual known amount. Use ORDER BY day,id and ROWS UNBOUNDED PRECEDING to accumulate one row at a time.\n\n## Previous values, future values and moving averages\n\n```sql\nSELECT client_id,day,id,amount,\n LAG(amount) OVER(PARTITION BY client_id ORDER BY day,id) AS previous_amount,\n LEAD(amount) OVER(PARTITION BY client_id ORDER BY day,id) AS next_amount\nFROM orders WHERE amount IS NOT NULL\nORDER BY client_id,day,id;\n```\n\nLAG returns the previous value; LEAD returns the next one. The first or last observation returns NULL when no neighbour exists. LEAD usually creates leakage if used to predict an earlier outcome.\n\nA trailing two-observation moving average is:\n\n```sql\nSELECT id,amount, AVG(amount) OVER(\n ORDER BY day,id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW\n) AS moving_mean\nFROM orders WHERE amount IS NOT NULL ORDER BY day,id;\n```\n\nExpected moving means: 100, 150, 125, 175. The first row has only one available observation. This is a two-observation window, not a two-day window.\n\n**Career application:** Build historical features for forecasting without using future observations.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 07 — Ranking within a window\n\nCompare dense ranking with unique row numbers.",
+        "simulation": null,
+        "demo": {
+          "id": "rank",
+          "title": "Ranking within a window",
+          "choices": [
+            {
+              "label": "Dense rank",
+              "sql": "WITH t AS (SELECT c.region,SUM(o.amount) total FROM clients c JOIN orders o ON c.id=o.client_id WHERE o.status='paid' GROUP BY c.region) SELECT region,total,DENSE_RANK() OVER(ORDER BY total DESC) FROM t ORDER BY region",
+              "columns": [
+                "region",
+                "total",
+                "rank"
+              ],
+              "rows": [
+                [
+                  "North",
+                  300,
+                  1
+                ],
+                [
+                  "South",
+                  300,
+                  1
+                ]
+              ],
+              "explanation": "Equal totals share rank."
+            },
+            {
+              "label": "Row number",
+              "sql": "WITH t AS (SELECT c.region,SUM(o.amount) total FROM clients c JOIN orders o ON c.id=o.client_id WHERE o.status='paid' GROUP BY c.region) SELECT region,total,ROW_NUMBER() OVER(ORDER BY total DESC,region) FROM t ORDER BY region",
+              "columns": [
+                "region",
+                "total",
+                "rank"
+              ],
+              "rows": [
+                [
+                  "North",
+                  300,
+                  1
+                ],
+                [
+                  "South",
+                  300,
+                  2
+                ]
+              ],
+              "explanation": "Explicit tie-breaker assigns unique positions."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 08 — Running totals and time\n\nChange the cutoff and observe the accumulated total.",
+        "simulation": null,
+        "demo": {
+          "id": "running",
+          "title": "Running totals and time",
+          "choices": [
+            {
+              "label": "All days",
+              "sql": "SELECT id,day,SUM(amount) OVER(ORDER BY day,id ROWS UNBOUNDED PRECEDING) FROM orders WHERE amount IS NOT NULL ORDER BY day,id",
+              "columns": [
+                "id",
+                "day",
+                "running"
+              ],
+              "rows": [
+                [
+                  1,
+                  1,
+                  100
+                ],
+                [
+                  2,
+                  2,
+                  300
+                ],
+                [
+                  3,
+                  2,
+                  350
+                ],
+                [
+                  4,
+                  3,
+                  650
+                ]
+              ],
+              "explanation": "One row per known order."
+            },
+            {
+              "label": "Through day 2",
+              "sql": "SELECT id,day,SUM(amount) OVER(ORDER BY day,id ROWS UNBOUNDED PRECEDING) FROM orders WHERE amount IS NOT NULL AND day<=2 ORDER BY day,id",
+              "columns": [
+                "id",
+                "day",
+                "running"
+              ],
+              "rows": [
+                [
+                  1,
+                  1,
+                  100
+                ],
+                [
+                  2,
+                  2,
+                  300
+                ],
+                [
+                  3,
+                  2,
+                  350
+                ]
+              ],
+              "explanation": "Only historical values through cutoff."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "sql-quality",
+    "number": "02.05",
+    "title": "Data quality, missingness and reconciliation",
+    "chunks": [
+      {
+        "markdown": "## Data quality\n\nBefore statistical analysis, check whether the observations are reliable.\n\n| Dimension | What to check |\n|---|---|\n| Completeness | Missing observations |\n| Uniqueness | Duplicate business keys |\n| Validity | Invalid types or ranges |\n| Integrity | Broken references |\n| Consistency | Conflicting values |\n| Timeliness | Outdated observations |\n\n## Measure missingness\n\n$$\np_{\\mathrm{missing}}=\\frac{n_{\\mathrm{missing}}}{n_{\\mathrm{rows}}}\\times100\n$$\n\nThe numerator is the number of missing values and the denominator is the number of rows in the chosen population. For all five orders:\n\n$$\n\\frac{1}{5}\\times100=20\\%\n$$\n\nFor four paid orders the same missing value gives 25%. Report the population with every percentage. For zero rows, the percentage is undefined.\n\n## Imputation\n\nImputation replaces a missing value under a stated assumption. COALESCE(amount,0) replaces unknown amounts with zero; this may change the result.\n\n$$\n\\bar{x}_{\\mathrm{known}}=\\frac{100+200+300}{3}=200\n$$\n\n$$\n\\bar{x}_{\\mathrm{zero}}=\\frac{100+200+300+0}{4}=150\n$$\n\nThe mean decreases by 25%, but we have not established that zero is correct.\n\n## Investigate duplicates\n\n```sql\nSELECT client_id,day,COUNT(*) AS n\nFROM orders GROUP BY client_id,day HAVING COUNT(*)>1;\n```\n\nClient 3 has two orders on day 3. They have different order IDs, so do not assume they are duplicates. Preserve raw records and investigate the business key.\n\n## Reconciliation and query performance\n\nCheck row counts, key uniqueness and totals before and after each join. EXPLAIN QUERY PLAN in SQLite describes how a query accesses its tables. An index on a frequently joined or filtered field can reduce scanning, but adds storage and write costs.\n\n```sql\nCREATE INDEX IF NOT EXISTS idx_orders_client ON orders(client_id);\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE client_id=1;\n```\n\nInspect the plan; do not assume an index guarantees a faster query on every dataset.\n\n**Career application:** Produce a data quality report before training a predictive model.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 09 — Measure missingness\n\nChange the population. Compare the missing-value denominator.",
+        "simulation": null,
+        "demo": {
+          "id": "null",
+          "title": "Measure missingness",
+          "choices": [
+            {
+              "label": "All orders",
+              "sql": "SELECT COUNT(*),COUNT(amount),COUNT(*)-COUNT(amount) FROM orders",
+              "columns": [
+                "n",
+                "known",
+                "missing"
+              ],
+              "rows": [
+                [
+                  5,
+                  4,
+                  1
+                ]
+              ],
+              "explanation": "20% missing."
+            },
+            {
+              "label": "Paid only",
+              "sql": "SELECT COUNT(*),COUNT(amount),COUNT(*)-COUNT(amount) FROM orders WHERE status='paid'",
+              "columns": [
+                "n",
+                "known",
+                "missing"
+              ],
+              "rows": [
+                [
+                  4,
+                  3,
+                  1
+                ]
+              ],
+              "explanation": "25% missing in paid population."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 10 — Impact of imputation\n\nCompare the two means. Decide whether zero replacement is justified.",
+        "simulation": null,
+        "demo": {
+          "id": "mean",
+          "title": "Impact of imputation",
+          "choices": [
+            {
+              "label": "Known amounts",
+              "sql": "SELECT AVG(amount) FROM orders WHERE status='paid'",
+              "columns": [
+                "mean"
+              ],
+              "rows": [
+                [
+                  200
+                ]
+              ],
+              "explanation": "600 / 3."
+            },
+            {
+              "label": "Missing as zero",
+              "sql": "SELECT AVG(COALESCE(amount,0)) FROM orders WHERE status='paid'",
+              "columns": [
+                "mean"
+              ],
+              "rows": [
+                [
+                  150
+                ]
+              ],
+              "explanation": "600 / 4; an unverified imputation assumption."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "sql-python-workflow",
+    "number": "02.06",
+    "title": "SQL-to-Python analytical workflow",
+    "chunks": [
+      {
+        "markdown": "## SQL-to-Python workflow\n\nSQL extracts, joins and aggregates data. Python validates results, performs statistical analysis and produces plots. Define the grain, time cutoff and missing-value policy first.\n\n### Independently executable example\n\n```python\nimport sqlite3\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\nwith sqlite3.connect(\":memory:\") as conn:\n    conn.executescript(\"CREATE TABLE clients(id INTEGER PRIMARY KEY,region TEXT);\\nCREATE TABLE orders(id INTEGER PRIMARY KEY,client_id INTEGER REFERENCES clients(id),day INTEGER,amount INTEGER,status TEXT);\\nINSERT INTO clients VALUES(1,'North'),(2,'North'),(3,'South'),(4,'West');\\nINSERT INTO orders VALUES(1,1,1,100,'paid'),(2,1,2,200,'paid'),(3,2,2,50,'pending'),(4,3,3,300,'paid'),(5,3,3,NULL,'paid');\")\n    query = \"\"\"SELECT client_id,SUM(amount) AS total\n    FROM orders WHERE day <= ? AND amount IS NOT NULL\n    GROUP BY client_id ORDER BY client_id\"\"\"\n    result = pd.read_sql_query(query,conn,params=(2,))\n\nassert result[\"client_id\"].is_unique\nassert result[\"total\"].sum() == 350\nprint(result.to_string(index=False))\nresult.plot.bar(x=\"client_id\",y=\"total\",legend=False)\nplt.ylabel(\"Known order amount (R)\")\nplt.tight_layout()\nplt.show()\n```\n\n| client_id | total |\n|---:|---:|\n| 1 | 300 |\n| 2 | 50 |\n\nThe question mark is a **parameter placeholder**. Supply the value separately using params instead of building SQL by string concatenation. Clients without eligible records are absent; use a LEFT JOIN if your study requires all clients.\n\n## Prediction time and leakage\n\nA model making a prediction at the end of day 1 can use only information available then. Day 3 order amounts must not be included in day 1 features.\n\n**Reproducible investigation:** record the query, dataset version, time cutoff, grain, missing-value policy and validation checks. Compare two cutoffs and reconcile the totals against raw observations.\n\n**Career application:** Prepare a reliable training dataset for a customer or demand prediction model.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 11 — Define analysis-ready grain\n\nChange the order filter. Check that all clients remain.",
+        "simulation": null,
+        "demo": {
+          "id": "extract",
+          "title": "Define analysis-ready grain",
+          "choices": [
+            {
+              "label": "All clients",
+              "sql": "SELECT c.id,COUNT(o.id) FROM clients c LEFT JOIN orders o ON c.id=o.client_id GROUP BY c.id ORDER BY c.id",
+              "columns": [
+                "client",
+                "n"
+              ],
+              "rows": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "explanation": "One row per client."
+            },
+            {
+              "label": "Paid orders",
+              "sql": "SELECT c.id,COUNT(o.id) FROM clients c LEFT JOIN orders o ON c.id=o.client_id AND o.status='paid' GROUP BY c.id ORDER BY c.id",
+              "columns": [
+                "client",
+                "n"
+              ],
+              "rows": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "explanation": "Retains target population and filters matches."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 12 — Prediction-time feature extraction\n\nChange the cutoff. Identify information unavailable at day 1.",
+        "simulation": null,
+        "demo": {
+          "id": "cutoff",
+          "title": "Prediction-time feature extraction",
+          "choices": [
+            {
+              "label": "Day 1",
+              "sql": "SELECT client_id,SUM(amount) FROM orders WHERE day<=1 AND amount IS NOT NULL GROUP BY client_id ORDER BY client_id",
+              "columns": [
+                "client",
+                "total"
+              ],
+              "rows": [
+                [
+                  1,
+                  100
+                ]
+              ],
+              "explanation": "Only information known at day 1."
+            },
+            {
+              "label": "Day 3",
+              "sql": "SELECT client_id,SUM(amount) FROM orders WHERE day<=3 AND amount IS NOT NULL GROUP BY client_id ORDER BY client_id",
+              "columns": [
+                "client",
+                "total"
+              ],
+              "rows": [
+                [
+                  1,
+                  300
+                ],
+                [
+                  2,
+                  50
+                ],
+                [
+                  3,
+                  300
+                ]
+              ],
+              "explanation": "Future values would leak into a day-1 prediction."
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

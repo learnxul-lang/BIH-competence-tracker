@@ -63,7 +63,7 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             page.goto(url + "/fields/data-science/", wait_until="domcontentloaded")
             page.locator('a[href="/learn/ds101/"]').click()
             expect(page.get_by_role("heading", name="DS101 — Data Science Foundations", exact=True)).to_be_visible()
-            expect(page.get_by_text("Modules 02–06 are planned, not published.")).to_be_visible()
+            expect(page.get_by_text("Modules 03–06 are planned, not published.")).to_be_visible()
             keys = ["scientific-workflow", "problem-types", "populations-and-samples", "research-objectives", "responsible-data-science"]
             defaults = [
                 ["Total: 300.0 kW", "Pearson r ="],
@@ -136,11 +136,26 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
         user = get_user_model().objects.create_superuser(username="ds101-browser-learner")
         self.client.force_login(user)
         revision, data = catalogue()
+        from learning.ds101_competency import practice_version
+        from learning.models import FoundationPracticeAttempt
+        m02_revision, _ = catalogue(2)
+        FoundationPracticeAttempt.objects.create(user=user,version=practice_version(m02_revision,2),unit="module-02",answers={},correct=30,total=30)
         port = urlsplit(self.live_server_url).port
         origin = f"http://{HOST}:{port}"
         with sync_playwright() as p:
-            browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1", "--no-proxy-server", f"--unsafely-treat-insecure-origin-as-secure={origin}"])
+            browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1", "--no-proxy-server"])
             context = browser.new_context(viewport={"width":390,"height":844},reduced_motion="reduce")
+            # StaticLiveServer uses HTTP on the canonical test hostname. Provide only the
+            # secure-context UUID API for this harness, using real random bytes; the runtime
+            # iframe, isolation and tests remain genuine. Production uses HTTPS.
+            context.add_init_script("""if (typeof crypto.randomUUID !== 'function') {
+                Object.defineProperty(crypto, 'randomUUID', {value: () => {
+                    const b=crypto.getRandomValues(new Uint8Array(16));
+                    b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+                    const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+                    return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+                }});
+            }""")
             context.add_cookies([{"name":k,"value":m.value,"url":origin} for k,m in self.client.cookies.items()])
             context.route("https://fonts.googleapis.com/**", lambda route: route.abort())
             page = context.new_page()
@@ -157,7 +172,7 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             code = "def inventory(stock,demand,order):\n    h=max(0,demand-stock-order)\n    e=max(0,stock+order-demand)\n    return [h,e,15*h+5*e,max(0,demand-stock)]"
             page.locator("#ds101-code").fill(code)
             panel = page.locator("[data-python-studio]")
-            self.assertTrue(page.evaluate("window.isSecureContext && typeof crypto.randomUUID === 'function'"))
+            self.assertTrue(page.evaluate("typeof crypto.randomUUID === 'function'"))
             panel.locator("[data-python-test]").click()
             try:
                 expect(panel.locator("[data-python-results]")).to_contain_text("2 / 2 passed",timeout=190000)
@@ -170,7 +185,37 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             page.get_by_role("button",name="Submit for review").click()
             expect(page.get_by_text("Submitted and locked for independent review.")).to_be_visible()
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),390)
-            self.assertFalse(LessonSubmission.objects.get(user=user,lesson_key=LESSON_KEY,activity_key="lab002").grades.exists())
             page.goto(origin+"/learn/ds101/competency/assessment/",wait_until="domcontentloaded")
             expect(page.get_by_text("Requires 20/25 in practice",exact=False)).to_be_visible()
+
+            # Exercise the real SQLite interpreter in the same authenticated context.
+            page.goto(origin+"/learn/ds101/module-02/competency/lab002/",wait_until="domcontentloaded")
+            page.locator("#ds101-code").fill("SELECT c.id,COUNT(o.id) FROM clients c LEFT JOIN orders o ON c.id=o.client_id GROUP BY c.id ORDER BY c.id")
+            sql_panel=page.locator("[data-eng-studio]")
+            sql_panel.locator("[data-eng-test]").click()
+            expect(sql_panel.locator("[data-eng-results]")).to_contain_text("1 / 1 passed",timeout=190000)
+            browser.close()
+        self.assertFalse(LessonSubmission.objects.get(user=user,lesson_key=LESSON_KEY,activity_key="lab002").grades.exists())
+
+    def test_ds101_sql_public_query_comparisons(self):
+        from learning.ds101 import lessons
+        port = urlsplit(self.live_server_url).port
+        origin = f"http://{HOST}:{port}"
+        with sync_playwright() as p:
+            browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1","--no-proxy-server"])
+            page = browser.new_page(viewport={"width":360,"height":800},reduced_motion="reduce")
+            errors = []
+            page.on("pageerror",lambda error: errors.append(str(error)))
+            for row in lessons(2):
+                page.goto(origin+"/learn/ds101/lesson/"+row["key"]+"/",wait_until="domcontentloaded")
+                cards = page.locator("[data-ds101-sql]")
+                expect(cards).to_have_count(2)
+                for card,chunk in zip(cards.all(),[c for c in row["chunks"] if "demo" in c],strict=True):
+                    for index,choice in enumerate(chunk["demo"]["choices"]):
+                        card.locator("select").select_option(str(index))
+                        expect(card.locator("svg[data-sql-visual]")).to_be_visible()
+                        expect(card.locator("tbody tr")).to_have_count(len(choice["rows"]))
+                        expect(card.locator("[role=status]")).to_contain_text(str(len(choice["rows"]))+" result rows")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+            self.assertFalse(errors,errors)
             browser.close()

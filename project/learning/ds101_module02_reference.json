@@ -1,0 +1,8 @@
+{
+  "lab001": "SELECT id,amount FROM orders WHERE status='paid' AND amount IS NOT NULL ORDER BY id",
+  "lab002": "SELECT c.id,COUNT(o.id) FROM clients c LEFT JOIN orders o ON c.id=o.client_id GROUP BY c.id ORDER BY c.id",
+  "lab003": "WITH t AS (SELECT client_id,SUM(amount) total FROM orders WHERE status='paid' AND amount IS NOT NULL GROUP BY client_id) SELECT client_id,total FROM t WHERE total>=100 ORDER BY client_id",
+  "lab004": "SELECT id,day,SUM(amount) OVER(ORDER BY day,id ROWS UNBOUNDED PRECEDING) FROM orders WHERE amount IS NOT NULL ORDER BY day,id",
+  "lab005": "SELECT COUNT(*),COUNT(amount),COUNT(*)-COUNT(amount) FROM orders",
+  "lab006": "import sqlite3\ndef extract_totals(rows,cutoff):\n    with sqlite3.connect(':memory:') as db:\n        db.execute('CREATE TABLE observations(client_id INTEGER,day INTEGER,amount INTEGER)')\n        db.executemany('INSERT INTO observations VALUES(?,?,?)',rows)\n        return [list(r) for r in db.execute('SELECT client_id,SUM(amount) FROM observations WHERE day<=? AND amount IS NOT NULL GROUP BY client_id ORDER BY client_id',(cutoff,))]\n"
+}

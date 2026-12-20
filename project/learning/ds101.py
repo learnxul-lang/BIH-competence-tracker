@@ -13,8 +13,9 @@ from .reader import render_lesson
 SOURCE = Path(__file__).with_name("ds101_public.json")
 TITLE = "DS101 — Data Science Foundations"
 
-def lessons():
-    return json.loads(SOURCE.read_text(encoding="utf-8"))
+def lessons(module=1):
+    source = SOURCE if module == 1 else SOURCE.with_name("ds101_module02_public.json")
+    return json.loads(source.read_text(encoding="utf-8"))
 
 @never_cache
 @require_safe
@@ -22,23 +23,25 @@ def classroom(request, key=None):
     from users.learning_library import is_learning_host
     if not enabled() or not is_learning_host(request):
         raise Http404
-    rows = lessons()
+    rows = lessons() + lessons(2)
     links = [{"key": r["key"], "title": r["number"] + " — " + r["title"],
               "url": reverse("public_learning:ds101_lesson", args=[r["key"]])} for r in rows]
     index = next((i for i, r in enumerate(rows) if r["key"] == key), None)
     if key is not None and index is None:
         raise Http404
     row = rows[index] if index is not None else None
+    module = 2 if row and row["number"].startswith("02.") else 1
     sections = []
     if row:
         for chunk in row["chunks"]:
-            rendered = render_lesson(chunk["markdown"], {"path": "docs/ds101/DS101_V1.0_Module_01.md"}, "", {}, math_blocks=True)
-            sections.append({"html": mark_safe(rendered["html"]), "simulation": chunk["simulation"]})
+            rendered = render_lesson(chunk["markdown"], {"path": "docs/ds101/DS101_V1.0_Module_01.md" if module == 1 else "docs/ds101/DS101_V1.2_Module_02.md"}, "", {}, math_blocks=True)
+            sections.append({"html": mark_safe(rendered["html"]), "simulation": chunk["simulation"], "demo": chunk.get("demo")})
     response = render(request, "ds101_classroom.html", {
         "title": row["title"] if row else TITLE,
         "course_title": TITLE, "key": key, "links": links, "sections": sections,
         "public_classroom_v13": True, "guest_course": True,
-        "module_label": "Module 01 — Scientific Problem Framing",
+        "module_label": "Module 02 — SQL for Data Science" if module == 2 else "Module 01 — Scientific Problem Framing",
+        "module": module, "module1_links": links[:5], "module2_links": links[5:],
         "previous": links[index-1] if index is not None and index > 0 else None,
         "following": links[index+1] if index is not None and index+1 < len(links) else (links[0] if row is None else None),
     })

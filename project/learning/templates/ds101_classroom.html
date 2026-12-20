@@ -19,8 +19,9 @@
 <nav data-course-module="1" aria-label="DS101 course contents">
 <a href="{% url 'public_learning:ds101_home' %}" {% if not key %}aria-current="page"{% endif %}>Course overview</a>
 <h3>Module 01</h3>
-{% for link in links %}<a href="{{ link.url }}" {% if key == link.key %}aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}
-<a href="{% url 'public_learning:ds101_competency' %}">Practice, laboratories and assessment</a>
+{% for link in module1_links %}<a href="{{ link.url }}" {% if key == link.key %}aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}
+<a href="{% url 'public_learning:ds101_competency' %}">Module 01 competency</a>
+</nav><nav data-course-module="2" aria-label="Module 02 contents"><h3>Module 02 — SQL for Data Science</h3>{% for link in module2_links %}<a href="{{ link.url }}" {% if key == link.key %}aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}<a href="{% url 'public_learning:ds101_m02_competency' %}">Module 02 competency</a>
 </nav></details></aside>
 <div class="fv-main">
 {% include "public_lesson_header.html" with lesson_module=module_label lesson_title=title only %}
@@ -29,16 +30,17 @@
 <article class="academic-note"><p>Intermediate · Prerequisite: <a href="{% url 'public_learning:guest_home' %}">Common Data Foundations</a></p>
 <p>Learn to formulate measurable questions, investigate evidence and make responsible data-driven decisions.</p>
 <h2>Module 01 · Visual Learning Edition</h2><p>5 lessons · 10 simulations · 1 privacy demonstration</p>
-<ol>{% for link in links %}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{% endfor %}</ol>
+<ol>{% for link in module1_links %}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{% endfor %}</ol>
 <h2>Learning outcomes</h2><ul><li>Distinguish descriptive, diagnostic, predictive and prescriptive problems.</li><li>Translate real problems into measurable questions.</li><li>Identify populations, samples, variables and units of analysis.</li><li>Formulate objectives, assumptions and success criteria.</li><li>Identify limitations, ethical risks, bias and privacy concerns.</li></ul>
 <p><a href="{% url 'public_learning:ds101_competency' %}">Open the protected competency workspace</a> — practice, four laboratories and independent assessment. No grades are recorded on these public teaching pages.</p>
-<p>Modules 02–06 are planned, not published.</p></article>
+<h2>Module 02 · SQL for Data Science</h2><p>6 lessons · 12 query demonstrations · 6 assessed laboratories</p><ol>{% for link in module2_links %}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{% endfor %}</ol><p><a href="{% url 'public_learning:ds101_m02_competency' %}">Open Module 02 competency workspace</a></p><p>Modules 03–06 are planned, not published.</p></article>
 {% else %}
-<article class="academic-note">{% for section in sections %}{{ section.html }}{% if section.simulation %}<section class="ds101-simulation v22-demo" data-ds101="{{ section.simulation }}" aria-label="Interactive demonstration {{ section.simulation }}"><noscript>Enable JavaScript to explore this demonstration. The worked examples and Python source remain available above.</noscript></section>{% endif %}{% endfor %}</article>
+<article class="academic-note">{% for section in sections %}{{ section.html }}{% if section.simulation %}<section class="ds101-simulation v22-demo" data-ds101="{{ section.simulation }}" aria-label="Interactive demonstration {{ section.simulation }}"><noscript>Enable JavaScript to explore this demonstration. The worked examples and Python source remain available above.</noscript></section>{% endif %}{% if section.demo %}<section class="ds101-simulation v22-demo" data-ds101-sql="{{ section.demo.id }}" aria-label="{{ section.demo.title }}">{{ section.demo|json_script:section.demo.id }}<noscript>Enable JavaScript to compare query results. The fixture and explanations remain available.</noscript></section>{% endif %}{% endfor %}</article>
 {% endif %}
 </section>
 {% include "public_lesson_navigation.html" %}
 </div></div></div>
 <script src="{% static 'learning/ds101.js' %}" defer></script>
+{% if module == 2 %}<script src="{% static 'learning/ds101_module02.js' %}" defer></script>{% endif %}
 <script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>
 {% endblock %}
