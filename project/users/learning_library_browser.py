@@ -41,7 +41,7 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             expect(page.get_by_text("No public courses published yet")).to_be_visible()
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
             self.assertFalse(errors,errors)
-            offline = browser.new_context(java_script_enabled=False, viewport={"width":360,"height":800})
+            offline = browser.new_context(java_script_enabled=False, viewport={"width":360,"height":800}, reduced_motion="reduce")
             offline.route("https://fonts.googleapis.com/**", lambda route: route.abort())
             static = offline.new_page()
             static.goto(url + "/fields/data-analytics/", wait_until="domcontentloaded")

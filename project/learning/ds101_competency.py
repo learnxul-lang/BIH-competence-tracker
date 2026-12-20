@@ -1,0 +1,169 @@
+"""DS101 Module 01 competency delivery, isolated from CDF records."""
+import hashlib
+import json
+from functools import lru_cache
+from pathlib import Path
+
+from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.http import Http404, HttpResponseBadRequest
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.crypto import salted_hmac
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
+from users.access import learning_access, unrestricted_learning, learning_study_path
+from users.learning_library import is_learning_host
+from .activity_views import valid_evidence
+from .models import FoundationPracticeAttempt, LessonSubmission, PythonExercise
+from .prerequisites import participant_foundation
+from .public_learning import enabled
+from .python_assessment import validate_cases
+from .python_views import studio_response
+
+LESSON_KEY = "ds101-module-01"
+VERSION = "ds101-m01-v1.1"
+PASS_MARK = 75
+PRACTICE_MIN = 20
+
+@lru_cache(maxsize=1)
+def catalogue():
+    raw = Path(__file__).with_name("ds101_competency.json").read_bytes()
+    data = json.loads(raw)
+    revision = hashlib.sha1(raw, usedforsecurity=False).hexdigest()
+    assert len(data["questions"]) == 25
+    assert len(data["labs"]) == 4
+    for lab in data["labs"]:
+        for key in ("public_tests", "assessor_tests"):
+            validate_cases(json.dumps(lab[key]))
+    return revision, data
+
+def route(activity=None):
+    return reverse("public_learning:ds101_activity", args=[activity]) if activity else reverse("public_learning:ds101_competency")
+
+def assessment_prompts(user, revision):
+    # Individualised values; no client-supplied seed or answer key.
+    n = int(salted_hmac("ds101-m01-assessment", f"{user.pk}:{revision}").hexdigest()[:8], 16)
+    stock = 120 + 10 * (n % 9)
+    demand = stock + 100 + 10 * (n % 7)
+    order = demand - stock - 20 - 10 * (n % 4)
+    total = 100 + 20 * (n % 5)
+    late = 8 + n % 11
+    sample = 10 + 5 * (n % 3)
+    defects = 2 + n % 4
+    share = 60 + 5 * (n % 7)
+    return [
+        "1 (8 marks): A clinic wants to understand waiting time. Formulate a measurable question, specify two variables with units, two validation checks and one causal limitation.",
+        "2 (8 marks): Classify and justify four tasks: report weekly wait times; investigate delays; forecast next week's wait time; allocate staff to minimise waiting.",
+        f"3 (8 marks): A population of 100 components contains 12 defects. A sample of {sample} contains {defects} defects. Identify population and sample, calculate both rates and signed error in percentage points.",
+        f"4 (10 marks): Stock {stock}, demand {demand}, order {order}. Calculate shortage, surplus, penalty (R15 shortage, R5 surplus), optimal order and one assumption.",
+        f"5 (8 marks): Of {total} deliveries, {late} are late. Calculate on-time rate and additional on-time deliveries within the fixed batch to reach 95%. Compare a rise from 60% to 78% in percentage points and relative percent.",
+        f"6 (8 marks): Equal groups have satisfaction rates 85% and 45%. A sample is {share}% completers. Calculate population and sample satisfaction, identify bias and explain pseudonymisation risk.",
+    ]
+
+def passed(record):
+    grade = record.grades.first() if record and record.status == "submitted" else None
+    return bool(grade and grade.total >= PASS_MARK and grade.practical >= 36 and grade.defence >= 18 and grade.documentation >= 6)
+
+@learning_access
+@never_cache
+@require_http_methods(["GET", "POST"])
+def workspace(request, activity=None):
+    if not enabled() or not is_learning_host(request):
+        raise Http404
+    bypass = unrestricted_learning(request.user)
+    if not bypass and learning_study_path(request.user) != "DS":
+        raise PermissionDenied("Data Science pathway participants only.")
+    revision, data = catalogue()
+    labs = {lab["id"]: lab for lab in data["labs"]}
+    if activity not in {None, "practice", "assessment", *labs}:
+        raise Http404
+    foundation = bypass or bool((participant_foundation(request.user) or {}).get("passed"))
+    scope = dict(user=request.user, version=VERSION, unit="module-01")
+    attempts = FoundationPracticeAttempt.objects.filter(**scope)
+    best = max(attempts.values_list("correct", flat=True), default=0)
+    latest = attempts.first()
+    records = {r.activity_key:r for r in LessonSubmission.objects.filter(
+        user=request.user, lesson_key=LESSON_KEY, revision=revision).prefetch_related("grades")}
+    lab_passes = sum(passed(records.get(key)) for key in labs)
+    unlocked = foundation and best >= PRACTICE_MIN
+    assessment_open = unlocked and lab_passes == len(labs)
+    lab = labs.get(activity)
+    record = records.get(activity)
+    prompts = assessment_prompts(request.user, revision) if activity == "assessment" and assessment_open else []
+    if request.method == "POST":
+        if request.POST.get("revision") != revision:
+            return HttpResponseBadRequest("Activity version changed. Reload.")
+        if activity == "practice":
+            answers = {}
+            for q in data["questions"]:
+                value = request.POST.get(q["id"], "")
+                if value not in {"0", "1", "2"}:
+                    return HttpResponseBadRequest("Answer all 25 questions.")
+                answers[q["id"]] = int(value)
+            correct = sum(answers[q["id"]] == q["answer"] for q in data["questions"])
+            FoundationPracticeAttempt.objects.create(**scope, answers=answers, correct=correct, total=25)
+            return redirect(route("practice"))
+        if not (lab and unlocked or activity == "assessment" and assessment_open):
+            raise PermissionDenied("Complete prerequisite activities first.")
+        action = request.POST.get("action")
+        answer = request.POST.get("answer", "").strip()
+        reflection = request.POST.get("reflection", "").strip()
+        evidence = request.POST.get("evidence_url", "").strip()
+        if action not in {"draft","submit"} or len(answer) > 14000 or len(reflection) > 3500 or not valid_evidence(evidence):
+            return HttpResponseBadRequest("Invalid response, length or evidence link.")
+        if action == "submit" and lab and (not answer or not reflection or not evidence):
+            return HttpResponseBadRequest("Provide solution, findings and GitHub evidence for laboratories; answer all assessment questions.")
+        if activity == "assessment":
+            if action != "submit":
+                return HttpResponseBadRequest("Submit the independent assessment when finished.")
+            responses = [request.POST.get(f"response{i}", "").strip() for i in range(1,7)]
+            if any(not v or len(v)>1800 for v in responses):
+                return HttpResponseBadRequest("Complete all six responses (maximum 1,800 characters each).")
+            answer = "\n\n".join(f"{p}\nResponse: {a}" for p,a in zip(prompts,responses,strict=True))
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            row, _ = LessonSubmission.objects.select_for_update().get_or_create(
+                user=request.user, lesson_key=LESSON_KEY, revision=revision, activity_key=activity,
+                defaults={"lesson_title":"DS101 — Module 01", "activity_title":lab["title"] if lab else "Independent Module 01 Assessment"})
+            if row.status == "submitted":
+                return HttpResponseBadRequest("Submitted evidence is locked for independent review.")
+            if not row.python_exercise_id:
+                exercise, _ = PythonExercise.objects.get_or_create(lesson_key=LESSON_KEY,revision=revision,activity_key=activity,
+                    defaults={"language":"python" if lab else "manual", "starter":lab["starter"] if lab else "",
+                    "public_tests":lab["public_tests"] if lab else [], "assessor_tests":lab["assessor_tests"] if lab else [],
+                    "rubric":lab["rubric"] if lab else "Written questions /50, scale to practical /60 (multiply by 1.2 and round to nearest integer). Independent oral defence /30; documentation and live modification /10. Verify against the individualised prompts in the submission."})
+                row.python_exercise = exercise
+            row.answer, row.evidence_url, row.practice_report = answer, evidence, reflection
+            if action == "submit":
+                row.status, row.submitted_at = "submitted", timezone.now()
+            row.save()
+        return redirect(route(activity))
+    questions = []
+    if activity == "practice":
+        for q in data["questions"]:
+            selected = latest.answers.get(q["id"]) if latest else None
+            questions.append({"id":q["id"],"lesson":q["lesson"],"prompt":q["prompt"],"options":list(enumerate(q["options"])),
+                              "selected":selected,"feedback":q["explanation"] if latest else None,
+                              "correct":selected == q["answer"] if latest else None})
+    summary = []
+    for key, item in labs.items():
+        saved = records.get(key)
+        summary.append({"id":key,"title":item["title"],"url":route(key),"passed":passed(saved),
+                        "status":"Verified pass" if passed(saved) else "Reviewed" if saved and saved.grades.exists() else "Awaiting review" if saved and saved.status=="submitted" else "Draft saved" if saved else "Not started"})
+    grade = record.grades.first() if record else None
+    response = studio_response(request,"ds101_competency.html",{
+        "revision":revision,"activity":activity,"questions":questions,"best":best,"latest":latest,
+        "labs":summary,"lab":lab,"record":record,"grade":grade,"foundation":foundation,
+        "unlocked":unlocked,"assessment_open":assessment_open,"lab_passes":lab_passes,
+        "module_passed":assessment_open and passed(records.get("assessment")),
+        "prompts":prompts,"code":record.answer if record else lab["starter"] if lab else "",
+        "cases":lab["public_tests"] if lab else [],"studio_id":"ds101-lab-studio",
+        "studio_cases_id":"ds101-lab-cases","python_target":"ds101-code","plot_enabled":True,
+        "pass_mark":PASS_MARK,
+    })
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["Content-Security-Policy"] = response["Content-Security-Policy"].replace("img-src 'self';","img-src 'self' blob:;")
+    return response

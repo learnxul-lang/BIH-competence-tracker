@@ -20,7 +20,7 @@
 <a href="{% url 'public_learning:ds101_home' %}" {% if not key %}aria-current="page"{% endif %}>Course overview</a>
 <h3>Module 01</h3>
 {% for link in links %}<a href="{{ link.url }}" {% if key == link.key %}aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}
-<p>Practice, labs and assessment — not yet available</p>
+<a href="{% url 'public_learning:ds101_competency' %}">Practice, laboratories and assessment</a>
 </nav></details></aside>
 <div class="fv-main">
 {% include "public_lesson_header.html" with lesson_module=module_label lesson_title=title only %}
@@ -31,7 +31,7 @@
 <h2>Module 01 · Visual Learning Edition</h2><p>5 lessons · 10 simulations · 1 privacy demonstration</p>
 <ol>{% for link in links %}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{% endfor %}</ol>
 <h2>Learning outcomes</h2><ul><li>Distinguish descriptive, diagnostic, predictive and prescriptive problems.</li><li>Translate real problems into measurable questions.</li><li>Identify populations, samples, variables and units of analysis.</li><li>Formulate objectives, assumptions and success criteria.</li><li>Identify limitations, ethical risks, bias and privacy concerns.</li></ul>
-<p>Four laboratory specifications, practice questions and the competency assessment are in development for protected learner access. No grades are recorded on these public pages.</p>
+<p><a href="{% url 'public_learning:ds101_competency' %}">Open the protected competency workspace</a> — practice, four laboratories and independent assessment. No grades are recorded on these public teaching pages.</p>
 <p>Modules 02–06 are planned, not published.</p></article>
 {% else %}
 <article class="academic-note">{% for section in sections %}{{ section.html }}{% if section.simulation %}<section class="ds101-simulation v22-demo" data-ds101="{{ section.simulation }}" aria-label="Interactive demonstration {{ section.simulation }}"><noscript>Enable JavaScript to explore this demonstration. The worked examples and Python source remain available above.</noscript></section>{% endif %}{% endfor %}</article>

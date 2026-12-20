@@ -1,8 +1,10 @@
 from django.urls import path
-from . import public_learning, guest_foundations, ds101
+from . import public_learning, guest_foundations, ds101, ds101_competency
 
 app_name = "public_learning"
 urlpatterns = [
+    path("learn/ds101/competency/", ds101_competency.workspace, name="ds101_competency"),
+    path("learn/ds101/competency/<slug:activity>/", ds101_competency.workspace, name="ds101_activity"),
     path("learn/ds101/", ds101.classroom, name="ds101_home"),
     path("learn/ds101/lesson/<slug:key>/", ds101.classroom, name="ds101_lesson"),
     path("learn/common-data-foundations/", guest_foundations.home, name="guest_home"),

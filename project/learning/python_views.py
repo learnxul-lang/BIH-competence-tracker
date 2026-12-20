@@ -126,4 +126,4 @@ def grade_results(request, submission_id):
     from .foundation_v3 import PASS_MARK
     latest = record.grades.first()
     return studio_response(request, "python_results.html", {"record": record, "history": record.grades.all()[:50],
-        "latest": latest, "dimensions": rubric_dimensions(latest), "pass_mark": PASS_MARK})
+        "latest": latest, "dimensions": rubric_dimensions(latest), "pass_mark": 75 if record.lesson_key == "ds101-module-01" else PASS_MARK})

@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}DS101 · Competency workspace{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/ds101-competency.css' %}">{% endblock %}
+{% block content %}
+<main class="academic-reader ds101-competency">
+<nav class="reader-breadcrumbs"><a href="{% url 'public_learning:ds101_home' %}">DS101 notes</a> / <a href="{% url 'public_learning:ds101_competency' %}">Competency workspace</a></nav>
+<header class="reader-heading"><h1>Module 01 · Competency workspace</h1><p>Practice {{ best }}/25 · Verified laboratories {{ lab_passes }}/4</p><progress value="{{ lab_passes }}" max="4" aria-label="Verified laboratories"></progress>{% if module_passed %}<p role="status">Module 01 competency verified. Not the full Level 1 credential.</p>{% endif %}</header>
+{% if not foundation %}<p>Complete <a href="{% url 'learning:foundation_v3_home' %}">Common Data Foundations</a> before submitting assessed work. Formative practice is available.</p>{% endif %}
+<nav class="reader-actions"><a class="reader-action" href="{% url 'public_learning:ds101_activity' 'practice' %}">Practice (25)</a><a class="reader-action" href="{% url 'public_learning:ds101_activity' 'assessment' %}">Competency assessment</a></nav>
+{% if activity == 'practice' %}
+<section class="reader-panel"><h2>Practice centre</h2><p>Answer all questions. Best score of 20/25 unlocks laboratories when the prerequisite is met. Practice is not an official grade.</p>{% if latest %}<p role="status">Latest: {{ latest.correct }}/25 · Best: {{ best }}/25</p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+{% for q in questions %}<fieldset class="ds101-question"><legend>{{ forloop.counter }}. {{ q.prompt }}</legend>{% for index, option in q.options %}<label><input required type="radio" name="{{ q.id }}" value="{{ index }}"{% if q.selected == index %} checked{% endif %}> {{ option }}</label>{% endfor %}{% if q.feedback %}<p>{% if q.correct %}Correct.{% else %}Review this concept.{% endif %} {{ q.feedback }}</p>{% endif %}</fieldset>{% endfor %}
+<button class="btn btn-primary" type="submit">Check practice</button></form></section>
+{% elif lab %}
+<section class="reader-panel"><h2>{{ lab.id|upper }} · {{ lab.title }}</h2><p>{{ lab.task }}</p>
+{% if not unlocked %}<p>Complete the foundation prerequisite and achieve 20/25 in practice.</p>{% elif record.status == 'submitted' %}<p role="status">Submitted and locked for independent review.</p><a href="{% url 'learning:grade_results' record.pk %}">View official result and feedback</a>{% else %}
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+<label for="ds101-code">solution.py</label><textarea id="ds101-code" name="answer" class="python-editor" rows="12" maxlength="14000" spellcheck="false">{{ code }}</textarea>
+{% include "python_studio_panel.html" with classroom_open=True %}
+<label for="ds101-findings">Findings, assumptions and limitations</label><textarea id="ds101-findings" name="reflection" rows="6" maxlength="3500">{{ record.practice_report }}</textarea>
+<label for="ds101-evidence">GitHub evidence (synthetic data only)</label><input id="ds101-evidence" name="evidence_url" type="url" maxlength="500" value="{{ record.evidence_url }}">
+<p>Browser tests are advisory. Include notebook, raw/processed synthetic data, plots and report in your evidence repository. An assessor independently reviews code, evidence and defence.</p>
+<div class="reader-actions"><button name="action" value="draft" class="reader-action">Save draft</button><button name="action" value="submit" class="btn btn-primary">Submit for review</button></div></form>
+<script src="{% static 'learning/python_studio.js' %}" defer></script>{% endif %}</section>
+{% elif activity == 'assessment' %}
+<section class="reader-panel"><h2>Independent competency assessment</h2>
+{% if not assessment_open %}<p>Requires 20/25 in practice, foundation completion and four independently verified laboratory passes.</p>{% elif record.status == 'submitted' %}<p>Assessment submitted and locked.</p><a href="{% url 'learning:grade_results' record.pk %}">View official result and feedback</a>{% else %}
+<p>Six individualised questions · 50 written marks · suggested working time 60 minutes. Written marks scaled to 60; independent defence 30; documentation and live modification 10. No automatic grade is awarded.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="submit">
+{% for prompt in prompts %}<label for="ds101-response-{{ forloop.counter }}">{{ prompt }}</label><textarea id="ds101-response-{{ forloop.counter }}" name="response{{ forloop.counter }}" rows="6" maxlength="1800" required></textarea>{% endfor %}<button class="btn btn-primary" type="submit">Submit independent assessment</button></form>{% endif %}</section>
+{% endif %}
+<section class="reader-panel"><h2>Laboratories</h2>{% for item in labs %}<div class="ds101-lab-row"><a href="{{ item.url }}">{{ item.id|upper }} · {{ item.title }}</a><span>{{ item.status }}</span></div>{% endfor %}
+<p>Verified pass: at least 75/100, with at least 60% in each rubric dimension. All four laboratory passes and the assessment pass are needed for Module 01. Official grades remain append-only.</p></section>
+</main>
+{% endblock %}
