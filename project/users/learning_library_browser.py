@@ -136,6 +136,10 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
         user = get_user_model().objects.create_superuser(username="ds101-browser-learner")
         self.client.force_login(user)
         revision, data = catalogue()
+        from learning.ds101_competency import practice_version
+        from learning.models import FoundationPracticeAttempt
+        m02_revision, _ = catalogue(2)
+        FoundationPracticeAttempt.objects.create(user=user,version=practice_version(m02_revision,2),unit="module-02",answers={},correct=30,total=30)
         port = urlsplit(self.live_server_url).port
         origin = f"http://{HOST}:{port}"
         with sync_playwright() as p:
@@ -181,21 +185,17 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             page.get_by_role("button",name="Submit for review").click()
             expect(page.get_by_text("Submitted and locked for independent review.")).to_be_visible()
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),390)
-            self.assertFalse(LessonSubmission.objects.get(user=user,lesson_key=LESSON_KEY,activity_key="lab002").grades.exists())
             page.goto(origin+"/learn/ds101/competency/assessment/",wait_until="domcontentloaded")
             expect(page.get_by_text("Requires 20/25 in practice",exact=False)).to_be_visible()
 
             # Exercise the real SQLite interpreter in the same authenticated context.
-            from learning.ds101_competency import practice_version
-            from learning.models import FoundationPracticeAttempt
-            m02_revision, _ = catalogue(2)
-            FoundationPracticeAttempt.objects.create(user=user,version=practice_version(m02_revision,2),unit="module-02",answers={},correct=30,total=30)
             page.goto(origin+"/learn/ds101/module-02/competency/lab002/",wait_until="domcontentloaded")
             page.locator("#ds101-code").fill("SELECT c.id,COUNT(o.id) FROM clients c LEFT JOIN orders o ON c.id=o.client_id GROUP BY c.id ORDER BY c.id")
             sql_panel=page.locator("[data-eng-studio]")
             sql_panel.locator("[data-eng-test]").click()
             expect(sql_panel.locator("[data-eng-results]")).to_contain_text("1 / 1 passed",timeout=190000)
             browser.close()
+        self.assertFalse(LessonSubmission.objects.get(user=user,lesson_key=LESSON_KEY,activity_key="lab002").grades.exists())
 
     def test_ds101_sql_public_query_comparisons(self):
         from learning.ds101 import lessons
@@ -213,6 +213,7 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
                 for card,chunk in zip(cards.all(),[c for c in row["chunks"] if "demo" in c],strict=True):
                     for index,choice in enumerate(chunk["demo"]["choices"]):
                         card.locator("select").select_option(str(index))
+                        expect(card.locator("svg[data-sql-visual]")).to_be_visible()
                         expect(card.locator("tbody tr")).to_have_count(len(choice["rows"]))
                         expect(card.locator("[role=status]")).to_contain_text(str(len(choice["rows"]))+" result rows")
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)

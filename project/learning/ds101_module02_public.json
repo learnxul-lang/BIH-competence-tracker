@@ -5,11 +5,11 @@
     "title": "Relational data and analysis grain",
     "chunks": [
       {
-        "markdown": "Define what a row represents before writing an analytical query. A primary key uniquely identifies a record; a foreign key links it to a parent table. Here clients has one row per client, orders one row per order. A one-to-many relationship may have zero children. A customer study must not accidentally weight customers according to their transaction counts.\n\n| Table | Grain | Primary key |\n|---|---|---|\n| clients | Client | id |\n| orders | Order | id |\n\nSQL comparisons with NULL produce unknown; use IS NULL or IS NOT NULL. Filtering changes which observations are represented. DISTINCT applies to the full selected row, not automatically to a business key.\n\n### Reproducible synthetic fixture\nRun in a fresh SQLite database once. All 12 demonstrations use these rows.\n\n```sql\nCREATE TABLE clients(id INTEGER PRIMARY KEY,region TEXT);\nCREATE TABLE orders(id INTEGER PRIMARY KEY,client_id INTEGER REFERENCES clients(id),day INTEGER,amount INTEGER,status TEXT);\nINSERT INTO clients VALUES(1,'North'),(2,'North'),(3,'South'),(4,'West');\nINSERT INTO orders VALUES(1,1,1,100,'paid'),(2,1,2,200,'paid'),(3,2,2,50,'pending'),(4,3,3,300,'paid'),(5,3,3,NULL,'paid');\n```\n\n**Career application:** Building a customer churn dataset with one row per eligible customer.",
+        "markdown": "## Relational databases\n\nA **relational database** stores data in tables that are connected through keys. Think of an online shop: it stores customers in one table and their orders in another, rather than repeating every customer's details for each purchase.\n\n| Term | Meaning |\n|---|---|\n| Primary key (PK) | One or more columns that uniquely identify a row. |\n| Foreign key (FK) | Columns that refer to a key in another table. |\n| Record | A row representing an observation or entity. |\n| Attribute | A column describing a characteristic. |\n| Cardinality | How many records can be related to each other. |\n| Grain | What one row represents. |\n\n### Understand the grain before analysis\n\n| Table | Grain | Key |\n|---|---|---|\n| Clients | One client | id |\n| Orders | One order | id |\n| Attendance | One attendance event | event_id |\n| Daily revenue | One day | day |\n\nA client can have many orders or no orders. If one client places ten orders and another places one, an order-level average can give the first client more influence. A customer study may instead need one row per customer.\n\n**Key principle:** define your unit of analysis before joining or summarising data.\n\n## Our synthetic teaching dataset\n\n**clients**\n\n| id | region |\n|---:|---|\n| 1 | North |\n| 2 | North |\n| 3 | South |\n| 4 | West |\n\n**orders**\n\n| id | client_id | day | amount (R) | status |\n|---:|---:|---:|---:|---|\n| 1 | 1 | 1 | 100 | paid |\n| 2 | 1 | 2 | 200 | paid |\n| 3 | 2 | 2 | 50 | pending |\n| 4 | 3 | 3 | 300 | paid |\n| 5 | 3 | 3 | NULL | paid |\n\nClient 4 has no orders. Order 5 is paid, but its amount is unknown. Run the fixture once in a fresh SQLite database:\n\n```sql\nCREATE TABLE clients(id INTEGER PRIMARY KEY,region TEXT);\nCREATE TABLE orders(id INTEGER PRIMARY KEY,client_id INTEGER REFERENCES clients(id),day INTEGER,amount INTEGER,status TEXT);\nINSERT INTO clients VALUES(1,'North'),(2,'North'),(3,'South'),(4,'West');\nINSERT INTO orders VALUES(1,1,1,100,'paid'),(2,1,2,200,'paid'),(3,2,2,50,'pending'),(4,3,3,300,'paid'),(5,3,3,NULL,'paid');\n```\n\n## Filtering and missing values\n\nSQL uses true, false and unknown. **NULL means missing or unknown, not zero.** Use IS NULL or IS NOT NULL to test missing values. DISTINCT removes duplicate combinations of selected columns; it does not automatically establish the correct business grain.\n\n**Career application:** Build a customer churn dataset with one record per eligible customer.",
         "simulation": null
       },
       {
-        "markdown": "### Compare result grain\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 01 — Compare result grain\n\nSwitch between order rows and unique clients. Notice which client is absent.",
         "simulation": null,
         "demo": {
           "id": "grain",
@@ -63,7 +63,7 @@
         }
       },
       {
-        "markdown": "### Filter paid observations\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 02 — Filter paid observations\n\nChange the filter. Identify the missing amount and explain why it is not zero.",
         "simulation": null,
         "demo": {
           "id": "filter",
@@ -130,11 +130,11 @@
     "title": "Multi-table joins and cardinality",
     "chunks": [
       {
-        "markdown": "INNER JOIN keeps matches; LEFT JOIN keeps all left rows; NOT EXISTS finds unmatched parents. If a matching key occurs a times on the left and b times on the right, the join produces:\n\n$$\nn_k=a_k b_k\n$$\n\nFor three reviews and four attendance events joined only by project, 12 pairs result. Aggregate children independently to the intended grain before joining. Check primary-key uniqueness and reconcile counts and sums. A right-side condition in WHERE can remove unmatched left rows; put it in ON when the parent population must remain. COUNT(*) counts NULL-extended rows; COUNT(right_key) counts matches.\n\n**Applied task:** Compare project attendance and review scores without multiplying observations. Explain why DISTINCT is not a general repair.",
+        "markdown": "## Combining tables\n\nAn **INNER JOIN** keeps matching pairs. A **LEFT JOIN** keeps every left record, adding NULLs where no right record matches. RIGHT and FULL OUTER JOIN retain unmatched right or both-side records respectively (SQLite support depends on version).\n\n| Join | Main purpose |\n|---|---|\n| INNER | Matched observations |\n| LEFT | Preserve the target population |\n| RIGHT | Preserve the right population |\n| FULL OUTER | Preserve both populations |\n| NOT EXISTS | Identify records with no match |\n\n## Join cardinality\n\nIf matching key k occurs a times on the left and b times on the right, an inner join contributes:\n\n$$\nn_k=a_kb_k\n$$\n\nHere n is the number of matched pairs. Three reviews joined to four attendance records by project alone create 12 rows.\n\n$$\n3\\times4=12\n$$\n\n**Avoid double counting:** aggregate each child table to the desired parent grain before joining.\n\n### Three-table investigation\n\nSuppose projects has one row per project, attendance one row per event, and reviews one row per review. Aggregate both child tables independently.\n\n```sql\nWITH a AS (\n    SELECT project_id, COUNT(*) AS attendance_events\n    FROM attendance GROUP BY project_id\n), r AS (\n    SELECT project_id, AVG(score) AS mean_review\n    FROM reviews GROUP BY project_id\n)\nSELECT p.id, COALESCE(a.attendance_events,0) AS events,\n       r.mean_review\nFROM projects p\nLEFT JOIN a ON a.project_id=p.id\nLEFT JOIN r ON r.project_id=p.id;\n```\n\nThis example uses an illustrative project schema, not the retail fixture. Zero events is meaningful; an absent review mean should stay NULL.\n\n## Count matching rows correctly\n\nCOUNT(*) counts all rows, even the placeholder row in a LEFT JOIN. COUNT(o.id) counts only non-NULL order IDs. Put a condition on the right table in ON if you want to keep the entire left population; placing it in WHERE can remove unmatched clients.\n\n**Career application:** Compare project attendance and assessment outcomes without multiplying observations.",
         "simulation": null
       },
       {
-        "markdown": "### Compare joins\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 03 — Compare joins\n\nSwitch the join type. Follow client 4.",
         "simulation": null,
         "demo": {
           "id": "join",
@@ -210,7 +210,7 @@
         }
       },
       {
-        "markdown": "### Count matched observations\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 04 — Count matched observations\n\nChange the COUNT expression. Compare the unmatched client's result.",
         "simulation": null,
         "demo": {
           "id": "count",
@@ -281,11 +281,11 @@
     "title": "Subqueries, CTEs and aggregate reasoning",
     "chunks": [
       {
-        "markdown": "WHERE filters rows; HAVING filters grouped results. A CTE names an intermediate result within a statement, enabling inspection and decomposition. A subquery may be scalar, multi-row or correlated. EXISTS checks for matches without multiplying the parent population. NOT EXISTS avoids the NULL trap in NOT IN.\n\nFor client i, known paid revenue is:\n\n$$\nR_i=\\sum_{j\\in P_i}a_{ij}\n$$\n\nP is the set of known paid orders and a is the amount in rand. SUM ignores NULL but returns NULL when no known values exist. The fixture gives R300 for clients 1 and 3. Distinguish no orders, unknown amount and zero revenue.\n\n**Applied task:** Identify above-average clients using a CTE and an aggregate subquery; explain the denominator.",
+        "markdown": "## Subqueries\n\nA **subquery** is a query inside another query. Find orders larger than the mean known amount:\n\n```sql\nSELECT id, amount\nFROM orders\nWHERE amount > (SELECT AVG(amount) FROM orders)\nORDER BY id;\n```\n\n$$\n\\bar{x}=\\frac{100+200+50+300}{4}=162.5\n$$\n\nOrders 2 and 4 qualify. AVG ignores NULL.\n\n## Common table expressions (CTEs)\n\nA **CTE** gives an intermediate query result a name for one SQL statement. Divide a complex question into steps: select relevant records, aggregate by the intended grain, then apply the threshold.\n\n$$\nR_i=\\sum_{j\\in P_i}a_{ij}\n$$\n\nR is known paid revenue for client i; P is their set of known paid orders and a is the amount in rand. The fixture gives R300 each for clients 1 and 3.\n\n| WHERE | HAVING |\n|---|---|\n| Filters rows before aggregation | Filters groups after aggregation |\n| Example: status = paid | Example: SUM(amount) >= 300 |\n\n```sql\nSELECT client_id,SUM(amount) AS total\nFROM orders\nWHERE status='paid'\nGROUP BY client_id\nHAVING SUM(amount)>=300\nORDER BY client_id;\n```\n\nSUM over no known values returns NULL, not zero.\n\n## Correlated subqueries\n\nA correlated subquery refers to a value from the outer query. Compare each order with the mean for its own client:\n\n```sql\nSELECT o.id,o.amount\nFROM orders o\nWHERE o.amount > (\n    SELECT AVG(i.amount) FROM orders i\n    WHERE i.client_id=o.client_id\n)\nORDER BY o.id;\n```\n\nOnly order 2 qualifies. A client with one known amount has no amount above its own mean.\n\nEXISTS checks for at least one match; NOT EXISTS finds parents without a match. Unlike a join, an existence test does not multiply parent rows.\n\n**Career application:** Segment customers and investigate activity without changing the population accidentally.",
         "simulation": null
       },
       {
-        "markdown": "### Filter aggregate results\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 05 — Filter aggregate results\n\nSwitch the revenue threshold. Explain the difference between inclusive and strict comparisons.",
         "simulation": null,
         "demo": {
           "id": "cte",
@@ -324,7 +324,7 @@
         }
       },
       {
-        "markdown": "### Existence and anti-join\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 06 — Existence and anti-join\n\nChange the existence condition. Identify the selected clients.",
         "simulation": null,
         "demo": {
           "id": "exists",
@@ -373,11 +373,11 @@
     "title": "Window functions and temporal features",
     "chunks": [
       {
-        "markdown": "GROUP BY changes grain; window functions retain rows. PARTITION BY separates groups; ORDER BY establishes sequence; the frame selects contributing rows. For running sum through ordered observation t:\n\n$$\nS_t=\\sum_{j=1}^{t}a_j\n$$\n\nS is the running amount in rand; a is an observed amount. ROW_NUMBER gives unique positions, RANK leaves gaps, DENSE_RANK does not. Explicit ROWS framing and an id tie-breaker avoid ambiguity at equal dates. LAG returns a previous value (NULL by default for the first row).\n\n```sql\nSELECT client_id,day,id,amount,\n LAG(amount) OVER(PARTITION BY client_id ORDER BY day,id) AS previous_amount\nFROM orders WHERE amount IS NOT NULL ORDER BY client_id,day,id;\n```\n\n**Applied task:** Build prior-event and running-total features without looking ahead.",
+        "markdown": "## Window functions\n\nA **window function** calculates across related rows without collapsing them into groups. GROUP BY changes grain; a window adds a new column to the existing grain.\n\n| Component | Meaning |\n|---|---|\n| OVER | Defines the window |\n| PARTITION BY | Separates groups |\n| ORDER BY | Defines sequence |\n| ROWS | Specifies which rows contribute |\n\n### Ranking\n\n| Value | ROW_NUMBER | RANK | DENSE_RANK |\n|---:|---:|---:|---:|\n| 95 | 1 | 1 | 1 |\n| 85 | 2 | 2 | 2 |\n| 85 | 3 | 2 | 2 |\n| 70 | 4 | 4 | 3 |\n\nROW_NUMBER needs a unique tie-breaker for deterministic positions. RANK leaves gaps after ties; DENSE_RANK does not.\n\n## Running totals\n\n$$\nS_t=\\sum_{j=1}^{t}a_j\n$$\n\nS is the accumulated amount in rand up to observation t. a is an individual known amount. Use ORDER BY day,id and ROWS UNBOUNDED PRECEDING to accumulate one row at a time.\n\n## Previous values, future values and moving averages\n\n```sql\nSELECT client_id,day,id,amount,\n LAG(amount) OVER(PARTITION BY client_id ORDER BY day,id) AS previous_amount,\n LEAD(amount) OVER(PARTITION BY client_id ORDER BY day,id) AS next_amount\nFROM orders WHERE amount IS NOT NULL\nORDER BY client_id,day,id;\n```\n\nLAG returns the previous value; LEAD returns the next one. The first or last observation returns NULL when no neighbour exists. LEAD usually creates leakage if used to predict an earlier outcome.\n\nA trailing two-observation moving average is:\n\n```sql\nSELECT id,amount, AVG(amount) OVER(\n ORDER BY day,id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW\n) AS moving_mean\nFROM orders WHERE amount IS NOT NULL ORDER BY day,id;\n```\n\nExpected moving means: 100, 150, 125, 175. The first row has only one available observation. This is a two-observation window, not a two-day window.\n\n**Career application:** Build historical features for forecasting without using future observations.",
         "simulation": null
       },
       {
-        "markdown": "### Ranking within a window\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 07 — Ranking within a window\n\nCompare dense ranking with unique row numbers.",
         "simulation": null,
         "demo": {
           "id": "rank",
@@ -431,7 +431,7 @@
         }
       },
       {
-        "markdown": "### Running totals and time\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 08 — Running totals and time\n\nChange the cutoff and observe the accumulated total.",
         "simulation": null,
         "demo": {
           "id": "running",
@@ -507,11 +507,11 @@
     "title": "Data quality, missingness and reconciliation",
     "chunks": [
       {
-        "markdown": "Audit uniqueness, invalid values, missingness, types and referential integrity. Define the denominator explicitly:\n\n$$\np_{\\mathrm{missing}}=\\frac{n_{\\mathrm{missing}}}{n_{\\mathrm{rows}}}\\times100\n$$\n\nOne missing amount among five orders is 20%; among four paid orders it is 25%. COUNT(amount) ignores NULL. COALESCE changes assumptions; zero is not the same as unknown.\n\n```sql\nSELECT client_id,day,COUNT(*) AS n\nFROM orders GROUP BY client_id,day HAVING COUNT(*)>1;\n```\n\nRepeated customer/day values are not necessarily duplicates: separate orders can occur on the same day. Preserve raw records, define business keys and verify aggregate totals before and after joining. **Applied task:** Produce a data-quality report with denominators and explicit exclusion policies.",
+        "markdown": "## Data quality\n\nBefore statistical analysis, check whether the observations are reliable.\n\n| Dimension | What to check |\n|---|---|\n| Completeness | Missing observations |\n| Uniqueness | Duplicate business keys |\n| Validity | Invalid types or ranges |\n| Integrity | Broken references |\n| Consistency | Conflicting values |\n| Timeliness | Outdated observations |\n\n## Measure missingness\n\n$$\np_{\\mathrm{missing}}=\\frac{n_{\\mathrm{missing}}}{n_{\\mathrm{rows}}}\\times100\n$$\n\nThe numerator is the number of missing values and the denominator is the number of rows in the chosen population. For all five orders:\n\n$$\n\\frac{1}{5}\\times100=20\\%\n$$\n\nFor four paid orders the same missing value gives 25%. Report the population with every percentage. For zero rows, the percentage is undefined.\n\n## Imputation\n\nImputation replaces a missing value under a stated assumption. COALESCE(amount,0) replaces unknown amounts with zero; this may change the result.\n\n$$\n\\bar{x}_{\\mathrm{known}}=\\frac{100+200+300}{3}=200\n$$\n\n$$\n\\bar{x}_{\\mathrm{zero}}=\\frac{100+200+300+0}{4}=150\n$$\n\nThe mean decreases by 25%, but we have not established that zero is correct.\n\n## Investigate duplicates\n\n```sql\nSELECT client_id,day,COUNT(*) AS n\nFROM orders GROUP BY client_id,day HAVING COUNT(*)>1;\n```\n\nClient 3 has two orders on day 3. They have different order IDs, so do not assume they are duplicates. Preserve raw records and investigate the business key.\n\n## Reconciliation and query performance\n\nCheck row counts, key uniqueness and totals before and after each join. EXPLAIN QUERY PLAN in SQLite describes how a query accesses its tables. An index on a frequently joined or filtered field can reduce scanning, but adds storage and write costs.\n\n```sql\nCREATE INDEX IF NOT EXISTS idx_orders_client ON orders(client_id);\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE client_id=1;\n```\n\nInspect the plan; do not assume an index guarantees a faster query on every dataset.\n\n**Career application:** Produce a data quality report before training a predictive model.",
         "simulation": null
       },
       {
-        "markdown": "### Measure missingness\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 09 — Measure missingness\n\nChange the population. Compare the missing-value denominator.",
         "simulation": null,
         "demo": {
           "id": "null",
@@ -555,7 +555,7 @@
         }
       },
       {
-        "markdown": "### Impact of imputation\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 10 — Impact of imputation\n\nCompare the two means. Decide whether zero replacement is justified.",
         "simulation": null,
         "demo": {
           "id": "mean",
@@ -598,11 +598,11 @@
     "title": "SQL-to-Python analytical workflow",
     "chunks": [
       {
-        "markdown": "Use SQL for extraction, joins and aggregation, and Python for validation, statistical analysis and plotting. Bind values separately using parameters. Ensure features are known at the decision cutoff; future outcomes cause leakage.\n\n```python\nimport sqlite3\nimport pandas as pd\nwith sqlite3.connect(\":memory:\") as conn:\n    conn.executescript(\"CREATE TABLE clients(id INTEGER PRIMARY KEY,region TEXT);\\nCREATE TABLE orders(id INTEGER PRIMARY KEY,client_id INTEGER REFERENCES clients(id),day INTEGER,amount INTEGER,status TEXT);\\nINSERT INTO clients VALUES(1,'North'),(2,'North'),(3,'South'),(4,'West');\\nINSERT INTO orders VALUES(1,1,1,100,'paid'),(2,1,2,200,'paid'),(3,2,2,50,'pending'),(4,3,3,300,'paid'),(5,3,3,NULL,'paid');\")\n    query = \"\"\"SELECT client_id,SUM(amount) AS total FROM orders\n    WHERE day <= ? AND amount IS NOT NULL\n    GROUP BY client_id ORDER BY client_id\"\"\"\n    result = pd.read_sql_query(query, conn, params=(2,))\nassert result[\"client_id\"].is_unique\nprint(result.to_string(index=False))\n```\n\nExpected: client 1 total 300; client 2 total 50. The query excludes clients with no eligible orders. Use a LEFT JOIN to preserve the complete target population when required. Record cutoff, query, data revision, assumptions and validation in the notebook. **Applied task:** Compare results at two cutoffs and reconcile them against raw observations.",
+        "markdown": "## SQL-to-Python workflow\n\nSQL extracts, joins and aggregates data. Python validates results, performs statistical analysis and produces plots. Define the grain, time cutoff and missing-value policy first.\n\n### Independently executable example\n\n```python\nimport sqlite3\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\nwith sqlite3.connect(\":memory:\") as conn:\n    conn.executescript(\"CREATE TABLE clients(id INTEGER PRIMARY KEY,region TEXT);\\nCREATE TABLE orders(id INTEGER PRIMARY KEY,client_id INTEGER REFERENCES clients(id),day INTEGER,amount INTEGER,status TEXT);\\nINSERT INTO clients VALUES(1,'North'),(2,'North'),(3,'South'),(4,'West');\\nINSERT INTO orders VALUES(1,1,1,100,'paid'),(2,1,2,200,'paid'),(3,2,2,50,'pending'),(4,3,3,300,'paid'),(5,3,3,NULL,'paid');\")\n    query = \"\"\"SELECT client_id,SUM(amount) AS total\n    FROM orders WHERE day <= ? AND amount IS NOT NULL\n    GROUP BY client_id ORDER BY client_id\"\"\"\n    result = pd.read_sql_query(query,conn,params=(2,))\n\nassert result[\"client_id\"].is_unique\nassert result[\"total\"].sum() == 350\nprint(result.to_string(index=False))\nresult.plot.bar(x=\"client_id\",y=\"total\",legend=False)\nplt.ylabel(\"Known order amount (R)\")\nplt.tight_layout()\nplt.show()\n```\n\n| client_id | total |\n|---:|---:|\n| 1 | 300 |\n| 2 | 50 |\n\nThe question mark is a **parameter placeholder**. Supply the value separately using params instead of building SQL by string concatenation. Clients without eligible records are absent; use a LEFT JOIN if your study requires all clients.\n\n## Prediction time and leakage\n\nA model making a prediction at the end of day 1 can use only information available then. Day 3 order amounts must not be included in day 1 features.\n\n**Reproducible investigation:** record the query, dataset version, time cutoff, grain, missing-value policy and validation checks. Compare two cutoffs and reconcile the totals against raw observations.\n\n**Career application:** Prepare a reliable training dataset for a customer or demand prediction model.",
         "simulation": null
       },
       {
-        "markdown": "### Define analysis-ready grain\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 11 — Define analysis-ready grain\n\nChange the order filter. Check that all clients remain.",
         "simulation": null,
         "demo": {
           "id": "extract",
@@ -666,7 +666,7 @@
         }
       },
       {
-        "markdown": "### Prediction-time feature extraction\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "markdown": "### Simulation 12 — Prediction-time feature extraction\n\nChange the cutoff. Identify information unavailable at day 1.",
         "simulation": null,
         "demo": {
           "id": "cutoff",
