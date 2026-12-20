@@ -90,7 +90,13 @@ def competence_context(request, revision, current, gate):
         milestones.append({"title": curriculum()["phases"][unit["phase"]-1] if unit["kind"] == "phase" else "Final capstone",
                            "state": state, "mark": unit["mark"],
                            "url": reverse("learning:foundation_v3", args=[target["key"]]) if target and target["unlocked"] else None})
+    from .ds101_competency import LESSON_KEY as DS101_KEY, catalogue as ds101_catalogue, route as ds101_route
+    ds101_revision, _ = ds101_catalogue()
     def resume_url(record):
+        if record.lesson_key == DS101_KEY and record.revision == ds101_revision and (unrestricted_learning(user) or learning_study_path(user) == "DS"):
+            if record.status == "submitted":
+                return reverse("learning:grade_results", args=[record.pk])
+            return ds101_route(record.activity_key.split("-",1)[0])
         if record.pk in foundation_links:
             return foundation_links[record.pk]
         if record.revision == revision and record.lesson_key in current:
@@ -101,7 +107,8 @@ def competence_context(request, revision, current, gate):
         record.latest_grade = visible_grades.get(record.latest_grade_id) if record.status == "submitted" else None
         record.display_state = "Draft" if record.status == "draft" else "Assessed" if record.latest_grade is not None else "Awaiting assessment"
         record.resume_url = resume_url(record)
-        record.version_label = ("Current foundation course" if record.lesson_key == LESSON_KEY and record.revision == REVISION and gate else
+        record.version_label = ("Current DS101 competency module" if record.lesson_key == DS101_KEY and record.revision == ds101_revision else
+                                "Current foundation course" if record.lesson_key == LESSON_KEY and record.revision == REVISION and gate else
                                 "Current source version" if record.revision == revision else "Historical source version")
         if not record.resume_url:
             record.version_label += " · workspace unavailable"

@@ -43,9 +43,23 @@ def catalogue():
 def route(activity=None):
     return reverse("public_learning:ds101_activity", args=[activity]) if activity else reverse("public_learning:ds101_competency")
 
-def assessment_prompts(user, revision):
+def practice_version(revision):
+    return VERSION + "-" + revision[:16]
+
+def option_order(user, revision, question):
+    return sorted(range(3), key=lambda i: salted_hmac("ds101-practice-order", f"{user.pk}:{revision}:{question}:{i}").hexdigest())
+
+def current_records(user, revision, activities):
+    grouped = {key: [] for key in activities}
+    for row in LessonSubmission.objects.filter(user=user, lesson_key=LESSON_KEY, revision=revision).prefetch_related("grades").order_by("id"):
+        key = row.activity_key.split("-",1)[0]
+        if key in grouped:
+            grouped[key].append(row)
+    return grouped
+
+def assessment_prompts(user, revision, attempt=1):
     # Individualised values; no client-supplied seed or answer key.
-    n = int(salted_hmac("ds101-m01-assessment", f"{user.pk}:{revision}").hexdigest()[:8], 16)
+    n = int(salted_hmac("ds101-m01-assessment", f"{user.pk}:{revision}:{attempt}").hexdigest()[:8], 16)
     stock = 120 + 10 * (n % 9)
     demand = stock + 100 + 10 * (n % 7)
     order = demand - stock - 20 - 10 * (n % 4)
@@ -81,18 +95,19 @@ def workspace(request, activity=None):
     if activity not in {None, "practice", "assessment", *labs}:
         raise Http404
     foundation = bypass or bool((participant_foundation(request.user) or {}).get("passed"))
-    scope = dict(user=request.user, version=VERSION, unit="module-01")
+    scope = dict(user=request.user, version=practice_version(revision), unit="module-01")
     attempts = FoundationPracticeAttempt.objects.filter(**scope)
     best = max(attempts.values_list("correct", flat=True), default=0)
     latest = attempts.first()
-    records = {r.activity_key:r for r in LessonSubmission.objects.filter(
-        user=request.user, lesson_key=LESSON_KEY, revision=revision).prefetch_related("grades")}
+    grouped = current_records(request.user, revision, [*labs,"assessment"])
+    records = {key: group[-1] for key,group in grouped.items() if group}
     lab_passes = sum(passed(records.get(key)) for key in labs)
     unlocked = foundation and best >= PRACTICE_MIN
     assessment_open = unlocked and lab_passes == len(labs)
     lab = labs.get(activity)
     record = records.get(activity)
-    prompts = assessment_prompts(request.user, revision) if activity == "assessment" and assessment_open else []
+    attempt_no = len(grouped.get(activity, [])) or 1
+    prompts = assessment_prompts(request.user, revision, attempt_no) if activity == "assessment" and assessment_open else []
     if request.method == "POST":
         if request.POST.get("revision") != revision:
             return HttpResponseBadRequest("Activity version changed. Reload.")
@@ -102,7 +117,7 @@ def workspace(request, activity=None):
                 value = request.POST.get(q["id"], "")
                 if value not in {"0", "1", "2"}:
                     return HttpResponseBadRequest("Answer all 25 questions.")
-                answers[q["id"]] = int(value)
+                answers[q["id"]] = option_order(request.user,revision,q["id"])[int(value)]
             correct = sum(answers[q["id"]] == q["answer"] for q in data["questions"])
             FoundationPracticeAttempt.objects.create(**scope, answers=answers, correct=correct, total=25)
             return redirect(route("practice"))
@@ -112,6 +127,19 @@ def workspace(request, activity=None):
         answer = request.POST.get("answer", "").strip()
         reflection = request.POST.get("reflection", "").strip()
         evidence = request.POST.get("evidence_url", "").strip()
+        if action == "retry":
+            with transaction.atomic():
+                get_user_model().objects.select_for_update().get(pk=request.user.pk)
+                history = current_records(request.user,revision,[activity])[activity]
+                previous = history[-1] if history else None
+                if not previous or previous.status != "submitted" or not previous.grades.exists() or passed(previous):
+                    return HttpResponseBadRequest("Retry requires an independently reviewed unsuccessful attempt.")
+                if request.POST.get("attempt") != str(previous.pk):
+                    return HttpResponseBadRequest("Attempt changed. Reload.")
+                LessonSubmission.objects.create(user=request.user,lesson_key=LESSON_KEY,revision=revision,
+                    activity_key=f"{activity}-{len(history)+1}",activity_title=previous.activity_title,
+                    lesson_title=previous.lesson_title)
+            return redirect(route(activity))
         if action not in {"draft","submit"} or len(answer) > 14000 or len(reflection) > 3500 or not valid_evidence(evidence):
             return HttpResponseBadRequest("Invalid response, length or evidence link.")
         if action == "submit" and lab and (not answer or not reflection or not evidence):
@@ -125,13 +153,17 @@ def workspace(request, activity=None):
             answer = "\n\n".join(f"{p}\nResponse: {a}" for p,a in zip(prompts,responses,strict=True))
         with transaction.atomic():
             get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            history = current_records(request.user,revision,[activity])[activity]
+            active_key = history[-1].activity_key if history else activity
+            if len(history) != len(grouped.get(activity, [])):
+                return HttpResponseBadRequest("Attempt changed. Reload.")
             row, _ = LessonSubmission.objects.select_for_update().get_or_create(
-                user=request.user, lesson_key=LESSON_KEY, revision=revision, activity_key=activity,
+                user=request.user, lesson_key=LESSON_KEY, revision=revision, activity_key=active_key,
                 defaults={"lesson_title":"DS101 — Module 01", "activity_title":lab["title"] if lab else "Independent Module 01 Assessment"})
             if row.status == "submitted":
                 return HttpResponseBadRequest("Submitted evidence is locked for independent review.")
             if not row.python_exercise_id:
-                exercise = PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=revision,activity_key=activity,
+                exercise = PythonExercise.objects.create(lesson_key=LESSON_KEY,revision=revision,activity_key=active_key,
                     **{"language":"python" if lab else "manual", "starter":lab["starter"] if lab else "",
                     "public_tests":lab["public_tests"] if lab else [], "assessor_tests":lab["assessor_tests"] if lab else [],
                     "rubric":lab["rubric"] if lab else "Written questions /50, scale to practical /60 (multiply by 1.2 and round to nearest integer). Independent oral defence /30; documentation and live modification /10. Verify against the individualised prompts in the submission."})
@@ -145,8 +177,9 @@ def workspace(request, activity=None):
     if activity == "practice":
         for q in data["questions"]:
             selected = latest.answers.get(q["id"]) if latest else None
-            questions.append({"id":q["id"],"lesson":q["lesson"],"prompt":q["prompt"],"options":list(enumerate(q["options"])),
-                              "selected":selected,"feedback":q["explanation"] if latest else None,
+            order = option_order(request.user,revision,q["id"])
+            questions.append({"id":q["id"],"lesson":q["lesson"],"prompt":q["prompt"],"options":[(i,q["options"][j]) for i,j in enumerate(order)],
+                              "selected":order.index(selected) if selected in order else None,"feedback":q["explanation"] if latest else None,
                               "correct":selected == q["answer"] if latest else None})
     summary = []
     for key, item in labs.items():
@@ -159,7 +192,9 @@ def workspace(request, activity=None):
         "labs":summary,"lab":lab,"record":record,"grade":grade,"foundation":foundation,
         "unlocked":unlocked,"assessment_open":assessment_open,"lab_passes":lab_passes,
         "module_passed":assessment_open and passed(records.get("assessment")),
-        "prompts":prompts,"code":record.answer if record else lab["starter"] if lab else "",
+        "prompts":prompts,"code":record.answer if record and record.answer else lab["starter"] if lab else "",
+        "retry_allowed": bool(record and record.status == "submitted" and grade and not passed(record)),
+        "history": grouped.get(activity, []),
         "cases":lab["public_tests"] if lab else [],"studio_id":"ds101-lab-studio",
         "studio_cases_id":"ds101-lab-cases","python_target":"ds101-code","plot_enabled":True,
         "pass_mark":PASS_MARK,

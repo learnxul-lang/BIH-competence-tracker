@@ -14,7 +14,7 @@
 <button class="btn btn-primary" type="submit">Check practice</button></form></section>
 {% elif lab %}
 <section class="reader-panel"><h2>{{ lab.id|upper }} · {{ lab.title }}</h2><p>{{ lab.task }}</p>
-{% if not unlocked %}<p>Complete the foundation prerequisite and achieve 20/25 in practice.</p>{% elif record.status == 'submitted' %}<p role="status">Submitted and locked for independent review.</p><a href="{% url 'learning:grade_results' record.pk %}">View official result and feedback</a>{% else %}
+{% if not unlocked %}<p>Complete the foundation prerequisite and achieve 20/25 in practice.</p>{% elif record.status == 'submitted' %}<p role="status">Submitted and locked for independent review.</p><a href="{% url 'learning:grade_results' record.pk %}">View official result and feedback</a>{% if retry_allowed %}<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="attempt" value="{{ record.pk }}"><button name="action" value="retry" class="reader-action">Start reassessment</button></form>{% endif %}{% else %}
 <form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
 <label for="ds101-code">solution.py</label><textarea id="ds101-code" name="answer" class="python-editor" rows="12" maxlength="14000" spellcheck="false">{{ code }}</textarea>
 {% include "python_studio_panel.html" with classroom_open=True %}
@@ -25,11 +25,12 @@
 <script src="{% static 'learning/python_studio.js' %}" defer></script>{% endif %}</section>
 {% elif activity == 'assessment' %}
 <section class="reader-panel"><h2>Independent competency assessment</h2>
-{% if not assessment_open %}<p>Requires 20/25 in practice, foundation completion and four independently verified laboratory passes.</p>{% elif record.status == 'submitted' %}<p>Assessment submitted and locked.</p><a href="{% url 'learning:grade_results' record.pk %}">View official result and feedback</a>{% else %}
+{% if not assessment_open %}<p>Requires 20/25 in practice, foundation completion and four independently verified laboratory passes.</p>{% elif record.status == 'submitted' %}<p>Assessment submitted and locked.</p><a href="{% url 'learning:grade_results' record.pk %}">View official result and feedback</a>{% if retry_allowed %}<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="attempt" value="{{ record.pk }}"><button name="action" value="retry" class="reader-action">Start reassessment</button></form>{% endif %}{% else %}
 <p>Six individualised questions · 50 written marks · suggested working time 60 minutes. Written marks scaled to 60; independent defence 30; documentation and live modification 10. No automatic grade is awarded.</p>
 <form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="submit">
 {% for prompt in prompts %}<label for="ds101-response-{{ forloop.counter }}">{{ prompt }}</label><textarea id="ds101-response-{{ forloop.counter }}" name="response{{ forloop.counter }}" rows="6" maxlength="1800" required></textarea>{% endfor %}<button class="btn btn-primary" type="submit">Submit independent assessment</button></form>{% endif %}</section>
 {% endif %}
+{% if history %}<section class="reader-panel"><h2>Attempt history</h2>{% for attempt in history %}<p>Attempt {{ forloop.counter }} · {% if attempt.status == "submitted" %}<a href="{% url 'learning:grade_results' attempt.pk %}">Submitted evidence and marks</a>{% else %}Draft{% endif %}</p>{% endfor %}</section>{% endif %}
 <section class="reader-panel"><h2>Laboratories</h2>{% for item in labs %}<div class="ds101-lab-row"><a href="{{ item.url }}">{{ item.id|upper }} · {{ item.title }}</a><span>{{ item.status }}</span></div>{% endfor %}
 <p>Verified pass: at least 75/100, with at least 60% in each rubric dimension. All four laboratory passes and the assessment pass are needed for Module 01. Official grades remain append-only.</p></section>
 </main>

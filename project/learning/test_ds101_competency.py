@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from users.models import User_Registration_Table
-from .ds101_competency import catalogue, LESSON_KEY, VERSION, assessment_prompts
+from .ds101_competency import catalogue, LESSON_KEY, VERSION, assessment_prompts, option_order, practice_version
 from .models import FoundationPracticeAttempt, LessonSubmission, SubmissionGrade
 
 HOST = "learn.beaconinnovationhub.co.za"
@@ -25,14 +25,14 @@ class DS101CompetencyTests(TestCase):
         return self.client.post(self.url(activity), {"revision":self.revision, **payload}, HTTP_HOST=HOST)
 
     def practice(self):
-        return self.post("practice", {q["id"]:str(q["answer"]) for q in self.data["questions"]})
+        return self.post("practice", {q["id"]:str(option_order(self.user,self.revision,q["id"]).index(q["answer"])) for q in self.data["questions"]})
 
     def test_practice_labs_assessment_and_grade_isolation(self):
         self.assertContains(self.get("practice"), "Practice centre")
         self.assertEqual(self.post("lab001", {"action":"submit","answer":"x"}).status_code,403)
         old = FoundationPracticeAttempt.objects.create(user=self.user,version="old-cdf",unit="lab-01",answers={},correct=2,total=3)
         self.assertEqual(self.practice().status_code,302)
-        self.assertEqual(FoundationPracticeAttempt.objects.get(version=VERSION).correct,25)
+        self.assertEqual(FoundationPracticeAttempt.objects.get(version=practice_version(self.revision)).correct,25)
         old.refresh_from_db()
         self.assertEqual(old.correct,2)
         self.assertContains(self.get("lab001"), "data-python-test")
@@ -91,3 +91,16 @@ class DS101CompetencyTests(TestCase):
                                 result = cursor.fetchall()
                         expected = [(9,3)] if "ds101_demo_attendance" in sql else [("A",2,50.0),("B",1,100.0)]
                         self.assertEqual(result,expected)
+
+    def test_failed_attempt_reopens_without_overwriting_grade(self):
+        self.practice()
+        payload = {"action":"submit","answer":"code","reflection":"findings","evidence_url":"https://github.com/example/synthetic"}
+        self.post("lab001",payload)
+        first = LessonSubmission.objects.get(lesson_key=LESSON_KEY,activity_key="lab001")
+        grade = SubmissionGrade.objects.create(submission=first,exercise=first.python_exercise,grader=self.assessor,practical=20,defence=10,documentation=5,feedback="Reassess")
+        self.assertEqual(self.post("lab001",{"action":"retry","attempt":str(first.pk)}).status_code,302)
+        self.assertEqual(self.post("lab001",payload).status_code,302)
+        first.refresh_from_db()
+        self.assertEqual(first.status,"submitted")
+        self.assertEqual(first.grades.first().pk,grade.pk)
+        self.assertTrue(LessonSubmission.objects.filter(lesson_key=LESSON_KEY,activity_key="lab001-2",status="submitted").exists())
