@@ -37,6 +37,11 @@ class SQLTeachingTests(SimpleTestCase):
             self.assertNotContains(response,"assessor_tests")
             self.assertNotContains(response,"Marking guide")
             self.assertNotContains(response,"Different population")
+            self.assertContains(response,"<strong>")
+            import re
+            count = sum(c["markdown"].count("\n$\n") for c in row["chunks"]) // 2
+            self.assertContains(response,"<math ",count=count)
+            self.assertNotRegex(response.content.decode(),r"(?m)^\s*\$\$\s*$")
 
     def test_all_lab_cases_against_reference(self):
         _,bank = catalogue(2)
