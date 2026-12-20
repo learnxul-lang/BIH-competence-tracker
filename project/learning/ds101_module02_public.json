@@ -1,0 +1,718 @@
+[
+  {
+    "key": "sql-relational-grain",
+    "number": "02.01",
+    "title": "Relational data and analysis grain",
+    "chunks": [
+      {
+        "markdown": "Define what a row represents before writing an analytical query. A primary key uniquely identifies a record; a foreign key links it to a parent table. Here clients has one row per client, orders one row per order. A one-to-many relationship may have zero children. A customer study must not accidentally weight customers according to their transaction counts.\n\n| Table | Grain | Primary key |\n|---|---|---|\n| clients | Client | id |\n| orders | Order | id |\n\nSQL comparisons with NULL produce unknown; use IS NULL or IS NOT NULL. Filtering changes which observations are represented. DISTINCT applies to the full selected row, not automatically to a business key.\n\n### Reproducible synthetic fixture\nRun in a fresh SQLite database once. All 12 demonstrations use these rows.\n\n```sql\nCREATE TABLE clients(id INTEGER PRIMARY KEY,region TEXT);\nCREATE TABLE orders(id INTEGER PRIMARY KEY,client_id INTEGER REFERENCES clients(id),day INTEGER,amount INTEGER,status TEXT);\nINSERT INTO clients VALUES(1,'North'),(2,'North'),(3,'South'),(4,'West');\nINSERT INTO orders VALUES(1,1,1,100,'paid'),(2,1,2,200,'paid'),(3,2,2,50,'pending'),(4,3,3,300,'paid'),(5,3,3,NULL,'paid');\n```\n\n**Career application:** Building a customer churn dataset with one row per eligible customer.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Compare result grain\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "grain",
+          "title": "Compare result grain",
+          "choices": [
+            {
+              "label": "Order grain",
+              "sql": "SELECT client_id FROM orders ORDER BY id",
+              "columns": [
+                "client_id"
+              ],
+              "rows": [
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  3
+                ]
+              ],
+              "explanation": "One row per order."
+            },
+            {
+              "label": "Distinct customers",
+              "sql": "SELECT DISTINCT client_id FROM orders ORDER BY client_id",
+              "columns": [
+                "client_id"
+              ],
+              "rows": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "explanation": "One row per observed client; client 4 absent."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Filter paid observations\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "filter",
+          "title": "Filter paid observations",
+          "choices": [
+            {
+              "label": "Paid",
+              "sql": "SELECT id,amount FROM orders WHERE status='paid' ORDER BY id",
+              "columns": [
+                "id",
+                "amount"
+              ],
+              "rows": [
+                [
+                  1,
+                  100
+                ],
+                [
+                  2,
+                  200
+                ],
+                [
+                  4,
+                  300
+                ],
+                [
+                  5,
+                  null
+                ]
+              ],
+              "explanation": "A paid order may have missing amount."
+            },
+            {
+              "label": "Known paid",
+              "sql": "SELECT id,amount FROM orders WHERE status='paid' AND amount IS NOT NULL ORDER BY id",
+              "columns": [
+                "id",
+                "amount"
+              ],
+              "rows": [
+                [
+                  1,
+                  100
+                ],
+                [
+                  2,
+                  200
+                ],
+                [
+                  4,
+                  300
+                ]
+              ],
+              "explanation": "Missing amount excluded, not set to zero."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "sql-multitable-joins",
+    "number": "02.02",
+    "title": "Multi-table joins and cardinality",
+    "chunks": [
+      {
+        "markdown": "INNER JOIN keeps matches; LEFT JOIN keeps all left rows; NOT EXISTS finds unmatched parents. If a matching key occurs a times on the left and b times on the right, the join produces:\n\n$$\nn_k=a_k b_k\n$$\n\nFor three reviews and four attendance events joined only by project, 12 pairs result. Aggregate children independently to the intended grain before joining. Check primary-key uniqueness and reconcile counts and sums. A right-side condition in WHERE can remove unmatched left rows; put it in ON when the parent population must remain. COUNT(*) counts NULL-extended rows; COUNT(right_key) counts matches.\n\n**Applied task:** Compare project attendance and review scores without multiplying observations. Explain why DISTINCT is not a general repair.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Compare joins\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "join",
+          "title": "Compare joins",
+          "choices": [
+            {
+              "label": "INNER",
+              "sql": "SELECT c.id,o.id FROM clients c JOIN orders o ON c.id=o.client_id ORDER BY c.id,o.id",
+              "columns": [
+                "client",
+                "order"
+              ],
+              "rows": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  3,
+                  5
+                ]
+              ],
+              "explanation": "Matched rows only."
+            },
+            {
+              "label": "LEFT",
+              "sql": "SELECT c.id,o.id FROM clients c LEFT JOIN orders o ON c.id=o.client_id ORDER BY c.id,o.id",
+              "columns": [
+                "client",
+                "order"
+              ],
+              "rows": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  3,
+                  5
+                ],
+                [
+                  4,
+                  null
+                ]
+              ],
+              "explanation": "Preserves the unmatched client."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Count matched observations\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "count",
+          "title": "Count matched observations",
+          "choices": [
+            {
+              "label": "COUNT(*)",
+              "sql": "SELECT c.id,COUNT(*) FROM clients c LEFT JOIN orders o ON c.id=o.client_id GROUP BY c.id ORDER BY c.id",
+              "columns": [
+                "client",
+                "n"
+              ],
+              "rows": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  1
+                ]
+              ],
+              "explanation": "NULL-extended row counts."
+            },
+            {
+              "label": "COUNT(o.id)",
+              "sql": "SELECT c.id,COUNT(o.id) FROM clients c LEFT JOIN orders o ON c.id=o.client_id GROUP BY c.id ORDER BY c.id",
+              "columns": [
+                "client",
+                "n"
+              ],
+              "rows": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "explanation": "NULL identifier ignored."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "sql-subqueries-cte",
+    "number": "02.03",
+    "title": "Subqueries, CTEs and aggregate reasoning",
+    "chunks": [
+      {
+        "markdown": "WHERE filters rows; HAVING filters grouped results. A CTE names an intermediate result within a statement, enabling inspection and decomposition. A subquery may be scalar, multi-row or correlated. EXISTS checks for matches without multiplying the parent population. NOT EXISTS avoids the NULL trap in NOT IN.\n\nFor client i, known paid revenue is:\n\n$$\nR_i=\\sum_{j\\in P_i}a_{ij}\n$$\n\nP is the set of known paid orders and a is the amount in rand. SUM ignores NULL but returns NULL when no known values exist. The fixture gives R300 for clients 1 and 3. Distinguish no orders, unknown amount and zero revenue.\n\n**Applied task:** Identify above-average clients using a CTE and an aggregate subquery; explain the denominator.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Filter aggregate results\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "cte",
+          "title": "Filter aggregate results",
+          "choices": [
+            {
+              "label": "At least 300",
+              "sql": "WITH t AS (SELECT client_id,SUM(amount) AS total FROM orders WHERE status='paid' GROUP BY client_id) SELECT * FROM t WHERE total>=300 ORDER BY client_id",
+              "columns": [
+                "client_id",
+                "total"
+              ],
+              "rows": [
+                [
+                  1,
+                  300
+                ],
+                [
+                  3,
+                  300
+                ]
+              ],
+              "explanation": "Filter after aggregation."
+            },
+            {
+              "label": "Above 300",
+              "sql": "WITH t AS (SELECT client_id,SUM(amount) AS total FROM orders WHERE status='paid' GROUP BY client_id) SELECT * FROM t WHERE total>300 ORDER BY client_id",
+              "columns": [
+                "client_id",
+                "total"
+              ],
+              "rows": [],
+              "explanation": "Strict threshold excludes ties."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Existence and anti-join\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "exists",
+          "title": "Existence and anti-join",
+          "choices": [
+            {
+              "label": "EXISTS",
+              "sql": "SELECT c.id FROM clients c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.client_id=c.id AND o.status='paid') ORDER BY c.id",
+              "columns": [
+                "id"
+              ],
+              "rows": [
+                [
+                  1
+                ],
+                [
+                  3
+                ]
+              ],
+              "explanation": "Each qualifying client appears once."
+            },
+            {
+              "label": "NOT EXISTS",
+              "sql": "SELECT c.id FROM clients c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.client_id=c.id AND o.status='paid') ORDER BY c.id",
+              "columns": [
+                "id"
+              ],
+              "rows": [
+                [
+                  2
+                ],
+                [
+                  4
+                ]
+              ],
+              "explanation": "Includes pending-only and no-order clients."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "sql-window-functions",
+    "number": "02.04",
+    "title": "Window functions and temporal features",
+    "chunks": [
+      {
+        "markdown": "GROUP BY changes grain; window functions retain rows. PARTITION BY separates groups; ORDER BY establishes sequence; the frame selects contributing rows. For running sum through ordered observation t:\n\n$$\nS_t=\\sum_{j=1}^{t}a_j\n$$\n\nS is the running amount in rand; a is an observed amount. ROW_NUMBER gives unique positions, RANK leaves gaps, DENSE_RANK does not. Explicit ROWS framing and an id tie-breaker avoid ambiguity at equal dates. LAG returns a previous value (NULL by default for the first row).\n\n```sql\nSELECT client_id,day,id,amount,\n LAG(amount) OVER(PARTITION BY client_id ORDER BY day,id) AS previous_amount\nFROM orders WHERE amount IS NOT NULL ORDER BY client_id,day,id;\n```\n\n**Applied task:** Build prior-event and running-total features without looking ahead.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Ranking within a window\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "rank",
+          "title": "Ranking within a window",
+          "choices": [
+            {
+              "label": "Dense rank",
+              "sql": "WITH t AS (SELECT c.region,SUM(o.amount) total FROM clients c JOIN orders o ON c.id=o.client_id WHERE o.status='paid' GROUP BY c.region) SELECT region,total,DENSE_RANK() OVER(ORDER BY total DESC) FROM t ORDER BY region",
+              "columns": [
+                "region",
+                "total",
+                "rank"
+              ],
+              "rows": [
+                [
+                  "North",
+                  300,
+                  1
+                ],
+                [
+                  "South",
+                  300,
+                  1
+                ]
+              ],
+              "explanation": "Equal totals share rank."
+            },
+            {
+              "label": "Row number",
+              "sql": "WITH t AS (SELECT c.region,SUM(o.amount) total FROM clients c JOIN orders o ON c.id=o.client_id WHERE o.status='paid' GROUP BY c.region) SELECT region,total,ROW_NUMBER() OVER(ORDER BY total DESC,region) FROM t ORDER BY region",
+              "columns": [
+                "region",
+                "total",
+                "rank"
+              ],
+              "rows": [
+                [
+                  "North",
+                  300,
+                  1
+                ],
+                [
+                  "South",
+                  300,
+                  2
+                ]
+              ],
+              "explanation": "Explicit tie-breaker assigns unique positions."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Running totals and time\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "running",
+          "title": "Running totals and time",
+          "choices": [
+            {
+              "label": "All days",
+              "sql": "SELECT id,day,SUM(amount) OVER(ORDER BY day,id ROWS UNBOUNDED PRECEDING) FROM orders WHERE amount IS NOT NULL ORDER BY day,id",
+              "columns": [
+                "id",
+                "day",
+                "running"
+              ],
+              "rows": [
+                [
+                  1,
+                  1,
+                  100
+                ],
+                [
+                  2,
+                  2,
+                  300
+                ],
+                [
+                  3,
+                  2,
+                  350
+                ],
+                [
+                  4,
+                  3,
+                  650
+                ]
+              ],
+              "explanation": "One row per known order."
+            },
+            {
+              "label": "Through day 2",
+              "sql": "SELECT id,day,SUM(amount) OVER(ORDER BY day,id ROWS UNBOUNDED PRECEDING) FROM orders WHERE amount IS NOT NULL AND day<=2 ORDER BY day,id",
+              "columns": [
+                "id",
+                "day",
+                "running"
+              ],
+              "rows": [
+                [
+                  1,
+                  1,
+                  100
+                ],
+                [
+                  2,
+                  2,
+                  300
+                ],
+                [
+                  3,
+                  2,
+                  350
+                ]
+              ],
+              "explanation": "Only historical values through cutoff."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "sql-quality",
+    "number": "02.05",
+    "title": "Data quality, missingness and reconciliation",
+    "chunks": [
+      {
+        "markdown": "Audit uniqueness, invalid values, missingness, types and referential integrity. Define the denominator explicitly:\n\n$$\np_{\\mathrm{missing}}=\\frac{n_{\\mathrm{missing}}}{n_{\\mathrm{rows}}}\\times100\n$$\n\nOne missing amount among five orders is 20%; among four paid orders it is 25%. COUNT(amount) ignores NULL. COALESCE changes assumptions; zero is not the same as unknown.\n\n```sql\nSELECT client_id,day,COUNT(*) AS n\nFROM orders GROUP BY client_id,day HAVING COUNT(*)>1;\n```\n\nRepeated customer/day values are not necessarily duplicates: separate orders can occur on the same day. Preserve raw records, define business keys and verify aggregate totals before and after joining. **Applied task:** Produce a data-quality report with denominators and explicit exclusion policies.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Measure missingness\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "null",
+          "title": "Measure missingness",
+          "choices": [
+            {
+              "label": "All orders",
+              "sql": "SELECT COUNT(*),COUNT(amount),COUNT(*)-COUNT(amount) FROM orders",
+              "columns": [
+                "n",
+                "known",
+                "missing"
+              ],
+              "rows": [
+                [
+                  5,
+                  4,
+                  1
+                ]
+              ],
+              "explanation": "20% missing."
+            },
+            {
+              "label": "Paid only",
+              "sql": "SELECT COUNT(*),COUNT(amount),COUNT(*)-COUNT(amount) FROM orders WHERE status='paid'",
+              "columns": [
+                "n",
+                "known",
+                "missing"
+              ],
+              "rows": [
+                [
+                  4,
+                  3,
+                  1
+                ]
+              ],
+              "explanation": "25% missing in paid population."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Impact of imputation\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "mean",
+          "title": "Impact of imputation",
+          "choices": [
+            {
+              "label": "Known amounts",
+              "sql": "SELECT AVG(amount) FROM orders WHERE status='paid'",
+              "columns": [
+                "mean"
+              ],
+              "rows": [
+                [
+                  200
+                ]
+              ],
+              "explanation": "600 / 3."
+            },
+            {
+              "label": "Missing as zero",
+              "sql": "SELECT AVG(COALESCE(amount,0)) FROM orders WHERE status='paid'",
+              "columns": [
+                "mean"
+              ],
+              "rows": [
+                [
+                  150
+                ]
+              ],
+              "explanation": "600 / 4; an unverified imputation assumption."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "sql-python-workflow",
+    "number": "02.06",
+    "title": "SQL-to-Python analytical workflow",
+    "chunks": [
+      {
+        "markdown": "Use SQL for extraction, joins and aggregation, and Python for validation, statistical analysis and plotting. Bind values separately using parameters. Ensure features are known at the decision cutoff; future outcomes cause leakage.\n\n```python\nimport sqlite3\nimport pandas as pd\nwith sqlite3.connect(\":memory:\") as conn:\n    conn.executescript(\"CREATE TABLE clients(id INTEGER PRIMARY KEY,region TEXT);\\nCREATE TABLE orders(id INTEGER PRIMARY KEY,client_id INTEGER REFERENCES clients(id),day INTEGER,amount INTEGER,status TEXT);\\nINSERT INTO clients VALUES(1,'North'),(2,'North'),(3,'South'),(4,'West');\\nINSERT INTO orders VALUES(1,1,1,100,'paid'),(2,1,2,200,'paid'),(3,2,2,50,'pending'),(4,3,3,300,'paid'),(5,3,3,NULL,'paid');\")\n    query = \"\"\"SELECT client_id,SUM(amount) AS total FROM orders\n    WHERE day <= ? AND amount IS NOT NULL\n    GROUP BY client_id ORDER BY client_id\"\"\"\n    result = pd.read_sql_query(query, conn, params=(2,))\nassert result[\"client_id\"].is_unique\nprint(result.to_string(index=False))\n```\n\nExpected: client 1 total 300; client 2 total 50. The query excludes clients with no eligible orders. Use a LEFT JOIN to preserve the complete target population when required. Record cutoff, query, data revision, assumptions and validation in the notebook. **Applied task:** Compare results at two cutoffs and reconcile them against raw observations.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Define analysis-ready grain\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "extract",
+          "title": "Define analysis-ready grain",
+          "choices": [
+            {
+              "label": "All clients",
+              "sql": "SELECT c.id,COUNT(o.id) FROM clients c LEFT JOIN orders o ON c.id=o.client_id GROUP BY c.id ORDER BY c.id",
+              "columns": [
+                "client",
+                "n"
+              ],
+              "rows": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "explanation": "One row per client."
+            },
+            {
+              "label": "Paid orders",
+              "sql": "SELECT c.id,COUNT(o.id) FROM clients c LEFT JOIN orders o ON c.id=o.client_id AND o.status='paid' GROUP BY c.id ORDER BY c.id",
+              "columns": [
+                "client",
+                "n"
+              ],
+              "rows": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "explanation": "Retains target population and filters matches."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Prediction-time feature extraction\n\nCompare the selectable queries and their verified results on the fixed synthetic fixture. Explain why the output changes. These snapshots are not an arbitrary SQL interpreter.",
+        "simulation": null,
+        "demo": {
+          "id": "cutoff",
+          "title": "Prediction-time feature extraction",
+          "choices": [
+            {
+              "label": "Day 1",
+              "sql": "SELECT client_id,SUM(amount) FROM orders WHERE day<=1 AND amount IS NOT NULL GROUP BY client_id ORDER BY client_id",
+              "columns": [
+                "client",
+                "total"
+              ],
+              "rows": [
+                [
+                  1,
+                  100
+                ]
+              ],
+              "explanation": "Only information known at day 1."
+            },
+            {
+              "label": "Day 3",
+              "sql": "SELECT client_id,SUM(amount) FROM orders WHERE day<=3 AND amount IS NOT NULL GROUP BY client_id ORDER BY client_id",
+              "columns": [
+                "client",
+                "total"
+              ],
+              "rows": [
+                [
+                  1,
+                  300
+                ],
+                [
+                  2,
+                  50
+                ],
+                [
+                  3,
+                  300
+                ]
+              ],
+              "explanation": "Future values would leak into a day-1 prediction."
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
