@@ -45,7 +45,6 @@ COURSES = (
         "summary": "Scientific problem framing, sampling, decision intelligence and responsible data science. Module 01 available.",
         "modules": 1,
         "labs": 4,
-        "labs_pending": True,
         "skills": ("Python", "Statistics", "Data Science", "Research", "SQL"),
         "fields": ("data-science",),
         "route": "public_learning:ds101_home",
