@@ -28,15 +28,15 @@ VERSION = "ds101-m01-v1.1"
 PASS_MARK = 75
 PRACTICE_MIN = 20
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=3)
 def catalogue(module=1):
-    if module not in (1,2):
+    if module not in (1,2,3):
         raise Http404
-    raw = Path(__file__).with_name("ds101_competency.json" if module == 1 else "ds101_module02_competency.json").read_bytes()
+    raw = Path(__file__).with_name("ds101_competency.json" if module == 1 else f"ds101_module{module:02}_competency.json").read_bytes()
     data = json.loads(raw)
     revision = hashlib.sha1(raw, usedforsecurity=False).hexdigest()
     assert len(data["questions"]) == (25 if module == 1 else 30)
-    assert len(data["labs"]) == (4 if module == 1 else 6)
+    assert len(data["labs"]) == {1:4,2:6,3:5}[module]
     for lab in data["labs"]:
         for key in ("public_tests", "assessor_tests"):
             validator = validate_sql_cases if lab.get("language") == "sql" else validate_cases
@@ -44,11 +44,11 @@ def catalogue(module=1):
     return revision, data
 
 def route(activity=None, module=1):
-    prefix = "public_learning:ds101_" if module == 1 else "public_learning:ds101_m02_"
+    prefix = "public_learning:ds101_" if module == 1 else f"public_learning:ds101_m{module:02}_"
     return reverse(prefix+"activity", args=[activity]) if activity else reverse(prefix+"competency")
 
 def practice_version(revision, module=1):
-    return (VERSION if module == 1 else "ds101-m02-v1.0") + "-" + revision[:16]
+    return (VERSION if module == 1 else f"ds101-m{module:02}-v1.0") + "-" + revision[:16]
 
 def option_order(user, revision, question):
     return sorted(range(3), key=lambda i: salted_hmac("ds101-practice-order", f"{user.pk}:{revision}:{question}:{i}").hexdigest())
@@ -133,12 +133,43 @@ def module2_assessment(user, revision, attempt=1):
     )
     return prompts,memo
 
-def module1_verified(user):
-    revision,data = catalogue(1)
+def module_verified(user,module):
+    revision,data = catalogue(module)
     activities = [lab["id"] for lab in data["labs"]] + ["assessment"]
-    grouped = current_records(user,revision,activities)
-    practice_pass = FoundationPracticeAttempt.objects.filter(user=user,version=practice_version(revision),unit="module-01",correct__gte=PRACTICE_MIN,total=25).exists()
+    grouped = current_records(user,revision,activities,f"ds101-module-{module:02}")
+    total = len(data["questions"])
+    practice_pass = FoundationPracticeAttempt.objects.filter(user=user,version=practice_version(revision,module),unit=f"module-{module:02}",correct__gte=total*80//100,total=total).exists()
     return practice_pass and all(grouped[key] and passed(grouped[key][-1]) for key in activities)
+
+
+def module3_assessment(user, revision, attempt=1):
+    n = int(salted_hmac("ds101-m03-assessment", f"{user.pk}:{revision}:{attempt}").hexdigest()[:8],16)
+    size = 2**(3+n%5)
+    pairs = 5+n%9
+    target = 4+n%3
+    values = [1,3,3,target,target,9,12]
+    prompts = [
+        "1 (8 marks): Choose structures for raw observations, category counts, unique membership and a fixed coordinate. Justify each choice, including duplicate handling.",
+        "2 (8 marks): Starting with queue A,B, add C, remove twice, add D. Give removed and remaining records. Compare with stack order, explain deque versus list.pop(0), and define an empty policy.",
+        f"3 (8 marks): For sorted values {values}, design binary boundary search for the first value >= {target}. Trace midpoint decisions, report index, and explain preconditions and duplicates.",
+        "4 (10 marks): Implement a stable ascending-score insertion sort for records [id,score], preserving the original input. Explain ties, worst-case time and auxiliary space.",
+        f"5 (8 marks): For n={pairs}, count full nested-loop iterations and unordered distinct pairs. For n={size}, give worst-case linear and binary-search comparisons. Explain why Big O is not elapsed time.",
+        "6 (8 marks): Design a fair benchmark comparing repeated list membership with a set. Include correctness, input sizes, repetitions, construction time, memory and an interpretation limitation.",
+    ]
+    memo = (
+        "Written /50 scaled to practical /60; defence /30; documentation and live modification /10. "
+        "Q1 /8: list, dictionary, set, tuple with suitable reasons (2 each). "
+        "Q2 /8: queue removes A,B and leaves C,D (3); stack removes C,B and leaves A,D bottom to top (2); deque avoids shifting (2); empty policy (1). "
+        "Q3 /8: first qualifying index 3 (2); valid boundary algorithm and trace (4); sorted precondition and duplicate semantics (2). "
+        "Q4 /10: correct insertion sort (4), strict comparison and stable ties (2), copy original (2), O(n²) worst time and O(n) copy space (2). "
+        f"Q5 /8: {pairs*pairs} and {pairs*(pairs-1)//2} (2 each), {size} and {size.bit_length()} comparisons (1 each), growth versus elapsed time (2). "
+        "Q6 /8: matched workloads and correctness (2), sizes and repeated median (2), construction and memory (2), interpretation limits (2). Independently verify with unseen cases."
+    )
+    return prompts,memo
+
+# Compatibility for callers of the original Module 01 helper.
+def module1_verified(user):
+    return module_verified(user,1)
 
 @learning_access
 @never_cache
@@ -150,17 +181,17 @@ def workspace(request, activity=None, module=1):
     if not bypass and learning_study_path(request.user) != "DS":
         raise PermissionDenied("Data Science pathway participants only.")
     revision, data = catalogue(module)
-    lesson_key = LESSON_KEY if module == 1 else "ds101-module-02"
+    lesson_key = f"ds101-module-{module:02}"
     module_label = f"Module {module:02}"
     total_questions = len(data["questions"])
     practice_min = total_questions * 80 // 100
     destination = lambda key=None: route(key,module)
-    assessment_fn = assessment_content if module == 1 else module2_assessment
+    assessment_fn = {1:assessment_content,2:module2_assessment,3:module3_assessment}[module]
     labs = {lab["id"]: lab for lab in data["labs"]}
     if activity not in {None, "practice", "assessment", *labs}:
         raise Http404
     foundation = bypass or bool((participant_foundation(request.user) or {}).get("passed"))
-    previous_verified = module == 1 or bypass or module1_verified(request.user)
+    previous_verified = bypass or all(module_verified(request.user,m) for m in range(1,module))
     scope = dict(user=request.user, version=practice_version(revision,module), unit=f"module-{module:02}")
     attempts = FoundationPracticeAttempt.objects.filter(**scope)
     best = max(attempts.values_list("correct", flat=True), default=0)
@@ -264,7 +295,7 @@ def workspace(request, activity=None, module=1):
         "cases":lab["public_tests"] if lab else [],"studio_id":"ds101-lab-studio",
         "studio_cases_id":"ds101-lab-cases","python_target":"ds101-code","plot_enabled":True,
         "pass_mark":PASS_MARK, "module":module, "module_label":module_label, "question_total":total_questions,
-        "practice_min":practice_min, "lab_total":len(labs), "previous_verified":previous_verified,
+        "practice_min":practice_min, "lab_total":len(labs), "previous_verified":previous_verified,"previous_module_label":f"Modules 01–{module-1:02}" if module>2 else "Module 01",
         "workspace_url":destination(), "practice_url":destination("practice"), "assessment_url":destination("assessment"),
         "language":lab.get("language","python") if lab else "manual", "sqlite_required":module == 2,
     })
