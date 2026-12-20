@@ -139,11 +139,13 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
         port = urlsplit(self.live_server_url).port
         origin = f"http://{HOST}:{port}"
         with sync_playwright() as p:
-            browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1", "--no-proxy-server"])
+            browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1", "--no-proxy-server", f"--unsafely-treat-insecure-origin-as-secure={origin}"])
             context = browser.new_context(viewport={"width":390,"height":844},reduced_motion="reduce")
             context.add_cookies([{"name":k,"value":m.value,"url":origin} for k,m in self.client.cookies.items()])
             context.route("https://fonts.googleapis.com/**", lambda route: route.abort())
             page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(origin+"/learn/ds101/competency/practice/",wait_until="domcontentloaded")
             expect(page.locator(".ds101-question")).to_have_count(25)
             for q in data["questions"]:
@@ -155,8 +157,12 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             code = "def inventory(stock,demand,order):\n    h=max(0,demand-stock-order)\n    e=max(0,stock+order-demand)\n    return [h,e,15*h+5*e,max(0,demand-stock)]"
             page.locator("#ds101-code").fill(code)
             panel = page.locator("[data-python-studio]")
+            self.assertTrue(page.evaluate("window.isSecureContext && typeof crypto.randomUUID === 'function'"))
             panel.locator("[data-python-test]").click()
-            expect(panel.locator("[data-python-results]")).to_contain_text("2 / 2 passed",timeout=190000)
+            try:
+                expect(panel.locator("[data-python-results]")).to_contain_text("2 / 2 passed",timeout=190000)
+            except AssertionError as error:
+                self.fail(f"{error}\nRuntime status: {panel.locator('[data-python-status]').inner_text()}\nTerminal: {panel.locator('[data-python-output]').inner_text()}\nPage errors: {errors}")
             page.locator("#ds101-findings").fill("Synthetic scenarios; no purchase cost.")
             page.locator("#ds101-evidence").fill("https://github.com/example/synthetic")
             page.get_by_role("button",name="Save draft").click()
