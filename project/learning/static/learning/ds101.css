@@ -9,3 +9,5 @@
 [data-ds101-sql] pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}[data-ds101-sql] .ds101-visual{overflow-x:auto}[data-ds101-sql] select{max-width:100%}
 
 [data-ds101-sql]{display:grid;gap:12px}[data-ds101-sql] label{display:grid;gap:6px;font-weight:600}[data-ds101-sql] .ds101-sql-art{min-width:0;overflow:hidden}[data-ds101-sql] .ds101-sql-art svg{width:100%;height:auto;max-width:520px}[data-ds101-sql] .ds101-result{margin:0}[data-ds101-sql] pre{margin:0}
+
+[data-ds101-algorithm]{display:grid;gap:12px}[data-ds101-algorithm] label{display:grid;gap:6px;font-weight:600}[data-ds101-algorithm] select{max-width:100%;width:100%}[data-ds101-algorithm] .ds101-algorithm-nav{display:flex;gap:8px;flex-wrap:wrap}[data-ds101-algorithm] button{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}[data-ds101-algorithm] button:disabled{opacity:.5;cursor:default}[data-ds101-algorithm] .ds101-result{margin:0}

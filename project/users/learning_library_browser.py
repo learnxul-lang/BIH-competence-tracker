@@ -219,3 +219,28 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
             self.assertFalse(errors,errors)
             browser.close()
+
+    def test_ds101_algorithm_visual_steps(self):
+        from learning.ds101 import lessons
+        port=urlsplit(self.live_server_url).port
+        origin=f"http://{HOST}:{port}"
+        with sync_playwright() as p:
+            browser=p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1","--no-proxy-server"])
+            page=browser.new_page(viewport={"width":360,"height":800},reduced_motion="reduce")
+            errors=[]
+            page.on("pageerror",lambda error:errors.append(str(error)))
+            for row in lessons(3):
+                page.goto(origin+"/learn/ds101/lesson/"+row["key"]+"/",wait_until="domcontentloaded")
+                demos=[c["algorithm"] for c in row["chunks"] if "algorithm" in c]
+                cards=page.locator("[data-ds101-algorithm]")
+                expect(cards).to_have_count(len(demos))
+                for card,data in zip(cards.all(),demos,strict=True):
+                    for i,state in enumerate(data["states"]):
+                        card.locator("select").select_option(str(i))
+                        expect(card.locator("svg[data-algorithm-visual]")).to_be_visible()
+                        expect(card.locator("[role=status]")).to_contain_text(state["note"])
+                    card.get_by_role("button",name="Reset",exact=True).click()
+                    expect(card.locator("select")).to_have_value("0")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+            self.assertFalse(errors,errors)
+            browser.close()
