@@ -41,3 +41,22 @@ class LearningLibraryTests(SimpleTestCase):
         response = self.get()
         self.assertNotContains(response, "data-course-card")
         self.assertNotContains(response, reverse("public_learning:guest_home"))
+
+    def test_ds101_regression_art_is_exclusive_to_its_card(self):
+        import re
+        response = self.get("data-science")
+        cards = re.findall(r'<article class="cl-course" data-course-card>([\s\S]*?)</article>', response.content.decode())
+        self.assertEqual(len(cards), 2)
+        cdf = next(card for card in cards if reverse("public_learning:guest_home") in card)
+        ds101 = next(card for card in cards if reverse("public_learning:ds101_home") in card)
+        self.assertIn('class="cl-bars"', cdf)
+        self.assertIn('class="cl-trend"', cdf)
+        self.assertIn('d="M32 77 74 60 116 66 158 42 200 50 242 25 284 14"', cdf)
+        self.assertNotIn("cl-ds101-regression", cdf)
+        self.assertIn('class="cl-ds101-regression"', ds101)
+        self.assertIn('class="cl-regression-fit"', ds101)
+        self.assertEqual(ds101.count("<circle "), 35)
+        self.assertNotIn('class="cl-bars"', ds101)
+        self.assertNotIn('class="cl-trend"', ds101)
+        self.assertNotContains(self.get("data-analytics"), "cl-ds101-regression")
+        self.assertNotContains(self.get("data-engineering"), "cl-ds101-regression")

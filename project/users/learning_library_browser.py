@@ -100,3 +100,31 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             expect(page.locator('[data-ds101="6"] .ds101-result')).to_contain_text("Estimated: 10.0%")
             self.assertFalse(errors, errors)
             browser.close()
+
+    def test_ds101_regression_thumbnail_motion_and_layout(self):
+        port = urlsplit(self.live_server_url).port
+        url = f"http://{HOST}:{port}/fields/data-science/"
+        with sync_playwright() as p:
+            browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1", "--no-proxy-server"])
+            context = browser.new_context(viewport={"width":1280, "height":850}, reduced_motion="no-preference")
+            context.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+            page = context.new_page()
+            page.goto(url, wait_until="domcontentloaded")
+            cdf = page.locator("[data-course-card]").filter(has=page.locator('a[href="/learn/common-data-foundations/"]'))
+            ds101 = page.locator("[data-course-card]").filter(has=page.locator('a[href="/learn/ds101/"]'))
+            expect(cdf.locator(".cl-trend")).to_have_count(1)
+            expect(cdf.locator(".cl-ds101-regression")).to_have_count(0)
+            expect(ds101.locator(".cl-ds101-regression circle")).to_have_count(35)
+            expect(ds101.locator(".cl-trend")).to_have_count(0)
+            expect(ds101.locator(".cl-course-art")).to_have_css("height", "132px")
+            expect(cdf.locator(".cl-course-art")).to_have_css("height", "132px")
+            ds101.hover()
+            expect(ds101.locator(".cl-regression-fit")).to_have_css("animation-name", "cl-regression-sweep")
+            expect(ds101.locator(".cl-regression-points")).to_have_css("animation-name", "cl-regression-reveal")
+            page.emulate_media(reduced_motion="reduce")
+            expect(ds101.locator(".cl-regression-fit")).to_have_css("animation-name", "none")
+            expect(ds101.locator(".cl-regression-points")).to_have_css("animation-name", "none")
+            page.set_viewport_size({"width":360, "height":800})
+            expect(ds101.locator(".cl-ds101-regression")).to_be_visible()
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+            browser.close()
