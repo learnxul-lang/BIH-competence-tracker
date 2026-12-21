@@ -370,7 +370,10 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
                             expect(card).to_be_visible()
                         total+=1
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360, f"Interactive layout: {row['key']}")
-                    offline.goto(url,wait_until="domcontentloaded")
+                    offline.goto(url,wait_until="load")
+                    # DOMContentLoaded does not await stylesheets when scripts are disabled.
+                    # Measure the fully loaded static layout, not a partially styled document.
+                    self.assertTrue(offline.evaluate("""() => [...document.styleSheets].some(s => s.href && s.href.endsWith('/learning/ds101.css'))"""), "DS101 stylesheet must load")
                     expect(offline.get_by_text("Worked industry investigation",exact=False).first).to_be_visible()
                     expect(offline.locator(selectors)).to_have_count(expected)
                     width=offline.evaluate("document.documentElement.scrollWidth")

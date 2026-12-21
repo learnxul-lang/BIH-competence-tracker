@@ -103,3 +103,11 @@
  .public-classroom-v13 .ds101-classroom.foundation-workspace .bl-lesson-nav a{min-width:0;overflow-wrap:anywhere;white-space:normal;}
  .ds101-classroom .ds101-app-operation{min-width:0;max-width:100%;overflow-wrap:anywhere;}
 }
+
+/* Explicit mobile border-box sizing for the static course outline. */
+@media(max-width:760px){
+ body.public-classroom-v13 #site-content:has(.ds101-classroom){box-sizing:border-box;width:calc(100% - 28px);max-width:calc(100vw - 28px);min-width:0;margin-inline:auto;padding-inline:0;}
+ body.public-classroom-v13 .ds101-classroom.foundation-workspace,
+ body.public-classroom-v13 .ds101-classroom.foundation-workspace .fv-layout{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin-inline:0;padding-inline:0;}
+ body.public-classroom-v13 .ds101-classroom.foundation-workspace .fv-sidebar{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin-inline:0;}
+}
