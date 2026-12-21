@@ -3,7 +3,7 @@ from django.http import Http404
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
-from .studio_library import visible_episodes, studio_enabled, editorial_access
+from .studio_library import visible_episodes, studio_enabled, editorial_access, language_options
 
 COURSES = {"cdf": "Common Data Foundations", "ds101": "DS101 — Data Science Foundations"}
 
@@ -37,4 +37,4 @@ def episode(request, course, key):
     if not item:
         raise Http404
     return response(request, "studio_episode.html", {"episode": item, "course": course,
-        "course_title": COURSES[course]})
+        "course_title": COURSES[course], "languages": language_options(request,course,key)})
