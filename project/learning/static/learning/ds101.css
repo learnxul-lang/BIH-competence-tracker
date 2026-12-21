@@ -2,7 +2,35 @@
 
 .pc-contents-body nav[data-course-module]{display:grid;gap:.7rem;padding:12px}.pc-contents-body nav[data-course-module] a[aria-current="page"]{font-weight:700;text-decoration:underline}
 
-.ds101-classroom .bih-display-math{box-sizing:border-box;max-width:100%;min-width:0;overflow-x:auto;padding:.85rem .35rem;margin:.65rem 0;text-align:center;color:inherit;font-size:1.08em}.ds101-classroom .bih-display-math math{color:inherit;margin-inline:auto;max-width:none}.ds101-classroom .bih-display-math:focus-within{outline:2px solid currentColor;outline-offset:2px}
+/* Display math keeps native fraction, script and radical layout. Long
+   expressions scroll inside the reader, with their first term reachable. */
+.ds101-classroom .bih-display-math{
+  box-sizing:border-box;display:flex;max-width:100%;min-width:0;
+  overflow-x:auto;padding:1rem .4rem;margin:1rem 0;color:inherit;font-size:1.15em;
+}
+.ds101-classroom .bih-display-math math{
+  flex:0 0 auto;margin-inline:auto;max-width:none;color:inherit;
+  font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math",math,serif;
+  font-size:inherit;line-height:normal;white-space:nowrap;
+}
+.ds101-classroom .bih-display-math:focus-within{outline:2px solid currentColor;outline-offset:2px}
+/* Draw square fences against the actual matrix box, not a potentially
+   non-stretchable glyph in the device's fallback font. The original
+   MathML operators remain present for semantics and no-CSS rendering. */
+.ds101-classroom .bih-display-math .bih-square-fence{opacity:0;font-size:0}
+.ds101-classroom .bih-display-math .bih-square-matrix{
+  padding:.16em .36em;
+  border-inline:2px solid currentColor;
+  background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor);
+  background-size:.28em 2px;
+  background-repeat:no-repeat;
+  background-position:left top,right top,left bottom,right bottom;
+}
+.ds101-classroom .bih-display-math .bih-square-matrix mtd{padding:.07em .13em}
+@media(forced-colors:active){
+  .ds101-classroom .bih-display-math .bih-square-matrix{forced-color-adjust:none;color:CanvasText}
+}
+
 
 .ds101-visual svg{display:block;width:100%;height:auto;max-width:520px;margin:auto}.ds101-forecast{border:1px dashed #64748b;padding:6px;border-radius:6px}.ds101-forecast meter{accent-color:#7c3aed}.ds101-sampling-summary{font-size:.9rem}
 

@@ -842,3 +842,48 @@ class V5ExecutablePreviewBrowserSmoke(StaticLiveServerTestCase):
             browser.close()
         for model in (LessonSubmission,SubmissionGrade,FoundationPracticeAttempt,FoundationUnitProgress,LabDraft):
             self.assertEqual(model.objects.count(),0)
+
+
+class DS101MathTypographyBrowserSmoke(StaticLiveServerTestCase):
+    def test_matrix_fences_cover_every_row_and_equations_scroll_locally(self):
+        from pathlib import Path
+        from .reader import format_display_math
+
+        css = (Path(__file__).parent / "static/learning/ds101.css").read_text()
+        addition = r"\begin{bmatrix}20\\10\\15\end{bmatrix}+\begin{bmatrix}30\\15\\10\end{bmatrix}=\begin{bmatrix}50\\25\\25\end{bmatrix}"
+        norm = r"\|\mathbf{x}\|_2=\sqrt{\sum_{i=1}^n x_i^2}"
+        wide = "+".join([addition] * 10)
+        equations = "".join(f'<div class="bih-display-math">{format_display_math(formula)}</div>'
+                            for formula in (addition, norm, wide))
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            for width in (320, 390, 1366):
+                page = browser.new_page(viewport={"width": width, "height": 844})
+                page.set_content('<main class="ds101-classroom"><article class="academic-note">'
+                                 + equations + '</article></main>')
+                page.add_style_tag(content="body{margin:0;font:16px/1.75 Arial,sans-serif}"
+                                   "article{margin:0 16px;max-width:800px}" + css)
+                matrices = page.locator(".bih-display-math").first.locator(".bih-square-matrix")
+                expect(matrices).to_have_count(3)
+                self.assertTrue(matrices.evaluate_all("""tables => tables.every(table => {
+                    const box = table.getBoundingClientRect();
+                    const style = getComputedStyle(table);
+                    const rows = [...table.querySelectorAll('mtr')].map(row => row.getBoundingClientRect());
+                    return rows.length === 3 && box.height > rows[0].height * 2
+                        && rows.every(row => row.top >= box.top - 1 && row.bottom <= box.bottom + 1)
+                        && parseFloat(style.borderLeftWidth) >= 2
+                        && parseFloat(style.borderRightWidth) >= 2
+                        && style.backgroundImage.includes('linear-gradient');
+                })"""), f"Matrix bracket geometry at {width}px")
+                expect(page.locator(".bih-display-math").nth(1).locator("msqrt")).to_be_visible()
+                self.assertTrue(page.locator(".bih-display-math").nth(1).locator("math").evaluate(
+                    "(math) => parseFloat(getComputedStyle(math).fontSize) >= 18"))
+                self.assertTrue(page.locator(".bih-display-math").nth(2).evaluate("""box => {
+                    const math = box.querySelector('math');
+                    const startsVisible = math.getBoundingClientRect().left >= box.getBoundingClientRect().left - 1;
+                    box.scrollLeft = box.scrollWidth;
+                    return startsVisible && box.scrollLeft > 0
+                        && document.documentElement.scrollWidth <= window.innerWidth + 1;
+                }"""), f"Local equation scrolling at {width}px")
+                page.close()
+            browser.close()

@@ -24,7 +24,7 @@ class ProbabilityTeachingTests(SimpleTestCase):
         self.assertEqual(sum("probability" in c for r in rows for c in r["chunks"]),12)
         for row in rows:
             response=self.client.get(reverse("public_learning:ds101_lesson",args=[row["key"]]),HTTP_HOST=HOST)
-            self.assertContains(response,escape(row["title"]))
+            self.assertContains(response, escape(row["title"]))
             self.assertContains(response,"data-ds101-probability=",count=sum("probability" in c for c in row["chunks"]))
             self.assertContains(response,"<strong>")
             self.assertNotContains(response,"assessor_tests")
@@ -32,7 +32,7 @@ class ProbabilityTeachingTests(SimpleTestCase):
             self.assertGreaterEqual(len(apps),2)
             self.assertContains(response,"data-ds101-application=",count=len(apps))
             for app in apps:
-                self.assertContains(response,app["industry"])
+                self.assertContains(response, escape(app["industry"]))
                 self.assertTrue(app["source_items"] and app["result_items"])
             count=0
             for chunk in row["chunks"]:
