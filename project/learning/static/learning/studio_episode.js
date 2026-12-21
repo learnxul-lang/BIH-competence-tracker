@@ -4,13 +4,20 @@
   const data = JSON.parse(get("data").textContent);
   const turns = data.turns;
   const synth = window.speechSynthesis;
-  let index = 0, running = false, timer = null, token = 0;
+  let index = 0, running = false, timer = null, token = 0, mounted = -1;
   const status = text => {get("status").textContent = text;};
   function draw() {
     const turn = turns[index];
     get("speaker").textContent = turn.speaker;
     get("caption").textContent = turn.text;
-    get("visual").hidden = !get("show-visual").checked || turn.scene !== "table";
+    const visual = get("visual");
+    const hasScene = turn.scene === "table" || turn.scene === "chart";
+    visual.hidden = !get("show-visual").checked || !hasScene;
+    if (hasScene && mounted !== index && window.BIHStudioVisuals) {
+      mounted = index;
+      window.BIHStudioVisuals.mount(visual,data,turn.scene,() => {stop();status("Paused to explore the example.");});
+    }
+    if (!hasScene) mounted = -1;
     get("checkpoint").hidden = turn.scene !== "practice";
     get("position").textContent = "Turn " + (index+1) + " of " + turns.length;
     get("prev").disabled = index === 0;
@@ -24,7 +31,7 @@
     draw();
   }
   function seek(next) {
-    stop(); index = Math.max(0, Math.min(turns.length-1, next));
+    stop(); mounted = -1; index = Math.max(0, Math.min(turns.length-1, next));
     get("feedback").hidden = true; draw();
     status(turns[index].scene === "practice" ? "Pause and think. Reveal the explanation or select Next." : "Ready.");
   }
