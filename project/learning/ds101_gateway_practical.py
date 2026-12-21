@@ -1,7 +1,7 @@
 """Versioned Section B fixtures. Private reviewer fixtures never reach learners."""
 import json
 from collections import defaultdict
-from math import comb
+from math import comb, atan2, cos, sin, sqrt
 from random import Random
 from django.utils.crypto import salted_hmac
 
@@ -59,6 +59,35 @@ def pca_fixture(r):
     # Eight observations with nonconstant features and differing scales.
     return [[r.randint(12,80),r.randint(40,180),r.randint(2,25)] for _ in range(8)]
 
+def pca_control(matrix):
+    """Independent three-feature covariance eigenvalues, using Jacobi rotations."""
+    means=[sum(col)/len(matrix) for col in zip(*matrix)]
+    centered=[[v-m for v,m in zip(row,means)] for row in matrix]
+    variances=[sum(v*v for v in col)/(len(matrix)-1) for col in zip(*centered)]
+    controls={}
+    for name,scales in (("unscaled",[1.0]*3),("sample_standardised",[sqrt(v) if v else 1.0 for v in variances])):
+        data=[[v/s for v,s in zip(row,scales)] for row in centered]
+        a=[[sum(row[i]*row[j] for row in data)/(len(data)-1) for j in range(3)] for i in range(3)]
+        for _ in range(80):
+            i,j=max(((i,j) for i in range(3) for j in range(i+1,3)),key=lambda pair:abs(a[pair[0]][pair[1]]))
+            if abs(a[i][j])<1e-10:
+                break
+            theta=0.5*atan2(2*a[i][j],a[j][j]-a[i][i])
+            c,s=cos(theta),sin(theta)
+            rotation=[[float(k==l) for l in range(3)] for k in range(3)]
+            rotation[i][i]=rotation[j][j]=c
+            rotation[i][j]=s
+            rotation[j][i]=-s
+            ar=[[sum(a[k][l]*rotation[l][m] for l in range(3)) for m in range(3)] for k in range(3)]
+            a=[[sum(rotation[l][k]*ar[l][m] for l in range(3)) for m in range(3)] for k in range(3)]
+        eigenvalues=sorted([max(0.0,a[i][i]) for i in range(3)],reverse=True)
+        total=sum(eigenvalues)
+        controls[name]={"eigenvalues_sample_covariance":[round(v,8) for v in eigenvalues],
+            "first_two_retained_fraction":round(sum(eigenvalues[:2])/total,8) if total else 0,
+            "mean_squared_reconstruction_error_all_entries":round(eigenvalues[2]*(len(data)-1)/(len(data)*3),8)}
+    return {"column_means":means,"controls":controls,
+            "note":"Equivalent component sign flips accepted. Population scaling changes eigenvalue units; use matching conventions. Reconstruction error here is averaged over all entries."}
+
 def risk_fixture(r):
     n=r.randint(12,24)
     p=r.randint(3,7)/10
@@ -84,7 +113,7 @@ def issue_tasks(user_id, attempt_id):
         return [
             (sql,sql_expected),
             (python_prefix({"records":records}),alg_expected),
-            (python_prefix({"features":matrix}),"Verify centring, population or sample scaling as documented, SVD/eigenvalues, retained variance and reconstruction against NumPy reference. Sign flips of components are equivalent."),
+            (python_prefix({"features":matrix}),pca_control(matrix)),
             (python_prefix(risk),risk_expected),
         ]
     public=fixtures(rng("learner"))

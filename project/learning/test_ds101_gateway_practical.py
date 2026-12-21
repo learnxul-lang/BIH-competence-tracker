@@ -12,6 +12,22 @@ HOST="learn.beaconinnovationhub.co.za"
 NS="public_learning:ds101_gateway_practical"
 
 class PracticalFixtures(SimpleTestCase):
+    def test_pca_controls_against_numpy_when_available(self):
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest("NumPy installed in DS101 release-quality CI")
+        import ast
+        q,r=issue_tasks(1,"pca-check")
+        for fixture,control in ((q[2]["fixture"],r[2]["issued_control"]),(r[2]["fixture"],r[2]["novel_control"])):
+            matrix=np.asarray(ast.literal_eval(fixture.split("=",1)[1].strip()),dtype=float)
+            centered=matrix-matrix.mean(axis=0)
+            for name,data in (("unscaled",centered),("sample_standardised",centered/centered.std(axis=0,ddof=1))):
+                expected=np.linalg.eigvalsh(data.T@data/(len(data)-1))[::-1]
+                actual=control["controls"][name]
+                np.testing.assert_allclose(actual["eigenvalues_sample_covariance"],expected,atol=1e-7)
+                self.assertAlmostEqual(actual["first_two_retained_fraction"],float(expected[:2].sum()/expected.sum()),places=7)
+
     def test_independent_sql_oracle_and_pinned_fixtures(self):
         q,r=issue_tasks(1,"fixed")
         self.assertEqual((q,r),issue_tasks(1,"fixed"))

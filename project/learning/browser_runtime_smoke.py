@@ -887,3 +887,79 @@ class DS101MathTypographyBrowserSmoke(StaticLiveServerTestCase):
                 }"""), f"Local equation scrolling at {width}px")
                 page.close()
             browser.close()
+
+
+class GatewayPracticalBrowserSmoke(StaticLiveServerTestCase):
+    def test_issued_runtimes_autosave_and_mobile_recovery(self):
+        from urllib.parse import urlsplit
+        from unittest.mock import patch
+        from django.test import override_settings
+        from .models import GatewayPracticalAttempt, GatewayPracticalGrade
+
+        host = "learn.beaconinnovationhub.co.za"
+        origin = f"http://{host}:{urlsplit(self.live_server_url).port}"
+        namespace = "public_learning:ds101_gateway_practical"
+        user = User.objects.create_user(username="gateway-practical-browser")
+        User_Registration_Table.objects.create(user=user, active_status="approved", study_path="DS")
+        self.client.force_login(user)
+        with override_settings(ALLOWED_HOSTS=[host, "localhost", "127.0.0.1"],
+                               BIH_PUBLIC_LEARNING_ENABLED=True,
+                               BIH_DS101_GATEWAY_PRACTICAL_ENABLED=True), \
+             patch("learning.ds101_gateway_practical_views.participant_foundation", return_value={"passed":True}), \
+             patch("learning.ds101_gateway_practical_views.module_verified", return_value=True), \
+             sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, args=[
+                f"--host-resolver-rules=MAP {host} 127.0.0.1", "--no-proxy-server",
+                f"--unsafely-treat-insecure-origin-as-secure={origin}"])
+            context = browser.new_context(viewport={"width":390,"height":844}, reduced_motion="reduce")
+            context.add_cookies([{"name":k,"value":m.value,"url":origin}
+                                 for k,m in self.client.cookies.items()])
+            page=context.new_page()
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(origin+reverse(namespace), wait_until="load")
+            page.get_by_role("button",name="Start practical examination").click()
+            expect(page.locator("#task-b1")).to_be_visible()
+            expect(page.locator("#task-b2")).not_to_be_visible()
+            sql=page.locator("#task-b1 [data-eng-studio]")
+            page.locator("#b1-editor").fill("SELECT COUNT(*) AS order_count FROM orders;")
+            sql.locator("[data-eng-run]").click()
+            expect(sql.locator("[data-eng-results]")).to_contain_text("4",timeout=190000)
+            # Verify new runs start from the issued fixture, not prior mutations.
+            page.locator("#b1-editor").fill("DELETE FROM deliveries; SELECT COUNT(*) FROM deliveries;")
+            sql.locator("[data-eng-run]").click()
+            expect(sql.locator("[data-eng-status]")).to_contain_text("Finished",timeout=190000)
+            page.locator("#b1-editor").fill("SELECT COUNT(*) AS attempts FROM deliveries;")
+            sql.locator("[data-eng-run]").click()
+            expect(sql.locator("[data-eng-results]")).to_contain_text("4",timeout=190000)
+
+            for key,code,expected in (
+                ("b2","print(len(records))","12"),
+                ("b3","import numpy as np\nprint(np.asarray(features).shape)","(8, 3)"),
+                ("b4","print(0 < p < 1 and 0 < stock < n and trials == 5000)","True"),
+            ):
+                page.locator(f"[data-gateway-tab={key}]").click()
+                expect(page.locator(f"#task-{key}")).to_be_visible()
+                page.locator(f"#{key}-editor").fill(code)
+                panel=page.locator(f"#task-{key} [data-python-studio]")
+                panel.locator("[data-python-run]").click()
+                expect(panel.locator("[data-python-output]")).to_contain_text(expected,timeout=190000)
+
+            page.locator("#b4-explanation").fill("Saved across a reload")
+            expect(page.locator("#gateway-save-status")).to_have_text("Saved on server.",timeout=30000)
+            attempt=GatewayPracticalAttempt.objects.get(user=user)
+            self.assertEqual(attempt.answers["b4"]["explanation"],"Saved across a reload")
+            self.assertEqual(attempt.answers["b1"]["code"],"SELECT COUNT(*) AS attempts FROM deliveries;")
+            page.reload(wait_until="load")
+            expect(page.locator("#b4-explanation")).to_have_value("Saved across a reload")
+            page.locator("[data-gateway-tab=b1]").click()
+            expect(page.locator("#b1-editor")).to_have_value("SELECT COUNT(*) AS attempts FROM deliveries;")
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),390)
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.get_by_role("button",name="Submit final answers").click()
+            expect(page.get_by_text("Submitted and locked.",exact=True)).to_be_visible()
+            self.assertFalse(GatewayPracticalGrade.objects.exists())
+            attempt.refresh_from_db()
+            self.assertEqual(attempt.status,"submitted")
+            self.assertFalse(errors,errors)
+            browser.close()
