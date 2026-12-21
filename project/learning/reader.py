@@ -79,6 +79,45 @@ def code_highlight(code, lang, attrs):
         return escape(code)
 
 
+def format_display_math(formula):
+    """Preserve native MathML and mark square matrices for font-independent fences."""
+    from latex2mathml.converter import convert
+    from xml.dom import Node, minidom
+    from xml.parsers.expat import ExpatError
+
+    markup = convert(formula, display="block")
+    try:
+        document = minidom.parseString(markup)
+    except ExpatError:
+        # Keep existing converter output if a formula cannot be parsed as XML.
+        return markup
+
+    changed = False
+    for table in document.getElementsByTagName("mtable"):
+        siblings = [child for child in table.parentNode.childNodes
+                    if child.nodeType == Node.ELEMENT_NODE]
+        index = siblings.index(table)
+        if index == 0 or index == len(siblings) - 1:
+            continue
+        left, right = siblings[index - 1], siblings[index + 1]
+
+        def is_fence(element, symbol):
+            return (element.localName == "mo"
+                    and "".join(child.data for child in element.childNodes
+                                if child.nodeType == Node.TEXT_NODE).strip() == symbol)
+
+        if not (is_fence(left, "[") and is_fence(right, "]")):
+            continue
+        table.setAttribute("class", "bih-square-matrix")
+        for fence, form in ((left, "prefix"), (right, "postfix")):
+            fence.setAttribute("class", "bih-square-fence")
+            fence.setAttribute("stretchy", "true")
+            fence.setAttribute("fence", "true")
+            fence.setAttribute("form", form)
+        changed = True
+    return document.documentElement.toxml() if changed else markup
+
+
 def render_lesson(markdown, item, revision, eligible, video_card=None, activity_card=None, data_foundation_locked=False, math_blocks=False):
     # Raw HTML is never interpreted; the parser also rejects unsafe link schemes.
     md = MarkdownIt("commonmark", {"html": False, "linkify": False, "maxNesting": 24,
@@ -101,7 +140,6 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
     if math_blocks:
         # Explicit standalone Markdown display equations, only on opted-in
         # trusted curriculum pages. Fenced and inline code remain untouched.
-        from latex2mathml.converter import convert
         expanded_math = []
         index = 0
         while index < len(tokens):
@@ -114,7 +152,7 @@ def render_lesson(markdown, item, revision, eligible, video_card=None, activity_
                 if match and len(match.group(1)) <= 2000:
                     formula = match.group(1)
                     math_token = Token("html_block", "", 0)
-                    math_token.content = '<div class="bih-display-math">' + convert(formula, display="block") + '</div>\n'
+                    math_token.content = '<div class="bih-display-math">' + format_display_math(formula) + '</div>\n'
                     expanded_math.append(math_token)
                     index += 3
                     continue
