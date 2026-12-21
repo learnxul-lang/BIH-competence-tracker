@@ -80,3 +80,17 @@ class StudioLibraryTests(SimpleTestCase):
         data = json.loads(out.getvalue())
         self.assertEqual(len(data),81)
         self.assertTrue(all(e["status"]=="draft" and len(e["turns"])==4 for e in data))
+
+    def test_translated_content_must_match_source(self):
+        source = lib.source_map()[("ds101","scientific-workflow")]
+        key = "ds101/scientific-workflow/zu"
+        # Synthetic fixture verifies routing and revision validation, not translation quality.
+        fixture = {"source_sha256":source.digest,"title":"Fixture",
+                   "card":["Question","Explanation",["Visual"],"Prediction","Feedback"]}
+        with patch.object(lib,"translations",return_value={key:fixture}):
+            episode = lib.build_episode(source,"zu")
+            self.assertEqual(episode["locale"],"zu")
+            self.assertFalse(lib.reviewed(episode,{}))
+            fixture["source_sha256"] = "stale"
+            self.assertIsNone(lib.build_episode(source,"zu"))
+        self.assertIsNone(lib.build_episode(source,"unknown"))
