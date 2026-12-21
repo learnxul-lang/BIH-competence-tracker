@@ -1,0 +1,24 @@
+{% load static %}<!doctype html>
+<html lang="{{ episode.locale }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ episode.title }} | Learning Studio</title><link rel="stylesheet" href="{% static 'learning/studio.css' %}"><link rel="stylesheet" href="{% static 'learning/studio_library.css' %}"></head>
+<body><main id="episode-player">
+<a href="{% url 'public_learning:studio_library' course %}">← {{ course_title }} episodes</a>
+<p class="eyebrow">Learning Studio · {{ episode.status|capfirst }}</p>
+<h1>{{ episode.title }}</h1>
+{% if episode.status == "draft" %}<p>Editorial draft — review required before publication.</p>{% endif %}
+{% if episode.source_url %}<p><a href="{{ episode.source_url }}">Read full notes and explore course simulations</a></p>{% endif %}
+<section class="panel" aria-label="Episode">
+<p id="episode-speaker">{{ episode.turns.0.speaker }}</p><p id="episode-caption" aria-live="polite">{{ episode.turns.0.text }}</p>
+<div id="episode-visual" hidden><h2>Worked example</h2><ol class="visual-steps">{% for item in episode.visual %}<li>{{ item }}</li>{% endfor %}</ol></div>
+<div id="episode-checkpoint" hidden><h2>Think first</h2><p>{{ episode.checkpoint.question }}</p><button type="button" id="episode-reveal">Reveal explanation</button><p id="episode-feedback" role="status" hidden>{{ episode.checkpoint.feedback }}</p></div>
+<p id="episode-position" role="status">Turn 1 of {{ episode.turns|length }}</p>
+<div class="controls"><button type="button" id="episode-prev" disabled>Previous</button><button type="button" id="episode-play">Play</button><button type="button" id="episode-next">Next</button><button type="button" id="episode-reset">Restart</button>
+<label>Mode <select id="episode-mode"><option value="mock">Silent timed preview</option><option value="speech">Local device speech</option><option value="manual">Read at my pace</option></select></label>
+<label>Speed <select id="episode-rate"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
+<label>Language <select id="episode-language"><option value="en">English</option></select></label>
+<label><input type="checkbox" id="episode-show-visual" checked> Visuals</label>
+<label><input type="checkbox" id="episode-large-text"> Larger text</label></div>
+<p id="episode-status" role="status">Silent preview uses estimated timing. No generated audio.</p>
+</section>
+<details><summary>Full transcript</summary><ol>{% for turn in episode.turns %}<li><strong>{{ turn.speaker }}:</strong> {{ turn.text }}</li>{% endfor %}</ol></details>
+<noscript><p>JavaScript is disabled. Read the transcript above and the full source lesson when available.</p><h2>Worked example</h2><ol>{% for item in episode.visual %}<li>{{ item }}</li>{% endfor %}</ol><details><summary>{{ episode.checkpoint.question }}</summary>{{ episode.checkpoint.feedback }}</details></noscript>
+</main>{{ episode|json_script:"episode-data" }}<script src="{% static 'learning/studio_episode.js' %}" defer></script></body></html>
