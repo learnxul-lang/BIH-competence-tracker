@@ -5,7 +5,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from django.core.management import call_command
 from django.http import Http404
-from django.test import SimpleTestCase, RequestFactory, override_settings
+from django.test import SimpleTestCase, TestCase, RequestFactory, override_settings
+from django.contrib.auth import get_user_model
 from django.urls import reverse, resolve
 from . import studio_library as lib, studio_views as views
 
@@ -60,20 +61,6 @@ class StudioLibraryTests(SimpleTestCase):
         with self.assertRaises(Http404):
             views.library(self.request,"cdf")
 
-    @override_settings(BIH_LEARNING_STUDIO_EDITORIAL=True)
-    @patch.object(views,"studio_enabled",return_value=True)
-    @patch.object(lib,"studio_enabled",return_value=True)
-    @patch.object(lib,"published_lessons",return_value=[])
-    def test_editorial_view_contains_transcript_and_no_network(self,*_):
-        self.request.user = SimpleNamespace(is_authenticated=True,is_staff=True)
-        response = views.episode(self.request,"ds101","scientific-workflow")
-        self.assertContains(response,"Editorial draft")
-        self.assertContains(response,"Full transcript")
-        self.assertContains(response,"Silent timed preview")
-        self.assertIn("connect-src 'none'",response["Content-Security-Policy"])
-        self.assertEqual(response["X-Robots-Tag"],"noindex, nofollow")
-        self.assertEqual(resolve(reverse("public_learning:studio_episode",args=["ds101","scientific-workflow"])).func,views.episode)
-
     def test_offline_episode_export(self):
         out = StringIO()
         call_command("studio_inventory","--all-drafts","--episodes",stdout=out)
@@ -94,3 +81,20 @@ class StudioLibraryTests(SimpleTestCase):
             fixture["source_sha256"] = "stale"
             self.assertIsNone(lib.build_episode(source,"zu"))
         self.assertIsNone(lib.build_episode(source,"unknown"))
+
+class StudioViewIntegrationTests(TestCase):
+    @override_settings(BIH_LEARNING_STUDIO_EDITORIAL=True)
+    @patch.object(views,"studio_enabled",return_value=True)
+    @patch.object(lib,"studio_enabled",return_value=True)
+    @patch.object(lib,"published_lessons",return_value=[])
+    def test_editorial_view_contains_transcript_and_no_network(self,*_):
+        self.request = RequestFactory().get("/learn/studio/ds101/scientific-workflow/")
+        self.request.user = get_user_model().objects.create_user(username="studio-editor", is_staff=True)
+        response = views.episode(self.request,"ds101","scientific-workflow")
+        self.assertContains(response,"Editorial draft")
+        self.assertContains(response,"Full transcript")
+        self.assertContains(response,"Silent timed preview")
+        self.assertIn("connect-src 'none'",response["Content-Security-Policy"])
+        self.assertEqual(response["X-Robots-Tag"],"noindex, nofollow")
+        self.assertEqual(resolve(reverse("public_learning:studio_episode",args=["ds101","scientific-workflow"])).func,views.episode)
+
