@@ -11,7 +11,7 @@
 <fieldset id="checkpoint" hidden><legend>Which variable is discrete?</legend><label><input type="radio" name="classification" value="count"> Number of patients</label><label><input type="radio" name="classification" value="height"> Patient height</label><button type="button" id="check-answer">Check answer</button><p id="feedback" role="status"></p></fieldset>
 <audio id="recording" preload="none" hidden></audio>
 <div class="controls"><button id="prev" type="button">Previous</button><button id="play" type="button">Play</button><button id="next" type="button">Next</button><button id="restart" type="button">Restart</button>
-<label>Narration <select id="narration"><option value="mock" selected>Silent timed preview</option><option value="speech">Local device speech</option><option value="recorded">Reviewed recordings (if available)</option></select></label>
+<label>Narration <select id="narration"><option value="mock" selected>Silent timed preview</option><option value="speech">Local device speech</option>{% if recordings_enabled %}<option value="recorded">Reviewed recordings</option>{% endif %}</select></label>
 <label>Speed <select id="rate"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
 <label><input type="checkbox" id="visuals" checked> Show visuals</label></div>
 <p id="position" role="status"></p><p id="audio-status" role="status">Silent timed preview uses estimated durations, not recorded audio.</p>
