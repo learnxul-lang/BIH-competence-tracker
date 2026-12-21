@@ -39,9 +39,9 @@
     const active = ++token, rate = Number(get("rate").value);
     running = true; draw();
     if (get("mode").value === "speech") {
-      const voices = synth ? synth.getVoices().filter(v => v.localService === true && /^en(?:[-_]|$)/i.test(v.lang)) : [];
+      const voices = synth ? synth.getVoices().filter(v => v.localService === true && v.lang.toLowerCase().split(/[-_]/)[0] === data.locale) : [];
       if (!voices.length || typeof SpeechSynthesisUtterance !== "function") {
-        stop(); status("No local English voice available. Choose silent preview."); return;
+        stop(); status("No local voice available for this language. Choose silent preview."); return;
       }
       const utterance = new SpeechSynthesisUtterance(turns[index].text);
       utterance.voice = voices[turns[index].speaker === "Learner" ? 0 : 1] || voices[0];
