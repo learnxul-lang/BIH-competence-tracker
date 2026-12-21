@@ -887,3 +887,70 @@ class DS101MathTypographyBrowserSmoke(StaticLiveServerTestCase):
                 }"""), f"Local equation scrolling at {width}px")
                 page.close()
             browser.close()
+
+
+class StudioV12BrowserSmoke(StaticLiveServerTestCase):
+    """Test actual Django template and bundled JS with synthetic episodes, without network."""
+    def test_studio_scene_controls_and_mobile_layout(self):
+        from pathlib import Path
+        import re
+        from django.template.loader import render_to_string
+        from .studio_library import source_map, build_episode
+        root = Path(__file__).parent / "static/learning"
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            for identity, expected in [(("cdf","v4-00-data-and-information"),"Mean"),
+                                       (("ds101","linear-matrices"),"Order totals"),
+                                       (("ds101","linear-vectors"),"Scaled norm"),
+                                       (("ds101","calculus-optimisation"),"Profit"),
+                                       (("ds101","probability-bayes"),"Precision"),
+                                       (("ds101","responsible-data-science"),None)]:
+                with self.subTest(episode=identity):
+                    data = build_episode(source_map()[identity])
+                    html = render_to_string("studio_episode.html",{
+                        "episode":data,"course":identity[0],"course_title":"Studio test",
+                        "languages":[{"code":"en","label":"English"}]})
+                    # StaticLiveServerTestCase owns test DB; this isolated document loads exact local assets.
+                    html = re.sub(r'<link rel="stylesheet"[^>]*>',"",html)
+                    html = re.sub(r'<script src="[^"]+" defer></script>',"",html)
+                    page = browser.new_page(viewport={"width":360,"height":800})
+                    page.route("**/*",lambda route:route.abort())
+                    errors=[]
+                    page.on("pageerror",lambda e:errors.append(str(e)))
+                    page.set_content(html)
+                    for css in ("studio.css","studio_library.css"):
+                        page.add_style_tag(path=str(root / css))
+                    for js in ("studio_models.js","studio_visuals.js","studio_episode.js"):
+                        page.add_script_tag(path=str(root / js))
+                    page.locator("#episode-next").click()
+                    expect(page.locator("#episode-visual")).to_be_visible()
+                    expect(page.locator("#episode-visual .visual-steps li")).to_have_count(1)
+                    page.get_by_role("button",name="Next step",exact=True).click()
+                    expect(page.locator("#episode-visual .visual-steps li")).to_have_count(2)
+                    for _ in range(4):
+                        page.locator("#episode-next").click()
+                    expect(page.locator("#episode-position")).to_have_text("Turn 6 of 8")
+                    if expected:
+                        expect(page.locator("#episode-visual")).to_contain_text(expected)
+                        before=page.locator(".studio-metrics").inner_text()
+                        spec=data["simulation"]
+                        alternative=next(v for v in spec["values"] if v!=spec["initial"])
+                        page.locator("#episode-visual select").select_option(str(alternative))
+                        self.assertNotEqual(before,page.locator(".studio-metrics").inner_text())
+                    else:
+                        expect(page.locator("#episode-visual .visual-steps li")).to_have_count(1)
+                    page.locator("#episode-show-visual").uncheck()
+                    expect(page.locator("#episode-visual")).to_be_hidden()
+                    page.locator("#episode-show-visual").check()
+                    expect(page.locator("#episode-visual")).to_be_visible()
+                    page.locator("#episode-next").click()
+                    expect(page.locator("#episode-checkpoint")).to_be_visible()
+                    expect(page.locator("#episode-play")).to_be_disabled()
+                    page.locator("#episode-reveal").click()
+                    expect(page.locator("#episode-feedback")).to_be_visible()
+                    page.locator("#episode-reset").click()
+                    expect(page.locator("#episode-position")).to_have_text("Turn 1 of 8")
+                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
+                    self.assertFalse(errors,errors)
+                    page.close()
+            browser.close()

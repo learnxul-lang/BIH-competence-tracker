@@ -21,11 +21,31 @@ class StudioLibraryTests(SimpleTestCase):
         self.assertEqual(set(sources), {(course,key) for course,cards in lib.CARDS.items() for key in cards})
         for source in sources.values():
             episode = lib.build_episode(source)
-            self.assertEqual(len(episode["turns"]), 4)
+            self.assertEqual(len(episode["turns"]), 8)
             self.assertEqual(episode["status"], "draft")
-            self.assertEqual(len(episode["timing"]), 4)
+            self.assertEqual(len(episode["timing"]), 8)
             self.assertTrue(all(t["audio"] is None and not t["verified"] for t in episode["timing"]))
             self.assertTrue(episode["visual"] and episode["checkpoint"]["feedback"])
+
+    def test_expanded_dialogues_and_scene_coverage(self):
+        from .studio_models import MODELS
+        sources = lib.source_map()
+        self.assertEqual(set(sources), {(course,key) for course,rows in lib.EXTENSIONS.items() for key in rows})
+        self.assertEqual(len(MODELS), 50)
+        self.assertTrue(set(MODELS).issubset(sources))
+        for identity, source in sources.items():
+            episode = lib.build_episode(source)
+            self.assertEqual([t["speaker"] for t in episode["turns"]], ["Learner","Facilitator"] * 4)
+            self.assertEqual([t["scene"] for t in episode["turns"]], ["text","table","text","text","text","chart","practice","answer"])
+            self.assertEqual(len({t["text"] for t in episode["turns"]}),8)
+            self.assertEqual(episode["simulation"],MODELS.get(identity))
+            self.assertEqual(episode["edition"],"1.2")
+            self.assertEqual(episode["fingerprint"],lib.fingerprint(episode))
+            self.assertFalse(lib.reviewed(episode,{}))
+            if identity in MODELS:
+                changed = deepcopy(episode)
+                changed["simulation"]["title"] += " changed"
+                self.assertNotEqual(lib.fingerprint(changed),episode["fingerprint"])
 
     def test_fingerprint_invalidates_review_on_change(self):
         episode = lib.build_episode(lib.source_map()[("ds101","scientific-workflow")])
@@ -66,7 +86,7 @@ class StudioLibraryTests(SimpleTestCase):
         call_command("studio_inventory","--all-drafts","--episodes",stdout=out)
         data = json.loads(out.getvalue())
         self.assertEqual(len(data),81)
-        self.assertTrue(all(e["status"]=="draft" and len(e["turns"])==4 for e in data))
+        self.assertTrue(all(e["status"]=="draft" and len(e["turns"])==8 for e in data))
 
     def test_translated_content_must_match_source(self):
         source = lib.source_map()[("ds101","scientific-workflow")]

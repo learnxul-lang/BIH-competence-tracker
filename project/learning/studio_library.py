@@ -10,6 +10,11 @@ from .ds101 import lessons
 from .studio_pipeline import inventory, draft, validate_episode, mock_manifest
 from .studio_cdf_cards import CARDS as CDF
 from .studio_ds101_cards import CARDS as DS101
+from .studio_cdf_extensions import EXTENSIONS as CDF_EXT
+from .studio_ds101_extensions import EXTENSIONS as DS101_EXT
+from .studio_models import model_for
+
+EXTENSIONS = {"cdf": CDF_EXT, "ds101": DS101_EXT}
 from users.learning_library import is_learning_host
 
 CARDS = {"cdf": CDF, "ds101": DS101}
@@ -38,6 +43,9 @@ def source_map():
 
 def fingerprint(episode):
     payload = {k: episode[k] for k in ("course", "key", "title", "locale", "source_sha256", "turns", "visual", "checkpoint")}
+    if "simulation" in episode:
+        payload["simulation"] = episode["simulation"]
+        payload["edition"] = episode["edition"]
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 def build_episode(source, locale="en"):
@@ -66,6 +74,19 @@ def build_episode(source, locale="en"):
         {"speaker": "Learner", "scene": "practice", "text": prediction},
         {"speaker": "Facilitator", "scene": "answer", "text": feedback},
     ]
+    if locale == "en":
+        extra = EXTENSIONS.get(source.course, {}).get(source.key)
+        if extra is None:
+            return None
+        q1, a1, q2, a2 = extra
+        episode["simulation"] = model_for(source)
+        episode["edition"] = "1.2"
+        episode["turns"][2:2] = [
+            {"speaker": "Learner", "scene": "text", "text": q1},
+            {"speaker": "Facilitator", "scene": "text", "text": a1},
+            {"speaker": "Learner", "scene": "text", "text": q2},
+            {"speaker": "Facilitator", "scene": "chart", "text": a2},
+        ]
     episode["visual"] = list(visual)
     episode["checkpoint"] = {"question": prediction, "feedback": feedback}
     validate_episode(episode, source)
