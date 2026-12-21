@@ -373,7 +373,13 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
                     offline.goto(url,wait_until="domcontentloaded")
                     expect(offline.get_by_text("Worked industry investigation",exact=False).first).to_be_visible()
                     expect(offline.locator(selectors)).to_have_count(expected)
-                    self.assertLessEqual(offline.evaluate("document.documentElement.scrollWidth"),360, f"No-JavaScript layout: {row['key']}")
+                    width=offline.evaluate("document.documentElement.scrollWidth")
+                    if width>360:
+                        offenders=offline.evaluate("""() => Array.from(document.querySelectorAll('body *')).filter(e => {
+                            const r=e.getBoundingClientRect(); return r.width>0 && r.right>window.innerWidth+1 &&
+                                !e.closest('pre,table,.bih-display-math,.ds101-simulation');
+                        }).slice(0,20).map(e => ({tag:e.tagName, cls:String(e.className), right:Math.round(e.getBoundingClientRect().right)}))""")
+                        self.fail(f"No-JavaScript layout: {row['key']}: {width}px; overflowing elements: {offenders}")
             self.assertEqual(total,74)
             self.assertFalse(errors,errors)
             browser.close()

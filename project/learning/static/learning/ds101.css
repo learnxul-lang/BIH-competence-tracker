@@ -61,7 +61,10 @@
 
 /* Contain intrinsic widths locally, including the non-script course navigation. */
 @media(max-width:760px){
- .ds101-classroom,.ds101-classroom .fv-layout,.ds101-classroom .fv-sidebar,.ds101-classroom .fv-main,.ds101-classroom .academic-note{box-sizing:border-box;width:100%;min-width:0;max-width:100%;}
+ .ds101-classroom,.ds101-classroom .fv-layout,.ds101-classroom .fv-sidebar,.ds101-classroom .fv-main,.ds101-classroom .academic-note{box-sizing:border-box;min-width:0;max-width:100%;}
+ .ds101-classroom.foundation-workspace,.ds101-classroom.foundation-workspace .fv-layout,.ds101-classroom.foundation-workspace .fv-main{width:100%;}
+ .ds101-classroom.foundation-workspace .fv-sidebar{width:auto;overflow-x:auto;overflow-wrap:anywhere;}
+ .ds101-classroom.foundation-workspace .fv-sidebar :is(h3,summary,span){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
  .ds101-classroom .fv-sidebar details,.ds101-classroom .fv-sidebar nav,.ds101-classroom .fv-sidebar a{box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;}
  .ds101-classroom .fv-sidebar nav{grid-template-columns:minmax(0,1fr);}
  .ds101-classroom .academic-note pre,.ds101-classroom .academic-note table,.ds101-classroom .bih-display-math{box-sizing:border-box;width:100%;max-width:100%;overflow-x:auto;}
@@ -86,4 +89,17 @@
  .ds101-classroom .ds101-application{grid-template-columns:minmax(0,1fr);}
  .ds101-classroom .bih-display-math{display:flex;overflow-x:auto;}
  .ds101-classroom .bih-display-math math{flex:0 0 auto;max-width:none;}
+}
+
+/* Keep the standalone matrix renderer at its natural available width. For the
+   full classroom, local scroll containers protect the viewport without hiding
+   any content or requiring JavaScript. */
+@media(max-width:760px){
+ .public-classroom-v13 .ds101-classroom.foundation-workspace .fv-layout{display:block;grid-template-columns:minmax(0,1fr);}
+ .public-classroom-v13 .ds101-classroom.foundation-workspace .fv-main{width:100%;min-width:0;max-width:100%;overflow-x:auto;}
+ .public-classroom-v13 .ds101-classroom.foundation-workspace :is(.fv-teaching,.academic-note,.pc-lesson-heading,.bl-lesson-nav){box-sizing:border-box;min-width:0;max-width:100%;}
+ .public-classroom-v13 .ds101-classroom.foundation-workspace .bl-lesson-nav{grid-template-columns:minmax(0,1fr);}
+ .public-classroom-v13 .ds101-classroom.foundation-workspace .bl-lesson-nav .bl-lesson-next{grid-column:1;}
+ .public-classroom-v13 .ds101-classroom.foundation-workspace .bl-lesson-nav a{min-width:0;overflow-wrap:anywhere;white-space:normal;}
+ .ds101-classroom .ds101-app-operation{min-width:0;max-width:100%;overflow-wrap:anywhere;}
 }
