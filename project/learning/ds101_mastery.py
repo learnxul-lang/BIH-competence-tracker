@@ -88,7 +88,7 @@ def fresh_cases(user, revision, module, lab, activity_key):
             wood=a+b;slots=b+c
             best=max((50*x+30*y,-x,-y) for x in range(slots+1) for y in range(slots+1) if 2*x+y<=wood and x+y<=slots)
             out=[case("optimise",[wood,slots],[-best[1],-best[2],best[0]])]
-        else: out=[case("energy",[[0,a,a+b],[c,c+2,c+4]],[(c+1)*a+(c+3)*b])]
+        else: out=[case("energy",[[0,a,a+b],[c,c+2,c+4]],(c+1)*a+(c+3)*b)]
     else:
         if j==1:
             total=100;shirts=2*a;hoodies=2*b;both=min(a,b)
