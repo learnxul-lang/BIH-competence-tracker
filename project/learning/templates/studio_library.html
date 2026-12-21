@@ -5,5 +5,5 @@
 <p class="eyebrow">Learning Studio</p><h1>{{ course_title }}</h1>
 {% if editorial %}<p>Editorial preview. Drafts are not approved for public use.</p>{% endif %}
 <p>Explore short conversations, worked examples and knowledge checks.</p>
-<ul class="episode-grid">{% for episode in episodes %}<li><a href="{% url 'public_learning:studio_episode' course episode.key %}">{{ episode.title }}</a><span>{{ episode.status|capfirst }} · English · 4 turns</span></li>{% endfor %}</ul>
+<ul class="episode-grid">{% for episode in episodes %}<li><a href="{% url 'public_learning:studio_episode' course episode.key %}">{{ episode.title }}</a><span>{{ episode.status|capfirst }} · English · {{ episode.turns|length }} turns</span></li>{% endfor %}</ul>
 </main></body></html>
