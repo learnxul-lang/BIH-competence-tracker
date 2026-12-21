@@ -9,6 +9,39 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Entity relationships and grain\n\nA customer can place many orders; each order can contain many order items; products can appear in many order items. Order items bridge the many-to-many relationship between orders and products. The key (order_id,line_number) identifies one line; product_id is not necessarily unique within an order. Revenue at line grain is quantity × unit_price. Aggregate to customer grain before comparing customers.\n\n```python\nimport sqlite3\ndb=sqlite3.connect(':memory:')\ndb.executescript(\"CREATE TABLE customers(id PRIMARY KEY); CREATE TABLE orders(id PRIMARY KEY, customer_id REFERENCES customers(id)); CREATE TABLE products(id PRIMARY KEY); CREATE TABLE items(order_id REFERENCES orders(id), line_number, product_id REFERENCES products(id), quantity, price, PRIMARY KEY(order_id,line_number)); INSERT INTO customers VALUES(1); INSERT INTO orders VALUES(10,1); INSERT INTO products VALUES(2),(3); INSERT INTO items VALUES(10,1,2,2,50),(10,2,3,1,30);\")\nassert db.execute('SELECT SUM(quantity*price) FROM items').fetchone()[0]==130\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null,
+        "application": {
+          "id": "v17-schema",
+          "industry": "E-commerce",
+          "concept": "Entity relationships",
+          "source": "Customer 1 → order 10",
+          "source_items": [
+            {
+              "label": "Product 2",
+              "value": "2 × R50"
+            },
+            {
+              "label": "Product 3",
+              "value": "1 × R30"
+            }
+          ],
+          "operation": "Join line items by order and product keys",
+          "result": "Order total",
+          "result_items": [
+            {
+              "label": "Grain",
+              "value": "One order"
+            },
+            {
+              "label": "Revenue",
+              "value": "R130"
+            }
+          ],
+          "caption": "Customer → orders → items; products connect to items by foreign key."
+        }
+      },
+      {
         "markdown": "### Simulation 01 — Compare result grain\n\nSwitch between order rows and unique clients. Notice which client is absent.",
         "simulation": null,
         "demo": {
@@ -132,6 +165,39 @@
       {
         "markdown": "## Combining tables\n\nAn **INNER JOIN** keeps matching pairs. A **LEFT JOIN** keeps every left record, adding NULLs where no right record matches. RIGHT and FULL OUTER JOIN retain unmatched right or both-side records respectively (SQLite support depends on version).\n\n| Join | Main purpose |\n|---|---|\n| INNER | Matched observations |\n| LEFT | Preserve the target population |\n| RIGHT | Preserve the right population |\n| FULL OUTER | Preserve both populations |\n| NOT EXISTS | Identify records with no match |\n\n## Join cardinality\n\nIf matching key k occurs a times on the left and b times on the right, an inner join contributes:\n\n$$\nn_k=a_kb_k\n$$\n\nHere n is the number of matched pairs. Three reviews joined to four attendance records by project alone create 12 rows.\n\n$$\n3\\times4=12\n$$\n\n**Avoid double counting:** aggregate each child table to the desired parent grain before joining.\n\n### Three-table investigation\n\nSuppose projects has one row per project, attendance one row per event, and reviews one row per review. Aggregate both child tables independently.\n\n```sql\nWITH a AS (\n    SELECT project_id, COUNT(*) AS attendance_events\n    FROM attendance GROUP BY project_id\n), r AS (\n    SELECT project_id, AVG(score) AS mean_review\n    FROM reviews GROUP BY project_id\n)\nSELECT p.id, COALESCE(a.attendance_events,0) AS events,\n       r.mean_review\nFROM projects p\nLEFT JOIN a ON a.project_id=p.id\nLEFT JOIN r ON r.project_id=p.id;\n```\n\nThis example uses an illustrative project schema, not the retail fixture. Zero events is meaningful; an absent review mean should stay NULL.\n\n## Count matching rows correctly\n\nCOUNT(*) counts all rows, even the placeholder row in a LEFT JOIN. COUNT(o.id) counts only non-NULL order IDs. Put a condition on the right table in ON if you want to keep the entire left population; placing it in WHERE can remove unmatched clients.\n\n**Career application:** Compare project attendance and assessment outcomes without multiplying observations.",
         "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Three-table reconciliation\n\nA project with two attendance records and three reviews produces six joined rows when both child tables are joined by project ID. Summing attendance after the join counts each event three times. Aggregate each child independently, then join the two one-row summaries to the project. Retain missing review means as NULL and zero attendance only when absence truly means no event.\n\n```python\nimport sqlite3\ndb=sqlite3.connect(':memory:')\ndb.executescript('CREATE TABLE p(id); CREATE TABLE a(pid); CREATE TABLE r(pid,score); INSERT INTO p VALUES(1); INSERT INTO a VALUES(1),(1); INSERT INTO r VALUES(1,60),(1,80),(1,100);')\nassert db.execute('SELECT COUNT(*) FROM p JOIN a ON p.id=a.pid JOIN r ON p.id=r.pid').fetchone()[0]==6\nassert db.execute('WITH aa AS (SELECT pid,COUNT(*) n FROM a GROUP BY pid), rr AS (SELECT pid,AVG(score) m FROM r GROUP BY pid) SELECT n,m FROM p JOIN aa ON p.id=aa.pid JOIN rr ON p.id=rr.pid').fetchone()==(2,80.0)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null,
+        "application": {
+          "id": "v17-join",
+          "industry": "Project analytics",
+          "concept": "Join cardinality",
+          "source": "Project 1",
+          "source_items": [
+            {
+              "label": "Attendance rows",
+              "value": "2"
+            },
+            {
+              "label": "Review rows",
+              "value": "3"
+            }
+          ],
+          "operation": "Aggregate each child before joining",
+          "result": "One project record",
+          "result_items": [
+            {
+              "label": "Events",
+              "value": "2"
+            },
+            {
+              "label": "Mean review",
+              "value": "80"
+            }
+          ],
+          "caption": "Direct join would create six rows."
+        }
       },
       {
         "markdown": "### Simulation 03 — Compare joins\n\nSwitch the join type. Follow client 4.",
@@ -285,6 +351,39 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Multi-stage customer segmentation\n\nFilter paid known orders, aggregate known revenue by customer, then compare each total with the average of those customer totals. The average order value is a different quantity. Use CTEs to name each grain and count intermediate rows before moving to the next step.\n\n```python\nimport sqlite3\ndb=sqlite3.connect(':memory:')\ndb.executescript(\"CREATE TABLE orders(client,amount,status); INSERT INTO orders VALUES(1,100,'paid'),(1,200,'paid'),(2,100,'paid'),(3,NULL,'paid'),(2,900,'pending');\")\nrows=db.execute(\"WITH paid AS (SELECT * FROM orders WHERE status='paid' AND amount IS NOT NULL), totals AS (SELECT client,SUM(amount) AS revenue FROM paid GROUP BY client) SELECT client,revenue FROM totals WHERE revenue>(SELECT AVG(revenue) FROM totals)\").fetchall()\nassert rows==[(1,300)]\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null,
+        "application": {
+          "id": "v17-cte",
+          "industry": "Customer segmentation",
+          "concept": "CTE workflow",
+          "source": "Paid known orders",
+          "source_items": [
+            {
+              "label": "Client 1",
+              "value": "100 + 200"
+            },
+            {
+              "label": "Client 2",
+              "value": "100"
+            }
+          ],
+          "operation": "Aggregate by client; compare with mean R200",
+          "result": "Above-average customers",
+          "result_items": [
+            {
+              "label": "Client",
+              "value": "1"
+            },
+            {
+              "label": "Revenue",
+              "value": "R300"
+            }
+          ],
+          "caption": "Pending and unknown orders are excluded by explicit policy."
+        }
+      },
+      {
         "markdown": "### Simulation 05 — Filter aggregate results\n\nSwitch the revenue threshold. Explain the difference between inclusive and strict comparisons.",
         "simulation": null,
         "demo": {
@@ -375,6 +474,39 @@
       {
         "markdown": "## Window functions\n\nA **window function** calculates across related rows without collapsing them into groups. GROUP BY changes grain; a window adds a new column to the existing grain.\n\n| Component | Meaning |\n|---|---|\n| OVER | Defines the window |\n| PARTITION BY | Separates groups |\n| ORDER BY | Defines sequence |\n| ROWS | Specifies which rows contribute |\n\n### Ranking\n\n| Value | ROW_NUMBER | RANK | DENSE_RANK |\n|---:|---:|---:|---:|\n| 95 | 1 | 1 | 1 |\n| 85 | 2 | 2 | 2 |\n| 85 | 3 | 2 | 2 |\n| 70 | 4 | 4 | 3 |\n\nROW_NUMBER needs a unique tie-breaker for deterministic positions. RANK leaves gaps after ties; DENSE_RANK does not.\n\n## Running totals\n\n$$\nS_t=\\sum_{j=1}^{t}a_j\n$$\n\nS is the accumulated amount in rand up to observation t. a is an individual known amount. Use ORDER BY day,id and ROWS UNBOUNDED PRECEDING to accumulate one row at a time.\n\n## Previous values, future values and moving averages\n\n```sql\nSELECT client_id,day,id,amount,\n LAG(amount) OVER(PARTITION BY client_id ORDER BY day,id) AS previous_amount,\n LEAD(amount) OVER(PARTITION BY client_id ORDER BY day,id) AS next_amount\nFROM orders WHERE amount IS NOT NULL\nORDER BY client_id,day,id;\n```\n\nLAG returns the previous value; LEAD returns the next one. The first or last observation returns NULL when no neighbour exists. LEAD usually creates leakage if used to predict an earlier outcome.\n\nA trailing two-observation moving average is:\n\n```sql\nSELECT id,amount, AVG(amount) OVER(\n ORDER BY day,id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW\n) AS moving_mean\nFROM orders WHERE amount IS NOT NULL ORDER BY day,id;\n```\n\nExpected moving means: 100, 150, 125, 175. The first row has only one available observation. This is a two-observation window, not a two-day window.\n\n**Career application:** Build historical features for forecasting without using future observations.",
         "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Trailing features without leakage\n\nFor daily revenue 100, 200, 300, the trailing two-observation means are 100, 150, 250. If the target is today's sales before the day starts, use only prior days, so the third day's feature is 150. For tied timestamps, add a unique ordering key and define whether same-day observations are available.\n\n```python\nimport sqlite3\ndb=sqlite3.connect(':memory:')\ndb.executescript('CREATE TABLE sales(day,amount); INSERT INTO sales VALUES(1,100),(2,200),(3,300);')\nrows=db.execute('SELECT AVG(amount) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND 1 PRECEDING) FROM sales ORDER BY day').fetchall()\nassert rows==[(None,),(100.0,),(150.0,)]\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null,
+        "application": {
+          "id": "v17-window",
+          "industry": "Sales forecasting",
+          "concept": "Trailing window",
+          "source": "Daily revenues",
+          "source_items": [
+            {
+              "label": "Day 1",
+              "value": "100"
+            },
+            {
+              "label": "Day 2",
+              "value": "200"
+            },
+            {
+              "label": "Day 3",
+              "value": "300"
+            }
+          ],
+          "operation": "Use prior two observations only",
+          "result": "Day 3 feature",
+          "result_items": [
+            {
+              "label": "Mean",
+              "value": "150"
+            }
+          ],
+          "caption": "Today's target is not available as today's input."
+        }
       },
       {
         "markdown": "### Simulation 07 — Ranking within a window\n\nCompare dense ranking with unique row numbers.",
@@ -511,6 +643,35 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Reconcile rather than silently repair\n\nA raw import contains three rows with business IDs 1, 1, 2. The two ID 1 records may be retries or conflicting updates. Compare values and timestamps first. Check uniqueness after selecting a justified deduplication policy; compare raw, accepted and rejected counts. Foreign-key violations must be reported, not simply discarded by an inner join.\n\n```python\nrows=[(1,100),(1,120),(2,50)]\nfrom collections import Counter\nids=Counter(k for k,v in rows)\nassert ids[1]==2\nassert len({v for k,v in rows if k==1})==2\nprint('Conflicting ID',1)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null,
+        "application": {
+          "id": "v17-quality",
+          "industry": "Order reconciliation",
+          "concept": "Data quality",
+          "source": "Imported rows",
+          "source_items": [
+            {
+              "label": "ID 1",
+              "value": "R100 and R120"
+            },
+            {
+              "label": "ID 2",
+              "value": "R50"
+            }
+          ],
+          "operation": "Detect duplicate IDs and conflicting amounts",
+          "result": "Review queue",
+          "result_items": [
+            {
+              "label": "Conflicting IDs",
+              "value": "1"
+            }
+          ],
+          "caption": "Do not choose the largest amount without a business rule."
+        }
+      },
+      {
         "markdown": "### Simulation 09 — Measure missingness\n\nChange the population. Compare the missing-value denominator.",
         "simulation": null,
         "demo": {
@@ -600,6 +761,43 @@
       {
         "markdown": "## SQL-to-Python workflow\n\nSQL extracts, joins and aggregates data. Python validates results, performs statistical analysis and produces plots. Define the grain, time cutoff and missing-value policy first.\n\n### Independently executable example\n\n```python\nimport sqlite3\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\nwith sqlite3.connect(\":memory:\") as conn:\n    conn.executescript(\"CREATE TABLE clients(id INTEGER PRIMARY KEY,region TEXT);\\nCREATE TABLE orders(id INTEGER PRIMARY KEY,client_id INTEGER REFERENCES clients(id),day INTEGER,amount INTEGER,status TEXT);\\nINSERT INTO clients VALUES(1,'North'),(2,'North'),(3,'South'),(4,'West');\\nINSERT INTO orders VALUES(1,1,1,100,'paid'),(2,1,2,200,'paid'),(3,2,2,50,'pending'),(4,3,3,300,'paid'),(5,3,3,NULL,'paid');\")\n    query = \"\"\"SELECT client_id,SUM(amount) AS total\n    FROM orders WHERE day <= ? AND amount IS NOT NULL\n    GROUP BY client_id ORDER BY client_id\"\"\"\n    result = pd.read_sql_query(query,conn,params=(2,))\n\nassert result[\"client_id\"].is_unique\nassert result[\"total\"].sum() == 350\nprint(result.to_string(index=False))\nresult.plot.bar(x=\"client_id\",y=\"total\",legend=False)\nplt.ylabel(\"Known order amount (R)\")\nplt.tight_layout()\nplt.show()\n```\n\n| client_id | total |\n|---:|---:|\n| 1 | 300 |\n| 2 | 50 |\n\nThe question mark is a **parameter placeholder**. Supply the value separately using params instead of building SQL by string concatenation. Clients without eligible records are absent; use a LEFT JOIN if your study requires all clients.\n\n## Prediction time and leakage\n\nA model making a prediction at the end of day 1 can use only information available then. Day 3 order amounts must not be included in day 1 features.\n\n**Reproducible investigation:** record the query, dataset version, time cutoff, grain, missing-value policy and validation checks. Compare two cutoffs and reconcile the totals against raw observations.\n\n**Career application:** Prepare a reliable training dataset for a customer or demand prediction model.",
         "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Validate extraction against source\n\nDefine the prediction cutoff and report both included and excluded records. Use a bound SQL parameter and reconcile known values with an independent Python sum. A validated extract records source version, query, cutoff, row count and missing-value policy. A reproducible pipeline separates raw records from processed records.\n\n```python\nimport sqlite3\ndb=sqlite3.connect(':memory:')\nraw=[(1,100),(2,50),(3,300)]\ndb.execute('CREATE TABLE sales(day,amount)')\ndb.executemany('INSERT INTO sales VALUES(?,?)',raw)\nresult=db.execute('SELECT SUM(amount),COUNT(*) FROM sales WHERE day<=?',(2,)).fetchone()\nassert result==(sum(v for d,v in raw if d<=2),2)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null,
+        "application": {
+          "id": "v17-extract",
+          "industry": "Demand prediction",
+          "concept": "SQL to Python",
+          "source": "Raw daily sales",
+          "source_items": [
+            {
+              "label": "Day 1",
+              "value": "100"
+            },
+            {
+              "label": "Day 2",
+              "value": "50"
+            },
+            {
+              "label": "Day 3",
+              "value": "300"
+            }
+          ],
+          "operation": "Extract only day ≤ 2; reconcile",
+          "result": "Validated feature",
+          "result_items": [
+            {
+              "label": "Total",
+              "value": "150"
+            },
+            {
+              "label": "Rows",
+              "value": "2"
+            }
+          ],
+          "caption": "Keep day 3 for later evaluation."
+        }
       },
       {
         "markdown": "### Simulation 11 — Define analysis-ready grain\n\nChange the order filter. Check that all clients remain.",

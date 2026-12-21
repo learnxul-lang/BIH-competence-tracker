@@ -78,11 +78,18 @@ class DS101CompetencyTests(TestCase):
         import re
         import sqlite3
         from .ds101 import lessons
+        widget_examples = 0
+        worked_examples = 0
         for row in lessons():
             for chunk in row["chunks"]:
                 for code in re.findall(r"\x60\x60\x60python\n([\s\S]*?)\x60\x60\x60",chunk["markdown"]):
                     ast.parse(code)
-                    self.assertIn("import ipywidgets",code)
+                    if chunk["markdown"].startswith("### Worked industry investigation"):
+                        worked_examples += 1
+                        self.assertIn("assert ",code)
+                    else:
+                        widget_examples += 1
+                        self.assertIn("import ipywidgets",code)
                 for sql in re.findall(r"\x60\x60\x60sql\n([\s\S]*?)\x60\x60\x60",chunk["markdown"]):
                     with sqlite3.connect(":memory:") as db:
                         statements = [s.strip() for s in sql.split(";") if s.strip()]
@@ -93,6 +100,8 @@ class DS101CompetencyTests(TestCase):
                                 result = cursor.fetchall()
                         expected = [(9,3)] if "ds101_demo_attendance" in sql else [("A",2,50.0),("B",1,100.0)]
                         self.assertEqual(result,expected)
+        self.assertEqual(widget_examples,11)
+        self.assertEqual(worked_examples,5)
 
     def test_failed_attempt_reopens_without_overwriting_grade(self):
         self.practice()

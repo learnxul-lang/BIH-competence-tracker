@@ -9,6 +9,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — One-sided limits and piecewise pricing\n\nA fee is R30 for basket b<150 and R0 for b≥150. Evaluate 149.9,149.99,150,150.01. The left-hand limit is 30, the right-hand limit is 0, so the two-sided limit does not exist. A piecewise continuous function can model a threshold exactly; smoothing would misrepresent the actual fee.\n\n```python\ndef fee(b): return 30 if b<150 else 0\nassert [fee(b) for b in [149.9,149.99,150,150.01]]==[30,30,0,0]\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Industry application — Retail pricing",
         "simulation": null,
         "application": {
@@ -1491,6 +1495,10 @@
     "chunks": [
       {
         "markdown": "## Business problem: understand marginal costs\n\nA factory has fixed costs and increasing variable costs. For q units/day:\n\n$$\nC(q)=500+10q+0.05q^2\n$$\n\nA **derivative** measures the instantaneous rate of change. The difference quotient measures average change over a finite interval.\n\n$$\nf'(x)=\\lim_{h\\to0}\\frac{f(x+h)-f(x)}{h}\n$$\n\nThe power rule is d(x^n)/dx = n x^(n−1) where defined. Constant terms differentiate to zero; sums differentiate term by term.\n\n$$\nC'(q)=10+0.1q,\\qquad C''(q)=0.1\n$$\n\nAt q=100, marginal cost is R20 per additional unit locally; exact next-unit cost is R20.05. A positive second derivative indicates increasing marginal cost. Derivatives can be negative: for a first-order reactant concentration C(t)=2 exp(−0.2t), C'(t)=−0.4 exp(−0.2t) mol/L/s. The disappearance rate is −C'(t), a positive quantity.\n\nProduct rule: derivative of fg is f'g+fg'. Quotient rule: derivative of f/g is (f'g−fg')/g² for nonzero g. For exponential decay the derivative of exp(k t) is k exp(k t).\n\n\n\n```python\nfrom math import exp\n\ndef cost(q): return 500+10*q+.05*q*q\ndef marginal(q): return 10+.1*q\nprint(marginal(100),cost(101)-cost(100))\nprint(2*exp(-.2*5),.4*exp(-.2*5))\n```\n\n**Competency:** interpret derivatives with units, distinguish instantaneous and finite changes, use differentiation rules and second derivatives.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Differentiation rules worked through\n\nFor revenue p(200−2p), the product rule gives (200−2p)+p(−2)=200−4p. For average cost C(q)/q=500/q+10+.05q (q>0), the quotient rule or power rule gives −500/q²+.05. For concentration 2 exp(−.2t), chain rule gives −.4 exp(−.2t). Confirm local rates with a centred difference and explain units.\n\n```python\nfrom math import exp,isclose\ndef avg(q): return (500+10*q+.05*q*q)/q\nq=50;h=1e-3\nassert isclose((avg(q+h)-avg(q-h))/(2*h),-500/q**2+.05,abs_tol=1e-7)\nassert isclose((2*exp(-.2*(5+h))-2*exp(-.2*(5-h)))/(2*h),-.4*exp(-1),abs_tol=1e-7)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {
@@ -4370,6 +4378,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Gradient surface and directional change\n\nFor delivery cost C(d,w), evaluate a grid of distances and masses; rows represent mass and columns distance. At (10,3), gradient is (3.3,3). A change (+1 km,+1 kg) gives a first-order estimate +6.3 rand; the exact difference is 6.4 rand because the interaction adds 0.1. Gradients depend on units. Plot contours to see equal-cost curves.\n\n```python\nimport numpy as np\nimport matplotlib.pyplot as plt\nd,w=np.meshgrid(np.arange(0,21),np.arange(1,11))\ncost=20+3*d+2*w+.1*d*w\nplt.contourf(d,w,cost);plt.xlabel('Distance (km)');plt.ylabel('Mass (kg)');plt.colorbar(label='Cost (R)')\nassert np.isclose(cost[2,10],59)\nplt.close()\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Industry application — Courier pricing",
         "simulation": null,
         "application": {
@@ -6020,6 +6032,10 @@
     "chunks": [
       {
         "markdown": "## Business problem: measure forecasting errors\n\nA **loss function** converts prediction error into a numerical penalty. Mean absolute error (MAE) is in the target's units. Mean squared error (MSE) emphasises large residuals and has squared units. RMSE is the square root of MSE.\n\n$$\n\\operatorname{MAE}=\\frac1n\\sum_i|y_i-\\hat y_i|,\\qquad\\operatorname{MSE}=\\frac1n\\sum_i(y_i-\\hat y_i)^2\n$$\n\nErrors [1,1,10] give MAE 4, MSE 34, RMSE sqrt(34). MAE has a kink at zero; squared loss is differentiable. Choose a loss according to the decision and data, not only convenience.\n\nFor binary churn prediction with actual label y in {0,1} and predicted probability p in (0,1), binary cross-entropy is:\n\n$$\nL=-[y\\ln p+(1-y)\\ln(1-p)]\n$$\n\nFor actual churn and p=.9 the loss is approximately .10536; p=.1 gives 2.30259. A probability is not a class label. Numerical implementations avoid logarithms of zero using stable logits-based calculations or justified clipping. Evaluate on held-out data and compare with a baseline.\n\n\n\n```python\nfrom math import sqrt, log\nerrors=[1,1,10]\nmae=sum(abs(e) for e in errors)/len(errors)\nmse=sum(e*e for e in errors)/len(errors)\nprint(mae,mse,sqrt(mse))\nprint(-log(.9),-log(.1))\n```\n\n**Competency:** choose and implement suitable regression and classification losses, interpret units and sensitivity to outliers.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Compare competing models\n\nModel A errors are [0,0,6]; model B errors [3,3,3]. A has MAE 2 and MSE 12; B has MAE 3 and MSE 9. If large errors incur disproportionately high shortage penalties, B may be preferable; if absolute error reflects cost, A may be preferable. Use comparable held-out observations and state the business loss.\n\n```python\ndef metrics(e): return sum(map(abs,e))/len(e),sum(x*x for x in e)/len(e)\nassert metrics([0,0,6])==(2,12)\nassert metrics([3,3,3])==(3,9)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {
@@ -8122,6 +8138,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Training versus validation\n\nFit on observations from training data only; calculate validation error without changing the parameters using validation targets. Keep a final test set untouched until choices are made. For the simple quadratic, a step size of 0.5 reaches the minimum in one step; 1 oscillates; 1.1 diverges from any non-optimal starting point. For a multivariate loss, scale inputs and compare curves across rates.\n\n```python\nx=[1,2,3]; y=[2,3,5]\nvx=[4,5]; vy=[6,8]\nb=w=0.\ntrain=[]; valid=[]\nfor _ in range(60):\n    e=[b+w*a-t for a,t in zip(x,y)]\n    db=2*sum(e)/len(x); dw=2*sum(a*r for a,r in zip(x,e))/len(x)\n    b-=.05*db;w-=.05*dw\n    train.append(sum((b+w*a-t)**2 for a,t in zip(x,y))/len(x))\n    valid.append(sum((b+w*a-t)**2 for a,t in zip(vx,vy))/len(vx))\nassert train[-1]<train[0]\nprint(train[-1],valid[-1])\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Industry application — Predictive modelling",
         "simulation": null,
         "application": {
@@ -8950,6 +8970,10 @@
     "chunks": [
       {
         "markdown": "## Business problem: maximise profit within constraints\n\nWith demand 200−2p, unit cost R30 and fixed cost R500, profit is:\n\n$$\n\\Pi(p)=(p-30)(200-2p)-500\n$$\n\nDifferentiate: Pi'=260−4p, Pi''=−4. The stationary point is p=65, profit R1950/day. For a closed interval, compare endpoints and all internal stationary/nondifferentiable points; if price is capped at R60, the best feasible price becomes R60. A stationary point is not automatically a maximum. A convex loss has a global minimum at a stationary point if one exists; a concave profit has a global maximum under equivalent conditions.\n\nA furniture factory has 80 wood units and 60 finishing slots. Tables x consume two wood and one slot, chairs y one of each; contributions are R50 and R30.\n\n$$\n\\max 50x+30y\\quad\\text{subject to}\\quad2x+y\\le80,\\quad x+y\\le60,\\quad x,y\\ge0\n$$\n\nFor integer quantities, exhaustive search on this tiny example gives x=20,y=40 and R2200 contribution. For continuous linear optimisation a bounded feasible polygon has an optimal vertex (possibly tied). Do not round a continuous solution blindly: integer constraints can change the optimum. Equality-constrained differentiable optimisation can use Lagrange multipliers under regularity assumptions; inequality constraints require appropriate feasibility and optimality checks. Large industrial problems require suitable solvers.\n\n\n\n```python\nbest=(-1,0,0)\nfor x in range(61):\n    for y in range(61):\n        if 2*x+y<=80 and x+y<=60:\n            best=max(best,(50*x+30*y,x,y))\nprint(best) # (2200,20,40)\n```\n\n**Competency:** define objective, constraints and feasible domain, distinguish full-use equations from optimisation, verify a solution and interpret trade-offs.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Equality constraints and continuous versus integer solutions\n\nA rectangular storage area has perimeter 20 m. Maximise A=xy subject to 2x+2y=20 and x,y≥0. Lagrange equations y=2λ, x=2λ imply x=y; constraint gives 5 m each and area 25 m². Compare zero-area boundary points. This is a regular equality-constrained example. For factory inequalities, a continuous linear solver can find a feasible optimum; integer quantities require integer optimisation or bounded enumeration.\n\n```python\nfrom scipy.optimize import linprog\nr=linprog([-50,-30],A_ub=[[2,1],[1,1]],b_ub=[80,60],bounds=[(0,None),(0,None)],method='highs')\nassert r.success and abs(-r.fun-2200)<1e-6\nassert abs(r.x[0]-20)<1e-6 and abs(r.x[1]-40)<1e-6\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {
@@ -10204,6 +10228,10 @@
     "chunks": [
       {
         "markdown": "## Business problem: estimate energy from sensor data\n\nAn energy monitor records power in kW. **Integration** accumulates a rate over an interval. Energy in kWh is the area under power versus hours.\n\n$$\nE=\\int_0^4 P(t)\\,dt\n$$\n\nFor P(t)=2+t, an antiderivative is 2t+t²/2. The fundamental theorem of calculus gives:\n\n$$\nE=[2t+t^2/2]_0^4=16\\ \\mathrm{kWh}\n$$\n\nA definite integral has a numerical value; an indefinite integral represents antiderivatives and includes an arbitrary constant. Integrals can accumulate flow, distance from velocity, or total chemical production.\n\nReal sensor data arrive at discrete times. The **trapezoidal rule** estimates area using adjacent readings and their actual time differences:\n\n$$\nE\\approx\\sum_{i=0}^{n-1}\\frac{P_i+P_{i+1}}2(t_{i+1}-t_i)\n$$\n\nFor times [0,2,4], powers [2,3,6], the estimate is 14 kWh. The teaching curve P(t)=2+0.25t² integrates exactly to 40/3 kWh. With smaller intervals, the approximation converges for this smooth curve. Do not silently treat missing or irregular timestamps as equal intervals. Integration error depends on sampling and smoothness.\n\n\n\n```python\ndef integrate(times,powers):\n    if len(times)!=len(powers) or len(times)<2 or any(b<=a for a,b in zip(times,times[1:])):\n        raise ValueError('Invalid sampling grid')\n    return sum((b-a)*(p+q)/2 for a,b,p,q in zip(times,times[1:],powers,powers[1:]))\nprint(integrate([0,2,4],[2,3,6])) # 14.0\n```\n\n**Competency:** compute analytical and numerical integrals, validate time grids, quantify approximation errors and explain units.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Numerical error and sampling\n\nFor P(t)=2+.25t² on [0,4], exact energy is 40/3 kWh. Trapezoid estimates with 1,2,4 intervals are 16,14,13.5. Halving step width reduces error by a factor of four here. Simpson's rule on two equal subintervals integrates this quadratic exactly: (2/3)(2+4×3+6)=40/3. Irregular grids require a suitable method; missing data is not numerical quadrature error alone.\n\n```python\nfrom math import isclose\nP=lambda t:2+.25*t*t\ndef trap(n):\n    h=4/n\n    return h*(.5*P(0)+sum(P(i*h) for i in range(1,n))+.5*P(4))\nassert [trap(n) for n in (1,2,4)]==[16,14,13.5]\nassert isclose((2/3)*(P(0)+4*P(2)+P(4)),40/3)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {

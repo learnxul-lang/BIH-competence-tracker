@@ -58,3 +58,56 @@
 [data-ds101-calculus]{display:grid;gap:12px;min-width:0}[data-ds101-calculus] label{display:grid;gap:6px;font-weight:600}[data-ds101-calculus] select{width:100%;max-width:100%}[data-ds101-calculus] svg{width:100%;height:auto;max-width:520px}[data-ds101-calculus] table{width:100%;table-layout:fixed;overflow-wrap:anywhere}[data-ds101-calculus] .ds101-calculus-nav,[data-ds101-calculus] .ds101-calculus-legend{display:flex;gap:8px;flex-wrap:wrap}[data-ds101-calculus] .ds101-calculus-legend span{padding-left:6px;font-size:.85rem}[data-ds101-calculus] button{min-height:40px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;padding:6px 12px}[data-ds101-calculus] button:disabled{opacity:.5}[data-ds101-calculus] p{margin:0}
 
 [data-ds101-probability]{display:grid;gap:12px;min-width:0}[data-ds101-probability] .ds101-probability-controls{display:grid;gap:12px}[data-ds101-probability] label{display:grid;grid-template-columns:1fr auto;gap:6px;font-weight:600}[data-ds101-probability] input,[data-ds101-probability] select{grid-column:1/-1;width:100%;max-width:100%}[data-ds101-probability] svg{width:100%;height:auto;max-width:520px}[data-ds101-probability] table{width:100%;table-layout:fixed;overflow-wrap:anywhere}[data-ds101-probability] button{min-height:40px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;padding:6px 12px}[data-ds101-probability] p{margin:0}
+
+/* Contain intrinsic widths locally, including the non-script course navigation. */
+@media(max-width:760px){
+ .ds101-classroom,.ds101-classroom .fv-layout,.ds101-classroom .fv-sidebar,.ds101-classroom .fv-main,.ds101-classroom .academic-note{box-sizing:border-box;min-width:0;max-width:100%;}
+ .ds101-classroom.foundation-workspace,.ds101-classroom.foundation-workspace .fv-layout,.ds101-classroom.foundation-workspace .fv-main{width:100%;}
+ .ds101-classroom.foundation-workspace .fv-sidebar{width:auto;overflow-x:auto;overflow-wrap:anywhere;}
+ .ds101-classroom.foundation-workspace .fv-sidebar :is(h3,summary,span){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+ .ds101-classroom .fv-sidebar details,.ds101-classroom .fv-sidebar nav,.ds101-classroom .fv-sidebar a{box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;}
+ .ds101-classroom .fv-sidebar nav{grid-template-columns:minmax(0,1fr);}
+ .ds101-classroom .academic-note pre,.ds101-classroom .academic-note table,.ds101-classroom .bih-display-math{box-sizing:border-box;width:100%;max-width:100%;overflow-x:auto;}
+ .ds101-classroom .academic-note figure{box-sizing:border-box;max-width:100%;min-width:0;}
+ .ds101-classroom .academic-note :is(p,li,h1,h2,h3,h4,td,th,summary){overflow-wrap:anywhere;}
+ .ds101-classroom .bl-lesson-nav{display:flex;flex-direction:column;align-items:stretch;min-width:0;max-width:100%;}
+ .ds101-classroom .bl-lesson-nav a{box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+}
+
+/* Static algorithm tables must not impose their intrinsic width on the grid. */
+[data-ds101-algorithm]{min-width:0;grid-template-columns:minmax(0,1fr)}
+[data-ds101-algorithm] noscript{display:block;min-width:0;max-width:100%;overflow-x:auto}
+[data-ds101-algorithm] noscript table{width:100%;table-layout:fixed;white-space:normal}
+[data-ds101-algorithm] noscript :is(td,th){white-space:normal;overflow-wrap:anywhere;min-width:0}
+
+/* Keep wide equation and table content scrollable locally. Contain intrinsic
+   sizes in both the enhanced classroom and the static fallback. */
+@media(max-width:760px){
+ .ds101-classroom .fv-main,.ds101-classroom .fv-panel,.ds101-classroom .fv-teaching,.ds101-classroom .academic-note{box-sizing:border-box;min-width:0;max-width:100%;}
+ .ds101-classroom .academic-note{overflow-x:auto;}
+ .ds101-classroom .ds101-simulation{box-sizing:border-box;width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr);overflow-x:auto;}
+ .ds101-classroom .ds101-application{grid-template-columns:minmax(0,1fr);}
+ .ds101-classroom .bih-display-math{display:flex;overflow-x:auto;}
+ .ds101-classroom .bih-display-math math{flex:0 0 auto;max-width:none;}
+}
+
+/* Keep the standalone matrix renderer at its natural available width. For the
+   full classroom, local scroll containers protect the viewport without hiding
+   any content or requiring JavaScript. */
+@media(max-width:760px){
+ .public-classroom-v13 .ds101-classroom.foundation-workspace .fv-layout{display:block;grid-template-columns:minmax(0,1fr);}
+ .public-classroom-v13 .ds101-classroom.foundation-workspace .fv-main{width:100%;min-width:0;max-width:100%;overflow-x:auto;}
+ .public-classroom-v13 .ds101-classroom.foundation-workspace :is(.fv-teaching,.academic-note,.pc-lesson-heading,.bl-lesson-nav){box-sizing:border-box;min-width:0;max-width:100%;}
+ .public-classroom-v13 .ds101-classroom.foundation-workspace .bl-lesson-nav{grid-template-columns:minmax(0,1fr);}
+ .public-classroom-v13 .ds101-classroom.foundation-workspace .bl-lesson-nav .bl-lesson-next{grid-column:1;}
+ .public-classroom-v13 .ds101-classroom.foundation-workspace .bl-lesson-nav a{min-width:0;overflow-wrap:anywhere;white-space:normal;}
+ .ds101-classroom .ds101-app-operation{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+}
+
+/* Explicit mobile border-box sizing for the static course outline. */
+@media(max-width:760px){
+ body.public-classroom-v13 #site-content:has(.ds101-classroom){box-sizing:border-box;width:calc(100% - 28px);max-width:calc(100vw - 28px);min-width:0;margin-inline:auto;padding-inline:0;}
+ body.public-classroom-v13 .ds101-classroom.foundation-workspace,
+ body.public-classroom-v13 .ds101-classroom.foundation-workspace .fv-layout{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin-inline:0;padding-inline:0;}
+ body.public-classroom-v13 .ds101-classroom.foundation-workspace .fv-sidebar{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin-inline:0;}
+}

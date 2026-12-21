@@ -9,6 +9,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Nested structures and vectorisation\n\nRepresent each product as a dictionary of named fields and a list of products as a catalogue. A NumPy array is useful for homogeneous numeric measurements, not mixed business records. Vectorised arithmetic applies an operation to a complete array; it may allocate intermediate memory. Measure rather than assume it is faster.\n\n```python\nimport numpy as np\nproducts=[{'sku':'A','price':10},{'sku':'B','price':20}]\nprices=np.array([p['price'] for p in products])\nassert (prices*1.1).round(2).tolist()==[11.,22.]\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### List — E-commerce product catalogue\n\nAn online clothing shop retrieves products from its database to display them in a chosen order. A newly stocked product can be added to the displayed collection; a discontinued product can be removed.\n\n**Why this approach?** A list preserves order, can be changed and allows repeated values. The database is normally the permanent record; the list is an in-memory result.\n\n```python\nproducts = [\"T-shirt\", \"Hoodie\", \"Jeans\"]\nproducts.append(\"Sneakers\")\nproducts.remove(\"Hoodie\")\nprint(products)  # ['T-shirt', 'Jeans', 'Sneakers']\n```",
         "simulation": null,
         "application": {
@@ -313,6 +317,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Priority and stable ties\n\nAn IT helpdesk processes severe incidents first, then the earliest ticket among equal priorities. Use heapq with an arrival counter to break ties. Unlike a FIFO queue, priority changes the order; lower priority tasks may starve if higher priority tasks arrive continuously.\n\n```python\nimport heapq\nq=[]\nfor i,(priority,name) in enumerate([(2,'A'),(1,'B'),(1,'C')]): heapq.heappush(q,(priority,i,name))\nassert [heapq.heappop(q)[2] for _ in range(3)]==['B','C','A']\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Stack — Data-cleaning undo history\n\nA data analyst renames a column, fills missing values and filters rows. The latest change should be undone before the earlier ones.\n\n**Why this approach?** A stack follows LIFO: the newest saved action is removed first. Real undo also needs a reversible operation or saved state.\n\n```python\nhistory = [\"Rename\", \"Fill missing\", \"Filter rows\"]\nlast_action = history.pop()\nprint(last_action)  # Filter rows\n```",
         "simulation": null,
         "application": {
@@ -519,7 +527,11 @@
     "title": "Searching and locating observations",
     "chunks": [
       {
-        "markdown": "## Linear search\n\n**Linear search** checks values one at a time until a match is found or the list ends. It works on unsorted data. In the worst case it checks all n elements.\n\n```python\ndef linear_search(values,target):\n    for i,value in enumerate(values):\n        if value == target:\n            return i\n    return -1\n\nprint(linear_search([4,7,9,2],9))  # 2\n```\n\n## Binary search\n\n**Binary search** repeatedly halves the search interval. It requires sorted data and efficient access to the middle element. Searching arbitrary unsorted data with this method is incorrect.\n\n$$\nm=\\left\\lfloor\\frac{l+h}{2}\\right\\rfloor\n$$\n\nl and h are inclusive lower and upper indices; m is the midpoint. For a list of n positive elements, the worst-case comparison count of ordinary binary search is:\n\n$$\nC_{\\max}(n)=\\lfloor\\log_2 n\\rfloor+1\n$$\n\nFor n = 64, at most 7 comparisons. Linear search can need 64. Sorting once may be worthwhile for many searches, but not necessarily for one search.\n\n```python\ndef binary_search(values, target):\n    lo, hi = 0, len(values)-1\n    while lo <= hi:\n        mid = (lo+hi)//2\n        if values[mid] == target:\n            return mid\n        if values[mid] < target:\n            lo = mid+1\n        else:\n            hi = mid-1\n    return -1\n\nprint(binary_search([2,4,6,8,10,12,14],14))  # 6\n```\n\nWhen duplicates exist, an ordinary binary search may return any matching index. A first-match requirement needs an explicit boundary-search algorithm.",
+        "markdown": "## Linear search\n\n**Linear search** checks values one at a time until a match is found or the list ends. It works on unsorted data. In the worst case it checks all n elements.\n\n```python\ndef linear_search(values,target):\n    for i,value in enumerate(values):\n        if value == target:\n            return i\n    return -1\n\nprint(linear_search([4,7,9,2],9))  # 2\n```\n\n## Binary search\n\n**Binary search** repeatedly halves the search interval. It requires sorted data and efficient access to the middle element. Searching arbitrary unsorted data with this method is incorrect.\n\n$$\nm=\\left\\lfloor\\frac{l+h}{2}\\right\\rfloor\n$$\n\nl and h are inclusive lower and upper indices; m is the midpoint. For a sorted list of n elements (n > 0), the worst-case number of midpoint inspections (probes) in this binary search is:\n\n$$\nC_{\\max}(n)=\\lfloor\\log_2 n\\rfloor+1\n$$\n\nFor n = 64, at most 7 midpoint inspections. The Python loop may perform two value comparisons per unsuccessful inspection, up to 14 in an unsuccessful search. Linear search can inspect 64 elements. Sorting once may be worthwhile for many searches, but not necessarily for one search.\n\n```python\ndef binary_search(values, target):\n    lo, hi = 0, len(values)-1\n    while lo <= hi:\n        mid = (lo+hi)//2\n        if values[mid] == target:\n            return mid\n        if values[mid] < target:\n            lo = mid+1\n        else:\n            hi = mid-1\n    return -1\n\nprint(binary_search([2,4,6,8,10,12,14],14))  # 6\n```\n\nWhen duplicates exist, an ordinary binary search may return any matching index. A first-match requirement needs an explicit boundary-search algorithm.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Boundary search and measured probes\n\nA sorted order ledger contains [2,4,4,4,8]. The first matching 4 is index 1, and the first value strictly greater is index 4. bisect_left and bisect_right return boundaries even when a value is absent. A probe counter measures inspected midpoints, not every Python comparison.\n\n```python\nfrom bisect import bisect_left,bisect_right\na=[2,4,4,4,8]\nassert (bisect_left(a,4),bisect_right(a,4))==(1,4)\nassert bisect_left(a,6)==4\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {
@@ -704,7 +716,7 @@
               "focus": [
                 6
               ],
-              "note": "Found 14 at index 6 in 3 comparisons."
+              "note": "Found 14 at index 6 in 3 probes."
             }
           ]
         }
@@ -718,6 +730,10 @@
     "chunks": [
       {
         "markdown": "## Sorting\n\nSorting places values into a defined order. A **stable sort** preserves the relative order of records with equal keys. For example, sorting by score should preserve arrival order when two scores are equal if stability is required.\n\nBubble sort repeatedly compares neighbouring items and swaps them when out of order. Insertion sort grows a sorted prefix by moving each new item into the correct position. Both can require quadratic work on reversed input.\n\n```python\ndef insertion_sort(values):\n    result = list(values)\n    for i in range(1,len(result)):\n        item = result[i]\n        j = i-1\n        while j >= 0 and result[j] > item:\n            result[j+1] = result[j]\n            j -= 1\n        result[j+1] = item\n    return result\n\nprint(insertion_sort([5,2,4,1]))  # [1,2,4,5]\n```\n\n## Merge sort\n\nDivide the data into halves, sort each half, then merge the sorted halves. Each merge takes linear work in the number of items merged. There are about log₂ n levels.\n\n$$\nT(n)=2T(n/2)+O(n)=O(n\\log n)\n$$\n\nThe recurrence describes a balanced split; standard merge sort needs additional storage proportional to n for its merge buffers. Insertion sort can operate in place, but the example above deliberately copies the input.\n\n### Use library sorting for real projects\n\n```python\nrecords = [(\"A\",85),(\"B\",90),(\"C\",85)]\nordered = sorted(records,key=lambda row: row[1],reverse=True)\nprint(ordered)  # B, then A, then C\n```\n\nPython sorting is stable. sorted returns a new list; list.sort changes the original list. Use a clear key and define how missing values should be handled.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Complete stable merge sort\n\nRecursively split a sequence into halves until length ≤1. Merge by choosing the smaller front key; on ties take the left item first to preserve arrival order. The balanced recursion has O(log n) levels and O(n) merge work per level; the implementation below allocates lists.\n\n```python\ndef merge_sort(a):\n    if len(a)<2: return a[:]\n    m=len(a)//2; l=merge_sort(a[:m]); r=merge_sort(a[m:])\n    i=j=0; out=[]\n    while i<len(l) and j<len(r):\n        if l[i][0]<=r[j][0]:\n            out.append(l[i]); i+=1\n        else:\n            out.append(r[j]); j+=1\n    return out+l[i:]+r[j:]\nassert merge_sort([(2,'A'),(1,'B'),(2,'C')])==[(1,'B'),(2,'A'),(2,'C')]\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {
@@ -1097,6 +1113,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Measure growth on matched workloads\n\nA product-pair similarity report examines all unordered distinct pairs. The count n(n−1)/2 grows quadratically. Doubling 100 products to 200 changes 4950 pairs to 19900, roughly four times. Record exact counts separately from measured runtime; seconds vary by hardware and implementation.\n\n```python\nfrom itertools import combinations\nfor n in (10,20,40):\n    assert sum(1 for _ in combinations(range(n),2))==n*(n-1)//2\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Complexity — Scaling a retail analytics pipeline\n\nA retailer expands from 100 to 200 products. One operation per product grows from 100 to 200; checking every ordered pair grows from 10,000 to 40,000.\n\n**Why this approach?** Growth estimates help identify expensive work before deployment; counts do not predict exact runtime.\n\n```python\nfor n in (100, 200):\n    print(n, n*n)\n# 100 10000\n# 200 40000\n```",
         "simulation": null,
         "application": {
@@ -1370,6 +1390,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Measure memory and vectorised alternatives\n\nUse tracemalloc to compare Python allocation peaks for a list transformation on equal inputs. It does not necessarily capture all native NumPy memory. Verify output equality before reporting times; include array conversion or set construction separately and repeat timings.\n\n```python\nimport tracemalloc\ntracemalloc.start()\nvalues=[v*v for v in range(1000)]\ncurrent,peak=tracemalloc.get_traced_memory()\ntracemalloc.stop()\nassert values[-1]==998001 and peak>=current\nprint('Tracked bytes',peak)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Benchmarking — High-volume stock lookup\n\nA stock dashboard checks thousands of product codes repeatedly. The team compares a list scan with membership in a set, using identical queries.\n\n**Why this approach?** A fair experiment checks results first and measures construction time separately from repeated lookup time. Do not invent benchmark measurements.\n\n```python\nfrom time import perf_counter\nfrom statistics import median\nids = list(range(10000))\nstart = perf_counter()\nlookup = set(ids)\nbuild = perf_counter() - start\nassert (-1 in ids) == (-1 in lookup)\ndef trial(collection):\n    times = []\n    for _ in range(7):\n        start = perf_counter()\n        for _ in range(1000):\n            -1 in collection\n        times.append(perf_counter() - start)\n    return median(times)\nprint(\"Build:\", build)\nprint(\"List:\", trial(ids), \"Set:\", trial(lookup))\n```",
         "simulation": null,
         "application": {
@@ -1482,7 +1506,7 @@
                 4
               ],
               "focus": [],
-              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+              "note": "Worst-case probes for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
             },
             {
               "label": "n = 16",
@@ -1491,7 +1515,7 @@
                 5
               ],
               "focus": [],
-              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+              "note": "Worst-case probes for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
             },
             {
               "label": "n = 32",
@@ -1500,7 +1524,7 @@
                 6
               ],
               "focus": [],
-              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+              "note": "Worst-case probes for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
             },
             {
               "label": "n = 64",
@@ -1509,7 +1533,7 @@
                 7
               ],
               "focus": [],
-              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+              "note": "Worst-case probes for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
             }
           ]
         }

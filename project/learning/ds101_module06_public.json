@@ -9,6 +9,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Probability trees and dependent outcomes\n\nA customer adds a product to cart with probability .25; conditional purchase probability after adding is .4. If every purchase requires a cart, P(purchase)=.25×.4=.1. A tree multiplies conditional probabilities along branches and adds disjoint paths. Do not multiply marginal probabilities unless independence is justified.\n\n```python\ncart=.25; buy_given_cart=.4\nassert abs(cart*buy_given_cart-.1)<1e-12\nassert abs(cart*(1-buy_given_cart)+(1-cart)+cart*buy_given_cart-1)<1e-12\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Industry application — E-commerce",
         "simulation": null,
         "application": {
@@ -159,6 +163,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Multiple hypotheses and sequential evidence\n\nA machine has three mutually exclusive states: healthy (.8), worn (.15), faulty (.05). Alert probabilities are .1,.4,.9. The overall alert probability is .185, posterior fault probability .045/.185≈24.32%. For two alerts, update the posterior again only if the assumed conditional independence of the alerts given state is justified.\n\n```python\nprior=[.8,.15,.05]; likelihood=[.1,.4,.9]\nweighted=[p*l for p,l in zip(prior,likelihood)]\npost=[v/sum(weighted) for v in weighted]\nassert abs(sum(weighted)-.185)<1e-12 and abs(sum(post)-1)<1e-12\nprint(post)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Industry application — Banking analytics",
         "simulation": null,
         "application": {
@@ -267,6 +275,10 @@
     "chunks": [
       {
         "markdown": "## Business problem: count defective products and incoming orders\n\nA **random variable** assigns a number to an outcome. Discrete random variables take countable values; continuous ones represent measurements over intervals. A probability mass function assigns probabilities to discrete outcomes; they sum to one. A cumulative distribution function (CDF) gives P(X<=x).\n\nA Bernoulli variable has two outcomes, 1 with probability p and 0 with probability 1-p. Examples include payment success and whether a product is defective. The binomial distribution counts successes across n independent trials with identical p.\n\n$$\nP(X=k)=\\binom nk p^k(1-p)^{n-k}\n$$\n\nFor 10 components and p=.1, exactly two defects has probability .193710. Expected defects = np; variance = np(1-p). Correlated production failures invalidate independence.\n\nThe **Poisson distribution** models counts in a fixed interval under suitable assumptions of constant rate and independent arrivals.\n\n$$\nP(X=k)=\\frac{e^{-\\lambda}\\lambda^k}{k!}\n$$\n\nIts mean and variance are lambda, expected events in the interval. At four orders/hour, P(X=0)=exp(-4). Use lambda=rate times duration when units match. Peak-hour bursts may violate the model.\n\n\n\n```python\nfrom math import comb,exp,factorial\ndef binomial(n,k,p):\n    return 0.0 if k<0 or k>n else comb(n,k)*p**k*(1-p)**(n-k)\ndef poisson(k,rate):\n    return 0.0 if k<0 else exp(-rate)*rate**k/factorial(k)\nprint(binomial(10,2,.1),poisson(6,4))\n```\n\nCompare with SciPy (separately installed):\n\n```python\nfrom scipy.stats import binom,poisson\nprint(binom.pmf(2,10,.1),poisson.pmf(6,4))\n```\n\n**Competency:** choose count distributions, calculate PMFs and tails, interpret model assumptions.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — CDF and empirical fitting\n\nA defect inspector rejects a batch when three or more of ten products are defective. Under p=.1, compute 1−P(X≤2), about 7.02%. A warehouse's observed counts [2,4,3,5,6] have mean 4 and population variance 2; Poisson implies equal mean and variance, so this small sample is not proof of fit. Compare empirical frequencies and model probabilities across many comparable intervals.\n\n```python\nfrom math import comb\ntail=1-sum(comb(10,k)*.1**k*.9**(10-k) for k in range(3))\nassert abs(tail-.0701908264)<1e-9\ncounts=[2,4,3,5,6];m=sum(counts)/len(counts)\nassert m==4 and sum((x-m)**2 for x in counts)/len(counts)==2\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {
@@ -383,6 +395,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — PDF, CDF and interval probabilities\n\nA density is a rate per unit of measurement; its height can exceed one. For normal component diameters with std .2 mm, density at the mean is about 1.995/mm. The CDF is the probability of values at or below x, so subtract two CDF values for an interval. Use a survival function for very small upper-tail probabilities when available.\n\n```python\nfrom scipy.stats import norm\nassert norm.pdf(50,loc=50,scale=.2)>1\np=norm.cdf(50.4,loc=50,scale=.2)-norm.cdf(49.6,loc=50,scale=.2)\nassert abs(p-.954499736)<1e-8\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Industry application — Industrial engineering",
         "simulation": null,
         "application": {
@@ -495,6 +511,10 @@
     "chunks": [
       {
         "markdown": "## Business problem: buy stock before knowing tomorrow's demand\n\nExpected value is the probability-weighted long-run average, not a guaranteed outcome.\n\n$$\nE(X)=\\sum_i x_iP(X=x_i)\n$$\n\nDemand 20,40,60 with probabilities .2,.5,.3 has mean 42. Retail price R50, cost R30, clearance R10. For stock q and demand d, profit is 50 min(q,d)+10 max(q-d,0)-30q. Expected profits for q=20,40,60 are R400,R640,R480; 40 is best among these choices. Fixed assumptions exclude future inventory and other costs.\n\n**Variance** measures expected squared deviation from the mean; standard deviation is its square root.\n\n$$\n\\operatorname{Var}(X)=\\sum_i(x_i-\\mu)^2P(X=x_i),\\quad\\sigma=\\sqrt{\\operatorname{Var}(X)}\n$$\n\nSupplier A delivers in 2 or 4 days, B in 1 or 5, each equally likely. Both means are 3 days; variances 1 and 4 days squared. Predictability differs.\n\nCovariance measures joint variation; correlation standardises it if both standard deviations are positive.\n\n$$\n\\operatorname{Cov}(X,Y)=E[(X-\\mu_X)(Y-\\mu_Y)]\n$$\n\n\n\n$$\n\\rho=\\frac{\\operatorname{Cov}(X,Y)}{\\sigma_X\\sigma_Y}\n$$\n\n\n\n$$\n\\operatorname{Var}(X+Y)=\\operatorname{Var}(X)+\\operatorname{Var}(Y)+2\\operatorname{Cov}(X,Y)\n$$\n\nIndependent variables with finite variances have zero covariance, but zero covariance does not imply independence. Umbrella and ice-cream sales may respond differently to rain.\n\n\n\n```python\nd=[20,40,60]; p=[.2,.5,.3]\nfor q in [20,40,60]:\n    print(q,sum(a*(50*min(q,b)+10*max(q-b,0)-30*q) for a,b in zip(p,d)))\nx=[2,4]; mu=sum(x)/2\nprint(mu,sum((v-mu)**2 for v in x)/2)\n```\n\n**Competency:** compare uncertain decisions using mean, variance, downside risk and assumptions.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Joint distributions and downside risk\n\nFor inventory quantity 60, demand20,40,60 gives profits −400,400,1200 with probabilities .2,.5,.3. Expected profit R480 is positive but probability of loss is 20%. For two products, jointly model common weather: outcomes (1,1) and (−1,−1) equally likely give zero means, covariance 1 and variance of their sum 4, not 2. Correlation and downside risk affect decisions.\n\n```python\nimport numpy as np\na=np.array([[-1,-1],[1,1]],dtype=float)\ncov=np.cov(a,rowvar=False,bias=True)\nassert np.allclose(cov,[[1,1],[1,1]])\nassert np.var(a.sum(axis=1))==4\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {
@@ -622,6 +642,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Monte Carlo uncertainty across repeated runs\n\nFor an exact stockout probability about .150268, the standard error of an independent simulated proportion with 1000 trials is sqrt(p(1−p)/1000)≈0.0113. Repeat with multiple independent seeds; compare absolute error and variability, not a guarantee that each larger run is closer. Use known exact probabilities to validate the simulator first.\n\n```python\nfrom random import Random\nfrom math import comb,sqrt\np=sum(comb(10,k)*.3**k*.7**(10-k) for k in range(5,11))\nfor n in (100,1000):\n    estimates=[]\n    for seed in range(5):\n        rng=Random(seed)\n        estimates.append(sum(sum(rng.random()<.3 for _ in range(10))>4 for _ in range(n))/n)\n    print(n,estimates,sqrt(p*(1-p)/n))\nassert 0<p<1\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Industry application — Customer analytics",
         "simulation": null,
         "application": {
@@ -744,6 +768,10 @@
     "chunks": [
       {
         "markdown": "## Business problem: choose when to investigate a transaction\n\nA classifier gives probabilities or scores. A threshold converts them into predicted labels. A probability of .48 is not flagged at threshold .5, using score >= threshold as the decision rule. A confusion matrix records true positive (TP), false positive (FP), true negative (TN), false negative (FN).\n\n\n\n$$\n\\operatorname{Precision}=\\frac{TP}{TP+FP},\\quad\\operatorname{Recall}=\\frac{TP}{TP+FN}\n$$\n\n\n\n$$\n\\operatorname{Accuracy}=\\frac{TP+TN}{TP+TN+FP+FN}\n$$\n\nUndefined denominators require explicit handling. A classifier clearing every transaction has 99% accuracy when fraud is 1%, but detects none. Compare recall, precision and business costs. With 50 fraud in 1000 transactions, threshold .5 gives TP40 FP50 TN900 FN10. At R40 per investigation and R500 per missed event, modelled cost is R8600. Different thresholds trade false alerts against missed cases.\n\n\n\n$$\nC=(TP+FP)c_{\\mathrm{review}}+FNc_{\\mathrm{miss}}\n$$\n\nChoose threshold on validation data and report on separate test data. Use synthetic examples and review processes; avoid treating alerts as guilt.\n\n**Calibration** compares predicted probabilities to observed frequencies across groups. A group with predicted probability .2 should show approximately 20% events if well calibrated. Brier score for binary events:\n\n$$\nBS=\\frac1n\\sum_i(p_i-y_i)^2\n$$\n\nLower is better under this scoring rule. Assess calibration across representative groups and enough observations.\n\n\n\n```python\ndef evaluate(tp,fp,tn,fn,review,miss):\n    return {'precision':tp/(tp+fp) if tp+fp else None,\n            'recall':tp/(tp+fn) if tp+fn else None,\n            'accuracy':(tp+tn)/(tp+fp+tn+fn) if tp+fp+tn+fn else None,\n            'total_cost':(tp+fp)*review+fn*miss}\nprint(evaluate(40,50,900,10,40,500))\n```\n\n**Competency:** evaluate probabilistic predictions, interpret calibration and class imbalance, and justify cost-sensitive decisions.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — ROC, precision-recall and calibration\n\nROC plots recall (true-positive rate) against false-positive rate over thresholds. Precision-recall plots precision against recall and can be more informative for rare events. For probabilities [.9,.7,.4,.1] and labels [1,0,1,0], threshold .5 gives TP1 FP1 FN1 TN1. Brier score averages squared probability errors: (.01+.49+.36+.01)/4=.2175. Compare reliability groups, choose thresholds on validation and evaluate once on a held-out test set.\n\n```python\nfrom sklearn.metrics import roc_auc_score,brier_score_loss,precision_recall_curve\ny=[1,0,1,0];p=[.9,.7,.4,.1]\nassert abs(brier_score_loss(y,p)-.2175)<1e-12\nassert abs(roc_auc_score(y,p)-.75)<1e-12\nprecision,recall,thresholds=precision_recall_curve(y,p)\nassert len(precision)==len(thresholds)+1\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {
