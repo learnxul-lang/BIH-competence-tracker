@@ -17,6 +17,29 @@ ROOT = Path(__file__).parent
 
 @override_settings(ALLOWED_HOSTS=[HOST,"testserver"],BIH_PUBLIC_LEARNING_ENABLED=True)
 class LinearTeachingTests(SimpleTestCase):
+    def test_square_matrix_fences_and_native_equations(self):
+        from xml.dom import minidom
+        from .reader import format_display_math
+
+        formula = r"\begin{bmatrix}20\\10\\15\end{bmatrix}+\begin{bmatrix}30\\15\\10\end{bmatrix}=\begin{bmatrix}50\\25\\25\end{bmatrix}"
+        document = minidom.parseString(format_display_math(formula))
+        tables = document.getElementsByTagName("mtable")
+        self.assertEqual(len(tables), 3)
+        for table in tables:
+            self.assertEqual(table.getAttribute("class"), "bih-square-matrix")
+            self.assertEqual(len(table.getElementsByTagName("mtr")), 3)
+        fences = [element for element in document.getElementsByTagName("mo")
+                  if element.getAttribute("class") == "bih-square-fence"]
+        self.assertEqual(len(fences), 6)
+        self.assertTrue(all(element.getAttribute("stretchy") == "true" for element in fences))
+        equation = minidom.parseString(format_display_math(r"\sqrt{\sum_{i=1}^{n}x_i^2}"))
+        self.assertEqual(len(equation.getElementsByTagName("msqrt")), 1)
+        self.assertFalse(any(element.getAttribute("class") == "bih-square-fence"
+                             for element in equation.getElementsByTagName("mo")))
+        response = self.client.get(reverse("public_learning:ds101_lesson", args=["linear-vectors"]), HTTP_HOST=HOST)
+        self.assertContains(response, 'class="bih-square-matrix"')
+        self.assertContains(response, 'class="bih-square-fence"')
+
     def test_public_content_and_contracts(self):
         rows=lessons(4)
         self.assertEqual(len(rows),7)
