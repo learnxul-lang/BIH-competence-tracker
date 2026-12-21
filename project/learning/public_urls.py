@@ -3,6 +3,8 @@ from . import public_learning, guest_foundations, ds101, ds101_competency
 
 app_name = "public_learning"
 urlpatterns = [
+    path("learn/ds101/module-06/competency/", ds101_competency.workspace, {"module":6}, name="ds101_m06_competency"),
+    path("learn/ds101/module-06/competency/<slug:activity>/", ds101_competency.workspace, {"module":6}, name="ds101_m06_activity"),
     path("learn/ds101/module-05/competency/", ds101_competency.workspace, {"module":5}, name="ds101_m05_competency"),
     path("learn/ds101/module-05/competency/<slug:activity>/", ds101_competency.workspace, {"module":5}, name="ds101_m05_activity"),
     path("learn/ds101/module-04/competency/", ds101_competency.workspace, {"module":4}, name="ds101_m04_competency"),
