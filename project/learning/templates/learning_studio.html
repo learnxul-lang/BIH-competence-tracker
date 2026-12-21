@@ -1,0 +1,18 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learning Studio | BIH</title><link rel="stylesheet" href="{% static 'learning/studio.css' %}"></head>
+<body><main id="studio" data-audio-base="{% static 'learning/studio-audio/' %}">
+<a href="{% url 'public_learning:guest_home' %}">← Common Data Foundations</a>
+<p class="eyebrow">Learning Studio · Pilot</p><h1>Discrete and continuous data</h1>
+<p>Two synthetic hosts. One concept at a time.</p>
+<p><a href="{% url 'public_learning:guest_published_lesson' source_id %}">Read source lesson</a></p>
+<section class="panel" aria-label="Visual explanation">
+<h2 id="scene-title">Counting and measuring</h2><div id="scene" aria-live="polite"></div>
+<p id="speaker"></p><p id="caption" aria-live="off"></p>
+<audio id="recording" preload="none" hidden></audio>
+<div class="controls"><button id="prev" type="button">Previous</button><button id="play" type="button">Play</button><button id="next" type="button">Next</button><button id="restart" type="button">Restart</button>
+<label>Speed <select id="rate"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
+<label><input type="checkbox" id="visuals" checked> Show visuals</label></div>
+<p id="position" role="status"></p><p id="audio-status" role="status">Recorded audio when available; otherwise device speech if supported.</p>
+</section><details open><summary>Transcript and chapters</summary><ol id="transcript">{% for turn in turns %}<li><button type="button" data-index="{{ turn.index }}">Go to {{ turn.index|add:1 }}</button> <strong>{{ turn.speaker }}:</strong> {{ turn.text }}</li>{% endfor %}</ol></details>
+<noscript>Read the full transcript above; audio and synchronised visuals require JavaScript.</noscript>
+</main>{{ turns|json_script:"studio-turns" }}<script src="{% static 'learning/studio.js' %}" defer></script></body></html>
