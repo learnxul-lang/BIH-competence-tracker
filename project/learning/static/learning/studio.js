@@ -3,7 +3,7 @@
   const get = id => document.getElementById(id);
   const root = get("studio"), turns = JSON.parse(get("studio-turns").textContent);
   const audio = get("recording"), synth = window.speechSynthesis;
-  let index = 0, playing = false, epoch = 0, mode = "", started = false;
+  let index = 0, playing = false, epoch = 0, mode = "", started = false, timer = null;
   const scenes = {
     shop: ["Counting and measuring", ["Whole apples sold", "Fridge temperature"]],
     count: ["Discrete data: separate values", ["0", "1", "2", "3", "4", "5"]],
@@ -42,6 +42,7 @@
     }
     if(t.scene === "count") scene.append(element("p","","Only whole-number counts are possible here."));
     if(t.scene === "measure") scene.append(element("p","","The scale continues between the labelled values."));
+    get("checkpoint").hidden = t.scene !== "practice";
     get("speaker").textContent = t.speaker;
     get("caption").textContent = t.text;
     get("position").textContent = "Turn " + (index + 1) + " of " + turns.length;
@@ -52,6 +53,7 @@
   }
   function stop() {
     epoch++; playing = false; started = false; mode = "";
+    clearTimeout(timer); timer = null;
     audio.onended = audio.onerror = null; audio.pause(); audio.removeAttribute("src"); audio.load();
     if(synth) synth.cancel();
     draw();
@@ -71,9 +73,10 @@
       stop(); get("audio-status").textContent = "Audio unavailable. Use Next and the transcript."; return;
     }
     mode = "speech";
-    const u = new SpeechSynthesisUtterance(turns[index].text), voices = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+    const u = new SpeechSynthesisUtterance(turns[index].text), voices = synth.getVoices().filter(v => v.localService === true && /^en(?:[-_]|$)/i.test(v.lang));
+    if (!voices.length) { stop(); get("audio-status").textContent = "No local English voice available. Choose silent timed preview."; return; }
     const voice = voices[turns[index].speaker === "Learner" ? 0 : 1] || voices[0];
-    if(voice) u.voice = voice; else u.lang = "en";
+    u.voice = voice;
     u.rate = Number(get("rate").value);
     u.pitch = turns[index].speaker === "Learner" ? 1.13 : 0.92;
     u.onend = () => advance(token);
@@ -89,20 +92,31 @@
     }
     if(started && mode === "speech" && synth) {synth.resume();return;}
     started=true;const token = ++epoch;
+    const choice = get("narration").value;
+    if(choice === "mock") {
+      mode = "mock";
+      const words = turns[index].text.trim().split(/\s+/).length;
+      const ms = Math.max(500, Math.round(words * 60000 / 145 / Number(get("rate").value)));
+      get("audio-status").textContent = "Silent timed preview — estimated timing, no audio.";
+      timer = setTimeout(() => advance(token), ms); return;
+    }
+    if(choice === "speech") {deviceSpeech(token);return;}
     mode="recorded"; audio.src = root.dataset.audioBase + index + ".wav";
     audio.playbackRate = Number(get("rate").value);
     let fallback = false;
-    const fail = () => {if(token!==epoch || fallback)return;fallback=true;if(!playing){stop();return;}audio.onended=audio.onerror=null;audio.pause();deviceSpeech(token);};
+    const fail = () => {if(token!==epoch || fallback)return;fallback=true;if(!playing){stop();return;}audio.onended=audio.onerror=null;audio.pause();stop();get("audio-status").textContent="Reviewed recording unavailable. Choose silent preview or local device speech.";};
     audio.onended=()=>advance(token);audio.onerror=fail;
     get("audio-status").textContent="Loading recording…";
     audio.play().then(()=>{if(token===epoch && !fallback && playing)get("audio-status").textContent="Recorded synthetic narration.";}).catch(fail);
   }
-  function seek(i) {stop();index=Math.max(0,Math.min(turns.length-1,i));draw();}
-  get("play").addEventListener("click",()=>{if(playing){playing=false;if(mode==="speech"&&synth)synth.pause();else audio.pause();draw();}else start();});
+  function seek(i) {stop();index=Math.max(0,Math.min(turns.length-1,i));get("feedback").textContent=""; for (const option of get("checkpoint").querySelectorAll("input")) option.checked=false;draw();}
+  get("play").addEventListener("click",()=>{if(playing){if(mode==="mock"){stop();get("audio-status").textContent="Paused. Play restarts this turn.";}else{playing=false;if(mode==="speech"&&synth)synth.pause();else audio.pause();draw();}}else start();});
   get("prev").addEventListener("click",()=>seek(index-1));
   get("next").addEventListener("click",()=>seek(index+1));
   get("restart").addEventListener("click",()=>seek(0));
   get("rate").addEventListener("change",()=>{if(mode==="recorded")audio.playbackRate=Number(get("rate").value);else if(started){const resume=playing;stop();if(resume)start();}});
+  get("narration").addEventListener("change",()=>{stop();get("audio-status").textContent="Select Play to start the chosen mode.";});
+  get("check-answer").addEventListener("click",()=>{const answer=get("checkpoint").querySelector("input:checked");get("feedback").textContent=!answer?"Choose one answer first.":answer.value==="count"?"Correct. Patients are counted in whole numbers.":"Try again. Height is measured along a continuous scale.";});
   get("visuals").addEventListener("change",e=>{get("scene").hidden=!e.target.checked;get("scene-title").hidden=!e.target.checked;});
   get("transcript").addEventListener("click",e=>{if(e.target.matches("button[data-index]"))seek(Number(e.target.dataset.index));});
   window.addEventListener("pagehide",stop);draw();
