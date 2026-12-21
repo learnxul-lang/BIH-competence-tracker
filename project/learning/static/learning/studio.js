@@ -68,14 +68,14 @@
     if(playing) return;
     playing = true; draw();
     if(started && mode === "recorded") {
-      audio.play().catch(() => {stop(); get("audio-status").textContent="Select Play to retry.";}); return;
+      const token = epoch; audio.play().catch(() => {if(token===epoch && playing){stop();get("audio-status").textContent="Select Play to retry.";}}); return;
     }
     if(started && mode === "speech" && synth) {synth.resume();return;}
     started=true;const token = ++epoch;
     mode="recorded"; audio.src = root.dataset.audioBase + index + ".wav";
     audio.playbackRate = Number(get("rate").value);
     let fallback = false;
-    const fail = () => {if(token!==epoch || fallback || !playing)return;fallback=true;audio.onended=audio.onerror=null;audio.pause();deviceSpeech(token);};
+    const fail = () => {if(token!==epoch || fallback)return;fallback=true;if(!playing){stop();return;}audio.onended=audio.onerror=null;audio.pause();deviceSpeech(token);};
     audio.onended=()=>advance(token);audio.onerror=fail;
     get("audio-status").textContent="Loading recording…";
     audio.play().then(()=>{if(token===epoch && !fallback && playing)get("audio-status").textContent="Recorded synthetic narration.";}).catch(fail);
