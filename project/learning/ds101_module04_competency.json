@@ -1,0 +1,1338 @@
+{
+  "version": "DS101-M04-v1.0",
+  "questions": [
+    {
+      "id": "q01",
+      "lesson": 1,
+      "prompt": "Compare preference directions, not magnitude?",
+      "options": [
+        "Cosine similarity",
+        "Determinant",
+        "Transpose"
+      ],
+      "answer": 0,
+      "explanation": "Cosine measures direction."
+    },
+    {
+      "id": "q02",
+      "lesson": 1,
+      "prompt": "Warehouse offset (3,4) km: straight-line distance?",
+      "options": [
+        "5 km",
+        "7 km",
+        "12 km"
+      ],
+      "answer": 0,
+      "explanation": "Square root of 9+16."
+    },
+    {
+      "id": "q03",
+      "lesson": 1,
+      "prompt": "Add [20,10,15] and [30,15,10]?",
+      "options": [
+        "[50,25,25]",
+        "[50,15,25]",
+        "[600,150,150]"
+      ],
+      "answer": 0,
+      "explanation": "Add componentwise."
+    },
+    {
+      "id": "q04",
+      "lesson": 1,
+      "prompt": "Cosine similarity when user vector is zero?",
+      "options": [
+        "Undefined",
+        "Always 0",
+        "Always 1"
+      ],
+      "answer": 0,
+      "explanation": "The denominator is zero."
+    },
+    {
+      "id": "q05",
+      "lesson": 1,
+      "prompt": "Weighted scores [9,7,6], weights [.5,.3,.2]?",
+      "options": [
+        "7.8",
+        "7.3",
+        "8.5"
+      ],
+      "answer": 0,
+      "explanation": "Dot product."
+    },
+    {
+      "id": "q06",
+      "lesson": 2,
+      "prompt": "Production 20×5 times materials 5×3 gives?",
+      "options": [
+        "20×3",
+        "5×5",
+        "3×20"
+      ],
+      "answer": 0,
+      "explanation": "Inner dimensions agree."
+    },
+    {
+      "id": "q07",
+      "lesson": 2,
+      "prompt": "Transpose a 2×3 branch matrix?",
+      "options": [
+        "3×2",
+        "2×3",
+        "2×2"
+      ],
+      "answer": 0,
+      "explanation": "Exchange rows and columns."
+    },
+    {
+      "id": "q08",
+      "lesson": 2,
+      "prompt": "12 shirts at R150, 8 hoodies at R350, 5 jeans at R450: revenue?",
+      "options": [
+        "R6850",
+        "R6200",
+        "R5050"
+      ],
+      "answer": 0,
+      "explanation": "Sum quantity times price."
+    },
+    {
+      "id": "q09",
+      "lesson": 2,
+      "prompt": "NumPy matrix multiplication operator?",
+      "options": [
+        "@",
+        "*",
+        "**"
+      ],
+      "answer": 0,
+      "explanation": "@ multiplies matrices."
+    },
+    {
+      "id": "q10",
+      "lesson": 2,
+      "prompt": "Before adding two monthly reports?",
+      "options": [
+        "Match product and branch ordering",
+        "Sort entries by price only",
+        "Ignore labels"
+      ],
+      "answer": 0,
+      "explanation": "Matching meaning matters."
+    },
+    {
+      "id": "q11",
+      "lesson": 3,
+      "prompt": "Rotate without changing area?",
+      "options": [
+        "Rotation",
+        "Scale both axes by two",
+        "Project on one axis"
+      ],
+      "answer": 0,
+      "explanation": "Rotation determinant is one."
+    },
+    {
+      "id": "q12",
+      "lesson": 3,
+      "prompt": "Scale (2,3) horizontally by 2?",
+      "options": [
+        "(4,3)",
+        "(4,6)",
+        "(2,6)"
+      ],
+      "answer": 0,
+      "explanation": "Only x changes."
+    },
+    {
+      "id": "q13",
+      "lesson": 3,
+      "prompt": "2D shear [[1,k],[0,1]] area multiplier?",
+      "options": [
+        "1",
+        "k",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "Determinant is one."
+    },
+    {
+      "id": "q14",
+      "lesson": 3,
+      "prompt": "Translate every point by (1,2): ordinary linear map?",
+      "options": [
+        "No, affine",
+        "Yes always",
+        "Only if image is square"
+      ],
+      "answer": 0,
+      "explanation": "Origin would move."
+    },
+    {
+      "id": "q15",
+      "lesson": 3,
+      "prompt": "Valid defect-image augmentation?",
+      "options": [
+        "Preserve the label",
+        "Change labels randomly",
+        "Use every transform regardless of meaning"
+      ],
+      "answer": 0,
+      "explanation": "Augmentation must preserve meaning."
+    },
+    {
+      "id": "q16",
+      "lesson": 4,
+      "prompt": "2x+y=100, x+y=70?",
+      "options": [
+        "x=30,y=40",
+        "x=40,y=30",
+        "x=70,y=30"
+      ],
+      "answer": 0,
+      "explanation": "Subtract equations."
+    },
+    {
+      "id": "q17",
+      "lesson": 4,
+      "prompt": "det([[2,1],[1,1]])?",
+      "options": [
+        "1",
+        "2",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "2-1=1."
+    },
+    {
+      "id": "q18",
+      "lesson": 4,
+      "prompt": "Preferred routine to solve a nonsingular system?",
+      "options": [
+        "np.linalg.solve",
+        "np.linalg.inv(A) alone",
+        "np.mean"
+      ],
+      "answer": 0,
+      "explanation": "Solve directly."
+    },
+    {
+      "id": "q19",
+      "lesson": 4,
+      "prompt": "Columns [1,2,3] and [2,4,6]: rank?",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "They are proportional."
+    },
+    {
+      "id": "q20",
+      "lesson": 4,
+      "prompt": "Negative factory quantities mean?",
+      "options": [
+        "Full-use solution physically infeasible",
+        "Always profitable",
+        "No mathematical solution"
+      ],
+      "answer": 0,
+      "explanation": "Mathematical and physical feasibility differ."
+    },
+    {
+      "id": "q21",
+      "lesson": 5,
+      "prompt": "Least squares minimises?",
+      "options": [
+        "Squared residual sum",
+        "Total advertising",
+        "Feature count"
+      ],
+      "answer": 0,
+      "explanation": "SSE objective."
+    },
+    {
+      "id": "q22",
+      "lesson": 5,
+      "prompt": "Projection of (3,4) on (1,0)?",
+      "options": [
+        "(3,0)",
+        "(0,4)",
+        "(3,4)"
+      ],
+      "answer": 0,
+      "explanation": "Horizontal component."
+    },
+    {
+      "id": "q23",
+      "lesson": 5,
+      "prompt": "Orthogonal vectors have dot product?",
+      "options": [
+        "0",
+        "1",
+        "Their sum"
+      ],
+      "answer": 0,
+      "explanation": "Zero dot product."
+    },
+    {
+      "id": "q24",
+      "lesson": 5,
+      "prompt": "Observed 5, predicted 4.5: residual?",
+      "options": [
+        "0.5",
+        "-0.5",
+        "9.5"
+      ],
+      "answer": 0,
+      "explanation": "Actual minus prediction."
+    },
+    {
+      "id": "q25",
+      "lesson": 5,
+      "prompt": "Regression slope 1.5 proves advertising causes sales?",
+      "options": [
+        "No",
+        "Yes",
+        "Only with three points"
+      ],
+      "answer": 0,
+      "explanation": "Association alone is insufficient."
+    },
+    {
+      "id": "q26",
+      "lesson": 6,
+      "prompt": "Normalised nonnegative eigenvector with eigenvalue 1 of transition matrix?",
+      "options": [
+        "Stationary distribution",
+        "Image angle",
+        "Advertising cost"
+      ],
+      "answer": 0,
+      "explanation": "It is unchanged."
+    },
+    {
+      "id": "q27",
+      "lesson": 6,
+      "prompt": "Initial [100,0] after one month with A=[[.8,.3],[.2,.7]]?",
+      "options": [
+        "[80,20]",
+        "[70,30]",
+        "[80,30]"
+      ],
+      "answer": 0,
+      "explanation": "Multiply by A."
+    },
+    {
+      "id": "q28",
+      "lesson": 6,
+      "prompt": "Eigenvalue 0.5 repeated on its eigenvector?",
+      "options": [
+        "Magnitude halves each step",
+        "Magnitude doubles",
+        "Always rotates"
+      ],
+      "answer": 0,
+      "explanation": "Scalar multiple."
+    },
+    {
+      "id": "q29",
+      "lesson": 6,
+      "prompt": "Characteristic equation?",
+      "options": [
+        "det(A−λI)=0",
+        "A+I=0",
+        "sum(A)=λ"
+      ],
+      "answer": 0,
+      "explanation": "Singularity identifies eigenvalues."
+    },
+    {
+      "id": "q30",
+      "lesson": 6,
+      "prompt": "Long-term model assumes?",
+      "options": [
+        "Fixed transition rates in closed population",
+        "All rates always known",
+        "Every person behaves identically"
+      ],
+      "answer": 0,
+      "explanation": "Rates need validation."
+    },
+    {
+      "id": "q31",
+      "lesson": 7,
+      "prompt": "PCA component with only 5% variance necessarily irrelevant to target?",
+      "options": [
+        "No",
+        "Yes",
+        "Yes for large data"
+      ],
+      "answer": 0,
+      "explanation": "Variance is not predictive relevance."
+    },
+    {
+      "id": "q32",
+      "lesson": 7,
+      "prompt": "Eigenvalues 6 and 2/3: PC1 fraction?",
+      "options": [
+        "90%",
+        "60%",
+        "100%"
+      ],
+      "answer": 0,
+      "explanation": "6 divided by total."
+    },
+    {
+      "id": "q33",
+      "lesson": 7,
+      "prompt": "Fit PCA for predictive modelling on?",
+      "options": [
+        "Training data only",
+        "Test data only",
+        "Combined data before split"
+      ],
+      "answer": 0,
+      "explanation": "Prevent leakage."
+    },
+    {
+      "id": "q34",
+      "lesson": 7,
+      "prompt": "SVD singular values 16,4: rank-one squared energy?",
+      "options": [
+        "94.1%",
+        "80%",
+        "75%"
+      ],
+      "answer": 0,
+      "explanation": "256/272."
+    },
+    {
+      "id": "q35",
+      "lesson": 7,
+      "prompt": "Does rank-one image approximation guarantee important defects retained?",
+      "options": [
+        "No",
+        "Yes if energy above 90%",
+        "Yes for grayscale"
+      ],
+      "answer": 0,
+      "explanation": "Small components can contain important detail."
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab001",
+      "title": "Recommendation engine",
+      "language": "python",
+      "task": "Implement compare(a,b) for equal-length nonempty finite numeric vectors; return [Euclidean distance, cosine similarity] rounded to six decimals; cosine None if either vector is zero. Use this function to rank a synthetic catalogue, explain scaling and ties, and submit a reproducible report.",
+      "starter": "import numpy as np\n\ndef compare(a,b):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Identical",
+          "function": "compare",
+          "args": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "Zero vector",
+          "function": "compare",
+          "args": [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "expected": [
+            5,
+            null
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Orthogonal",
+          "function": "compare",
+          "args": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "expected": [
+            5,
+            0
+          ]
+        },
+        {
+          "name": "Opposite",
+          "function": "compare",
+          "args": [
+            [
+              1,
+              0
+            ],
+            [
+              -1,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            -1
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct calculations and edge cases 25, mathematical implementation 20, industry investigation and validation 15. Defence /30: independent reasoning and novel tests. Documentation and live modification /10."
+    },
+    {
+      "id": "lab002",
+      "title": "Production analytics",
+      "language": "python",
+      "task": "Implement plan(Q,p,P,B) with compatible nonempty numeric matrices: return [Q @ p, P @ B] as JSON lists rounded to six decimals. Explain revenue vs profit and material units; test several synthetic branches and factories.",
+      "starter": "import numpy as np\n\ndef plan(Q,p,P,B):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Retail and furniture",
+          "function": "plan",
+          "args": [
+            [
+              [
+                12,
+                8,
+                5
+              ],
+              [
+                6,
+                10,
+                4
+              ]
+            ],
+            [
+              150,
+              350,
+              450
+            ],
+            [
+              [
+                10,
+                20
+              ],
+              [
+                15,
+                5
+              ]
+            ],
+            [
+              [
+                2,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              6850,
+              6200
+            ],
+            [
+              [
+                40,
+                10,
+                60
+              ],
+              [
+                35,
+                15,
+                15
+              ]
+            ]
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Zero production",
+          "function": "plan",
+          "args": [
+            [
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              0
+            ],
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Different sizes",
+          "function": "plan",
+          "args": [
+            [
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              23
+            ],
+            [
+              [
+                8
+              ],
+              [
+                4
+              ]
+            ]
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct calculations and edge cases 25, mathematical implementation 20, industry investigation and validation 15. Defence /30: independent reasoning and novel tests. Documentation and live modification /10."
+    },
+    {
+      "id": "lab003",
+      "title": "Image transformation tool",
+      "language": "python",
+      "task": "Implement transform(points,A) for an N×2 array and 2×2 matrix. Return [transformed points, absolute determinant] rounded six decimals. In your report construct rotation, scaling and shear matrices and visualise results; explain raster interpolation and label preservation.",
+      "starter": "import numpy as np\n\ndef transform(points,A):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Quarter turn",
+          "function": "transform",
+          "args": [
+            [
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                0,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              [
+                -3,
+                2
+              ],
+              [
+                -1,
+                0
+              ]
+            ],
+            1
+          ]
+        },
+        {
+          "name": "Scale",
+          "function": "transform",
+          "args": [
+            [
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              [
+                2,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              [
+                4,
+                3
+              ]
+            ],
+            2
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Shear",
+          "function": "transform",
+          "args": [
+            [
+              [
+                1,
+                2
+              ]
+            ],
+            [
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              [
+                5,
+                2
+              ]
+            ],
+            1
+          ]
+        },
+        {
+          "name": "Singular projection",
+          "function": "transform",
+          "args": [
+            [
+              [
+                1,
+                2
+              ]
+            ],
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              [
+                1,
+                0
+              ]
+            ],
+            0
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct calculations and edge cases 25, mathematical implementation 20, industry investigation and validation 15. Defence /30: independent reasoning and novel tests. Documentation and live modification /10."
+    },
+    {
+      "id": "lab004",
+      "title": "Resource allocation",
+      "language": "python",
+      "task": "Implement solve_resources(A,b) for a nonempty square finite matrix: return [rank, solution or None, feasible]. A singular matrix has solution None and feasible False (no unique full-use solution); otherwise solve and round six decimals, feasible iff each quantity >= -1e-9. Explain singular consistent/inconsistent systems and integer constraints separately.",
+      "starter": "import numpy as np\n\ndef solve_resources(A,b):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Full use",
+          "function": "solve_resources",
+          "args": [
+            [
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              100,
+              70
+            ]
+          ],
+          "expected": [
+            2,
+            [
+              30,
+              40
+            ],
+            true
+          ]
+        },
+        {
+          "name": "Singular",
+          "function": "solve_resources",
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                4
+              ]
+            ],
+            [
+              3,
+              6
+            ]
+          ],
+          "expected": [
+            1,
+            null,
+            false
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Negative quantity",
+          "function": "solve_resources",
+          "args": [
+            [
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            [
+              40,
+              70
+            ]
+          ],
+          "expected": [
+            2,
+            [
+              -30,
+              100
+            ],
+            false
+          ]
+        },
+        {
+          "name": "Zero solution",
+          "function": "solve_resources",
+          "args": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            [
+              0,
+              0
+            ],
+            true
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct calculations and edge cases 25, mathematical implementation 20, industry investigation and validation 15. Defence /30: independent reasoning and novel tests. Documentation and live modification /10."
+    },
+    {
+      "id": "lab005",
+      "title": "Sales prediction",
+      "language": "python",
+      "task": "Implement fit_sales(x,y) for equal-length numeric lists with at least two observations and distinct x values (at least two unique x). Return [intercept,slope,SSE] rounded six decimals via lstsq. Generate a larger synthetic dataset, plot predictions/residuals and assess held-out error; discuss causality and extrapolation.",
+      "starter": "import numpy as np\n\ndef fit_sales(x,y):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Teaching observations",
+          "function": "fit_sales",
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              2,
+              3,
+              5
+            ]
+          ],
+          "expected": [
+            0.333333,
+            1.5,
+            0.166667
+          ]
+        },
+        {
+          "name": "Exact fit",
+          "function": "fit_sales",
+          "args": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1,
+              3,
+              5
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            0
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Negative slope",
+          "function": "fit_sales",
+          "args": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              5,
+              3,
+              1
+            ]
+          ],
+          "expected": [
+            5,
+            -2,
+            0
+          ]
+        },
+        {
+          "name": "Constant target",
+          "function": "fit_sales",
+          "args": [
+            [
+              2,
+              4,
+              6
+            ],
+            [
+              7,
+              7,
+              7
+            ]
+          ],
+          "expected": [
+            7,
+            0,
+            0
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct calculations and edge cases 25, mathematical implementation 20, industry investigation and validation 15. Defence /30: independent reasoning and novel tests. Documentation and live modification /10."
+    },
+    {
+      "id": "lab006",
+      "title": "Customer retention",
+      "language": "python",
+      "task": "Implement retention(A,start,months) for a finite nonnegative 2×2 column-stochastic matrix, nonnegative starting counts and nonnegative integer months. Return expected counts after months, rounded six decimals. Independently estimate the stationary vector for a positive transition matrix, verify A v=v, compare simulations, discuss assumptions.",
+      "starter": "import numpy as np\n\ndef retention(A,start,months):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Two months",
+          "function": "retention",
+          "args": [
+            [
+              [
+                0.8,
+                0.3
+              ],
+              [
+                0.2,
+                0.7
+              ]
+            ],
+            [
+              100,
+              0
+            ],
+            2
+          ],
+          "expected": [
+            70,
+            30
+          ]
+        },
+        {
+          "name": "Zero months",
+          "function": "retention",
+          "args": [
+            [
+              [
+                0.8,
+                0.3
+              ],
+              [
+                0.2,
+                0.7
+              ]
+            ],
+            [
+              40,
+              60
+            ],
+            0
+          ],
+          "expected": [
+            40,
+            60
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Stationary",
+          "function": "retention",
+          "args": [
+            [
+              [
+                0.8,
+                0.3
+              ],
+              [
+                0.2,
+                0.7
+              ]
+            ],
+            [
+              60,
+              40
+            ],
+            8
+          ],
+          "expected": [
+            60,
+            40
+          ]
+        },
+        {
+          "name": "Different matrix",
+          "function": "retention",
+          "args": [
+            [
+              [
+                0.5,
+                0.25
+              ],
+              [
+                0.5,
+                0.75
+              ]
+            ],
+            [
+              20,
+              0
+            ],
+            1
+          ],
+          "expected": [
+            10,
+            10
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct calculations and edge cases 25, mathematical implementation 20, industry investigation and validation 15. Defence /30: independent reasoning and novel tests. Documentation and live modification /10."
+    },
+    {
+      "id": "lab007",
+      "title": "PCA and SVD reconstruction",
+      "language": "python",
+      "task": "Implement reduce_data(X,k) for a nonconstant finite 2D data matrix with at least two rows, 1<=k<=min(shape). Centre columns, perform SVD, reconstruct including means, return [retained variance fraction, reconstructed matrix] rounded six decimals. Also apply truncated SVD to a synthetic image without centring; compare with a library PCA and explain lost detail and leakage.",
+      "starter": "import numpy as np\n\ndef reduce_data(X,k):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Rank one teaching",
+          "function": "reduce_data",
+          "args": [
+            [
+              [
+                -2,
+                -1
+              ],
+              [
+                -1,
+                -2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            1
+          ],
+          "expected": [
+            0.9,
+            [
+              [
+                -1.5,
+                -1.5
+              ],
+              [
+                -1.5,
+                -1.5
+              ],
+              [
+                1.5,
+                1.5
+              ],
+              [
+                1.5,
+                1.5
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Full components",
+          "function": "reduce_data",
+          "args": [
+            [
+              [
+                -2,
+                -1
+              ],
+              [
+                -1,
+                -2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            2
+          ],
+          "expected": [
+            1,
+            [
+              [
+                -2,
+                -1
+              ],
+              [
+                -1,
+                -2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Mean restored",
+          "function": "reduce_data",
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                5,
+                6
+              ]
+            ],
+            1
+          ],
+          "expected": [
+            1,
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                5,
+                6
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Dominant axis",
+          "function": "reduce_data",
+          "args": [
+            [
+              [
+                -2,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            1
+          ],
+          "expected": [
+            0.8,
+            [
+              [
+                -2,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct calculations and edge cases 25, mathematical implementation 20, industry investigation and validation 15. Defence /30: independent reasoning and novel tests. Documentation and live modification /10."
+    }
+  ],
+  "project": "Intelligent retail analytics project: using independently generated synthetic customer/product data, build vector recommendations, matrix revenue, least-squares sales prediction, customer retention transitions and PCA feature reduction. Include reproducible notebook, input/output checks, plots, held-out prediction error, assumptions and limitations. Submit a GitHub evidence link and findings as part of the independent assessment; defend and modify the solution live."
+}

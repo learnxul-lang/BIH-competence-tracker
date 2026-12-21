@@ -24,3 +24,5 @@
 .ds101-application .ds101-app-output .ds101-app-item{background:#ecfdf5;border-color:#6ee7b7}
 .ds101-application .ds101-app-operation{display:grid;justify-items:center;gap:3px;text-align:center;font-size:.9rem}
 .ds101-application p{margin:0;font-size:.88rem}
+
+[data-ds101-linear]{display:grid;gap:12px;min-width:0}[data-ds101-linear] .ds101-linear-controls{display:grid;gap:12px}[data-ds101-linear] label{display:grid;grid-template-columns:1fr auto;gap:6px;font-weight:600}[data-ds101-linear] label[hidden]{display:none}[data-ds101-linear] input,[data-ds101-linear] select{grid-column:1/-1;width:100%;max-width:100%}[data-ds101-linear] svg{width:100%;height:auto;max-width:520px}[data-ds101-linear] table{width:100%;table-layout:fixed;overflow-wrap:anywhere}[data-ds101-linear] button{min-height:40px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit}[data-ds101-linear] p{margin:0}

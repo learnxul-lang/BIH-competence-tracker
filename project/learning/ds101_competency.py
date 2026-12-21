@@ -28,15 +28,15 @@ VERSION = "ds101-m01-v1.1"
 PASS_MARK = 75
 PRACTICE_MIN = 20
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=4)
 def catalogue(module=1):
-    if module not in (1,2,3):
+    if module not in (1,2,3,4):
         raise Http404
     raw = Path(__file__).with_name("ds101_competency.json" if module == 1 else f"ds101_module{module:02}_competency.json").read_bytes()
     data = json.loads(raw)
     revision = hashlib.sha1(raw, usedforsecurity=False).hexdigest()
-    assert len(data["questions"]) == (25 if module == 1 else 30)
-    assert len(data["labs"]) == {1:4,2:6,3:5}[module]
+    assert len(data["questions"]) == {1:25,2:30,3:30,4:35}[module]
+    assert len(data["labs"]) == {1:4,2:6,3:5,4:7}[module]
     for lab in data["labs"]:
         for key in ("public_tests", "assessor_tests"):
             validator = validate_sql_cases if lab.get("language") == "sql" else validate_cases
@@ -171,6 +171,32 @@ def module3_assessment(user, revision, attempt=1):
 def module1_verified(user):
     return module_verified(user,1)
 
+
+def module4_assessment(user,revision,attempt=1):
+    n=int(salted_hmac("ds101-m04-assessment",f"{user.pk}:{revision}:{attempt}").hexdigest()[:8],16)
+    price=200+25*(n%9)
+    wood=90+5*(n%9)
+    slots=70
+    start=10*(n%11)
+    prompts=[
+        "1 (8 marks): In your retail project, define customer/product feature vectors, explain scale and zero vectors, calculate the cosine similarity of [3,4] and [4,3], and justify a recommendation.",
+        f"2 (8 marks): Store A sells [12,8,5] and store B [6,10,4]; prices [150,{price},450] in rand. Calculate both revenues with matrix multiplication, give dimensions and explain the difference from profit.",
+        f"3 (8 marks): Rotate point (2,3) counterclockwise by 90 degrees, give the matrix and determinant. Solve the factory equations 2x+y={wood}, x+y={slots}; explain feasibility and rank.",
+        "4 (8 marks): Fit the sales observations (1,2),(2,3),(3,5) by least squares. Explain intercept column, projection, SSE and a held-out evaluation for your project.",
+        f"5 (8 marks): With A=[[0.8,0.3],[0.2,0.7]], begin with [{start},{100-start}] customers. Calculate one transition, identify eigenvalues and stationary counts. Explain model limitations.",
+        "6 (10 marks): For centred data [[-2,-1],[-1,-2],[1,2],[2,1]], calculate the covariance, explained variance of PC1 and one reconstructed observation. Explain training-only fitting and SVD image approximation limitations.",
+    ]
+    memo=(
+        "Written /50 scaled to practical /60. The integrated retail evidence repository is mandatory; verify reproducibility and consistency with the written reasoning. Defence /30: run the project, verify independent synthetic data, review recommendations, revenue, residuals/held-out error, retention and PCA, question limitations. Documentation/live modification /10: reproduce results and adapt a novel input. "
+        "Q1 /8: vectors/meaning (2), scaling and zero policy (2), cosine 24/25=.96 (2), justification (2). "
+        f"Q2 /8: R{12*150+8*price+5*450} and R{6*150+10*price+4*450} (4), shapes (2), revenue not profit (2). "
+        f"Q3 /8: [[0,-1],[1,0]], (-3,2), det 1 (4); x={wood-slots}, y={2*slots-wood}, nonnegative/rank 2 (4). "
+        "Q4 /8: intercept 1/3 and slope 1.5 (2), ones and projection (2), SSE 1/6 (2), held-out design (2). "
+        f"Q5 /8: [{30+.5*start:g},{70-.5*start:g}] (2), eigenvalues 1,0.5 (2), [60,40] (2), assumptions (2). "
+        "Q6 /10: covariance [[10/3,8/3],[8/3,10/3]] (3), 90% (2), first reconstruction [-1.5,-1.5] or other correct row (2), leakage and SVD limitations (3)."
+    )
+    return prompts,memo
+
 @learning_access
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -186,7 +212,7 @@ def workspace(request, activity=None, module=1):
     total_questions = len(data["questions"])
     practice_min = total_questions * 80 // 100
     destination = lambda key=None: route(key,module)
-    assessment_fn = {1:assessment_content,2:module2_assessment,3:module3_assessment}[module]
+    assessment_fn = {1:assessment_content,2:module2_assessment,3:module3_assessment,4:module4_assessment}[module]
     labs = {lab["id"]: lab for lab in data["labs"]}
     if activity not in {None, "practice", "assessment", *labs}:
         raise Http404
@@ -242,6 +268,8 @@ def workspace(request, activity=None, module=1):
         if action == "submit" and lab and (not answer or not reflection or not evidence):
             return HttpResponseBadRequest("Provide solution, findings and GitHub evidence for laboratories; answer all assessment questions.")
         if activity == "assessment":
+            if module == 4 and (not evidence or not reflection):
+                return HttpResponseBadRequest("Include integrated project evidence and findings.")
             if action != "submit":
                 return HttpResponseBadRequest("Submit the independent assessment when finished.")
             responses = [request.POST.get(f"response{i}", "").strip() for i in range(1,7)]
@@ -289,7 +317,7 @@ def workspace(request, activity=None, module=1):
         "labs":summary,"lab":lab,"record":record,"grade":grade,"foundation":foundation,
         "unlocked":unlocked,"assessment_open":assessment_open,"lab_passes":lab_passes,
         "module_passed":assessment_open and passed(records.get("assessment")),
-        "prompts":prompts,"code":record.answer if record and record.answer else lab["starter"] if lab else "",
+        "prompts":prompts,"project":data.get("project"),"code":record.answer if record and record.answer else lab["starter"] if lab else "",
         "retry_allowed": bool(record and record.status == "submitted" and grade and not passed(record)),
         "history": grouped.get(activity, []),
         "cases":lab["public_tests"] if lab else [],"studio_id":"ds101-lab-studio",

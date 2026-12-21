@@ -63,7 +63,7 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             page.goto(url + "/fields/data-science/", wait_until="domcontentloaded")
             page.locator('a[href="/learn/ds101/"]').click()
             expect(page.get_by_role("heading", name="DS101 — Data Science Foundations", exact=True)).to_be_visible()
-            expect(page.get_by_text("Modules 04–06 are planned, not published.")).to_be_visible()
+            expect(page.get_by_text("Modules 05–06 are planned, not published.")).to_be_visible()
             keys = ["scientific-workflow", "problem-types", "populations-and-samples", "research-objectives", "responsible-data-science"]
             defaults = [
                 ["Total: 300.0 kW", "Pearson r ="],
@@ -244,6 +244,35 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
                         expect(card.locator("[role=status]")).to_contain_text(state["note"])
                     card.get_by_role("button",name="Reset",exact=True).click()
                     expect(card.locator("select")).to_have_value("0")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+            self.assertFalse(errors,errors)
+            browser.close()
+
+    def test_ds101_linear_algebra_visuals(self):
+        from learning.ds101 import lessons
+        port=urlsplit(self.live_server_url).port
+        origin=f"http://{HOST}:{port}"
+        with sync_playwright() as p:
+            browser=p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1","--no-proxy-server"])
+            page=browser.new_page(viewport={"width":360,"height":800},reduced_motion="reduce")
+            errors=[]
+            page.on("pageerror",lambda error:errors.append(str(error)))
+            for row in lessons(4):
+                page.goto(origin+"/learn/ds101/lesson/"+row["key"]+"/",wait_until="domcontentloaded")
+                demos=[c["linear"] for c in row["chunks"] if "linear" in c]
+                cards=page.locator("[data-ds101-linear]")
+                expect(cards).to_have_count(len(demos))
+                expect(page.locator("[data-ds101-application]")).to_have_count(sum("application" in c for c in row["chunks"]))
+                for card,data in zip(cards.all(),demos,strict=True):
+                    expect(card.locator("svg[data-linear-visual]")).to_be_visible()
+                    first=data["controls"][0]
+                    if first.get("options"):
+                        card.locator("select").first.select_option(first["options"][-1])
+                    else:
+                        card.locator("input[type=range]").first.fill(str(first["max"]))
+                    expect(card.locator("tbody tr").first).to_be_visible()
+                    card.get_by_role("button",name="Reset",exact=True).click()
+                    expect(card.locator("svg[data-linear-visual]")).to_be_visible()
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
             self.assertFalse(errors,errors)
             browser.close()

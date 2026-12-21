@@ -1,0 +1,872 @@
+[
+  {
+    "key": "linear-vectors",
+    "number": "04.01",
+    "title": "Vectors, norms and similarity",
+    "chunks": [
+      {
+        "markdown": "## Business problem: recommend products a customer might enjoy\nA **vector** is an ordered collection of numbers. A streaming customer can be represented by preferences for action, comedy, romance and science fiction:\n$$\n\\mathbf{u}=\\begin{bmatrix}5\\\\3\\\\1\\\\4\\end{bmatrix}\n$$\nDimension is the number of components. Features have fixed meanings: floor area and rooms for property, temperature and humidity for agriculture, concentrations for chemistry. A feature vector with 100 components represents one observation with 100 numerical features.\n```python\nimport numpy as np\ncustomer = np.array([5,3,1,4])\nprint(customer.shape) # (4,)\n```\n## Addition and scalar multiplication\nAdd corresponding components only when feature ordering and units agree. Multiply by a scalar to model a proportional change.\n$$\n\\begin{bmatrix}20\\\\10\\\\15\\end{bmatrix}+\\begin{bmatrix}30\\\\15\\\\10\\end{bmatrix}=\\begin{bmatrix}50\\\\25\\\\25\\end{bmatrix}\n$$\n```python\nimport numpy as np\na=np.array([20,10,15]); b=np.array([30,15,10])\nprint(a+b)\nprint(1.2*(a+b))\n```\n## Norm and distance\nThe Euclidean norm is a vector's length. In local planar coordinates, a delivery warehouse at (0,0) and a customer 3 km east and 4 km north are 5 km apart in a straight line.\n$$\n\\|\\mathbf{x}\\|_2=\\sqrt{\\sum_{i=1}^n x_i^2}\n$$\n$$\nd(\\mathbf{x},\\mathbf{y})=\\|\\mathbf{x}-\\mathbf{y}\\|_2\n$$\n```python\nimport numpy as np\nprint(np.linalg.norm(np.array([3,4])-np.array([0,0])))\n```\nActual road distance differs. In machine learning, scale features appropriately before comparing distances.\n## Dot product and cosine similarity\nA dot product multiplies matching entries and adds them. A property platform can multiply feature scores by preference weights:\n$$\n\\mathbf{a}\\cdot\\mathbf{b}=\\sum_{i=1}^n a_i b_i\n$$\n$$\n0.5(9)+0.3(7)+0.2(6)=7.8\n$$\nCosine similarity compares directions, not absolute magnitude:\n$$\n\\cos\\theta=\\frac{\\mathbf{a}\\cdot\\mathbf{b}}{\\|\\mathbf{a}\\|_2\\|\\mathbf{b}\\|_2}\n$$\nFor nonnegative vectors, values nearer one indicate similar feature patterns. A zero vector has undefined cosine similarity.\n```python\nimport numpy as np\nuser=np.array([4,1])\nmovies={\"Action Adventure\":[5,1],\"Comedy Night\":[1,5],\"Action Comedy\":[4,4]}\ndef cosine(a,b):\n    denominator=np.linalg.norm(a)*np.linalg.norm(b)\n    return None if denominator==0 else float(np.dot(a,b)/denominator)\nfor name,features in movies.items():\n    print(name,cosine(user,features))\n```\n**Competency:** represent real entities and rank recommendations. Real platforms use learned features and more complex ranking; this is a simplified content-based model.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Applied example — Streaming preferences",
+        "simulation": null,
+        "application": {
+          "id": "la-preferences",
+          "concept": "Vector",
+          "industry": "Streaming preferences",
+          "source": "Customer ratings",
+          "source_items": [
+            {
+              "label": "Action",
+              "value": "5"
+            },
+            {
+              "label": "Comedy",
+              "value": "3"
+            },
+            {
+              "label": "Romance",
+              "value": "1"
+            },
+            {
+              "label": "Science fiction",
+              "value": "4"
+            }
+          ],
+          "operation": "Represent ordered features",
+          "result": "Numerical profile",
+          "result_items": [
+            {
+              "label": "Vector",
+              "value": "[5, 3, 1, 4]"
+            },
+            {
+              "label": "Dimension",
+              "value": "4"
+            }
+          ],
+          "caption": "Every component has a fixed meaning."
+        }
+      },
+      {
+        "markdown": "### Applied example — Clothing retail",
+        "simulation": null,
+        "application": {
+          "id": "la-branches",
+          "concept": "Vector addition",
+          "industry": "Clothing retail",
+          "source": "Daily product sales",
+          "source_items": [
+            {
+              "label": "Branch A",
+              "value": "[20,10,15]"
+            },
+            {
+              "label": "Branch B",
+              "value": "[30,15,10]"
+            }
+          ],
+          "operation": "Add corresponding product quantities",
+          "result": "Combined sales",
+          "result_items": [
+            {
+              "label": "T-shirts",
+              "value": "50"
+            },
+            {
+              "label": "Hoodies",
+              "value": "25"
+            },
+            {
+              "label": "Jeans",
+              "value": "25"
+            }
+          ],
+          "caption": "Product order must match."
+        }
+      },
+      {
+        "markdown": "### Applied example — Property recommendations",
+        "simulation": null,
+        "application": {
+          "id": "la-weighted",
+          "concept": "Dot product",
+          "industry": "Property recommendations",
+          "source": "Customer weights and property scores",
+          "source_items": [
+            {
+              "label": "Weights",
+              "value": "[0.5,0.3,0.2]"
+            },
+            {
+              "label": "Scores",
+              "value": "[9,7,6]"
+            }
+          ],
+          "operation": "Multiply corresponding entries and add",
+          "result": "Weighted score",
+          "result_items": [
+            {
+              "label": "Property",
+              "value": "7.8 / 10"
+            }
+          ],
+          "caption": "A score is not a probability."
+        }
+      },
+      {
+        "markdown": "### Simulation 1 — Warehouse delivery distance\n\nChange the inputs and interpret the output in the industry scenario.",
+        "simulation": null,
+        "linear": {
+          "id": "distance",
+          "title": "Warehouse delivery distance",
+          "kind": "distance",
+          "controls": [
+            {
+              "key": "x",
+              "label": "East (km)",
+              "min": 1,
+              "max": 6,
+              "step": 1,
+              "value": 3
+            },
+            {
+              "key": "y",
+              "label": "North (km)",
+              "min": 1,
+              "max": 5,
+              "step": 1,
+              "value": 4
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 2 — Movie recommendation engine\n\nChange the inputs and interpret the output in the industry scenario.",
+        "simulation": null,
+        "linear": {
+          "id": "recommend",
+          "title": "Movie recommendation engine",
+          "kind": "recommend",
+          "controls": [
+            {
+              "key": "action",
+              "label": "Action preference",
+              "min": 1,
+              "max": 5,
+              "step": 1,
+              "value": 4
+            },
+            {
+              "key": "comedy",
+              "label": "Comedy preference",
+              "min": 1,
+              "max": 5,
+              "step": 1,
+              "value": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "linear-matrices",
+    "number": "04.02",
+    "title": "Matrices and business analytics",
+    "chunks": [
+      {
+        "markdown": "## Business problem: analyse many customers and stores\nA **matrix** is a rectangular arrangement of numbers. Each row of a feature matrix can represent a customer; each column represents a feature.\n$$\nX=\\begin{bmatrix}5&1200&20\\\\2&350&8\\\\8&2100&35\\\\1&150&4\\end{bmatrix}\\in\\mathbb{R}^{4\\times3}\n$$\nThe shape is observations by features. Keep labels and units outside the numeric matrix.\n## Addition and transpose\nAddition requires matching shapes and meaning. Transpose exchanges rows and columns.\n$$\n\\begin{bmatrix}20&15\\\\30&10\\end{bmatrix}+\\begin{bmatrix}10&5\\\\20&15\\end{bmatrix}=\\begin{bmatrix}30&20\\\\50&25\\end{bmatrix}\n$$\n```python\nimport numpy as np\nA=np.array([[12,8,5],[6,10,4]])\nprint(A.T)\n```\n## Matrix-vector multiplication: revenue\nMultiply quantity matrix Q by price vector p to calculate revenue for each branch.\n$$\n\\mathbf{r}=Q\\mathbf{p}=\\begin{bmatrix}12&8&5\\\\6&10&4\\end{bmatrix}\\begin{bmatrix}150\\\\350\\\\450\\end{bmatrix}=\\begin{bmatrix}6850\\\\6200\\end{bmatrix}\n$$\n```python\nimport numpy as np\nQ=np.array([[12,8,5],[6,10,4]])\np=np.array([150,350,450])\nprint(Q@p)\n```\n## Matrix-matrix multiplication: materials\nFactory rows are production sites, production columns are tables/chairs. Material matrix rows are products and columns are wood, frames and screws.\n$$\n\\begin{bmatrix}10&20\\\\15&5\\end{bmatrix}\\begin{bmatrix}2&1&0\\\\1&0&3\\end{bmatrix}=\\begin{bmatrix}40&10&60\\\\35&15&15\\end{bmatrix}\n$$\n$$\n(m\\times n)(n\\times p)=(m\\times p)\n$$\n```python\nimport numpy as np\nproduction=np.array([[10,20],[15,5]])\nmaterials=np.array([[2,1,0],[1,0,3]])\nprint(production@materials)\n```\nThe inner dimensions must match. NumPy @ is matrix multiplication; * is elementwise multiplication. **Competency:** automate financial and production calculations.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Applied example — Retail customer analytics",
+        "simulation": null,
+        "application": {
+          "id": "la-features",
+          "concept": "Feature matrix",
+          "industry": "Retail customer analytics",
+          "source": "Customer records",
+          "source_items": [
+            {
+              "label": "A",
+              "value": "5 orders, R1200, 20 visits"
+            },
+            {
+              "label": "B",
+              "value": "2 orders, R350, 8 visits"
+            },
+            {
+              "label": "C",
+              "value": "8 orders, R2100, 35 visits"
+            },
+            {
+              "label": "D",
+              "value": "1 order, R150, 4 visits"
+            }
+          ],
+          "operation": "Arrange one customer per row",
+          "result": "Feature matrix",
+          "result_items": [
+            {
+              "label": "Shape",
+              "value": "4 × 3"
+            },
+            {
+              "label": "Columns",
+              "value": "Orders, spend, visits"
+            }
+          ],
+          "caption": "Preserve feature definitions and units."
+        }
+      },
+      {
+        "markdown": "### Applied example — Furniture manufacturing",
+        "simulation": null,
+        "application": {
+          "id": "la-materials",
+          "concept": "Matrix multiplication",
+          "industry": "Furniture manufacturing",
+          "source": "Bill of materials",
+          "source_items": [
+            {
+              "label": "Table",
+              "value": "2 wood, 1 frame, 0 screws"
+            },
+            {
+              "label": "Chair",
+              "value": "1 wood, 0 frames, 3 screws"
+            }
+          ],
+          "operation": "Multiply 10 tables and 20 chairs by material matrix",
+          "result": "Factory A requirements",
+          "result_items": [
+            {
+              "label": "Wood",
+              "value": "40"
+            },
+            {
+              "label": "Frames",
+              "value": "10"
+            },
+            {
+              "label": "Screws",
+              "value": "60"
+            }
+          ],
+          "caption": "Each column has a different physical unit."
+        }
+      },
+      {
+        "markdown": "### Simulation 3 — Retail revenue calculator\n\nChange the inputs and interpret the output in the industry scenario.",
+        "simulation": null,
+        "linear": {
+          "id": "revenue",
+          "title": "Retail revenue calculator",
+          "kind": "revenue",
+          "controls": [
+            {
+              "key": "price",
+              "label": "Hoodie price (R)",
+              "min": 200,
+              "max": 500,
+              "step": 25,
+              "value": 350
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 4 — Factory material planning\n\nChange the inputs and interpret the output in the industry scenario.",
+        "simulation": null,
+        "linear": {
+          "id": "materials",
+          "title": "Factory material planning",
+          "kind": "materials",
+          "controls": [
+            {
+              "key": "tables",
+              "label": "Factory A tables",
+              "min": 0,
+              "max": 30,
+              "step": 1,
+              "value": 10
+            },
+            {
+              "key": "chairs",
+              "label": "Factory A chairs",
+              "min": 0,
+              "max": 40,
+              "step": 1,
+              "value": 20
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "linear-transformations",
+    "number": "04.03",
+    "title": "Linear transformations and computer vision",
+    "chunks": [
+      {
+        "markdown": "## Business problem: rotate product images\nA **linear transformation** preserves vector addition and scalar multiplication. The mapping is:\n$$\n\\mathbf{y}=A\\mathbf{x}\n$$\nA coordinate can be scaled, rotated or sheared. A translation is affine, not an ordinary linear map in 2D.\n$$\nS=\\begin{bmatrix}s_x&0\\\\0&s_y\\end{bmatrix}\n$$\n$$\nR(\\theta)=\\begin{bmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{bmatrix}\n$$\n$$\nH=\\begin{bmatrix}1&k\\\\0&1\\end{bmatrix}\n$$\nA rotation by a positive angle is counterclockwise in Cartesian coordinates. Absolute determinant gives the area scale in two dimensions.\n```python\nimport numpy as np\nimport matplotlib.pyplot as plt\npoints=np.array([[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]])\ntheta=np.radians(45)\nR=np.array([[np.cos(theta),-np.sin(theta)],[np.sin(theta),np.cos(theta)]])\ntransformed=points@R.T\nplt.plot(*points.T,label=\"Original\")\nplt.plot(*transformed.T,label=\"Rotated\")\nplt.axis(\"equal\"); plt.grid(); plt.legend(); plt.show()\n```\nRotation preserves area; a horizontal scale of two doubles it; this shear preserves area. Raster images also need resampling. **Application:** training a defect detector using different orientations of the same product, only if the transformation preserves the label.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Applied example — Computer vision",
+        "simulation": null,
+        "application": {
+          "id": "la-camera",
+          "concept": "Linear transformation",
+          "industry": "Computer vision",
+          "source": "Product image coordinates",
+          "source_items": [
+            {
+              "label": "Point",
+              "value": "(2,3)"
+            },
+            {
+              "label": "Horizontal scale",
+              "value": "2"
+            }
+          ],
+          "operation": "Apply matrix diag(2,1)",
+          "result": "New coordinates",
+          "result_items": [
+            {
+              "label": "Point",
+              "value": "(4,3)"
+            },
+            {
+              "label": "Area multiplier",
+              "value": "2"
+            }
+          ],
+          "caption": "Raster images need interpolation; geometry alone is not raster resampling."
+        }
+      },
+      {
+        "markdown": "### Applied example — Defect detection",
+        "simulation": null,
+        "application": {
+          "id": "la-augment",
+          "concept": "Rotation",
+          "industry": "Defect detection",
+          "source": "Training image",
+          "source_items": [
+            {
+              "label": "Object",
+              "value": "Original component"
+            },
+            {
+              "label": "Label",
+              "value": "Defective"
+            }
+          ],
+          "operation": "Rotate a label-preserving example",
+          "result": "Augmented image",
+          "result_items": [
+            {
+              "label": "Orientation",
+              "value": "45 degrees"
+            },
+            {
+              "label": "Label",
+              "value": "Defective"
+            }
+          ],
+          "caption": "Only use transformations that preserve the meaning of the label."
+        }
+      },
+      {
+        "markdown": "### Simulation 5 — Computer vision transformations\n\nChange the inputs and interpret the output in the industry scenario.",
+        "simulation": null,
+        "linear": {
+          "id": "transform",
+          "title": "Computer vision transformations",
+          "kind": "transform",
+          "controls": [
+            {
+              "key": "mode",
+              "label": "Transformation",
+              "options": [
+                "Rotation",
+                "Scaling",
+                "Shearing"
+              ],
+              "value": "Rotation"
+            },
+            {
+              "key": "angle",
+              "label": "Rotation (degrees)",
+              "min": -180,
+              "max": 180,
+              "step": 5,
+              "value": 30
+            },
+            {
+              "key": "scale",
+              "label": "Horizontal scale",
+              "min": 0.2,
+              "max": 2.5,
+              "step": 0.1,
+              "value": 1.5
+            },
+            {
+              "key": "shear",
+              "label": "Shear",
+              "min": -1.5,
+              "max": 1.5,
+              "step": 0.1,
+              "value": 0.5
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "linear-systems",
+    "number": "04.04",
+    "title": "Linear systems, determinants and rank",
+    "chunks": [
+      {
+        "markdown": "## Business problem: allocate factory resources\nA factory has 100 wood units and 70 finishing slots. A table needs two wood units, a chair one; both need one finishing slot. Let x be tables and y chairs.\n$$\n2x+y=100,\\qquad x+y=70\n$$\nSubtract the second equation from the first: x=30, then y=40.\n$$\nA\\mathbf{x}=\\mathbf{b}\n$$\n$$\n\\begin{bmatrix}2&1\\\\1&1\\end{bmatrix}\\begin{bmatrix}x\\\\y\\end{bmatrix}=\\begin{bmatrix}100\\\\70\\end{bmatrix}\n$$\n```python\nimport numpy as np\nA=np.array([[2,1],[1,1]])\nb=np.array([100,70])\nprint(np.linalg.solve(A,b))\n```\nThis is full resource use, not profit optimisation. A negative solution is mathematically valid but physically infeasible.\n## Determinants and inverse\nFor a square matrix, the determinant indicates invertibility. In 2D it describes signed area scaling.\n$$\n\\det\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}=ad-bc\n$$\nHere det(A)=1, so the system has a unique mathematical solution.\n$$\nA^{-1}A=I,\\qquad \\mathbf{x}=A^{-1}\\mathbf{b}\n$$\nUse solve rather than explicitly computing an inverse. A singular square system may have no solution or infinitely many.\n## Rank and redundancy\nRank counts independent directions (maximum independent rows or columns). Two proportional advertising features describe the same information.\n$$\nX=\\begin{bmatrix}1&2\\\\2&4\\\\3&6\\end{bmatrix}\n$$\n```python\nimport numpy as np\nX=np.array([[1,2],[2,4],[3,6]])\nprint(np.linalg.matrix_rank(X)) # 1\n```\nExact dependence can prevent unique regression coefficients; near dependence can make them unstable. Rank is computed with a numerical tolerance. **Competency:** solve resource equations and identify redundant features.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Applied example — Factory planning",
+        "simulation": null,
+        "application": {
+          "id": "la-resources",
+          "concept": "Linear system",
+          "industry": "Factory planning",
+          "source": "Available resources",
+          "source_items": [
+            {
+              "label": "Wood",
+              "value": "100"
+            },
+            {
+              "label": "Finishing slots",
+              "value": "70"
+            }
+          ],
+          "operation": "Solve 2x+y=100 and x+y=70",
+          "result": "Full-use quantities",
+          "result_items": [
+            {
+              "label": "Tables",
+              "value": "30"
+            },
+            {
+              "label": "Chairs",
+              "value": "40"
+            }
+          ],
+          "caption": "If counts become negative, simultaneous full use is infeasible."
+        }
+      },
+      {
+        "markdown": "### Applied example — Predictive modelling",
+        "simulation": null,
+        "application": {
+          "id": "la-redundancy",
+          "concept": "Rank",
+          "industry": "Predictive modelling",
+          "source": "Two measured features",
+          "source_items": [
+            {
+              "label": "Feature 1",
+              "value": "[1,2,3]"
+            },
+            {
+              "label": "Feature 2",
+              "value": "[2,4,6]"
+            }
+          ],
+          "operation": "Check linear dependence",
+          "result": "Redundancy",
+          "result_items": [
+            {
+              "label": "Columns",
+              "value": "2"
+            },
+            {
+              "label": "Rank",
+              "value": "1"
+            }
+          ],
+          "caption": "Duplicate information does not give a new independent direction."
+        }
+      },
+      {
+        "markdown": "### Simulation 6 — Resource allocation\n\nChange the inputs and interpret the output in the industry scenario.",
+        "simulation": null,
+        "linear": {
+          "id": "factory",
+          "title": "Resource allocation",
+          "kind": "factory",
+          "controls": [
+            {
+              "key": "wood",
+              "label": "Available wood units",
+              "min": 40,
+              "max": 140,
+              "step": 5,
+              "value": 100
+            },
+            {
+              "key": "slots",
+              "label": "Finishing slots",
+              "min": 30,
+              "max": 100,
+              "step": 5,
+              "value": 70
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 7 — Feature redundancy\n\nChange the inputs and interpret the output in the industry scenario.",
+        "simulation": null,
+        "linear": {
+          "id": "rank",
+          "title": "Feature redundancy",
+          "kind": "rank",
+          "controls": [
+            {
+              "key": "mode",
+              "label": "Dataset",
+              "options": [
+                "Dependent",
+                "Independent"
+              ],
+              "value": "Dependent"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "linear-least-squares",
+    "number": "04.05",
+    "title": "Orthogonality, projections and least squares",
+    "chunks": [
+      {
+        "markdown": "## Business problem: predict sales from advertising\nA supermarket records advertising in R1000 and sales in R10000: (1,2), (2,3), (3,5). A fitted line need not pass through every observation.\n## Orthogonality and projection\nNonzero vectors are orthogonal if their dot product is zero. Projection separates a component along a direction from the perpendicular residual.\n$$\n\\mathbf{a}\\cdot\\mathbf{b}=0\n$$\n$$\n\\operatorname{proj}_{\\mathbf{u}}\\mathbf{v}=\\frac{\\mathbf{v}\\cdot\\mathbf{u}}{\\mathbf{u}\\cdot\\mathbf{u}}\\mathbf{u}\n$$\nThe direction u must be nonzero. For vibration vector (3,4), projection onto (1,0) is (3,0), residual (0,4).\n## Least squares\n$$\n\\hat y=b_0+b_1x,\\qquad e_i=y_i-\\hat y_i\n$$\n$$\nSSE=\\sum_{i=1}^n (y_i-\\hat y_i)^2\n$$\nChoose coefficients that minimise squared residuals.\n$$\nX=\\begin{bmatrix}1&1\\\\1&2\\\\1&3\\end{bmatrix},\\quad \\mathbf{y}=\\begin{bmatrix}2\\\\3\\\\5\\end{bmatrix}\n$$\n$$\n\\min_{\\boldsymbol{\\beta}}\\|\\mathbf{y}-X\\boldsymbol{\\beta}\\|_2^2\n$$\nThe first column permits an intercept. The fitted vector is the orthogonal projection onto the column space. The theoretical full-column-rank normal equation is:\n$$\n\\hat{\\boldsymbol{\\beta}}=(X^TX)^{-1}X^T\\mathbf{y}\n$$\n```python\nimport numpy as np\nadvertising=np.array([1,2,3])\nsales=np.array([2,3,5])\nX=np.column_stack([np.ones(len(advertising)),advertising])\nbeta,_,rank,s=np.linalg.lstsq(X,sales,rcond=None)\npred=X@beta\nprint(beta,pred)\nprint(np.sum((sales-pred)**2))\n```\nIntercept 1/3, slope 1.5, SSE 1/6. At R4000 advertising, predicted sales are about R63333, but extrapolation and a sample of three are not reliable forecasting evidence. Association is not causality. Use training/test evaluation on real data. **Applications:** chemistry calibration, property valuation, energy forecasting.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Applied example — Vibration monitoring",
+        "simulation": null,
+        "application": {
+          "id": "la-vibration",
+          "concept": "Projection",
+          "industry": "Vibration monitoring",
+          "source": "Measured vector",
+          "source_items": [
+            {
+              "label": "Horizontal",
+              "value": "3"
+            },
+            {
+              "label": "Vertical",
+              "value": "4"
+            }
+          ],
+          "operation": "Project on horizontal axis",
+          "result": "Separated signal",
+          "result_items": [
+            {
+              "label": "Projection",
+              "value": "(3,0)"
+            },
+            {
+              "label": "Residual",
+              "value": "(0,4)"
+            }
+          ],
+          "caption": "The residual is perpendicular to the projected component."
+        }
+      },
+      {
+        "markdown": "### Applied example — Retail prediction",
+        "simulation": null,
+        "application": {
+          "id": "la-sales",
+          "concept": "Least squares",
+          "industry": "Retail prediction",
+          "source": "Advertising and sales",
+          "source_items": [
+            {
+              "label": "Advertising (R1000)",
+              "value": "1,2,3"
+            },
+            {
+              "label": "Sales (R10000)",
+              "value": "2,3,5"
+            }
+          ],
+          "operation": "Fit coefficients that minimise squared residuals",
+          "result": "Illustrative model",
+          "result_items": [
+            {
+              "label": "Intercept",
+              "value": "0.333333"
+            },
+            {
+              "label": "Slope",
+              "value": "1.5"
+            }
+          ],
+          "caption": "Three synthetic observations do not establish causality or a reliable forecast."
+        }
+      },
+      {
+        "markdown": "### Simulation 8 — Advertising and sales prediction\n\nChange the inputs and interpret the output in the industry scenario.",
+        "simulation": null,
+        "linear": {
+          "id": "regression",
+          "title": "Advertising and sales prediction",
+          "kind": "regression",
+          "controls": [
+            {
+              "key": "slope",
+              "label": "Slope",
+              "min": 0,
+              "max": 3,
+              "step": 0.1,
+              "value": 0.5
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "linear-eigen",
+    "number": "04.06",
+    "title": "Eigenvalues, eigenvectors and customer retention",
+    "chunks": [
+      {
+        "markdown": "## Business problem: model a subscription population\nAssume 80% of active customers stay active each month, 20% leave; 30% of inactive customers reactivate, 70% remain inactive. These are hypothetical fixed rates in a closed population.\n$$\nA=\\begin{bmatrix}0.8&0.3\\\\0.2&0.7\\end{bmatrix}\n$$\n$$\n\\mathbf{x}_0=\\begin{bmatrix}100\\\\0\\end{bmatrix},\\quad \\mathbf{x}_1=\\begin{bmatrix}80\\\\20\\end{bmatrix},\\quad \\mathbf{x}_2=\\begin{bmatrix}70\\\\30\\end{bmatrix}\n$$\n## Eigenvectors\nAn **eigenvector** is nonzero and maps to a scalar multiple of itself; it can reverse or, for eigenvalue zero, map to zero.\n$$\nA\\mathbf{v}=\\lambda\\mathbf{v}\n$$\n$$\n\\det(A-\\lambda I)=0\n$$\nFor this matrix:\n$$\n\\lambda^2-1.5\\lambda+0.5=0\n$$\nEigenvalues are 1 and 0.5. The nonnegative eigenvector corresponding to 1, normalised to total 100, is [60,40]. The other mode decays by half each month.\n```python\nimport numpy as np\nA=np.array([[.8,.3],[.2,.7]])\npopulation=np.array([100.,0.])\nfor month in range(1,13):\n    population=A@population\n    print(month,population.round(2))\nvalues,vectors=np.linalg.eig(A)\nprint(values)\n```\nThe stationary state solves A v = v. Real transition rates vary and need estimation and validation; not all transition matrices converge from every initial state. **Applications:** vibration modes, graph ranking, dominant risk directions and population dynamics.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Applied example — Subscription analytics",
+        "simulation": null,
+        "application": {
+          "id": "la-states",
+          "concept": "Eigenvectors",
+          "industry": "Subscription analytics",
+          "source": "Initial customer states",
+          "source_items": [
+            {
+              "label": "Active",
+              "value": "100"
+            },
+            {
+              "label": "Inactive",
+              "value": "0"
+            }
+          ],
+          "operation": "Apply the fixed monthly transition matrix repeatedly",
+          "result": "Stationary distribution",
+          "result_items": [
+            {
+              "label": "Active",
+              "value": "60%"
+            },
+            {
+              "label": "Inactive",
+              "value": "40%"
+            }
+          ],
+          "caption": "Expected counts in a closed population under constant transition probabilities."
+        }
+      },
+      {
+        "markdown": "### Applied example — Engineering vibration",
+        "simulation": null,
+        "application": {
+          "id": "la-modes",
+          "concept": "Eigenvectors",
+          "industry": "Engineering vibration",
+          "source": "Simplified symmetric stiffness matrix",
+          "source_items": [
+            {
+              "label": "Matrix",
+              "value": "[[2,1],[1,2]]"
+            },
+            {
+              "label": "Direction",
+              "value": "[1,1]"
+            }
+          ],
+          "operation": "Multiply matrix by direction",
+          "result": "Mode",
+          "result_items": [
+            {
+              "label": "Result",
+              "value": "[3,3]"
+            },
+            {
+              "label": "Eigenvalue",
+              "value": "3"
+            }
+          ],
+          "caption": "Actual physical modes require mass, stiffness and model validation."
+        }
+      },
+      {
+        "markdown": "### Simulation 9 — Subscription retention\n\nChange the inputs and interpret the output in the industry scenario.",
+        "simulation": null,
+        "linear": {
+          "id": "retention",
+          "title": "Subscription retention",
+          "kind": "retention",
+          "controls": [
+            {
+              "key": "initial",
+              "label": "Initially active customers",
+              "min": 0,
+              "max": 100,
+              "step": 10,
+              "value": 100
+            },
+            {
+              "key": "month",
+              "label": "Months elapsed",
+              "min": 0,
+              "max": 12,
+              "step": 1,
+              "value": 2
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "linear-pca-svd",
+    "number": "04.07",
+    "title": "PCA, SVD and dimensionality reduction",
+    "chunks": [
+      {
+        "markdown": "## Business problem: reduce redundant customer features\nDimensionality reduction creates a representation with fewer features. **PCA** chooses orthogonal directions of maximum variance. Centre observations first; consider scaling features with different units.\n$$\nX=\\begin{bmatrix}-2&-1\\\\-1&-2\\\\1&2\\\\2&1\\end{bmatrix}\n$$\n$$\nC=\\frac{X^TX}{n-1}=\\begin{bmatrix}10/3&8/3\\\\8/3&10/3\\end{bmatrix}\n$$\nEigenvalues are 6 and 2/3. The first direction is proportional to (1,1).\n$$\n\\frac{6}{6+2/3}\\times100=90\\%\n$$\nKeeping one component gives 90% explained variance in this example. Reconstruct by projecting back to the original space.\n```python\nimport numpy as np\nX=np.array([[-2,-1],[-1,-2],[1,2],[2,1]],dtype=float)\nXc=X-X.mean(axis=0)\nC=np.cov(Xc,rowvar=False)\nvalues,vectors=np.linalg.eigh(C)\norder=np.argsort(values)[::-1]\nvalues=values[order]; vectors=vectors[:,order]\nscores=Xc@vectors[:,:1]\nprint(values/values.sum())\nprint(scores@vectors[:,:1].T+X.mean(axis=0))\n```\nIn professional projects use scikit-learn PCA (separately installed) and fit preprocessing only on training data.\n```python\nimport numpy as np\nfrom sklearn.decomposition import PCA\nX=np.array([[-2,-1],[-1,-2],[1,2],[2,1]])\npca=PCA(n_components=1)\nprint(pca.fit_transform(X))\nprint(pca.explained_variance_ratio_)\n```\nHigh variance need not be useful for predicting the target.\n## SVD: image approximation\nA grayscale image is a matrix of intensities. Singular value decomposition factors any real matrix:\n$$\nA=U\\Sigma V^T\n$$\nThe singular values are nonnegative. Keep the largest k to obtain a lower-rank approximation.\n$$\nA_k=U_k\\Sigma_kV_k^T\n$$\n```python\nimport numpy as np\nimport matplotlib.pyplot as plt\nimage=np.array([[8,8,0,0],[8,8,0,0],[0,0,2,2],[0,0,2,2]],dtype=float)\nU,s,Vt=np.linalg.svd(image,full_matrices=False)\nk=1\napprox=(U[:,:k]*s[:k])@Vt[:k,:]\nprint(s)\nprint(approx.round(2))\nplt.imshow(approx,cmap=\"gray\",vmin=0,vmax=8)\nplt.show()\n```\nThe singular values are 16 and 4 (plus zeros). Rank one retains 256/272 = 94.1% of squared energy but loses the small region. Low-rank storage needs approximately k(m+n+1) numbers rather than mn, ignoring encoding overhead; this tiny example is not necessarily smaller. SVD on centred data also supplies PCA directions. **Applications:** latent recommendation factors, text matrices, image approximation and scientific measurement analysis.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Applied example — Customer behaviour analytics",
+        "simulation": null,
+        "application": {
+          "id": "la-pca",
+          "concept": "PCA",
+          "industry": "Customer behaviour analytics",
+          "source": "Centred comparable features",
+          "source_items": [
+            {
+              "label": "Spending",
+              "value": "[-2,-1,1,2]"
+            },
+            {
+              "label": "Frequency",
+              "value": "[-1,-2,2,1]"
+            }
+          ],
+          "operation": "Project on the first principal direction",
+          "result": "Reduced representation",
+          "result_items": [
+            {
+              "label": "Dimensions",
+              "value": "2 → 1"
+            },
+            {
+              "label": "Variance retained",
+              "value": "90%"
+            }
+          ],
+          "caption": "Variance is not the same as predictive relevance."
+        }
+      },
+      {
+        "markdown": "### Applied example — Manufacturing image inspection",
+        "simulation": null,
+        "application": {
+          "id": "la-image",
+          "concept": "SVD",
+          "industry": "Manufacturing image inspection",
+          "source": "4 × 4 grayscale image",
+          "source_items": [
+            {
+              "label": "Singular value 1",
+              "value": "16"
+            },
+            {
+              "label": "Singular value 2",
+              "value": "4"
+            }
+          ],
+          "operation": "Keep the largest singular component",
+          "result": "Rank-one approximation",
+          "result_items": [
+            {
+              "label": "Squared energy retained",
+              "value": "94.1%"
+            },
+            {
+              "label": "Lost detail",
+              "value": "Smaller bright region"
+            }
+          ],
+          "caption": "High retained energy can still remove important defects."
+        }
+      },
+      {
+        "markdown": "### Simulation 10 — Customer feature reduction\n\nChange the inputs and interpret the output in the industry scenario.",
+        "simulation": null,
+        "linear": {
+          "id": "pca",
+          "title": "Customer feature reduction",
+          "kind": "pca",
+          "controls": [
+            {
+              "key": "k",
+              "label": "Components retained",
+              "options": [
+                "1",
+                "2"
+              ],
+              "value": "1"
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 11 — Low-rank image reconstruction\n\nChange the inputs and interpret the output in the industry scenario.",
+        "simulation": null,
+        "linear": {
+          "id": "svd",
+          "title": "Low-rank image reconstruction",
+          "kind": "svd",
+          "controls": [
+            {
+              "key": "k",
+              "label": "Retained rank",
+              "options": [
+                "1",
+                "2"
+              ],
+              "value": "1"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
