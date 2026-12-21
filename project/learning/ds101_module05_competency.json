@@ -1,0 +1,949 @@
+{
+  "version": "DS101-M05-v1.0",
+  "questions": [
+    {
+      "id": "q01",
+      "lesson": 1,
+      "prompt": "Price R40: demand 200−2p?",
+      "options": [
+        "120",
+        "80",
+        "200"
+      ],
+      "answer": 0,
+      "explanation": "200−80=120."
+    },
+    {
+      "id": "q02",
+      "lesson": 1,
+      "prompt": "Revenue at price R50?",
+      "options": [
+        "R5000",
+        "R2500",
+        "R10000"
+      ],
+      "answer": 0,
+      "explanation": "50×100."
+    },
+    {
+      "id": "q03",
+      "lesson": 1,
+      "prompt": "Valid price domain of demand model?",
+      "options": [
+        "0 to 100 inclusive",
+        "All real numbers",
+        "Only above 100"
+      ],
+      "answer": 0,
+      "explanation": "Negative demand is outside model."
+    },
+    {
+      "id": "q04",
+      "lesson": 1,
+      "prompt": "Fee jumps from R30 to R0 at R150; two-sided limit?",
+      "options": [
+        "Does not exist",
+        "30",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "One-sided limits differ."
+    },
+    {
+      "id": "q05",
+      "lesson": 1,
+      "prompt": "Revenue equals profit?",
+      "options": [
+        "No, subtract costs",
+        "Always",
+        "Only at R50"
+      ],
+      "answer": 0,
+      "explanation": "Profit includes costs."
+    },
+    {
+      "id": "q06",
+      "lesson": 2,
+      "prompt": "Marginal cost at q=100?",
+      "options": [
+        "R20/unit",
+        "R2000",
+        "R10/unit"
+      ],
+      "answer": 0,
+      "explanation": "10+.1×100."
+    },
+    {
+      "id": "q07",
+      "lesson": 2,
+      "prompt": "Exact additional cost C(101)−C(100)?",
+      "options": [
+        "R20.05",
+        "R20 exactly",
+        "R2000"
+      ],
+      "answer": 0,
+      "explanation": "Finite difference includes quadratic change."
+    },
+    {
+      "id": "q08",
+      "lesson": 2,
+      "prompt": "Derivative of x³?",
+      "options": [
+        "3x²",
+        "x²",
+        "3x"
+      ],
+      "answer": 0,
+      "explanation": "Power rule."
+    },
+    {
+      "id": "q09",
+      "lesson": 2,
+      "prompt": "Concentration decreases: derivative sign?",
+      "options": [
+        "Negative",
+        "Positive",
+        "Always zero"
+      ],
+      "answer": 0,
+      "explanation": "Decreasing means negative slope in this model."
+    },
+    {
+      "id": "q10",
+      "lesson": 2,
+      "prompt": "Positive second derivative of cost means?",
+      "options": [
+        "Increasing marginal cost",
+        "Constant cost",
+        "Negative cost"
+      ],
+      "answer": 0,
+      "explanation": "Slope increases."
+    },
+    {
+      "id": "q11",
+      "lesson": 3,
+      "prompt": "Partial distance derivative of 20+3d+2w+.1dw?",
+      "options": [
+        "3+.1w",
+        "2+.1d",
+        "3d"
+      ],
+      "answer": 0,
+      "explanation": "Hold mass fixed."
+    },
+    {
+      "id": "q12",
+      "lesson": 3,
+      "prompt": "Gradient of two-input scalar function has?",
+      "options": [
+        "Two components",
+        "Always one",
+        "Four components"
+      ],
+      "answer": 0,
+      "explanation": "One per input."
+    },
+    {
+      "id": "q13",
+      "lesson": 3,
+      "prompt": "Prediction 2w, target 4, w=1: squared loss?",
+      "options": [
+        "4",
+        "2",
+        "-2"
+      ],
+      "answer": 0,
+      "explanation": "(2−4)²."
+    },
+    {
+      "id": "q14",
+      "lesson": 3,
+      "prompt": "Derivative of that loss at w=1?",
+      "options": [
+        "-8",
+        "8",
+        "-2"
+      ],
+      "answer": 0,
+      "explanation": "Chain rule 4(2w−4)."
+    },
+    {
+      "id": "q15",
+      "lesson": 3,
+      "prompt": "Centred finite difference estimates?",
+      "options": [
+        "Local derivative",
+        "Exact integral always",
+        "Feature count"
+      ],
+      "answer": 0,
+      "explanation": "Difference over 2h approximates derivative."
+    },
+    {
+      "id": "q16",
+      "lesson": 4,
+      "prompt": "MAE for errors 1,1,10?",
+      "options": [
+        "4",
+        "34",
+        "12"
+      ],
+      "answer": 0,
+      "explanation": "Sum absolute errors/3."
+    },
+    {
+      "id": "q17",
+      "lesson": 4,
+      "prompt": "MSE for errors 1,1,10?",
+      "options": [
+        "34",
+        "4",
+        "102"
+      ],
+      "answer": 0,
+      "explanation": "Sum squared errors/3."
+    },
+    {
+      "id": "q18",
+      "lesson": 4,
+      "prompt": "RMSE units?",
+      "options": [
+        "Same as target",
+        "Squared target units",
+        "No units always"
+      ],
+      "answer": 0,
+      "explanation": "Square root reverses squared units."
+    },
+    {
+      "id": "q19",
+      "lesson": 4,
+      "prompt": "Actual churn 1, higher predicted p yields?",
+      "options": [
+        "Lower log loss",
+        "Higher log loss",
+        "Same loss"
+      ],
+      "answer": 0,
+      "explanation": "−log(p) decreases."
+    },
+    {
+      "id": "q20",
+      "lesson": 4,
+      "prompt": "Why hold out test data?",
+      "options": [
+        "Assess generalisation",
+        "Train on every test label",
+        "Guarantee zero loss"
+      ],
+      "answer": 0,
+      "explanation": "Avoid evaluating solely on training."
+    },
+    {
+      "id": "q21",
+      "lesson": 5,
+      "prompt": "Gradient descent subtracts?",
+      "options": [
+        "Learning rate times gradient",
+        "Loss itself",
+        "All features"
+      ],
+      "answer": 0,
+      "explanation": "Parameter update."
+    },
+    {
+      "id": "q22",
+      "lesson": 5,
+      "prompt": "w=8, loss (w−3)², eta=.25: next w?",
+      "options": [
+        "5.5",
+        "10.5",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "8−.25×10."
+    },
+    {
+      "id": "q23",
+      "lesson": 5,
+      "prompt": "For same quadratic eta>1?",
+      "options": [
+        "Diverges except at optimum",
+        "Always converges",
+        "Always exactly optimum"
+      ],
+      "answer": 0,
+      "explanation": "Update error multiplier |1−2eta|>1."
+    },
+    {
+      "id": "q24",
+      "lesson": 5,
+      "prompt": "Batch gradient descent uses?",
+      "options": [
+        "All training rows per update",
+        "One row always",
+        "Test labels"
+      ],
+      "answer": 0,
+      "explanation": "Batch gradient."
+    },
+    {
+      "id": "q25",
+      "lesson": 5,
+      "prompt": "When updating slope and intercept together?",
+      "options": [
+        "Use both gradients from old parameters",
+        "Always compute slope from updated intercept",
+        "Ignore intercept"
+      ],
+      "answer": 0,
+      "explanation": "Simultaneous update."
+    },
+    {
+      "id": "q26",
+      "lesson": 6,
+      "prompt": "Profit stationary price in teaching model?",
+      "options": [
+        "R65",
+        "R50",
+        "R30"
+      ],
+      "answer": 0,
+      "explanation": "260−4p=0."
+    },
+    {
+      "id": "q27",
+      "lesson": 6,
+      "prompt": "Maximum price R60: best model price?",
+      "options": [
+        "R60",
+        "R65",
+        "R100"
+      ],
+      "answer": 0,
+      "explanation": "Respect constraint."
+    },
+    {
+      "id": "q28",
+      "lesson": 6,
+      "prompt": "Stationary point always maximum?",
+      "options": [
+        "No",
+        "Yes",
+        "Only positive values"
+      ],
+      "answer": 0,
+      "explanation": "Classify and check boundaries."
+    },
+    {
+      "id": "q29",
+      "lesson": 6,
+      "prompt": "80 wood/60 slots: feasible optimum?",
+      "options": [
+        "20 tables,40 chairs",
+        "40 tables,40 chairs",
+        "60 tables,0 chairs"
+      ],
+      "answer": 0,
+      "explanation": "Satisfies both constraints and maximises contribution."
+    },
+    {
+      "id": "q30",
+      "lesson": 6,
+      "prompt": "Integer quantities can be obtained by blindly rounding?",
+      "options": [
+        "No",
+        "Always",
+        "Only with linear objectives"
+      ],
+      "answer": 0,
+      "explanation": "Rounding may violate constraints."
+    },
+    {
+      "id": "q31",
+      "lesson": 7,
+      "prompt": "Integrate kW over hours: units?",
+      "options": [
+        "kWh",
+        "kW/h",
+        "kW"
+      ],
+      "answer": 0,
+      "explanation": "Rate times duration."
+    },
+    {
+      "id": "q32",
+      "lesson": 7,
+      "prompt": "Power 2+t from 0 to4 hours: energy?",
+      "options": [
+        "16 kWh",
+        "8 kWh",
+        "6 kWh"
+      ],
+      "answer": 0,
+      "explanation": "2t+t²/2."
+    },
+    {
+      "id": "q33",
+      "lesson": 7,
+      "prompt": "Times 0,2,4 and power 2,3,6: trapezoid estimate?",
+      "options": [
+        "14 kWh",
+        "13 kWh",
+        "11 kWh"
+      ],
+      "answer": 0,
+      "explanation": "2×2.5+2×4.5."
+    },
+    {
+      "id": "q34",
+      "lesson": 7,
+      "prompt": "Unequal sampling intervals require?",
+      "options": [
+        "Actual widths",
+        "Constant assumed widths",
+        "Ignore timestamps"
+      ],
+      "answer": 0,
+      "explanation": "Use adjacent time differences."
+    },
+    {
+      "id": "q35",
+      "lesson": 7,
+      "prompt": "More intervals for smooth teaching curve generally?",
+      "options": [
+        "Reduce trapezoid error",
+        "Increase exact integral",
+        "Guarantee perfect data"
+      ],
+      "answer": 0,
+      "explanation": "Numerical approximation improves here."
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab001",
+      "title": "Retail price and delivery policy",
+      "task": "Implement retail(p,basket) for price in [0,100] and nonnegative basket value. Return [demand, revenue, delivery_fee] (fee R30 below R150, zero otherwise). Round numeric outputs to six decimals. Investigate demand domain, one-sided limits and revenue vs profit on synthetic records.",
+      "language": "python",
+      "starter": "def retail(p,basket):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Default",
+          "function": "retail",
+          "args": [
+            40,
+            149
+          ],
+          "expected": [
+            120,
+            4800,
+            30
+          ]
+        },
+        {
+          "name": "Threshold",
+          "function": "retail",
+          "args": [
+            50,
+            150
+          ],
+          "expected": [
+            100,
+            5000,
+            0
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Zero price",
+          "function": "retail",
+          "args": [
+            0,
+            0
+          ],
+          "expected": [
+            200,
+            0,
+            30
+          ]
+        },
+        {
+          "name": "Upper boundary",
+          "function": "retail",
+          "args": [
+            100,
+            300
+          ],
+          "expected": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct mathematical output and edge cases 25, implementation and reasoning 20, independent application and validation 15. Defence /30: demonstrate novel cases and justify assumptions. Documentation/live modification /10."
+    },
+    {
+      "id": "lab002",
+      "title": "Marginal cost and finite changes",
+      "task": "Implement cost_report(q) for nonnegative q. Return [total_cost, derivative, exact next-unit change] rounded six decimals, for C=500+10q+.05q². Compare finite differences at multiple step sizes and plot cost and tangent; explain units.",
+      "language": "python",
+      "starter": "def cost_report(q):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "100 units",
+          "function": "cost_report",
+          "args": [
+            100
+          ],
+          "expected": [
+            2000,
+            20,
+            20.05
+          ]
+        },
+        {
+          "name": "Zero",
+          "function": "cost_report",
+          "args": [
+            0
+          ],
+          "expected": [
+            500,
+            10,
+            10.05
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "50 units",
+          "function": "cost_report",
+          "args": [
+            50
+          ],
+          "expected": [
+            1125,
+            15,
+            15.05
+          ]
+        },
+        {
+          "name": "200 units",
+          "function": "cost_report",
+          "args": [
+            200
+          ],
+          "expected": [
+            4500,
+            30,
+            30.05
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct mathematical output and edge cases 25, implementation and reasoning 20, independent application and validation 15. Defence /30: demonstrate novel cases and justify assumptions. Documentation/live modification /10."
+    },
+    {
+      "id": "lab003",
+      "title": "Gradient verification",
+      "task": "Implement sensitivity(d,w) for nonnegative distance and mass; return [cost,[dC/dd,dC/dw]] rounded six decimals. Independently derive partials and verify by centred differences, then apply chain rule to a prediction-loss example.",
+      "language": "python",
+      "starter": "def sensitivity(d,w):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Default",
+          "function": "sensitivity",
+          "args": [
+            10,
+            3
+          ],
+          "expected": [
+            59,
+            [
+              3.3,
+              3
+            ]
+          ]
+        },
+        {
+          "name": "Origin",
+          "function": "sensitivity",
+          "args": [
+            0,
+            0
+          ],
+          "expected": [
+            20,
+            [
+              3,
+              2
+            ]
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Mass zero",
+          "function": "sensitivity",
+          "args": [
+            20,
+            0
+          ],
+          "expected": [
+            80,
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "name": "Fractional",
+          "function": "sensitivity",
+          "args": [
+            5,
+            2.5
+          ],
+          "expected": [
+            41.25,
+            [
+              3.25,
+              2.5
+            ]
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct mathematical output and edge cases 25, implementation and reasoning 20, independent application and validation 15. Defence /30: demonstrate novel cases and justify assumptions. Documentation/live modification /10."
+    },
+    {
+      "id": "lab004",
+      "title": "Model loss comparison",
+      "task": "Implement losses(y,pred) for equal-length nonempty finite numeric lists; return [MAE,MSE,RMSE] rounded six decimals. Generate synthetic forecast errors, compare sensitivity to outliers and implement binary log loss separately. Explain units and test evaluation.",
+      "language": "python",
+      "starter": "def losses(y,pred):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Perfect",
+          "function": "losses",
+          "args": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Outlier",
+          "function": "losses",
+          "args": [
+            [
+              1,
+              1,
+              10
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            4,
+            34,
+            5.830952
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Signed",
+          "function": "losses",
+          "args": [
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "One row",
+          "function": "losses",
+          "args": [
+            [
+              0
+            ],
+            [
+              2
+            ]
+          ],
+          "expected": [
+            2,
+            4,
+            2
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct mathematical output and edge cases 25, implementation and reasoning 20, independent application and validation 15. Defence /30: demonstrate novel cases and justify assumptions. Documentation/live modification /10."
+    },
+    {
+      "id": "lab005",
+      "title": "Train a predictive model",
+      "task": "Implement train(x,y,eta,steps) for equal-length nonempty finite lists, small positive eta, 0≤steps≤60. Start b=w=0 and update both from previous gradients using full-batch MSE. Return [b,w,final_mse] rounded six decimals. Investigate learning rates and held-out data; compare with analytical least squares.",
+      "language": "python",
+      "starter": "def train(x,y,eta,steps):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "No steps",
+          "function": "train",
+          "args": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            0.1,
+            0
+          ],
+          "expected": [
+            0,
+            0,
+            10
+          ]
+        },
+        {
+          "name": "One step",
+          "function": "train",
+          "args": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            0.1,
+            1
+          ],
+          "expected": [
+            0.6,
+            1,
+            1.06
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Zero target",
+          "function": "train",
+          "args": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              0
+            ],
+            0.05,
+            5
+          ],
+          "expected": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Intercept only",
+          "function": "train",
+          "args": [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            0.25,
+            2
+          ],
+          "expected": [
+            1.5,
+            0,
+            0.25
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct mathematical output and edge cases 25, implementation and reasoning 20, independent application and validation 15. Defence /30: demonstrate novel cases and justify assumptions. Documentation/live modification /10."
+    },
+    {
+      "id": "lab006",
+      "title": "Constrained factory planning",
+      "task": "Implement optimise(wood,slots) for integers 0..100. Maximise 50x+30y over nonnegative integer table/chair quantities with 2x+y≤wood and x+y≤slots. Return [x,y,contribution] and prefer smaller x then smaller y on ties. Also derive the constrained retail price optimum and compare continuous vs integer solutions.",
+      "language": "python",
+      "starter": "def optimise(wood,slots):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Teaching",
+          "function": "optimise",
+          "args": [
+            80,
+            60
+          ],
+          "expected": [
+            20,
+            40,
+            2200
+          ]
+        },
+        {
+          "name": "No capacity",
+          "function": "optimise",
+          "args": [
+            0,
+            60
+          ],
+          "expected": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Wood limited",
+          "function": "optimise",
+          "args": [
+            40,
+            60
+          ],
+          "expected": [
+            0,
+            40,
+            1200
+          ]
+        },
+        {
+          "name": "Slots limited",
+          "function": "optimise",
+          "args": [
+            100,
+            30
+          ],
+          "expected": [
+            30,
+            0,
+            1500
+          ]
+        }
+      ],
+      "rubric": "Practical /60: correct mathematical output and edge cases 25, implementation and reasoning 20, independent application and validation 15. Defence /30: demonstrate novel cases and justify assumptions. Documentation/live modification /10."
+    },
+    {
+      "id": "lab007",
+      "title": "Energy from sensor samples",
+      "task": "Implement energy(times,power) for equal lengths of at least two finite values and strictly increasing times in hours. Return trapezoidal energy in kWh rounded six decimals; return None on non-increasing times or mismatched lengths. Compare error across grids, plot data and explain missing-sample policy.",
+      "language": "python",
+      "starter": "def energy(times,power):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Teaching",
+          "function": "energy",
+          "args": [
+            [
+              0,
+              2,
+              4
+            ],
+            [
+              2,
+              3,
+              6
+            ]
+          ],
+          "expected": 14
+        },
+        {
+          "name": "Irregular",
+          "function": "energy",
+          "args": [
+            [
+              0,
+              1,
+              4
+            ],
+            [
+              2,
+              4,
+              4
+            ]
+          ],
+          "expected": 15
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Duplicate time",
+          "function": "energy",
+          "args": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": null
+        },
+        {
+          "name": "Mismatch",
+          "function": "energy",
+          "args": [
+            [
+              0,
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "expected": null
+        }
+      ],
+      "rubric": "Practical /60: correct mathematical output and edge cases 25, implementation and reasoning 20, independent application and validation 15. Defence /30: demonstrate novel cases and justify assumptions. Documentation/live modification /10."
+    }
+  ],
+  "project": "Intelligent retail operations project: independently generate synthetic sales, prices, advertising and energy samples. Model demand and discontinuous delivery rules, derive marginal costs and gradients, compare loss functions, train a regression model using gradient descent with held-out validation, optimise price and constrained production, integrate energy from irregular samples. Submit reproducible notebook/code, data, graphs, checks, assumptions and limitations. Defend and modify the project live."
+}
