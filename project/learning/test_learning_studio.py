@@ -2,11 +2,13 @@ from unittest.mock import patch
 from django.test import SimpleTestCase, RequestFactory
 from django.urls import reverse, resolve
 from django.http import Http404
+from django.contrib.auth.models import AnonymousUser
 from . import learning_studio as studio
 
 class LearningStudioTests(SimpleTestCase):
     def setUp(self):
         self.request = RequestFactory().get("/learn/studio/discrete-continuous-data/")
+        self.request.user = AnonymousUser()
 
     def test_route(self):
         self.assertEqual(resolve(reverse("public_learning:studio_pilot")).func, studio.pilot)
