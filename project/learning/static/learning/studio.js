@@ -23,6 +23,23 @@
     for (const item of items) row.append(element("span", t.scene === "measure" ? "" : "tile", item));
     if(t.scene === "measure") row.append(element("span","marker","4.25 °C"));
     scene.append(row);
+    if(t.scene === "count") {
+      const apples = element("div","tiles","");
+      apples.setAttribute("aria-label","Five whole apples");
+      for(let i=0;i<5;i++) apples.append(element("span","tile","🍎"));
+      scene.append(apples);
+    }
+    if(t.scene === "compare") {
+      const charts = document.createElementNS("http://www.w3.org/2000/svg","svg");
+      charts.setAttribute("viewBox","0 0 320 110"); charts.setAttribute("width","100%"); charts.setAttribute("role","img");
+      charts.setAttribute("aria-label","Example bar chart for apple counts by category and line chart for fridge temperature over time.");
+      const drawShape = (tag, attrs) => {const n=document.createElementNS("http://www.w3.org/2000/svg",tag); for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);charts.append(n);};
+      drawShape("path",{d:"M15 10 V90 H145 M175 10 V90 H305",fill:"none",stroke:"currentColor"});
+      [30,60,45].forEach((h,i)=>drawShape("rect",{x:30+i*35,y:90-h,width:22,height:h,fill:"#5287d4"}));
+      drawShape("polyline",{points:"185,65 215,40 245,50 275,25 300,38",fill:"none",stroke:"#5287d4","stroke-width":"3"});
+      for(const [x,y,label] of [[80,105,"Categories"],[240,105,"Time"]]){const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("text-anchor","middle");t.setAttribute("fill","currentColor");t.setAttribute("font-size","10");t.textContent=label;charts.append(t);}
+      scene.append(charts);
+    }
     if(t.scene === "count") scene.append(element("p","","Only whole-number counts are possible here."));
     if(t.scene === "measure") scene.append(element("p","","The scale continues between the labelled values."));
     get("speaker").textContent = t.speaker;
