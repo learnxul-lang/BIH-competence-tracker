@@ -519,7 +519,7 @@
     "title": "Searching and locating observations",
     "chunks": [
       {
-        "markdown": "## Linear search\n\n**Linear search** checks values one at a time until a match is found or the list ends. It works on unsorted data. In the worst case it checks all n elements.\n\n```python\ndef linear_search(values,target):\n    for i,value in enumerate(values):\n        if value == target:\n            return i\n    return -1\n\nprint(linear_search([4,7,9,2],9))  # 2\n```\n\n## Binary search\n\n**Binary search** repeatedly halves the search interval. It requires sorted data and efficient access to the middle element. Searching arbitrary unsorted data with this method is incorrect.\n\n$$\nm=\\left\\lfloor\\frac{l+h}{2}\\right\\rfloor\n$$\n\nl and h are inclusive lower and upper indices; m is the midpoint. For a list of n positive elements, the worst-case comparison count of ordinary binary search is:\n\n$$\nC_{\\max}(n)=\\lfloor\\log_2 n\\rfloor+1\n$$\n\nFor n = 64, at most 7 comparisons. Linear search can need 64. Sorting once may be worthwhile for many searches, but not necessarily for one search.\n\n```python\ndef binary_search(values, target):\n    lo, hi = 0, len(values)-1\n    while lo <= hi:\n        mid = (lo+hi)//2\n        if values[mid] == target:\n            return mid\n        if values[mid] < target:\n            lo = mid+1\n        else:\n            hi = mid-1\n    return -1\n\nprint(binary_search([2,4,6,8,10,12,14],14))  # 6\n```\n\nWhen duplicates exist, an ordinary binary search may return any matching index. A first-match requirement needs an explicit boundary-search algorithm.",
+        "markdown": "## Linear search\n\n**Linear search** checks values one at a time until a match is found or the list ends. It works on unsorted data. In the worst case it checks all n elements.\n\n```python\ndef linear_search(values,target):\n    for i,value in enumerate(values):\n        if value == target:\n            return i\n    return -1\n\nprint(linear_search([4,7,9,2],9))  # 2\n```\n\n## Binary search\n\n**Binary search** repeatedly halves the search interval. It requires sorted data and efficient access to the middle element. Searching arbitrary unsorted data with this method is incorrect.\n\n$$\nm=\\left\\lfloor\\frac{l+h}{2}\\right\\rfloor\n$$\n\nl and h are inclusive lower and upper indices; m is the midpoint. For a sorted list of n elements (n > 0), the worst-case number of midpoint inspections (probes) in this binary search is:\n\n$$\nC_{\\max}(n)=\\lfloor\\log_2 n\\rfloor+1\n$$\n\nFor n = 64, at most 7 midpoint inspections. The Python loop may perform two value comparisons per unsuccessful inspection, up to 14 in an unsuccessful search. Linear search can inspect 64 elements. Sorting once may be worthwhile for many searches, but not necessarily for one search.\n\n```python\ndef binary_search(values, target):\n    lo, hi = 0, len(values)-1\n    while lo <= hi:\n        mid = (lo+hi)//2\n        if values[mid] == target:\n            return mid\n        if values[mid] < target:\n            lo = mid+1\n        else:\n            hi = mid-1\n    return -1\n\nprint(binary_search([2,4,6,8,10,12,14],14))  # 6\n```\n\nWhen duplicates exist, an ordinary binary search may return any matching index. A first-match requirement needs an explicit boundary-search algorithm.",
         "simulation": null
       },
       {
@@ -704,7 +704,7 @@
               "focus": [
                 6
               ],
-              "note": "Found 14 at index 6 in 3 comparisons."
+              "note": "Found 14 at index 6 in 3 probes."
             }
           ]
         }
@@ -1482,7 +1482,7 @@
                 4
               ],
               "focus": [],
-              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+              "note": "Worst-case probes for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
             },
             {
               "label": "n = 16",
@@ -1491,7 +1491,7 @@
                 5
               ],
               "focus": [],
-              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+              "note": "Worst-case probes for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
             },
             {
               "label": "n = 32",
@@ -1500,7 +1500,7 @@
                 6
               ],
               "focus": [],
-              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+              "note": "Worst-case probes for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
             },
             {
               "label": "n = 64",
@@ -1509,7 +1509,7 @@
                 7
               ],
               "focus": [],
-              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+              "note": "Worst-case probes for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
             }
           ]
         }
