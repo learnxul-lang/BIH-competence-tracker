@@ -1,0 +1,9 @@
+{
+  "lab001": "import numpy as np\ndef compare(a,b):\n    a=np.asarray(a,dtype=float); b=np.asarray(b,dtype=float)\n    den=np.linalg.norm(a)*np.linalg.norm(b)\n    return [round(float(np.linalg.norm(a-b)),6),None if den==0 else round(float(a@b/den),6)]",
+  "lab002": "import numpy as np\ndef plan(Q,p,P,B):\n    return [(np.asarray(Q)@np.asarray(p)).round(6).tolist(),(np.asarray(P)@np.asarray(B)).round(6).tolist()]",
+  "lab003": "import numpy as np\ndef transform(points,A):\n    a=np.asarray(A,dtype=float)\n    return [(np.asarray(points,dtype=float)@a.T).round(6).tolist(),round(abs(float(np.linalg.det(a))),6)]",
+  "lab004": "import numpy as np\ndef solve_resources(A,b):\n    a=np.asarray(A,dtype=float)\n    rank=int(np.linalg.matrix_rank(a))\n    if rank<len(a): return [rank,None,False]\n    x=np.linalg.solve(a,np.asarray(b,dtype=float))\n    return [rank,x.round(6).tolist(),bool(np.all(x>=-1e-9))]",
+  "lab005": "import numpy as np\ndef fit_sales(x,y):\n    x=np.asarray(x,dtype=float); y=np.asarray(y,dtype=float)\n    X=np.column_stack([np.ones(len(x)),x])\n    b=np.linalg.lstsq(X,y,rcond=None)[0]\n    return [round(float(b[0]),6),round(float(b[1]),6),round(float(np.sum((y-X@b)**2)),6)]",
+  "lab006": "import numpy as np\ndef retention(A,start,months):\n    A=np.asarray(A,dtype=float)\n    if np.any(A<0) or not np.allclose(A.sum(axis=0),1): raise ValueError(\"Invalid transitions\")\n    return (np.linalg.matrix_power(A,months)@np.asarray(start,dtype=float)).round(6).tolist()",
+  "lab007": "import numpy as np\ndef reduce_data(X,k):\n    a=np.asarray(X,dtype=float); mean=a.mean(axis=0); z=a-mean\n    U,s,Vt=np.linalg.svd(z,full_matrices=False)\n    r=(U[:,:k]*s[:k])@Vt[:k,:]+mean\n    return [round(float(np.sum(s[:k]**2)/np.sum(s**2)),6),r.round(6).tolist()]"
+}
