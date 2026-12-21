@@ -32,5 +32,17 @@
 [data-ds101-probability]{display:grid;gap:12px;min-width:0}[data-ds101-probability] .ds101-probability-controls{display:grid;gap:12px}[data-ds101-probability] label{display:grid;grid-template-columns:1fr auto;gap:6px;font-weight:600}[data-ds101-probability] input,[data-ds101-probability] select{grid-column:1/-1;width:100%;max-width:100%}[data-ds101-probability] svg{width:100%;height:auto;max-width:520px}[data-ds101-probability] table{width:100%;table-layout:fixed;overflow-wrap:anywhere}[data-ds101-probability] button{min-height:40px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;padding:6px 12px}[data-ds101-probability] p{margin:0}
 
 /* DS101 display equations: keep stretchable MathML delimiters and allow narrow-screen scrolling. */
-.ds101-classroom math[display="block"], .ds101-reader math[display="block"]{font-size:1.15em;line-height:normal;max-width:100%;margin:1em auto;overflow-x:auto;overflow-y:hidden;padding:.25em 0}
+.ds101-classroom math[display="block"], .ds101-reader math[display="block"]{font-size:1.15em;line-height:normal;margin:1em auto;padding:.25em 0}
 .ds101-classroom math mtable,.ds101-reader math mtable{line-height:normal}
+
+/* Contain intrinsic widths locally, including the non-script course navigation. */
+@media(max-width:760px){
+ .ds101-classroom,.ds101-classroom .fv-layout,.ds101-classroom .fv-sidebar,.ds101-classroom .fv-main,.ds101-classroom .academic-note{box-sizing:border-box;width:100%;min-width:0;max-width:100%;}
+ .ds101-classroom .fv-sidebar details,.ds101-classroom .fv-sidebar nav,.ds101-classroom .fv-sidebar a{box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;}
+ .ds101-classroom .fv-sidebar nav{grid-template-columns:minmax(0,1fr);}
+ .ds101-classroom .academic-note pre,.ds101-classroom .academic-note table,.ds101-classroom .bih-display-math{box-sizing:border-box;width:100%;max-width:100%;overflow-x:auto;}
+ .ds101-classroom .academic-note figure{box-sizing:border-box;max-width:100%;min-width:0;}
+ .ds101-classroom .academic-note :is(p,li,h1,h2,h3,h4,td,th,summary){overflow-wrap:anywhere;}
+ .ds101-classroom .bl-lesson-nav{display:flex;flex-direction:column;align-items:stretch;min-width:0;max-width:100%;}
+ .ds101-classroom .bl-lesson-nav a{box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+}

@@ -369,11 +369,11 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
                                 control.fill(control.get_attribute("max"))
                             expect(card).to_be_visible()
                         total+=1
-                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360, f"Interactive layout: {row['key']}")
                     offline.goto(url,wait_until="domcontentloaded")
                     expect(offline.get_by_text("Worked industry investigation",exact=False).first).to_be_visible()
                     expect(offline.locator(selectors)).to_have_count(expected)
-                    self.assertLessEqual(offline.evaluate("document.documentElement.scrollWidth"),360)
+                    self.assertLessEqual(offline.evaluate("document.documentElement.scrollWidth"),360, f"No-JavaScript layout: {row['key']}")
             self.assertEqual(total,74)
             self.assertFalse(errors,errors)
             browser.close()
