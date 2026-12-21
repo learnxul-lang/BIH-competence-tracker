@@ -918,7 +918,11 @@ class GatewayPracticalBrowserSmoke(StaticLiveServerTestCase):
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(origin+reverse(namespace), wait_until="load")
-            page.get_by_role("button",name="Start practical examination").click()
+            with page.expect_response(lambda response: response.request.method == "POST"
+                                      and response.url == origin+reverse(namespace)) as started:
+                page.get_by_role("button",name="Start practical examination").click()
+            self.assertEqual(started.value.status,302,
+                             f"Exam start POST rejected: HTTP {started.value.status}; {page.locator('body').inner_text()[:800]}")
             expect(page.locator("#task-b1")).to_be_visible()
             expect(page.locator("#task-b2")).not_to_be_visible()
             sql=page.locator("#task-b1 [data-eng-studio]")

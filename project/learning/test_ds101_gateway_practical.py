@@ -71,6 +71,22 @@ class PracticalGatewayTests(TestCase):
         return dict(action=action,revision=str(revision),**{f"{k}_{f}":v for k in TASKS for f,v in (("code",code),("explanation","Reason"),("evidence","Output"))})
     def marks(self):
         return dict(feedback="Reviewed independently",**{f"{k}_{d}":str(v) for k in TASKS for d,v in DIMENSIONS.items()},**{f"{k}_verification":"Verified novel input and output" for k in TASKS})
+    def test_same_origin_browser_form_csrf_contract(self):
+        secure = Client(enforce_csrf_checks=True)
+        secure.force_login(self.user)
+        url = reverse(NS)
+        page = secure.get(url, HTTP_HOST=HOST, secure=True)
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page["Referrer-Policy"], "same-origin")
+        token = secure.cookies["csrftoken"].value
+        data = {"action": "start", "csrfmiddlewaretoken": token}
+        self.assertEqual(secure.post(url, data, HTTP_HOST=HOST, secure=True,
+                                     HTTP_ORIGIN="null").status_code, 403)
+        self.assertEqual(secure.post(url, data, HTTP_HOST=HOST, secure=True,
+                                     HTTP_ORIGIN="https://outside.example").status_code, 403)
+        self.assertEqual(secure.post(url, data, HTTP_HOST=HOST, secure=True,
+                                     HTTP_ORIGIN="https://" + HOST).status_code, 302)
+
     def test_gates_and_csrf(self):
         url=reverse(NS)
         with override_settings(BIH_DS101_GATEWAY_PRACTICAL_ENABLED=False):

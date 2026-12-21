@@ -49,6 +49,22 @@ class TheoryGatewayTests(TestCase):
     def grade_data(self):
         return dict(feedback="Independently verified written evidence.", **{f"q{i+1}":str(m) for i,m in enumerate(MAX_MARKS)})
 
+    def test_same_origin_browser_form_csrf_contract(self):
+        secure = Client(enforce_csrf_checks=True)
+        secure.force_login(self.user)
+        url = reverse(NS)
+        page = secure.get(url, HTTP_HOST=HOST, secure=True)
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page["Referrer-Policy"], "same-origin")
+        token = secure.cookies["csrftoken"].value
+        data = {"action": "start", "csrfmiddlewaretoken": token}
+        self.assertEqual(secure.post(url, data, HTTP_HOST=HOST, secure=True,
+                                     HTTP_ORIGIN="null").status_code, 403)
+        self.assertEqual(secure.post(url, data, HTTP_HOST=HOST, secure=True,
+                                     HTTP_ORIGIN="https://outside.example").status_code, 403)
+        self.assertEqual(secure.post(url, data, HTTP_HOST=HOST, secure=True,
+                                     HTTP_ORIGIN="https://" + HOST).status_code, 302)
+
     def test_default_gate_eligibility_and_csrf(self):
         url = reverse(NS)
         with override_settings(BIH_DS101_GATEWAY_THEORY_ENABLED=False):

@@ -42,7 +42,10 @@ def private_render(request, template, context):
     response = studio_response(request, template, {**context,"empty_cases":[]})
     response["Content-Security-Policy"] = response["Content-Security-Policy"].replace("img-src 'self'", "img-src 'self' blob:")
     response["X-Robots-Tag"] = "noindex, nofollow, noarchive"
-    response["Referrer-Policy"] = "no-referrer"
+    # Keep same-origin form POST Origin/Referer usable for Django CSRF.
+    # External destinations still receive no referrer; the opaque runtime
+    # iframe has its own stricter no-referrer policy.
+    response["Referrer-Policy"] = "same-origin"
     return response
 
 def now():
