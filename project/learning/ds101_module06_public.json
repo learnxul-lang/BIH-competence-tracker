@@ -1,0 +1,861 @@
+[
+  {
+    "key": "probability-events",
+    "number": "06.01",
+    "title": "Events and probability rules",
+    "chunks": [
+      {
+        "markdown": "## Business problem: understand customer purchasing behaviour\n\n**Probability** measures likelihood, from zero to one. A sample space contains all possible outcomes; an event is a subset. A factory inspection can produce defective or non-defective outcomes. An online store records 100 purchases among 1000 visits, giving observed relative frequency 0.1. For equally likely outcomes only:\n\n$$\nP(A)=\\frac{n(A)}{n(S)},\\quad 0\\le P(A)\\le1\n$$\n\nHistorical frequencies estimate future probabilities under suitable assumptions; they are not guarantees.\n\n## Union, intersection and complement\n\nOf 100 customers, 40 bought shirts, 35 hoodies and 20 both. Union means at least one, intersection means both, complement means not the event. Subtract the overlap once.\n\n$$\nP(A\\cup B)=P(A)+P(B)-P(A\\cap B)\n$$\n\n\n\n$$\nP(A^c)=1-P(A)\n$$\n\nThe union contains 55 people; 45 bought neither. The group counts must be consistent.\n\n## Independence and dependence\n\nIndependent events satisfy:\n\n$$\nP(A\\cap B)=P(A)P(B)\n$$\n\nFor two independent deliveries with 10% delay probability, both late has probability 1%; at least one late has probability 19%. Shared weather or traffic can make actual delays dependent. Mutually exclusive events cannot occur together; nonzero-probability mutually exclusive events are not independent.\n\n\n\n```python\np=.1\nprint(p*p,1-(1-p)**2)\nshirts,hoodies,both=40,35,20\nprint((shirts+hoodies-both)/100)\n```\n\n**Competency:** define events, apply probability rules and challenge independence assumptions.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Industry application — E-commerce",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-funnel",
+          "concept": "Relative frequency",
+          "industry": "E-commerce",
+          "source": "Website visits",
+          "source_items": [
+            {
+              "label": "Visitors",
+              "value": "1000"
+            },
+            {
+              "label": "Purchases",
+              "value": "100"
+            }
+          ],
+          "operation": "Divide purchases by visits",
+          "result": "Observed conversion",
+          "result_items": [
+            {
+              "label": "Rate",
+              "value": "10%"
+            }
+          ],
+          "caption": "A historical proportion estimates, but does not guarantee, a future probability."
+        }
+      },
+      {
+        "markdown": "### Industry application — Clothing retail",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-union",
+          "concept": "Event union",
+          "industry": "Clothing retail",
+          "source": "100 customers",
+          "source_items": [
+            {
+              "label": "Shirts",
+              "value": "40"
+            },
+            {
+              "label": "Hoodies",
+              "value": "35"
+            },
+            {
+              "label": "Both",
+              "value": "20"
+            }
+          ],
+          "operation": "Subtract overlap once",
+          "result": "Customer groups",
+          "result_items": [
+            {
+              "label": "Either",
+              "value": "55"
+            },
+            {
+              "label": "Both",
+              "value": "20"
+            },
+            {
+              "label": "Neither",
+              "value": "45"
+            }
+          ],
+          "caption": "Do not double-count customers."
+        }
+      },
+      {
+        "markdown": "### Industry application — Logistics",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-delivery",
+          "concept": "Independence",
+          "industry": "Logistics",
+          "source": "Two independent deliveries",
+          "source_items": [
+            {
+              "label": "Delay A",
+              "value": "10%"
+            },
+            {
+              "label": "Delay B",
+              "value": "10%"
+            }
+          ],
+          "operation": "Multiply probabilities",
+          "result": "Reliability",
+          "result_items": [
+            {
+              "label": "Both late",
+              "value": "1%"
+            },
+            {
+              "label": "At least one late",
+              "value": "19%"
+            }
+          ],
+          "caption": "Common traffic or weather can invalidate independence."
+        }
+      },
+      {
+        "markdown": "### Simulation 1 — Customer purchasing behaviour\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-purchase",
+          "title": "Customer purchasing behaviour",
+          "controls": [
+            {
+              "key": "both",
+              "label": "Purchased both",
+              "min": 0,
+              "max": 35,
+              "step": 5,
+              "value": 20
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 2 — Independent delivery reliability\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-delivery",
+          "title": "Independent delivery reliability",
+          "controls": [
+            {
+              "key": "late",
+              "label": "Delay probability (%)",
+              "min": 0,
+              "max": 50,
+              "step": 5,
+              "value": 10
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "probability-bayes",
+    "number": "06.02",
+    "title": "Conditional probability and Bayes' theorem",
+    "chunks": [
+      {
+        "markdown": "## Business problem: interpret a fraud alert\n\nConditional probability measures the likelihood of A given B, where P(B)>0.\n\n$$\nP(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}\n$$\n\nIn 10,000 hypothetical transactions, 1% are fraud. A detector flags 90% of fraud and 5% of legitimate transactions. Expected counts: 90 genuine alerts, 495 false alerts. Thus 90/585 = 15.38% of alerts are genuine. High sensitivity need not mean high precision.\n\n**Bayes' theorem** updates the prior using evidence.\n\n$$\nP(A\\mid B)=\\frac{P(B\\mid A)P(A)}{P(B)}\n$$\n\n\n\n$$\nP(B)=P(B\\mid A)P(A)+P(B\\mid A^c)P(A^c)\n$$\n\nThe prior describes the original prevalence, likelihood describes the evidence conditional on the event, and posterior describes the updated probability. Zero-probability evidence has undefined conditional probability.\n\n\n\n```python\ndef posterior(prior,sensitivity,fpr):\n    alerts=sensitivity*prior+fpr*(1-prior)\n    return None if alerts==0 else sensitivity*prior/alerts\nprint(posterior(.01,.9,.05))\n```\n\nApplications include fault diagnosis, spam and churn classification. Alerts should support review rather than automatic punitive decisions. **Competency:** calculate conditional probabilities and explain the effect of base rates.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Industry application — Banking analytics",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-bayes",
+          "concept": "Conditional probability",
+          "industry": "Banking analytics",
+          "source": "10,000 synthetic transactions",
+          "source_items": [
+            {
+              "label": "Fraud",
+              "value": "100"
+            },
+            {
+              "label": "Legitimate",
+              "value": "9900"
+            }
+          ],
+          "operation": "Apply 90% detection and 5% false-positive rate",
+          "result": "Alert composition",
+          "result_items": [
+            {
+              "label": "True alerts",
+              "value": "90"
+            },
+            {
+              "label": "False alerts",
+              "value": "495"
+            },
+            {
+              "label": "Posterior fraud",
+              "value": "15.3846%"
+            }
+          ],
+          "caption": "An alert warrants review, not an automatic accusation."
+        }
+      },
+      {
+        "markdown": "### Industry application — Subscription analytics",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-base",
+          "concept": "Base rates",
+          "industry": "Subscription analytics",
+          "source": "Underlying event rates",
+          "source_items": [
+            {
+              "label": "Prior",
+              "value": "1%"
+            },
+            {
+              "label": "Detection",
+              "value": "90%"
+            },
+            {
+              "label": "False positive",
+              "value": "5%"
+            }
+          ],
+          "operation": "Update prior given alert",
+          "result": "Posterior",
+          "result_items": [
+            {
+              "label": "Alert rate",
+              "value": "5.85%"
+            },
+            {
+              "label": "Event given alert",
+              "value": "15.38%"
+            }
+          ],
+          "caption": "Sensitivity and precision answer different questions."
+        }
+      },
+      {
+        "markdown": "### Simulation 3 — Bayesian fraud alerts\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-bayes",
+          "title": "Bayesian fraud alerts",
+          "controls": [
+            {
+              "key": "prior",
+              "label": "Fraud prevalence (%)",
+              "min": 1,
+              "max": 10,
+              "step": 1,
+              "value": 1
+            },
+            {
+              "key": "fpr",
+              "label": "False-positive rate (%)",
+              "min": 1,
+              "max": 10,
+              "step": 1,
+              "value": 5
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "probability-discrete",
+    "number": "06.03",
+    "title": "Discrete probability distributions",
+    "chunks": [
+      {
+        "markdown": "## Business problem: count defective products and incoming orders\n\nA **random variable** assigns a number to an outcome. Discrete random variables take countable values; continuous ones represent measurements over intervals. A probability mass function assigns probabilities to discrete outcomes; they sum to one. A cumulative distribution function (CDF) gives P(X<=x).\n\nA Bernoulli variable has two outcomes, 1 with probability p and 0 with probability 1-p. Examples include payment success and whether a product is defective. The binomial distribution counts successes across n independent trials with identical p.\n\n$$\nP(X=k)=\\binom nk p^k(1-p)^{n-k}\n$$\n\nFor 10 components and p=.1, exactly two defects has probability .193710. Expected defects = np; variance = np(1-p). Correlated production failures invalidate independence.\n\nThe **Poisson distribution** models counts in a fixed interval under suitable assumptions of constant rate and independent arrivals.\n\n$$\nP(X=k)=\\frac{e^{-\\lambda}\\lambda^k}{k!}\n$$\n\nIts mean and variance are lambda, expected events in the interval. At four orders/hour, P(X=0)=exp(-4). Use lambda=rate times duration when units match. Peak-hour bursts may violate the model.\n\n\n\n```python\nfrom math import comb,exp,factorial\ndef binomial(n,k,p):\n    return 0.0 if k<0 or k>n else comb(n,k)*p**k*(1-p)**(n-k)\ndef poisson(k,rate):\n    return 0.0 if k<0 else exp(-rate)*rate**k/factorial(k)\nprint(binomial(10,2,.1),poisson(6,4))\n```\n\nCompare with SciPy (separately installed):\n\n```python\nfrom scipy.stats import binom,poisson\nprint(binom.pmf(2,10,.1),poisson.pmf(6,4))\n```\n\n**Competency:** choose count distributions, calculate PMFs and tails, interpret model assumptions.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Industry application — Manufacturing",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-defect",
+          "concept": "Binomial",
+          "industry": "Manufacturing",
+          "source": "10 electronic components",
+          "source_items": [
+            {
+              "label": "Defect probability",
+              "value": "0.1"
+            },
+            {
+              "label": "Trials",
+              "value": "10"
+            }
+          ],
+          "operation": "Count independent defects",
+          "result": "Batch risk",
+          "result_items": [
+            {
+              "label": "Expected defects",
+              "value": "1"
+            },
+            {
+              "label": "Exactly two",
+              "value": "0.193710"
+            }
+          ],
+          "caption": "Constant independent defect probabilities are assumptions."
+        }
+      },
+      {
+        "markdown": "### Industry application — Retail and cloud operations",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-orders",
+          "concept": "Poisson",
+          "industry": "Retail and cloud operations",
+          "source": "Average hourly arrivals",
+          "source_items": [
+            {
+              "label": "Rate",
+              "value": "4"
+            },
+            {
+              "label": "Interval",
+              "value": "1 hour"
+            }
+          ],
+          "operation": "Compute count probabilities",
+          "result": "Order demand",
+          "result_items": [
+            {
+              "label": "No orders",
+              "value": "1.8316%"
+            },
+            {
+              "label": "Exactly six",
+              "value": "10.4196%"
+            }
+          ],
+          "caption": "Bursts and varying rates may invalidate this model."
+        }
+      },
+      {
+        "markdown": "### Simulation 4 — Batch defect probability\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-binomial",
+          "title": "Batch defect probability",
+          "controls": [
+            {
+              "key": "p",
+              "label": "Defect probability (%)",
+              "min": 0,
+              "max": 50,
+              "step": 5,
+              "value": 10
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 5 — Warehouse order arrivals\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-poisson",
+          "title": "Warehouse order arrivals",
+          "controls": [
+            {
+              "key": "rate",
+              "label": "Mean orders/hour",
+              "min": 1,
+              "max": 8,
+              "step": 1,
+              "value": 4
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "probability-continuous",
+    "number": "06.04",
+    "title": "Continuous probability distributions",
+    "chunks": [
+      {
+        "markdown": "## Business problem: analyse component measurements and waiting times\n\nA **probability density function** has total area one and nonnegative values. For continuous distributions exact single-point probabilities are zero; density is not itself probability.\n\n$$\nP(a\\le X\\le b)=\\int_a^b f(x)\\,dx\n$$\n\nA uniform starting time over 0–10 minutes has density 0.1/min; the probability of the first three minutes is 0.3.\n\nA normal model describes component diameters with mean 50 mm and standard deviation 0.2 mm.\n\n$$\nf(x)=\\frac1{\\sigma\\sqrt{2\\pi}}e^{-(x-\\mu)^2/(2\\sigma^2)}\n$$\n\nStandardise a value using:\n\n$$\nz=\\frac{x-\\mu}{\\sigma}\n$$\n\nA 50.4 mm component has z=2. Under this model about 68.27%, 95.45%, 99.73% fall within one, two, three standard deviations respectively. Check measurement distributions and tolerances. An unusual z-score is not proof of an error.\n\nFor homogeneous Poisson arrivals at 0.1/min, the waiting time to the next request is exponential. Mean waiting time is 1/rate = 10 minutes.\n\n$$\nf(t)=\\lambda e^{-\\lambda t},\\quad t\\ge0\n$$\n\n\n\n$$\nP(T\\le t)=1-e^{-\\lambda t}\n$$\n\nWithin ten minutes probability is 0.632121. This is interarrival time, not time to resolve a request.\n\n\n\n```python\nfrom math import erf,sqrt,exp\ndef cdf(x,mean,std):\n    return (1+erf((x-mean)/(std*sqrt(2))))/2\nprint(cdf(50.4,50,.2)-cdf(49.6,50,.2))\nprint(1-exp(-.1*10))\n```\n\nSciPy's norm.cdf supplies normal cumulative probabilities when installed. **Competency:** calculate interval probabilities, standardise observations and link integration to applied probability.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Industry application — Industrial engineering",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-normal",
+          "concept": "Normal distribution",
+          "industry": "Industrial engineering",
+          "source": "Component diameters",
+          "source_items": [
+            {
+              "label": "Mean",
+              "value": "50 mm"
+            },
+            {
+              "label": "Standard deviation",
+              "value": "0.2 mm"
+            }
+          ],
+          "operation": "Integrate density from 49.6 to 50.4 mm",
+          "result": "Acceptance",
+          "result_items": [
+            {
+              "label": "Within tolerance",
+              "value": "95.45%"
+            },
+            {
+              "label": "Outside",
+              "value": "4.55%"
+            }
+          ],
+          "caption": "Validate the assumed distribution and process stability."
+        }
+      },
+      {
+        "markdown": "### Industry application — Customer support",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-arrival",
+          "concept": "Exponential",
+          "industry": "Customer support",
+          "source": "Arrival process",
+          "source_items": [
+            {
+              "label": "Rate",
+              "value": "0.1/min"
+            },
+            {
+              "label": "Time",
+              "value": "10 min"
+            }
+          ],
+          "operation": "Compute cumulative probability",
+          "result": "Next request",
+          "result_items": [
+            {
+              "label": "Within 10 min",
+              "value": "63.21%"
+            },
+            {
+              "label": "Later",
+              "value": "36.79%"
+            }
+          ],
+          "caption": "Interarrival time is not service resolution time."
+        }
+      },
+      {
+        "markdown": "### Simulation 6 — Manufacturing dimensional tolerances\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-normal",
+          "title": "Manufacturing dimensional tolerances",
+          "controls": [
+            {
+              "key": "k",
+              "label": "Tolerance (standard deviations)",
+              "options": [
+                "1",
+                "2",
+                "3"
+              ],
+              "value": "2"
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 7 — Waiting for next support request\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-exponential",
+          "title": "Waiting for next support request",
+          "controls": [
+            {
+              "key": "t",
+              "label": "Waiting threshold (minutes)",
+              "min": 0,
+              "max": 30,
+              "step": 2,
+              "value": 10
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "probability-risk",
+    "number": "06.05",
+    "title": "Expected value, variance and business risk",
+    "chunks": [
+      {
+        "markdown": "## Business problem: buy stock before knowing tomorrow's demand\n\nExpected value is the probability-weighted long-run average, not a guaranteed outcome.\n\n$$\nE(X)=\\sum_i x_iP(X=x_i)\n$$\n\nDemand 20,40,60 with probabilities .2,.5,.3 has mean 42. Retail price R50, cost R30, clearance R10. For stock q and demand d, profit is 50 min(q,d)+10 max(q-d,0)-30q. Expected profits for q=20,40,60 are R400,R640,R480; 40 is best among these choices. Fixed assumptions exclude future inventory and other costs.\n\n**Variance** measures expected squared deviation from the mean; standard deviation is its square root.\n\n$$\n\\operatorname{Var}(X)=\\sum_i(x_i-\\mu)^2P(X=x_i),\\quad\\sigma=\\sqrt{\\operatorname{Var}(X)}\n$$\n\nSupplier A delivers in 2 or 4 days, B in 1 or 5, each equally likely. Both means are 3 days; variances 1 and 4 days squared. Predictability differs.\n\nCovariance measures joint variation; correlation standardises it if both standard deviations are positive.\n\n$$\n\\operatorname{Cov}(X,Y)=E[(X-\\mu_X)(Y-\\mu_Y)]\n$$\n\n\n\n$$\n\\rho=\\frac{\\operatorname{Cov}(X,Y)}{\\sigma_X\\sigma_Y}\n$$\n\n\n\n$$\n\\operatorname{Var}(X+Y)=\\operatorname{Var}(X)+\\operatorname{Var}(Y)+2\\operatorname{Cov}(X,Y)\n$$\n\nIndependent variables with finite variances have zero covariance, but zero covariance does not imply independence. Umbrella and ice-cream sales may respond differently to rain.\n\n\n\n```python\nd=[20,40,60]; p=[.2,.5,.3]\nfor q in [20,40,60]:\n    print(q,sum(a*(50*min(q,b)+10*max(q-b,0)-30*q) for a,b in zip(p,d)))\nx=[2,4]; mu=sum(x)/2\nprint(mu,sum((v-mu)**2 for v in x)/2)\n```\n\n**Competency:** compare uncertain decisions using mean, variance, downside risk and assumptions.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Industry application — Clothing retail",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-inventory",
+          "concept": "Expected value",
+          "industry": "Clothing retail",
+          "source": "Demand scenarios",
+          "source_items": [
+            {
+              "label": "20 units",
+              "value": "20%"
+            },
+            {
+              "label": "40 units",
+              "value": "50%"
+            },
+            {
+              "label": "60 units",
+              "value": "30%"
+            }
+          ],
+          "operation": "Weight each profit by its probability",
+          "result": "Expected profit by stock",
+          "result_items": [
+            {
+              "label": "20",
+              "value": "R400"
+            },
+            {
+              "label": "40",
+              "value": "R640"
+            },
+            {
+              "label": "60",
+              "value": "R480"
+            }
+          ],
+          "caption": "Only these candidate quantities are compared."
+        }
+      },
+      {
+        "markdown": "### Industry application — Supply chain",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-supplier",
+          "concept": "Variance",
+          "industry": "Supply chain",
+          "source": "Equal mean delivery times",
+          "source_items": [
+            {
+              "label": "A",
+              "value": "2 or 4 days"
+            },
+            {
+              "label": "B",
+              "value": "1 or 5 days"
+            }
+          ],
+          "operation": "Calculate weighted variance",
+          "result": "Delivery risk",
+          "result_items": [
+            {
+              "label": "A standard deviation",
+              "value": "1 day"
+            },
+            {
+              "label": "B standard deviation",
+              "value": "2 days"
+            }
+          ],
+          "caption": "Both means are three days; reliability differs."
+        }
+      },
+      {
+        "markdown": "### Simulation 8 — Inventory purchasing decision\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-inventory",
+          "title": "Inventory purchasing decision",
+          "controls": [
+            {
+              "key": "stock",
+              "label": "Units purchased",
+              "options": [
+                "20",
+                "40",
+                "60"
+              ],
+              "value": "40"
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 9 — Supplier reliability\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-supplier",
+          "title": "Supplier reliability",
+          "controls": [
+            {
+              "key": "supplier",
+              "label": "Supplier",
+              "options": [
+                "A",
+                "B"
+              ],
+              "value": "A"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "probability-simulation",
+    "number": "06.06",
+    "title": "Sampling and Monte Carlo simulation",
+    "chunks": [
+      {
+        "markdown": "## Business problem: estimate inventory risk and customer conversion\n\nA population is the complete group of interest; a sample is a subset. Random sampling does not repair an incomplete sampling frame. The **law of large numbers** states that sample averages approach the expected value under suitable conditions. The central limit theorem states that the appropriately standardised sample mean approaches a normal distribution for independent identically distributed variables with finite positive variance.\n\n\n\n$$\nE(\\bar X)=\\mu,\\quad SE(\\bar X)=\\frac{\\sigma}{\\sqrt n}\n$$\n\nFor independent Bernoulli purchases with p=.3:\n\n$$\nSE(\\hat p)=\\sqrt{\\frac{p(1-p)}n}\n$$\n\nLarger samples generally reduce sampling variability, not bias. Sampling without replacement from a small finite population may need a finite population correction.\n\n**Monte Carlo simulation** repeatedly samples from an assumed model. A retailer expects 10 independent buyers each with p=.3 and has four products. Stockout here means demand strictly exceeds stock. Compute the binomial tail and compare with simulated proportions. The exact probability is about 15.03%.\n\n\n\n```python\nfrom random import Random\nfrom math import comb\nrng=Random(42)\ntrials=10000\ncounts=[sum(rng.random()<.3 for _ in range(10)) for _ in range(trials)]\nprint(sum(x>4 for x in counts)/trials)\nprint(sum(comb(10,k)*.3**k*.7**(10-k) for k in range(5,11)))\n```\n\nNumPy's default_rng and binomial can generate large samples efficiently. Plot a histogram with integer-centred bins; compare different seeds and trial counts. Simulation standard error decreases approximately as the inverse square root of the trial count. More trials cannot fix invalid assumptions. **Competency:** reproducible sampling, exact-versus-empirical validation and interpretation.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Industry application — Customer analytics",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-sample",
+          "concept": "Sampling",
+          "industry": "Customer analytics",
+          "source": "Conversion probability",
+          "source_items": [
+            {
+              "label": "p",
+              "value": "30%"
+            },
+            {
+              "label": "Sample sizes",
+              "value": "5, 20, 50"
+            }
+          ],
+          "operation": "Calculate standard error",
+          "result": "Precision",
+          "result_items": [
+            {
+              "label": "n=5",
+              "value": "20.49 pp"
+            },
+            {
+              "label": "n=50",
+              "value": "6.48 pp"
+            }
+          ],
+          "caption": "Larger independent samples reduce sampling variability, not systematic bias."
+        }
+      },
+      {
+        "markdown": "### Industry application — Inventory risk",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-monte",
+          "concept": "Monte Carlo",
+          "industry": "Inventory risk",
+          "source": "Daily potential buyers",
+          "source_items": [
+            {
+              "label": "Visitors",
+              "value": "10"
+            },
+            {
+              "label": "Purchase probability",
+              "value": "30%"
+            },
+            {
+              "label": "Stock",
+              "value": "4"
+            }
+          ],
+          "operation": "Simulate repeated days and count demand >4",
+          "result": "Exact comparison",
+          "result_items": [
+            {
+              "label": "Stockout probability",
+              "value": "15.0268%"
+            }
+          ],
+          "caption": "More trials reduce simulation variability, not incorrect assumptions."
+        }
+      },
+      {
+        "markdown": "### Simulation 10 — Customer conversion sampling distribution\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-sampling",
+          "title": "Customer conversion sampling distribution",
+          "controls": [
+            {
+              "key": "n",
+              "label": "Sample size",
+              "options": [
+                "5",
+                "20",
+                "50"
+              ],
+              "value": "20"
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 11 — Simulated stockout risk\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-monte",
+          "title": "Simulated stockout risk",
+          "controls": [
+            {
+              "key": "trials",
+              "label": "Simulated days",
+              "options": [
+                "200",
+                "1000",
+                "5000"
+              ],
+              "value": "200"
+            },
+            {
+              "key": "seed",
+              "label": "Reproducible seed",
+              "min": 1,
+              "max": 100,
+              "step": 1,
+              "value": 17
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "probability-decisions",
+    "number": "06.07",
+    "title": "Probabilistic decisions and classification",
+    "chunks": [
+      {
+        "markdown": "## Business problem: choose when to investigate a transaction\n\nA classifier gives probabilities or scores. A threshold converts them into predicted labels. A probability of .48 is not flagged at threshold .5, using score >= threshold as the decision rule. A confusion matrix records true positive (TP), false positive (FP), true negative (TN), false negative (FN).\n\n\n\n$$\n\\operatorname{Precision}=\\frac{TP}{TP+FP},\\quad\\operatorname{Recall}=\\frac{TP}{TP+FN}\n$$\n\n\n\n$$\n\\operatorname{Accuracy}=\\frac{TP+TN}{TP+TN+FP+FN}\n$$\n\nUndefined denominators require explicit handling. A classifier clearing every transaction has 99% accuracy when fraud is 1%, but detects none. Compare recall, precision and business costs. With 50 fraud in 1000 transactions, threshold .5 gives TP40 FP50 TN900 FN10. At R40 per investigation and R500 per missed event, modelled cost is R8600. Different thresholds trade false alerts against missed cases.\n\n\n\n$$\nC=(TP+FP)c_{\\mathrm{review}}+FNc_{\\mathrm{miss}}\n$$\n\nChoose threshold on validation data and report on separate test data. Use synthetic examples and review processes; avoid treating alerts as guilt.\n\n**Calibration** compares predicted probabilities to observed frequencies across groups. A group with predicted probability .2 should show approximately 20% events if well calibrated. Brier score for binary events:\n\n$$\nBS=\\frac1n\\sum_i(p_i-y_i)^2\n$$\n\nLower is better under this scoring rule. Assess calibration across representative groups and enough observations.\n\n\n\n```python\ndef evaluate(tp,fp,tn,fn,review,miss):\n    return {'precision':tp/(tp+fp) if tp+fp else None,\n            'recall':tp/(tp+fn) if tp+fn else None,\n            'accuracy':(tp+tn)/(tp+fp+tn+fn) if tp+fp+tn+fn else None,\n            'total_cost':(tp+fp)*review+fn*miss}\nprint(evaluate(40,50,900,10,40,500))\n```\n\n**Competency:** evaluate probabilistic predictions, interpret calibration and class imbalance, and justify cost-sensitive decisions.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Industry application — Banking analytics",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-threshold",
+          "concept": "Classification",
+          "industry": "Banking analytics",
+          "source": "1,000 labelled transactions",
+          "source_items": [
+            {
+              "label": "Actual fraud",
+              "value": "50"
+            },
+            {
+              "label": "Actual legitimate",
+              "value": "950"
+            }
+          ],
+          "operation": "Apply 0.5 threshold",
+          "result": "Confusion matrix",
+          "result_items": [
+            {
+              "label": "TP",
+              "value": "40"
+            },
+            {
+              "label": "FP",
+              "value": "50"
+            },
+            {
+              "label": "TN",
+              "value": "900"
+            },
+            {
+              "label": "FN",
+              "value": "10"
+            }
+          ],
+          "caption": "Use validation data to choose thresholds and held-out data to assess them."
+        }
+      },
+      {
+        "markdown": "### Industry application — Machine learning",
+        "simulation": null,
+        "application": {
+          "id": "prob-app-calibration",
+          "concept": "Calibration",
+          "industry": "Machine learning",
+          "source": "100 predictions",
+          "source_items": [
+            {
+              "label": "Predicted probability",
+              "value": "20%"
+            },
+            {
+              "label": "Observed events",
+              "value": "20"
+            }
+          ],
+          "operation": "Compare predicted and observed frequency",
+          "result": "Calibration check",
+          "result_items": [
+            {
+              "label": "Predicted",
+              "value": "20%"
+            },
+            {
+              "label": "Observed",
+              "value": "20%"
+            }
+          ],
+          "caption": "One group alone does not establish calibration."
+        }
+      },
+      {
+        "markdown": "### Simulation 12 — Cost-sensitive fraud decisions\n\nChange the inputs and interpret the output in the stated industry context.",
+        "simulation": null,
+        "probability": {
+          "id": "prob-threshold",
+          "title": "Cost-sensitive fraud decisions",
+          "controls": [
+            {
+              "key": "threshold",
+              "label": "Classification threshold",
+              "options": [
+                "0.2",
+                "0.5",
+                "0.8"
+              ],
+              "value": "0.5"
+            },
+            {
+              "key": "review",
+              "label": "Review cost (R)",
+              "min": 10,
+              "max": 100,
+              "step": 10,
+              "value": 40
+            },
+            {
+              "key": "miss",
+              "label": "Missed-event cost (R)",
+              "min": 100,
+              "max": 1000,
+              "step": 100,
+              "value": 500
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

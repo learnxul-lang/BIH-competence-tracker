@@ -1,0 +1,1005 @@
+{
+  "version": "DS101-M06-v1.0",
+  "questions": [
+    {
+      "id": "q01",
+      "lesson": 1,
+      "prompt": "100 purchases from 1000 visitors: observed frequency?",
+      "options": [
+        "0.1",
+        "0.01",
+        "0.9"
+      ],
+      "answer": 0,
+      "explanation": "100/1000."
+    },
+    {
+      "id": "q02",
+      "lesson": 1,
+      "prompt": "40 shirts,35 hoodies,20 both: either out of 100?",
+      "options": [
+        "0.55",
+        "0.75",
+        "0.20"
+      ],
+      "answer": 0,
+      "explanation": "Subtract the overlap once."
+    },
+    {
+      "id": "q03",
+      "lesson": 1,
+      "prompt": "Neither in that example?",
+      "options": [
+        "0.45",
+        "0.55",
+        "0.25"
+      ],
+      "answer": 0,
+      "explanation": "Complement of union."
+    },
+    {
+      "id": "q04",
+      "lesson": 1,
+      "prompt": "Two independent 10% late deliveries: both late?",
+      "options": [
+        "0.01",
+        "0.1",
+        "0.2"
+      ],
+      "answer": 0,
+      "explanation": "Multiply."
+    },
+    {
+      "id": "q05",
+      "lesson": 1,
+      "prompt": "Shared storm affects both deliveries. Independence?",
+      "options": [
+        "May fail",
+        "Always holds",
+        "They must be mutually exclusive"
+      ],
+      "answer": 0,
+      "explanation": "Common causes create dependence."
+    },
+    {
+      "id": "q06",
+      "lesson": 2,
+      "prompt": "P(A given B) denominator?",
+      "options": [
+        "P(B)",
+        "P(A)",
+        "P(A union B)"
+      ],
+      "answer": 0,
+      "explanation": "Conditioning event must have positive probability."
+    },
+    {
+      "id": "q07",
+      "lesson": 2,
+      "prompt": "100 fraud,90 flagged,495 false alerts: precision?",
+      "options": [
+        "15.38%",
+        "90%",
+        "5%"
+      ],
+      "answer": 0,
+      "explanation": "90/585."
+    },
+    {
+      "id": "q08",
+      "lesson": 2,
+      "prompt": "Prior describes?",
+      "options": [
+        "Event probability before evidence",
+        "Probability after alert",
+        "False positive rate"
+      ],
+      "answer": 0,
+      "explanation": "Prior precedes evidence."
+    },
+    {
+      "id": "q09",
+      "lesson": 2,
+      "prompt": "Zero probability of an alert: posterior given alert?",
+      "options": [
+        "Undefined",
+        "Always zero",
+        "Always one"
+      ],
+      "answer": 0,
+      "explanation": "Denominator is zero."
+    },
+    {
+      "id": "q10",
+      "lesson": 2,
+      "prompt": "Why can high sensitivity have low precision?",
+      "options": [
+        "Rare events and false alerts",
+        "Sensitivity equals precision",
+        "All alerts are real"
+      ],
+      "answer": 0,
+      "explanation": "Base rate matters."
+    },
+    {
+      "id": "q11",
+      "lesson": 3,
+      "prompt": "One payment success/failure distribution?",
+      "options": [
+        "Bernoulli",
+        "Normal",
+        "Poisson"
+      ],
+      "answer": 0,
+      "explanation": "Two outcomes."
+    },
+    {
+      "id": "q12",
+      "lesson": 3,
+      "prompt": "Defects in fixed independent identical trials?",
+      "options": [
+        "Binomial",
+        "Exponential",
+        "Uniform"
+      ],
+      "answer": 0,
+      "explanation": "Counts successes."
+    },
+    {
+      "id": "q13",
+      "lesson": 3,
+      "prompt": "Expected defects n=10,p=.1?",
+      "options": [
+        "1",
+        "10",
+        "0.1"
+      ],
+      "answer": 0,
+      "explanation": "np."
+    },
+    {
+      "id": "q14",
+      "lesson": 3,
+      "prompt": "Poisson zero arrivals at rate 2?",
+      "options": [
+        "exp(-2)",
+        "2",
+        "0.5"
+      ],
+      "answer": 0,
+      "explanation": "PMF at k=0."
+    },
+    {
+      "id": "q15",
+      "lesson": 3,
+      "prompt": "When orders burst at promotion launch?",
+      "options": [
+        "Constant-rate Poisson may fail",
+        "Always Poisson",
+        "Binomial necessarily"
+      ],
+      "answer": 0,
+      "explanation": "Rate may vary."
+    },
+    {
+      "id": "q16",
+      "lesson": 4,
+      "prompt": "Probability of an exact point in continuous distribution?",
+      "options": [
+        "0",
+        "Density at point",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "Probability is area."
+    },
+    {
+      "id": "q17",
+      "lesson": 4,
+      "prompt": "Uniform start 0–10 min: first 3 min?",
+      "options": [
+        "0.3",
+        "0.7",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "Interval length / total."
+    },
+    {
+      "id": "q18",
+      "lesson": 4,
+      "prompt": "Mean50,std.2, observation50.4: z?",
+      "options": [
+        "2",
+        "0.2",
+        "-2"
+      ],
+      "answer": 0,
+      "explanation": "(x-mu)/sigma."
+    },
+    {
+      "id": "q19",
+      "lesson": 4,
+      "prompt": "Normal within two std deviations approximately?",
+      "options": [
+        "95.45%",
+        "68.27%",
+        "50%"
+      ],
+      "answer": 0,
+      "explanation": "Normal interval."
+    },
+    {
+      "id": "q20",
+      "lesson": 4,
+      "prompt": "Exponential rate .1/min, within 10 min?",
+      "options": [
+        "1-exp(-1)",
+        "exp(-1)",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "CDF."
+    },
+    {
+      "id": "q21",
+      "lesson": 5,
+      "prompt": "Demand 20,40,60 with .2,.5,.3: mean?",
+      "options": [
+        "42",
+        "40",
+        "60"
+      ],
+      "answer": 0,
+      "explanation": "Weighted sum."
+    },
+    {
+      "id": "q22",
+      "lesson": 5,
+      "prompt": "Best expected profit among stock20,40,60?",
+      "options": [
+        "40",
+        "20",
+        "60"
+      ],
+      "answer": 0,
+      "explanation": "R640 exceeds R400 and R480."
+    },
+    {
+      "id": "q23",
+      "lesson": 5,
+      "prompt": "Supplier A 2 or4 equally: variance?",
+      "options": [
+        "1 day squared",
+        "2 days squared",
+        "3 days"
+      ],
+      "answer": 0,
+      "explanation": "Mean3; squared deviations1."
+    },
+    {
+      "id": "q24",
+      "lesson": 5,
+      "prompt": "Zero covariance guarantees independence?",
+      "options": [
+        "No",
+        "Yes",
+        "Only when means equal"
+      ],
+      "answer": 0,
+      "explanation": "Zero linear association not general independence."
+    },
+    {
+      "id": "q25",
+      "lesson": 5,
+      "prompt": "Expected value guarantees next outcome?",
+      "options": [
+        "No",
+        "Yes",
+        "Only if variance positive"
+      ],
+      "answer": 0,
+      "explanation": "Long-run average."
+    },
+    {
+      "id": "q26",
+      "lesson": 6,
+      "prompt": "Larger independent sample generally reduces?",
+      "options": [
+        "Standard error",
+        "All selection bias",
+        "True variance"
+      ],
+      "answer": 0,
+      "explanation": "Sampling variability decreases."
+    },
+    {
+      "id": "q27",
+      "lesson": 6,
+      "prompt": "Bernoulli standard error?",
+      "options": [
+        "sqrt(p(1-p)/n)",
+        "p/n",
+        "n*p"
+      ],
+      "answer": 0,
+      "explanation": "Variance of sample proportion."
+    },
+    {
+      "id": "q28",
+      "lesson": 6,
+      "prompt": "Stock4, demand4: stockout in defined model?",
+      "options": [
+        "No",
+        "Yes",
+        "Undefined"
+      ],
+      "answer": 0,
+      "explanation": "Demand must exceed stock."
+    },
+    {
+      "id": "q29",
+      "lesson": 6,
+      "prompt": "Why use a random seed?",
+      "options": [
+        "Reproducibility",
+        "Guarantee exact probability",
+        "Remove model bias"
+      ],
+      "answer": 0,
+      "explanation": "Repeat same pseudo-random sequence."
+    },
+    {
+      "id": "q30",
+      "lesson": 6,
+      "prompt": "More simulation trials fix incorrect assumptions?",
+      "options": [
+        "No",
+        "Yes",
+        "Only at 10000"
+      ],
+      "answer": 0,
+      "explanation": "They reduce Monte Carlo error."
+    },
+    {
+      "id": "q31",
+      "lesson": 7,
+      "prompt": "Score .48 threshold .5: flagged?",
+      "options": [
+        "No",
+        "Yes",
+        "Always unknown"
+      ],
+      "answer": 0,
+      "explanation": "Flag score >= threshold."
+    },
+    {
+      "id": "q32",
+      "lesson": 7,
+      "prompt": "TP40 FP50: precision?",
+      "options": [
+        "40/90",
+        "40/50",
+        "90/1000"
+      ],
+      "answer": 0,
+      "explanation": "TP divided by predicted positives."
+    },
+    {
+      "id": "q33",
+      "lesson": 7,
+      "prompt": "TP40 FN10: recall?",
+      "options": [
+        "0.8",
+        "0.4",
+        "0.5"
+      ],
+      "answer": 0,
+      "explanation": "40/50."
+    },
+    {
+      "id": "q34",
+      "lesson": 7,
+      "prompt": "All legitimate predictions with 1% actual fraud: accuracy?",
+      "options": [
+        "99%",
+        "1%",
+        "0%"
+      ],
+      "answer": 0,
+      "explanation": "No fraud detected despite high accuracy."
+    },
+    {
+      "id": "q35",
+      "lesson": 7,
+      "prompt": "Threshold selection uses?",
+      "options": [
+        "Validation then separate test",
+        "Test then report same test",
+        "Actual future labels"
+      ],
+      "answer": 0,
+      "explanation": "Avoid optimistic evaluation."
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab001",
+      "title": "Customer purchasing behaviour",
+      "task": "Implement purchase_probabilities(total,shirts,hoodies,both), returning [either,both,neither] rounded six decimals. For noninteger or inconsistent counts, or total<=0, return None. Generate synthetic customer records, investigate dependence and provide a marketing interpretation.",
+      "language": "python",
+      "starter": "def purchase_probabilities(total, shirts, hoodies, both):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Retail",
+          "function": "purchase_probabilities",
+          "args": [
+            100,
+            40,
+            35,
+            20
+          ],
+          "expected": [
+            0.55,
+            0.2,
+            0.45
+          ]
+        },
+        {
+          "name": "No overlap",
+          "function": "purchase_probabilities",
+          "args": [
+            10,
+            3,
+            4,
+            0
+          ],
+          "expected": [
+            0.7,
+            0,
+            0.3
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Impossible overlap",
+          "function": "purchase_probabilities",
+          "args": [
+            10,
+            2,
+            4,
+            3
+          ],
+          "expected": null
+        },
+        {
+          "name": "Impossible union",
+          "function": "purchase_probabilities",
+          "args": [
+            10,
+            7,
+            7,
+            1
+          ],
+          "expected": null
+        },
+        {
+          "name": "Empty",
+          "function": "purchase_probabilities",
+          "args": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": null
+        }
+      ],
+      "rubric": "Practical /60: correct outputs and edge cases 25, mathematical reasoning and implementation 20, independent industry investigation 15. Defence /30: explain assumptions and novel inputs. Documentation/live modification /10. Require synthetic reproducible data and independent evidence."
+    },
+    {
+      "id": "lab002",
+      "title": "Bayesian fraud investigation",
+      "task": "Implement fraud_posterior(prior,sensitivity,false_positive) for probabilities in [0,1]; return posterior rounded six decimals or None for zero evidence or invalid probabilities. Construct synthetic transaction populations and probability trees; compare base rates and explain sensitivity vs precision.",
+      "language": "python",
+      "starter": "def fraud_posterior(prior, sensitivity, false_positive):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Rare fraud",
+          "function": "fraud_posterior",
+          "args": [
+            0.01,
+            0.9,
+            0.05
+          ],
+          "expected": 0.153846
+        },
+        {
+          "name": "Zero evidence",
+          "function": "fraud_posterior",
+          "args": [
+            0,
+            0.9,
+            0
+          ],
+          "expected": null
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "No false alerts",
+          "function": "fraud_posterior",
+          "args": [
+            0.2,
+            0.5,
+            0
+          ],
+          "expected": 1
+        },
+        {
+          "name": "No fraud",
+          "function": "fraud_posterior",
+          "args": [
+            0,
+            0.9,
+            0.05
+          ],
+          "expected": 0
+        },
+        {
+          "name": "Invalid",
+          "function": "fraud_posterior",
+          "args": [
+            1.2,
+            0.9,
+            0.05
+          ],
+          "expected": null
+        }
+      ],
+      "rubric": "Practical /60: correct outputs and edge cases 25, mathematical reasoning and implementation 20, independent industry investigation 15. Defence /30: explain assumptions and novel inputs. Documentation/live modification /10. Require synthetic reproducible data and independent evidence."
+    },
+    {
+      "id": "lab003",
+      "title": "Manufacturing quality and order distributions",
+      "task": "Implement binomial_probability(n,k,p) and poisson_probability(k,rate) from formulas, rounded six decimals. Valid parameters are nonnegative integer n, integer k, p in [0,1], nonnegative rate; return zero outside support, None for invalid parameters. Plot distributions, compare SciPy, and investigate violations of assumptions.",
+      "language": "python",
+      "starter": "def binomial_probability(n, k, p):\n    raise NotImplementedError\n\ndef poisson_probability(k, rate):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "No defects",
+          "function": "binomial_probability",
+          "args": [
+            3,
+            0,
+            0.1
+          ],
+          "expected": 0.729
+        },
+        {
+          "name": "Zero arrivals",
+          "function": "poisson_probability",
+          "args": [
+            0,
+            2
+          ],
+          "expected": 0.135335
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Certain successes",
+          "function": "binomial_probability",
+          "args": [
+            5,
+            5,
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "name": "Outside support",
+          "function": "binomial_probability",
+          "args": [
+            5,
+            6,
+            0.5
+          ],
+          "expected": 0
+        },
+        {
+          "name": "Zero rate",
+          "function": "poisson_probability",
+          "args": [
+            0,
+            0
+          ],
+          "expected": 1
+        },
+        {
+          "name": "Negative count",
+          "function": "poisson_probability",
+          "args": [
+            -1,
+            2
+          ],
+          "expected": 0
+        }
+      ],
+      "rubric": "Practical /60: correct outputs and edge cases 25, mathematical reasoning and implementation 20, independent industry investigation 15. Defence /30: explain assumptions and novel inputs. Documentation/live modification /10. Require synthetic reproducible data and independent evidence."
+    },
+    {
+      "id": "lab004",
+      "title": "Industrial measurement analysis",
+      "task": "Implement normal_acceptance(mean,std,lower,upper) and arrival_probability(rate,time), using math.erf and exp or equivalent numerical method. Round six decimals; return None for std<=0, reversed bounds, nonpositive rate or negative time. Compare observed and theoretical synthetic measurements, tolerance changes and interarrival assumptions.",
+      "language": "python",
+      "starter": "def normal_acceptance(mean, std, lower, upper):\n    raise NotImplementedError\n\ndef arrival_probability(rate, time):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "One sigma",
+          "function": "normal_acceptance",
+          "args": [
+            50,
+            0.2,
+            49.8,
+            50.2
+          ],
+          "expected": 0.682689
+        },
+        {
+          "name": "Wait 10 min",
+          "function": "arrival_probability",
+          "args": [
+            0.1,
+            10
+          ],
+          "expected": 0.632121
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Equal bounds",
+          "function": "normal_acceptance",
+          "args": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "name": "Invalid spread",
+          "function": "normal_acceptance",
+          "args": [
+            0,
+            0,
+            -1,
+            1
+          ],
+          "expected": null
+        },
+        {
+          "name": "Zero time",
+          "function": "arrival_probability",
+          "args": [
+            0.2,
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "name": "Invalid rate",
+          "function": "arrival_probability",
+          "args": [
+            0,
+            10
+          ],
+          "expected": null
+        }
+      ],
+      "rubric": "Practical /60: correct outputs and edge cases 25, mathematical reasoning and implementation 20, independent industry investigation 15. Defence /30: explain assumptions and novel inputs. Documentation/live modification /10. Require synthetic reproducible data and independent evidence."
+    },
+    {
+      "id": "lab005",
+      "title": "Inventory and supplier risk",
+      "task": "Implement risk_summary(outcomes,probabilities) returning [mean,variance,std] rounded six decimals. Return None for empty/mismatched inputs, nonfinite values, negative probabilities or sum not within 1e-9 of one. Independently implement inventory profit, compare candidate orders, quantify downside risk and advise management.",
+      "language": "python",
+      "starter": "def risk_summary(outcomes, probabilities):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Supplier A",
+          "function": "risk_summary",
+          "args": [
+            [
+              2,
+              4
+            ],
+            [
+              0.5,
+              0.5
+            ]
+          ],
+          "expected": [
+            3,
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Supplier B",
+          "function": "risk_summary",
+          "args": [
+            [
+              1,
+              5
+            ],
+            [
+              0.5,
+              0.5
+            ]
+          ],
+          "expected": [
+            3,
+            4,
+            2
+          ]
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Certain",
+          "function": "risk_summary",
+          "args": [
+            [
+              7
+            ],
+            [
+              1
+            ]
+          ],
+          "expected": [
+            7,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Invalid weights",
+          "function": "risk_summary",
+          "args": [
+            [
+              1,
+              2
+            ],
+            [
+              0.5,
+              0.6
+            ]
+          ],
+          "expected": null
+        },
+        {
+          "name": "Empty",
+          "function": "risk_summary",
+          "args": [
+            [],
+            []
+          ],
+          "expected": null
+        }
+      ],
+      "rubric": "Practical /60: correct outputs and edge cases 25, mathematical reasoning and implementation 20, independent industry investigation 15. Defence /30: explain assumptions and novel inputs. Documentation/live modification /10. Require synthetic reproducible data and independent evidence."
+    },
+    {
+      "id": "lab006",
+      "title": "Monte Carlo business simulator",
+      "task": "Implement simulate_stockout(visitors,purchase_probability,stock,trials,seed). Return estimated probability of demand strictly exceeding stock, rounded six decimals. For reproducible executable tests use random.Random(seed), generate each visitor using rng.random()<p in nested trial/visitor order. Valid integer visitors/stock 0..100, trials 1..10000, integer seed and p in [0,1]; return None for invalid parameters. Compare 100,1000,10000 trials and theoretical binomial tails; plot error and discuss assumptions.",
+      "language": "python",
+      "starter": "def simulate_stockout(visitors, purchase_probability, stock, trials, seed):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "No buyers",
+          "function": "simulate_stockout",
+          "args": [
+            10,
+            0,
+            4,
+            100,
+            42
+          ],
+          "expected": 0
+        },
+        {
+          "name": "All buy",
+          "function": "simulate_stockout",
+          "args": [
+            10,
+            1,
+            4,
+            100,
+            42
+          ],
+          "expected": 1
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Seeded interior",
+          "function": "simulate_stockout",
+          "args": [
+            1,
+            0.5,
+            0,
+            4,
+            42
+          ],
+          "expected": 0.75
+        },
+        {
+          "name": "Enough stock",
+          "function": "simulate_stockout",
+          "args": [
+            10,
+            1,
+            10,
+            100,
+            1
+          ],
+          "expected": 0
+        },
+        {
+          "name": "No trials",
+          "function": "simulate_stockout",
+          "args": [
+            10,
+            0.3,
+            4,
+            0,
+            42
+          ],
+          "expected": null
+        }
+      ],
+      "rubric": "Practical /60: correct outputs and edge cases 25, mathematical reasoning and implementation 20, independent industry investigation 15. Defence /30: explain assumptions and novel inputs. Documentation/live modification /10. Require synthetic reproducible data and independent evidence."
+    },
+    {
+      "id": "lab007",
+      "title": "Probabilistic machine learning decision engine",
+      "task": "Implement evaluate_threshold(actual,probabilities,threshold,review_cost,missed_event_cost), returning dictionary keys tp,fp,tn,fn,precision,recall,accuracy,total_cost; metrics and costs rounded six decimals, undefined ratios None. Return None for empty/mismatched lists, labels outside 0/1, probabilities or threshold outside [0,1], negative costs. Flag scores >= threshold. Compare thresholds, class imbalance and calibration on synthetic data; choose on validation then test separately.",
+      "language": "python",
+      "starter": "def evaluate_threshold(actual, probabilities, threshold, review_cost, missed_event_cost):\n    raise NotImplementedError\n",
+      "public_tests": [
+        {
+          "name": "Teaching",
+          "function": "evaluate_threshold",
+          "args": [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0.9,
+              0.7,
+              0.4,
+              0.1
+            ],
+            0.5,
+            40,
+            500
+          ],
+          "expected": {
+            "tp": 1,
+            "fp": 1,
+            "tn": 1,
+            "fn": 1,
+            "precision": 0.5,
+            "recall": 0.5,
+            "accuracy": 0.5,
+            "total_cost": 580
+          }
+        },
+        {
+          "name": "No alerts",
+          "function": "evaluate_threshold",
+          "args": [
+            [
+              1,
+              0
+            ],
+            [
+              0.1,
+              0.2
+            ],
+            0.5,
+            40,
+            500
+          ],
+          "expected": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 1,
+            "fn": 1,
+            "precision": null,
+            "recall": 0,
+            "accuracy": 0.5,
+            "total_cost": 500
+          }
+        }
+      ],
+      "assessor_tests": [
+        {
+          "name": "Threshold equality",
+          "function": "evaluate_threshold",
+          "args": [
+            [
+              1,
+              0
+            ],
+            [
+              0.5,
+              0.49
+            ],
+            0.5,
+            40,
+            500
+          ],
+          "expected": {
+            "tp": 1,
+            "fp": 0,
+            "tn": 1,
+            "fn": 0,
+            "precision": 1,
+            "recall": 1,
+            "accuracy": 1,
+            "total_cost": 40
+          }
+        },
+        {
+          "name": "No positive labels",
+          "function": "evaluate_threshold",
+          "args": [
+            [
+              0,
+              0
+            ],
+            [
+              0.7,
+              0.1
+            ],
+            0.5,
+            40,
+            500
+          ],
+          "expected": {
+            "tp": 0,
+            "fp": 1,
+            "tn": 1,
+            "fn": 0,
+            "precision": 0,
+            "recall": null,
+            "accuracy": 0.5,
+            "total_cost": 40
+          }
+        },
+        {
+          "name": "Empty",
+          "function": "evaluate_threshold",
+          "args": [
+            [],
+            [],
+            0.5,
+            40,
+            500
+          ],
+          "expected": null
+        }
+      ],
+      "rubric": "Practical /60: correct outputs and edge cases 25, mathematical reasoning and implementation 20, independent industry investigation 15. Defence /30: explain assumptions and novel inputs. Documentation/live modification /10. Require synthetic reproducible data and independent evidence."
+    }
+  ],
+  "project": "Intelligent Business Risk Analytics System: independently generate synthetic retail purchasing records, transaction labels and scores, order counts, measurement samples, supplier and demand scenarios. Apply event rules, Bayes, discrete and continuous distributions, expected profit and variance, Monte Carlo stockout risk, calibration and cost-sensitive classification. Include reproducible Python code or notebook, data, visualisations, exact-versus-simulated validation, threshold selection on validation and separate test evaluation, assumptions and limitations. Submit GitHub evidence and findings. Independently defend and modify the project live."
+}
