@@ -852,7 +852,7 @@ class DS101MathTypographyBrowserSmoke(StaticLiveServerTestCase):
         css = (Path(__file__).parent / "static/learning/ds101.css").read_text()
         addition = r"\begin{bmatrix}20\\10\\15\end{bmatrix}+\begin{bmatrix}30\\15\\10\end{bmatrix}=\begin{bmatrix}50\\25\\25\end{bmatrix}"
         norm = r"\|\mathbf{x}\|_2=\sqrt{\sum_{i=1}^n x_i^2}"
-        wide = "+".join([addition] * 4)
+        wide = "+".join([addition] * 10)
         equations = "".join(f'<div class="bih-display-math">{format_display_math(formula)}</div>'
                             for formula in (addition, norm, wide))
         with sync_playwright() as p:
