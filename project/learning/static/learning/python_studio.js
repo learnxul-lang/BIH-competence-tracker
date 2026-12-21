@@ -85,6 +85,14 @@
     }
     function start(kind, code, original) {
       if (pending) return;
+      if (root.dataset.pythonFixture && (kind === "run" || kind === "plot")) {
+        let fixture;
+        try { fixture = JSON.parse(document.getElementById(root.dataset.pythonFixture).textContent); }
+        catch (_) { status.textContent = "Issued input unavailable."; return; }
+        if (typeof fixture !== "string" || fixture.length > 8000) { status.textContent = "Invalid issued input."; return; }
+        reset("Starting with issued input in a fresh sandbox.");
+        code = fixture + "\n" + code;
+      }
       if (typeof code !== "string" || !code.trim() || code.length > MAX_SOURCE) {
         status.textContent = "Enter code or shorten the combined code and test suite (20,000 characters).";
         return;

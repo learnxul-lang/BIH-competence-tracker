@@ -47,6 +47,13 @@
       if(pending)return;
       if(!code.trim()||code.length>16000){status.textContent="Enter code (maximum 16,000 characters).";return;}
       let program=sql?sqlProgram(code,mode,cases):null;
+      if(sql && root.dataset.engFixture){
+        let fixture;
+        try { fixture=JSON.parse(document.getElementById(root.dataset.engFixture).textContent); }
+        catch (_) { status.textContent="Issued input unavailable.";return; }
+        if(typeof fixture!=="string"||fixture.length>8000||!["query","plan"].includes(mode)){status.textContent="Invalid issued input or action.";return;}
+        program=window.BIH_SQL_PROGRAM+"\n_risa_sql_database.close()\n_risa_sql_database=_sql_create(False)\n_risa_sql_database.executescript(_sql_base64.b64decode("+JSON.stringify(b64(fixture))+").decode('utf-8'))\n_sql_run(_risa_sql_database,_sql_base64.b64decode("+JSON.stringify(b64(code))+").decode('utf-8'),"+JSON.stringify(mode)+")\n";
+      }
       if(sql&&(!program||program.length>20000)){status.textContent="SQL input or test suite exceeds the runtime limit.";return;}
       if(current&&current!==api)current.reset("Another workspace opened. Runtime reset.");
       if(sql&&mode==="test")reset("Fresh test database.");
