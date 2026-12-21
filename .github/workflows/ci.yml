@@ -58,7 +58,7 @@ jobs:
       - run: node --check project/users/static/js/learning-home.js && node --check project/users/static/js/learning-library.js
       - run: node --check project/users/static/js/tech-motion.js && node --test tests/tech-motion.test.cjs
       - run: node --check project/learning/static/public_learning/demos.js && node --check project/learning/static/public_learning/analytics.js && node --test tests/v4-demos.test.cjs
-      - run: node --check project/learning/static/learning/ds101.js && node --check project/learning/static/learning/ds101_module02.js && node --check project/learning/static/learning/ds101_module04.js && node --test tests/ds101-linear.test.cjs && node --check project/learning/static/learning/ds101_module05.js && node --test tests/ds101-calculus.test.cjs
+      - run: node --check project/learning/static/learning/ds101.js && node --check project/learning/static/learning/ds101_module02.js && node --check project/learning/static/learning/ds101_module04.js && node --test tests/ds101-linear.test.cjs && node --check project/learning/static/learning/ds101_module05.js && node --test tests/ds101-calculus.test.cjs && node --check project/learning/static/learning/ds101_module06.js && node --test tests/ds101-probability.test.cjs
       - run: python project/manage.py check --fail-level WARNING
       - run: python project/manage.py makemigrations --check --dry-run
       - run: python project/manage.py migrate --noinput

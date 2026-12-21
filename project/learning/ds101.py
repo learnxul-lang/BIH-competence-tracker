@@ -23,7 +23,7 @@ def classroom(request, key=None):
     from users.learning_library import is_learning_host
     if not enabled() or not is_learning_host(request):
         raise Http404
-    rows = lessons() + lessons(2) + lessons(3) + lessons(4) + lessons(5)
+    rows = lessons() + lessons(2) + lessons(3) + lessons(4) + lessons(5) + lessons(6)
     links = [{"key": r["key"], "title": r["number"] + " — " + r["title"],
               "url": reverse("public_learning:ds101_lesson", args=[r["key"]])} for r in rows]
     index = next((i for i, r in enumerate(rows) if r["key"] == key), None)
@@ -35,13 +35,13 @@ def classroom(request, key=None):
     if row:
         for chunk in row["chunks"]:
             rendered = render_lesson(chunk["markdown"], {"path": "docs/ds101/DS101_V1.0_Module_01.md" if module == 1 else f"docs/ds101/DS101_V1.{module}_Module_{module:02}.md"}, "", {}, math_blocks=True)
-            sections.append({"html": mark_safe(rendered["html"]), "simulation": chunk["simulation"], "demo": chunk.get("demo"), "algorithm": chunk.get("algorithm"), "application": chunk.get("application"), "linear": chunk.get("linear"), "calculus": chunk.get("calculus")})
+            sections.append({"html": mark_safe(rendered["html"]), "simulation": chunk["simulation"], "demo": chunk.get("demo"), "algorithm": chunk.get("algorithm"), "application": chunk.get("application"), "linear": chunk.get("linear"), "calculus": chunk.get("calculus"), "probability": chunk.get("probability")})
     response = render(request, "ds101_classroom.html", {
         "title": row["title"] if row else TITLE,
         "course_title": TITLE, "key": key, "links": links, "sections": sections,
         "public_classroom_v13": True, "guest_course": True,
-        "module_label": {1:"Module 01 — Scientific Problem Framing",2:"Module 02 — SQL for Data Science",3:"Module 03 — Data Structures & Algorithms",4:"Module 04 — Applied Linear Algebra",5:"Module 05 — Applied Calculus & Optimisation"}[module],
-        "module": module, "module1_links": links[:5], "module2_links": links[5:11], "module3_links":links[11:17], "module4_links":links[17:24], "module5_links":links[24:],
+        "module_label": {1:"Module 01 — Scientific Problem Framing",2:"Module 02 — SQL for Data Science",3:"Module 03 — Data Structures & Algorithms",4:"Module 04 — Applied Linear Algebra",5:"Module 05 — Applied Calculus & Optimisation",6:"Module 06 — Applied Probability"}[module],
+        "module": module, "module1_links": links[:5], "module2_links": links[5:11], "module3_links":links[11:17], "module4_links":links[17:24], "module5_links":links[24:31], "module6_links":links[31:],
         "previous": links[index-1] if index is not None and index > 0 else None,
         "following": links[index+1] if index is not None and index+1 < len(links) else (links[0] if row is None else None),
     })

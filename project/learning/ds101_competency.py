@@ -28,15 +28,15 @@ VERSION = "ds101-m01-v1.1"
 PASS_MARK = 75
 PRACTICE_MIN = 20
 
-@lru_cache(maxsize=5)
+@lru_cache(maxsize=6)
 def catalogue(module=1):
-    if module not in (1,2,3,4,5):
+    if module not in (1,2,3,4,5,6):
         raise Http404
     raw = Path(__file__).with_name("ds101_competency.json" if module == 1 else f"ds101_module{module:02}_competency.json").read_bytes()
     data = json.loads(raw)
     revision = hashlib.sha1(raw, usedforsecurity=False).hexdigest()
-    assert len(data["questions"]) == {1:25,2:30,3:30,4:35,5:35}[module]
-    assert len(data["labs"]) == {1:4,2:6,3:5,4:7,5:7}[module]
+    assert len(data["questions"]) == {1:25,2:30,3:30,4:35,5:35,6:35}[module]
+    assert len(data["labs"]) == {1:4,2:6,3:5,4:7,5:7,6:7}[module]
     for lab in data["labs"]:
         for key in ("public_tests", "assessor_tests"):
             validator = validate_sql_cases if lab.get("language") == "sql" else validate_cases
@@ -226,6 +226,35 @@ def module5_assessment(user,revision,attempt=1):
     )
     return prompts,memo
 
+
+def module6_assessment(user,revision,attempt=1):
+    from math import comb, exp, sqrt
+    n=int(salted_hmac("ds101-m06-assessment",f"{user.pk}:{revision}:{attempt}").hexdigest()[:8],16)
+    overlap=10+5*(n%5)
+    prior=(1+n%5)/100
+    defect=(1+n%4)/10
+    sample=10+10*(n%5)
+    review=20+10*(n%5)
+    posterior=.9*prior/(.9*prior+.05*(1-prior))
+    prompts=[
+        f"1 (8 marks): Of 100 shoppers, 40 bought shirts, 35 hoodies, {overlap} both. Calculate either, both and neither; explain independence and give one source of dependent deliveries.",
+        f"2 (8 marks): Fraud prior {prior:.2f}, sensitivity .9 and false-positive rate .05. Draw a probability tree, compute posterior given alert, interpret precision and explain why a flagged transaction needs review.",
+        f"3 (8 marks): For ten independent components with defect probability {defect:.1f}, calculate exactly two defects and expected defects; for Poisson rate 4 compute zero arrivals. Explain assumptions and a violation.",
+        "4 (8 marks): Component diameters are normal with mean 50 mm and std .2 mm. Compute z for 50.4 mm and acceptance in [49.6,50.4]; find probability of an exponential interarrival within 10 min at .1/min. Interpret density and units.",
+        f"5 (10 marks): Demand 20,40,60 has probabilities .2,.5,.3; price R50, cost R30, clearance R10. Compare expected profit for purchasing 20,40,60. Compare supplier A delivery 2/4 and B 1/5 equally likely. Calculate SE for conversion p=.3, n={sample}; explain how Monte Carlo validates stockout risk and why more trials cannot cure bias.",
+        f"6 (8 marks): Given TP40 FP50 TN900 FN10 and review R{review}, missed event R500, compute precision, recall, accuracy and cost. Explain threshold selection, calibration and separate test evaluation in your integrated project.",
+    ]
+    memo=(
+        "Written /50 scaled to practical /60. Independently verify mandatory synthetic Business Risk Analytics project, reproducible data/code, assumptions, uncertainty, exact-versus-simulated checks and validation/test separation. Defence /30: ask novel scenarios and verify actual implementation. Documentation/live modification /10. "
+        f"Q1 /8: either {(75-overlap)/100:.2f}, both {overlap/100:.2f}, neither {(25+overlap)/100:.2f} (4); independence test and common cause (4). "
+        f"Q2 /8: tree (3), posterior {posterior:.6f} (3), precision/review interpretation (2). "
+        f"Q3 /8: binomial {comb(10,2)*defect**2*(1-defect)**8:.6f} (2), mean {10*defect:g} (2), Poisson {exp(-4):.6f} (2), assumptions (2). "
+        "Q4 /8: z=2 (2), normal .9545 (2), exponential .632121 (2), density and units (2). "
+        f"Q5 /10: profits R400/640/480 and choose 40 (3); means3, variances1/4 (3); SE {sqrt(.21/sample):.6f} (2); simulation and bias (2). "
+        f"Q6 /8: precision 40/90, recall .8, accuracy .94, cost R{90*review+5000} (4); threshold/calibration/test separation (4)."
+    )
+    return prompts,memo
+
 @learning_access
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -241,7 +270,7 @@ def workspace(request, activity=None, module=1):
     total_questions = len(data["questions"])
     practice_min = total_questions * 80 // 100
     destination = lambda key=None: route(key,module)
-    assessment_fn = {1:assessment_content,2:module2_assessment,3:module3_assessment,4:module4_assessment,5:module5_assessment}[module]
+    assessment_fn = {1:assessment_content,2:module2_assessment,3:module3_assessment,4:module4_assessment,5:module5_assessment,6:module6_assessment}[module]
     labs = {lab["id"]: lab for lab in data["labs"]}
     if activity not in {None, "practice", "assessment", *labs}:
         raise Http404

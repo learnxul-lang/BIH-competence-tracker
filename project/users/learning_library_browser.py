@@ -63,7 +63,7 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             page.goto(url + "/fields/data-science/", wait_until="domcontentloaded")
             page.locator('a[href="/learn/ds101/"]').click()
             expect(page.get_by_role("heading", name="DS101 — Data Science Foundations", exact=True)).to_be_visible()
-            expect(page.get_by_text("Module 06 is planned, not published.")).to_be_visible()
+            expect(page.get_by_text("Final Level 1 gateway challenge is a separate planned release.")).to_be_visible()
             keys = ["scientific-workflow", "problem-types", "populations-and-samples", "research-objectives", "responsible-data-science"]
             defaults = [
                 ["Total: 300.0 kW", "Pearson r ="],
@@ -299,6 +299,38 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
                         expect(card.locator("tbody tr")).to_have_count(len(state["metrics"]))
                     card.get_by_role("button",name="Reset",exact=True).click()
                     expect(card.locator("select")).to_have_value("0")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+            self.assertFalse(errors,errors)
+            browser.close()
+
+    def test_ds101_probability_visuals(self):
+        from learning.ds101 import lessons
+        port=urlsplit(self.live_server_url).port
+        origin=f"http://{HOST}:{port}"
+        with sync_playwright() as p:
+            browser=p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1","--no-proxy-server"])
+            page=browser.new_page(viewport={"width":360,"height":800},reduced_motion="reduce")
+            errors=[]
+            page.on("pageerror",lambda error:errors.append(str(error)))
+            for row in lessons(6):
+                page.goto(origin+"/learn/ds101/lesson/"+row["key"]+"/",wait_until="domcontentloaded")
+                demos=[c["probability"] for c in row["chunks"] if "probability" in c]
+                cards=page.locator("[data-ds101-probability]")
+                expect(cards).to_have_count(len(demos))
+                expect(page.locator("[data-ds101-application]")).to_have_count(sum("application" in c for c in row["chunks"]))
+                for card,data in zip(cards.all(),demos,strict=True):
+                    expect(card.locator("svg[data-probability-visual]")).to_be_visible()
+                    for i,control in enumerate(data["controls"]):
+                        field=card.locator("label").nth(i).locator("input,select")
+                        if control.get("options"):
+                            field.select_option(control["options"][-1])
+                        else:
+                            field.fill(str(control["max"]))
+                        expect(card.locator("tbody tr").first).to_be_visible()
+                    if data["id"]=="prob-monte":
+                        card.get_by_role("button",name="Run another simulation").click()
+                    card.get_by_role("button",name="Reset",exact=True).click()
+                    expect(card.locator("svg[data-probability-visual]")).to_be_visible()
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
             self.assertFalse(errors,errors)
             browser.close()
