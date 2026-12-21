@@ -117,11 +117,12 @@ def home(request):
         url = lesson_target(row, approved)
         if url == reverse("public_learning:guest_published_lesson", args=[row["id"]]):
             groups.setdefault(row["module_title"], []).append({"title": row["title"], "url": url})
+    from .learning_studio import available as studio_available
     note = teaching_topic("source-overview")
     modules = navigation("source-overview")
     first = next((r for m in modules for r in m["units"] if r.get("url") and r["key"] != "source-overview"), None)
     return page(request, "foundation_topic.html", title="Common Data Foundations", key="source-overview",
-                module_label="Course overview", standalone_topic=True, guest_home=True,
+                module_label="Course overview", standalone_topic=True, guest_home=True, studio_available=studio_available(request),
                 expanded_notes=[note] if note else [], v22_source_active=bool(note and note.get("source")),
                 unified_course_contents=modules, following=first,
                 guest_groups=[{"title": title, "items": items} for title, items in groups.items()])
