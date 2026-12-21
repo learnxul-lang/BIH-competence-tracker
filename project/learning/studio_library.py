@@ -14,6 +14,22 @@ from users.learning_library import is_learning_host
 
 CARDS = {"cdf": CDF, "ds101": DS101}
 REVIEW_FILE = Path(__file__).with_name("studio_reviews.json")
+TRANSLATION_FILE = Path(__file__).with_name("studio_translations.json")
+LOCALES = {"en": "English", "zu": "isiZulu", "xh": "isiXhosa", "af": "Afrikaans", "st": "Sesotho"}
+
+@lru_cache(maxsize=1)
+def translations():
+    try:
+        data = json.loads(TRANSLATION_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+def valid_card(card):
+    return (isinstance(card, (list, tuple)) and len(card) == 5
+            and all(isinstance(card[i], str) and 0 < len(card[i].strip()) <= 2000 for i in (0,1,3,4))
+            and isinstance(card[2], (list, tuple)) and 1 <= len(card[2]) <= 12
+            and all(isinstance(v, str) and 0 < len(v.strip()) <= 300 for v in card[2]))
 
 @lru_cache(maxsize=1)
 def source_map():
@@ -21,17 +37,28 @@ def source_map():
     return {(s.course, s.key): s for s in sources}
 
 def fingerprint(episode):
-    payload = {k: episode[k] for k in ("course", "key", "locale", "source_sha256", "turns", "visual", "checkpoint")}
+    payload = {k: episode[k] for k in ("course", "key", "title", "locale", "source_sha256", "turns", "visual", "checkpoint")}
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 def build_episode(source, locale="en"):
-    if locale != "en":
+    if locale not in LOCALES:
         return None
-    card = CARDS.get(source.course, {}).get(source.key)
-    if card is None:
+    if locale == "en":
+        card = CARDS.get(source.course, {}).get(source.key)
+        title = source.title
+    else:
+        entry = translations().get(f"{source.course}/{source.key}/{locale}", {})
+        if not isinstance(entry, dict) or entry.get("source_sha256") != source.digest:
+            return None
+        card, title = entry.get("card"), entry.get("title")
+        if not isinstance(title, str) or not 0 < len(title.strip()) <= 200:
+            return None
+    if not valid_card(card):
         return None
     question, explanation, visual, prediction, feedback = card
     episode = draft(source)
+    episode["locale"] = locale
+    episode["title"] = title
     episode.pop("source_markdown")
     episode["turns"] = [
         {"speaker": "Learner", "scene": "text", "text": question},
@@ -93,6 +120,10 @@ def visible_episodes(request, course=None, locale="en"):
                                  else reverse("public_learning:guest_published_lesson", args=[key]) if key in approved else "")
         result.append(episode)
     return result
+
+def language_options(request, course, key):
+    return [{"code": code, "label": label} for code, label in LOCALES.items()
+            if any(e["key"] == key for e in visible_episodes(request, course, code))]
 
 def episode_link(request, course, key=None):
     if not studio_enabled(request):
