@@ -32,7 +32,8 @@ def pilot(request):
         raise Http404
     turns = [{"speaker": speaker, "scene": scene, "text": text, "index": i}
              for i, (speaker, scene, text) in enumerate(TURNS)]
-    response = render(request, "learning_studio.html", {"turns": turns, "source_id": SOURCE_ID})
+    response = render(request, "learning_studio.html", {"turns": turns, "source_id": SOURCE_ID,
+        "recordings_enabled": os.environ.get("BIH_LEARNING_STUDIO_RECORDED_ENABLED") == "true"})
     response["X-Robots-Tag"] = "noindex, nofollow"
     response["Content-Security-Policy"] = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
         "img-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
