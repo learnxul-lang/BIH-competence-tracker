@@ -27,7 +27,7 @@ class LearningStudioTests(SimpleTestCase):
         response = studio.pilot(self.request)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Discrete and continuous data")
-        self.assertContains(response, "Number of patients", count=None)
+        self.assertContains(response, "the number of patients")
         self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
         self.assertIn("media-src 'self'", response["Content-Security-Policy"])
 
