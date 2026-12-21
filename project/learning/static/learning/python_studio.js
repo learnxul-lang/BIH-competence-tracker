@@ -102,7 +102,7 @@
       if (kind === "test"||kind==="trace") reset("Starting a fresh isolated runtime.");
       if(tracePanel){tracePanel.hidden=true;traceRows=[];}
       activeStudio = api;
-      const id = crypto.randomUUID();
+      const id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), v => v.toString(16).padStart(2,"0")).join("");
       pending = {id, kind, code, original};
       sequence = null; inputRow.hidden = true; results.replaceChildren(); clearPlot(); out.textContent = "";
       controls(true); status.textContent = ready ? "Running Python…" : "Starting Python (first download may take time)…";

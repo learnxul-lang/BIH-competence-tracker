@@ -909,14 +909,25 @@ class GatewayPracticalBrowserSmoke(StaticLiveServerTestCase):
              patch("learning.ds101_gateway_practical_views.module_verified", return_value=True), \
              sync_playwright() as p:
             browser = p.chromium.launch(headless=True, args=[
-                f"--host-resolver-rules=MAP {host} 127.0.0.1", "--no-proxy-server",
+                f"--host-resolver-rules=MAP {host} 127.0.0.1",
+                f"--proxy-bypass-list={host};localhost;127.0.0.1",
                 f"--unsafely-treat-insecure-origin-as-secure={origin}"])
             context = browser.new_context(viewport={"width":390,"height":844}, reduced_motion="reduce")
             context.add_cookies([{"name":k,"value":m.value,"url":origin}
                                  for k,m in self.client.cookies.items()])
             page=context.new_page()
             errors=[]
+            diagnostics=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
+            page.on("console",lambda msg:diagnostics.append("console: "+msg.text[:400]) if msg.type=="error" else None)
+            page.on("requestfailed",lambda req:diagnostics.append("request failed: "+req.url[:180]+" "+str(req.failure)[:250]))
+            page.on("response",lambda res:diagnostics.append(f"runtime HTTP {res.status}: {res.url[:200]}") if "/learning/python/frame/" in res.url or res.status>=400 else None)
+
+            def verify_output(panel, selector, expected):
+                try:
+                    expect(panel.locator(selector)).to_contain_text(expected,timeout=190000)
+                except AssertionError as exc:
+                    self.fail(f"{exc}\nPanel: {panel.inner_text()[-2500:]}\nPage errors: {errors}\nBrowser diagnostics: {diagnostics[-25:]}")
             page.goto(origin+reverse(namespace), wait_until="load")
             with page.expect_response(lambda response: response.request.method == "POST"
                                       and response.url == origin+reverse(namespace)) as started:
@@ -927,15 +938,17 @@ class GatewayPracticalBrowserSmoke(StaticLiveServerTestCase):
             expect(page.locator("#task-b2")).not_to_be_visible()
             sql=page.locator("#task-b1 [data-eng-studio]")
             page.locator("#b1-editor").fill("SELECT COUNT(*) AS order_count FROM orders;")
-            sql.locator("[data-eng-run]").click()
-            expect(sql.locator("[data-eng-results]")).to_contain_text("4",timeout=190000)
+            with page.expect_response(lambda res: "/learning/python/frame/" in res.url and res.request.resource_type=="document",timeout=15000) as runtime:
+                sql.locator("[data-eng-run]").click()
+            self.assertEqual(runtime.value.status,200,f"Runtime frame request failed: {runtime.value.status}; errors={errors}; diagnostics={diagnostics}")
+            verify_output(sql,"[data-eng-results]","4")
             # Verify new runs start from the issued fixture, not prior mutations.
             page.locator("#b1-editor").fill("DELETE FROM deliveries; SELECT COUNT(*) FROM deliveries;")
             sql.locator("[data-eng-run]").click()
             expect(sql.locator("[data-eng-status]")).to_contain_text("Finished",timeout=190000)
             page.locator("#b1-editor").fill("SELECT COUNT(*) AS attempts FROM deliveries;")
             sql.locator("[data-eng-run]").click()
-            expect(sql.locator("[data-eng-results]")).to_contain_text("4",timeout=190000)
+            verify_output(sql,"[data-eng-results]","4")
 
             for key,code,expected in (
                 ("b2","print(len(records))","12"),
@@ -947,7 +960,7 @@ class GatewayPracticalBrowserSmoke(StaticLiveServerTestCase):
                 page.locator(f"#{key}-editor").fill(code)
                 panel=page.locator(f"#task-{key} [data-python-studio]")
                 panel.locator("[data-python-run]").click()
-                expect(panel.locator("[data-python-output]")).to_contain_text(expected,timeout=190000)
+                verify_output(panel,"[data-python-output]",expected)
 
             page.locator("#b4-explanation").fill("Saved across a reload")
             expect(page.locator("#gateway-save-status")).to_have_text("Saved on server.",timeout=30000)

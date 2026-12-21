@@ -57,7 +57,7 @@
       if(sql&&(!program||program.length>20000)){status.textContent="SQL input or test suite exceeds the runtime limit.";return;}
       if(current&&current!==api)current.reset("Another workspace opened. Runtime reset.");
       if(sql&&mode==="test")reset("Fresh test database.");
-      current=api;pending={id:crypto.randomUUID(),mode,source:code,program,original:editor.value};
+      current=api;pending={id:typeof crypto.randomUUID==="function"?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,"0")).join(""),mode,source:code,program,original:editor.value};
       results.replaceChildren();schema.replaceChildren();output.textContent="";lastTable=null;lastReport="";if(report)report.value="";if(exportButton)exportButton.disabled=true;
       controls(true);status.textContent="Running…";
       timer=setTimeout(()=>reset("Execution timed out. Runtime reset."),sql?180000:20000);
@@ -111,6 +111,7 @@
       if((sql&&d.type==="runtime-ready")||(!sql&&d.type==="ready")){
         clearInterval(ping);ping=null;if(!ready){ready=true;dispatch();}return;
       }
+      if(sql&&d.type==="runtime-status"){status.textContent=String(d.message||"Starting runtime…").slice(0,300);return;}
       if(sql&&d.type==="runtime-error"){reset("Runtime unavailable: "+String(d.detail||"").slice(0,300));return;}
       if(!pending||d.id!==pending.id||d.type!=="result"||typeof d.output!=="string")return;
       const job=pending;pending=null;clear();controls(false);status.textContent="Finished · advisory";
