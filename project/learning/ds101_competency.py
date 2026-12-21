@@ -28,15 +28,15 @@ VERSION = "ds101-m01-v1.1"
 PASS_MARK = 75
 PRACTICE_MIN = 20
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=5)
 def catalogue(module=1):
-    if module not in (1,2,3,4):
+    if module not in (1,2,3,4,5):
         raise Http404
     raw = Path(__file__).with_name("ds101_competency.json" if module == 1 else f"ds101_module{module:02}_competency.json").read_bytes()
     data = json.loads(raw)
     revision = hashlib.sha1(raw, usedforsecurity=False).hexdigest()
-    assert len(data["questions"]) == {1:25,2:30,3:30,4:35}[module]
-    assert len(data["labs"]) == {1:4,2:6,3:5,4:7}[module]
+    assert len(data["questions"]) == {1:25,2:30,3:30,4:35,5:35}[module]
+    assert len(data["labs"]) == {1:4,2:6,3:5,4:7,5:7}[module]
     for lab in data["labs"]:
         for key in ("public_tests", "assessor_tests"):
             validator = validate_sql_cases if lab.get("language") == "sql" else validate_cases
@@ -197,6 +197,35 @@ def module4_assessment(user,revision,attempt=1):
     )
     return prompts,memo
 
+
+def module5_assessment(user,revision,attempt=1):
+    n=int(salted_hmac("ds101-m05-assessment",f"{user.pk}:{revision}:{attempt}").hexdigest()[:8],16)
+    price=30+5*(n%9)
+    q=50+10*(n%11)
+    w=1+n%5
+    start=5+n%5
+    cap=40+5*(n%5)
+    duration=2+n%3
+    prompts=[
+        f"1 (8 marks): Demand is 200-2p for 0<=p<=100. At price R{price}, calculate demand and revenue; specify domain, explain continuity and a free-delivery fee discontinuity.",
+        f"2 (8 marks): For C(q)=500+10q+.05q^2, calculate C({q}), marginal cost, exact next-unit cost and interpret the second derivative. State units and assumptions.",
+        f"3 (8 marks): For delivery cost 20+3d+2w+.1dw at d=10,w={w}, calculate both partials. Derive the gradient of (2v-4)^2 at v=1 and explain the chain rule and finite-difference verification.",
+        f"4 (10 marks): Compare MAE and MSE for errors [1,1,10]. Starting at weight {start}, take one gradient-descent step for (weight-3)^2 with eta=.25; give new loss and explain divergence, held-out evaluation and simultaneous parameter updates.",
+        f"5 (8 marks): Maximise (p-30)(200-2p)-500 over 0<=p<={cap}. Explain derivative, boundaries, feasibility, then formulate the factory constraints for 80 wood/60 slots and give the best integer plan.",
+        f"6 (8 marks): Integrate P(t)=2+t from 0 to {duration} hours; approximate energy for times [0,2,4] and powers [2,3,6] using trapezoids. Explain units, irregular sampling and how your project validates results.",
+    ]
+    next_w=start-.25*2*(start-3)
+    memo=(
+        "Written /50 scaled to practical /60; independent defence /30; documentation and live modification /10. Integrated synthetic retail operations evidence is mandatory: independently verify code, inputs, derivative checks, training/held-out metrics, feasible optimisation, energy units and reproducibility. "
+        f"Q1 /8: demand {200-2*price}, revenue {price*(200-2*price)} (4); valid domain and continuity (2); fee jump (2). "
+        f"Q2 /8: cost {500+10*q+.05*q*q:g}, derivative {10+.1*q:g}, next cost {10+.1*q+.05:g} (6); units and positive curvature (2). "
+        f"Q3 /8: partials {3+.1*w:g},3 (2); chain-rule gradient -8 (4); centred finite difference (2). "
+        f"Q4 /10: MAE 4/MSE 34 (3); next weight {next_w:g}, loss {(next_w-3)**2:g} (3); divergence and held-out checks (2); simultaneous update (2). "
+        f"Q5 /8: derivative 260-4p and concavity (2); optimum {cap}, profit {(cap-30)*(200-2*cap)-500} (2); constraints (2); tables20 chairs40 contribution2200 (2). "
+        f"Q6 /8: antiderivative and {2*duration+.5*duration**2:g} kWh (3); trapezoid 14 kWh (3); widths and validation (2)."
+    )
+    return prompts,memo
+
 @learning_access
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -212,7 +241,7 @@ def workspace(request, activity=None, module=1):
     total_questions = len(data["questions"])
     practice_min = total_questions * 80 // 100
     destination = lambda key=None: route(key,module)
-    assessment_fn = {1:assessment_content,2:module2_assessment,3:module3_assessment,4:module4_assessment}[module]
+    assessment_fn = {1:assessment_content,2:module2_assessment,3:module3_assessment,4:module4_assessment,5:module5_assessment}[module]
     labs = {lab["id"]: lab for lab in data["labs"]}
     if activity not in {None, "practice", "assessment", *labs}:
         raise Http404
@@ -268,7 +297,7 @@ def workspace(request, activity=None, module=1):
         if action == "submit" and lab and (not answer or not reflection or not evidence):
             return HttpResponseBadRequest("Provide solution, findings and GitHub evidence for laboratories; answer all assessment questions.")
         if activity == "assessment":
-            if module == 4 and (not evidence or not reflection):
+            if data.get("project") and (not evidence or not reflection):
                 return HttpResponseBadRequest("Include integrated project evidence and findings.")
             if action != "submit":
                 return HttpResponseBadRequest("Submit the independent assessment when finished.")
