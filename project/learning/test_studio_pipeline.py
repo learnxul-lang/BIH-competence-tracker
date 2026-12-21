@@ -30,3 +30,24 @@ class StudioPipelineTests(SimpleTestCase):
         self.episode["turns"] = [{"speaker":"Learner","scene":"external","text":"Example"}]
         with self.assertRaises(ValueError):
             validate_episode(self.episode,self.source)
+
+    def test_real_curriculum_inventory(self):
+        from .public_learning import catalogue
+        from .ds101 import lessons
+        rows = catalogue()["lessons"]
+        modules = [lessons(i) for i in range(1,7)]
+        sources = inventory(rows, modules)
+        self.assertEqual(len(rows), 43)
+        self.assertEqual(len(sources), 43 + sum(map(len, modules)))
+        self.assertTrue(all(validate_episode(draft(s), s) for s in sources))
+        self.assertTrue(all(draft(s)["status"] == "draft" for s in sources))
+
+    def test_offline_inventory_command(self):
+        import json
+        from io import StringIO
+        from django.core.management import call_command
+        output = StringIO()
+        call_command("studio_inventory", "--all-drafts", stdout=output)
+        episodes = json.loads(output.getvalue())
+        self.assertEqual(sum(e["course"] == "cdf" for e in episodes), 43)
+        self.assertTrue(all(e["status"] == "draft" and not e["turns"] for e in episodes))
