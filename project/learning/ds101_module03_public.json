@@ -9,6 +9,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Nested structures and vectorisation\n\nRepresent each product as a dictionary of named fields and a list of products as a catalogue. A NumPy array is useful for homogeneous numeric measurements, not mixed business records. Vectorised arithmetic applies an operation to a complete array; it may allocate intermediate memory. Measure rather than assume it is faster.\n\n```python\nimport numpy as np\nproducts=[{'sku':'A','price':10},{'sku':'B','price':20}]\nprices=np.array([p['price'] for p in products])\nassert (prices*1.1).round(2).tolist()==[11.,22.]\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### List — E-commerce product catalogue\n\nAn online clothing shop retrieves products from its database to display them in a chosen order. A newly stocked product can be added to the displayed collection; a discontinued product can be removed.\n\n**Why this approach?** A list preserves order, can be changed and allows repeated values. The database is normally the permanent record; the list is an in-memory result.\n\n```python\nproducts = [\"T-shirt\", \"Hoodie\", \"Jeans\"]\nproducts.append(\"Sneakers\")\nproducts.remove(\"Hoodie\")\nprint(products)  # ['T-shirt', 'Jeans', 'Sneakers']\n```",
         "simulation": null,
         "application": {
@@ -313,6 +317,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Priority and stable ties\n\nAn IT helpdesk processes severe incidents first, then the earliest ticket among equal priorities. Use heapq with an arrival counter to break ties. Unlike a FIFO queue, priority changes the order; lower priority tasks may starve if higher priority tasks arrive continuously.\n\n```python\nimport heapq\nq=[]\nfor i,(priority,name) in enumerate([(2,'A'),(1,'B'),(1,'C')]): heapq.heappush(q,(priority,i,name))\nassert [heapq.heappop(q)[2] for _ in range(3)]==['B','C','A']\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Stack — Data-cleaning undo history\n\nA data analyst renames a column, fills missing values and filters rows. The latest change should be undone before the earlier ones.\n\n**Why this approach?** A stack follows LIFO: the newest saved action is removed first. Real undo also needs a reversible operation or saved state.\n\n```python\nhistory = [\"Rename\", \"Fill missing\", \"Filter rows\"]\nlast_action = history.pop()\nprint(last_action)  # Filter rows\n```",
         "simulation": null,
         "application": {
@@ -523,6 +531,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Boundary search and measured probes\n\nA sorted order ledger contains [2,4,4,4,8]. The first matching 4 is index 1, and the first value strictly greater is index 4. bisect_left and bisect_right return boundaries even when a value is absent. A probe counter measures inspected midpoints, not every Python comparison.\n\n```python\nfrom bisect import bisect_left,bisect_right\na=[2,4,4,4,8]\nassert (bisect_left(a,4),bisect_right(a,4))==(1,4)\nassert bisect_left(a,6)==4\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Linear search — Unsorted warehouse records\n\nA warehouse has a small, unsorted batch of item codes. An employee needs to find code 9 without sorting the batch first.\n\n**Why this approach?** Linear search is appropriate for a one-off scan of unsorted data; it stops when a match is found.\n\n```python\ncodes = [4, 7, 9, 2]\nfor index, code in enumerate(codes):\n    if code == 9:\n        print(index)  # 2\n        break\n```",
         "simulation": null,
         "application": {
@@ -718,6 +730,10 @@
     "chunks": [
       {
         "markdown": "## Sorting\n\nSorting places values into a defined order. A **stable sort** preserves the relative order of records with equal keys. For example, sorting by score should preserve arrival order when two scores are equal if stability is required.\n\nBubble sort repeatedly compares neighbouring items and swaps them when out of order. Insertion sort grows a sorted prefix by moving each new item into the correct position. Both can require quadratic work on reversed input.\n\n```python\ndef insertion_sort(values):\n    result = list(values)\n    for i in range(1,len(result)):\n        item = result[i]\n        j = i-1\n        while j >= 0 and result[j] > item:\n            result[j+1] = result[j]\n            j -= 1\n        result[j+1] = item\n    return result\n\nprint(insertion_sort([5,2,4,1]))  # [1,2,4,5]\n```\n\n## Merge sort\n\nDivide the data into halves, sort each half, then merge the sorted halves. Each merge takes linear work in the number of items merged. There are about log₂ n levels.\n\n$$\nT(n)=2T(n/2)+O(n)=O(n\\log n)\n$$\n\nThe recurrence describes a balanced split; standard merge sort needs additional storage proportional to n for its merge buffers. Insertion sort can operate in place, but the example above deliberately copies the input.\n\n### Use library sorting for real projects\n\n```python\nrecords = [(\"A\",85),(\"B\",90),(\"C\",85)]\nordered = sorted(records,key=lambda row: row[1],reverse=True)\nprint(ordered)  # B, then A, then C\n```\n\nPython sorting is stable. sorted returns a new list; list.sort changes the original list. Use a clear key and define how missing values should be handled.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Complete stable merge sort\n\nRecursively split a sequence into halves until length ≤1. Merge by choosing the smaller front key; on ties take the left item first to preserve arrival order. The balanced recursion has O(log n) levels and O(n) merge work per level; the implementation below allocates lists.\n\n```python\ndef merge_sort(a):\n    if len(a)<2: return a[:]\n    m=len(a)//2; l=merge_sort(a[:m]); r=merge_sort(a[m:])\n    i=j=0; out=[]\n    while i<len(l) and j<len(r):\n        if l[i][0]<=r[j][0]:\n            out.append(l[i]); i+=1\n        else:\n            out.append(r[j]); j+=1\n    return out+l[i:]+r[j:]\nassert merge_sort([(2,'A'),(1,'B'),(2,'C')])==[(1,'B'),(2,'A'),(2,'C')]\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {
@@ -1097,6 +1113,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Measure growth on matched workloads\n\nA product-pair similarity report examines all unordered distinct pairs. The count n(n−1)/2 grows quadratically. Doubling 100 products to 200 changes 4950 pairs to 19900, roughly four times. Record exact counts separately from measured runtime; seconds vary by hardware and implementation.\n\n```python\nfrom itertools import combinations\nfor n in (10,20,40):\n    assert sum(1 for _ in combinations(range(n),2))==n*(n-1)//2\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Complexity — Scaling a retail analytics pipeline\n\nA retailer expands from 100 to 200 products. One operation per product grows from 100 to 200; checking every ordered pair grows from 10,000 to 40,000.\n\n**Why this approach?** Growth estimates help identify expensive work before deployment; counts do not predict exact runtime.\n\n```python\nfor n in (100, 200):\n    print(n, n*n)\n# 100 10000\n# 200 40000\n```",
         "simulation": null,
         "application": {
@@ -1367,6 +1387,10 @@
     "chunks": [
       {
         "markdown": "## Measure before optimising\n\nAn algorithm's theoretical complexity predicts growth, but actual runtime also depends on implementation, hardware, data distribution and overhead. **Benchmarking** is a controlled comparison of implementations on the same workload.\n\n```python\nfrom time import perf_counter\nfrom statistics import median\n\ndef measure(fn,values,target,repeats=7):\n    times = []\n    for _ in range(repeats):\n        start = perf_counter()\n        fn(values,target)\n        times.append(perf_counter()-start)\n    return median(times)\n\ndef linear(values,target):\n    return target in values\n\ndef hashed(values,target):\n    return target in values\n\ndata = list(range(10000))\nlookup = set(data)\nprint(measure(linear,data,-1))\nprint(measure(hashed,lookup,-1))\n```\n\nThe set is built before timing: this compares repeated lookups, not total one-off cost. Time construction separately. Try several sizes, repeat each measurement and report the median. Check correctness before comparing speed; do not claim a universal speedup from one device.\n\n## Optimise duplicate detection\n\n```python\ndef unique_in_order(values):\n    seen = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n            result.append(value)\n    return result\n\nprint(unique_in_order([2,7,2,9,7,4]))\n```\n\nExpected output: [2,7,9,4]. For hashable input, this uses expected O(n) time and O(u) extra memory for u distinct values. A repeated list membership check may take quadratic time.\n\n### Investigation\n\nCompare a repeated-scan implementation with the set-based implementation at n = 100, 1000 and 10000. Use identical inputs, verify identical results, record construction and lookup costs, and plot the median runtime. Actual timings are device-dependent; the teaching simulations show operation counts, not invented timings.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Measure memory and vectorised alternatives\n\nUse tracemalloc to compare Python allocation peaks for a list transformation on equal inputs. It does not necessarily capture all native NumPy memory. Verify output equality before reporting times; include array conversion or set construction separately and repeat timings.\n\n```python\nimport tracemalloc\ntracemalloc.start()\nvalues=[v*v for v in range(1000)]\ncurrent,peak=tracemalloc.get_traced_memory()\ntracemalloc.stop()\nassert values[-1]==998001 and peak>=current\nprint('Tracked bytes',peak)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {

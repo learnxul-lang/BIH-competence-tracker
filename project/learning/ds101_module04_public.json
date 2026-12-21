@@ -9,6 +9,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Linear combinations and basis directions\n\nFor a two-feature coordinate vector, the standard basis directions are (1,0) and (0,1). A delivery displacement (3,4) equals 3 times the first direction plus 4 times the second. A vector space is closed under addition and scalar multiplication. Not all real business constraints form vector spaces: nonnegative counts cannot be negated physically. A span includes all linear combinations of the supplied directions.\n\n```python\nimport numpy as np\ne1=np.array([1,0]); e2=np.array([0,1])\nassert (3*e1+4*e2).tolist()==[3,4]\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Applied example — Streaming preferences",
         "simulation": null,
         "application": {
@@ -181,6 +185,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Row-by-column multiplication\n\nStore A sells 12 shirts, 8 hoodies and 5 jeans. Multiply its row by price column [150,350,450]: 1800+2800+2250=6850. Each output entry is a dot product between a row and a column. The identity matrix leaves a compatible vector unchanged. Matrix products are not generally commutative, even when both orders exist.\n\n```python\nimport numpy as np\nq=np.array([[12,8,5],[6,10,4]])\np=np.array([150,350,450])\nassert (q@p).tolist()==[6850,6200]\nassert np.array_equal(np.eye(3)@p,p)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Applied example — Retail customer analytics",
         "simulation": null,
         "application": {
@@ -316,6 +324,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Compose transforms in the right order\n\nScale a point (2,3) horizontally by 2, then rotate 90 degrees counterclockwise. The result is (-3,4). Reversing the order gives (-6,2). Matrix composition applies the rightmost transformation first for column vectors. A raster image additionally needs interpolation and boundary handling; do not confuse point transforms with pixel resampling.\n\n```python\nimport numpy as np\nS=np.diag([2,1]); R=np.array([[0,-1],[1,0]])\np=np.array([2,3])\nassert (R@S@p).tolist()==[-3,4]\nassert (S@R@p).tolist()==[-6,2]\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Applied example — Computer vision",
         "simulation": null,
         "application": {
@@ -435,6 +447,10 @@
     "chunks": [
       {
         "markdown": "## Business problem: allocate factory resources\nA factory has 100 wood units and 70 finishing slots. A table needs two wood units, a chair one; both need one finishing slot. Let x be tables and y chairs.\n\n$$\n2x+y=100,\\qquad x+y=70\n$$\n\nSubtract the second equation from the first: x=30, then y=40.\n\n$$\nA\\mathbf{x}=\\mathbf{b}\n$$\n\n$$\n\\begin{bmatrix}2&1\\\\1&1\\end{bmatrix}\\begin{bmatrix}x\\\\y\\end{bmatrix}=\\begin{bmatrix}100\\\\70\\end{bmatrix}\n$$\n\n```python\nimport numpy as np\nA=np.array([[2,1],[1,1]])\nb=np.array([100,70])\nprint(np.linalg.solve(A,b))\n```\nThis is full resource use, not profit optimisation. A negative solution is mathematically valid but physically infeasible.\n## Determinants and inverse\nFor a square matrix, the determinant indicates invertibility. In 2D it describes signed area scaling.\n\n$$\n\\det\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}=ad-bc\n$$\n\nHere det(A)=1, so the system has a unique mathematical solution.\n\n$$\nA^{-1}A=I,\\qquad \\mathbf{x}=A^{-1}\\mathbf{b}\n$$\n\nUse solve rather than explicitly computing an inverse. A singular square system may have no solution or infinitely many.\n## Rank and redundancy\nRank counts independent directions (maximum independent rows or columns). Two proportional advertising features describe the same information.\n\n$$\nX=\\begin{bmatrix}1&2\\\\2&4\\\\3&6\\end{bmatrix}\n$$\n\n```python\nimport numpy as np\nX=np.array([[1,2],[2,4],[3,6]])\nprint(np.linalg.matrix_rank(X)) # 1\n```\nExact dependence can prevent unique regression coefficients; near dependence can make them unstable. Rank is computed with a numerical tolerance. **Competency:** solve resource equations and identify redundant features.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Gaussian elimination and conditioning\n\nFor 2x+y=100 and x+y=70, subtract the second row from the first, obtaining x=30. Substitute into the second to obtain y=40. Elimination uses row swaps, nonzero row scaling and row addition. Near-proportional rows can amplify small input changes despite a nonzero determinant. Compare condition numbers and residuals; small residual does not always imply accurate parameters.\n\n```python\nimport numpy as np\nA=np.array([[2.,1.],[1.,1.]])\nb=np.array([100.,70.])\nx=np.linalg.solve(A,b)\nassert np.allclose(x,[30,40]) and np.allclose(A@x,b)\nB=np.array([[1.,1.],[1.,1.000001]])\nassert np.linalg.cond(B)>np.linalg.cond(A)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {
@@ -562,6 +578,10 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Derive the least-squares condition\n\nWrite e=y−Xβ. The squared residual sum is eᵀe. Differentiating with respect to β gives −2Xᵀe, so at a least-squares solution Xᵀe=0. The residual is perpendicular to every column of X. If X has full column rank, solve XᵀXβ=Xᵀy; numerically prefer lstsq to forming the inverse. For (1,2),(2,3),(3,5), residuals are (1/6,−1/3,1/6), SSE=1/6.\n\n```python\nimport numpy as np\nX=np.array([[1,1],[1,2],[1,3]])\ny=np.array([2,3,5])\nb=np.linalg.lstsq(X,y,rcond=None)[0]; e=y-X@b\nassert np.allclose(X.T@e,0) and np.isclose(e@e,1/6)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null
+      },
+      {
         "markdown": "### Applied example — Vibration monitoring",
         "simulation": null,
         "application": {
@@ -655,6 +675,10 @@
     "chunks": [
       {
         "markdown": "## Business problem: model a subscription population\nAssume 80% of active customers stay active each month, 20% leave; 30% of inactive customers reactivate, 70% remain inactive. These are hypothetical fixed rates in a closed population.\n\n$$\nA=\\begin{bmatrix}0.8&0.3\\\\0.2&0.7\\end{bmatrix}\n$$\n\n$$\n\\mathbf{x}_0=\\begin{bmatrix}100\\\\0\\end{bmatrix},\\quad \\mathbf{x}_1=\\begin{bmatrix}80\\\\20\\end{bmatrix},\\quad \\mathbf{x}_2=\\begin{bmatrix}70\\\\30\\end{bmatrix}\n$$\n\n## Eigenvectors\nAn **eigenvector** is nonzero and maps to a scalar multiple of itself; it can reverse or, for eigenvalue zero, map to zero.\n\n$$\nA\\mathbf{v}=\\lambda\\mathbf{v}\n$$\n\n$$\n\\det(A-\\lambda I)=0\n$$\n\nFor this matrix:\n\n$$\n\\lambda^2-1.5\\lambda+0.5=0\n$$\n\nEigenvalues are 1 and 0.5. The nonnegative eigenvector corresponding to 1, normalised to total 100, is [60,40]. The other mode decays by half each month.\n```python\nimport numpy as np\nA=np.array([[.8,.3],[.2,.7]])\npopulation=np.array([100.,0.])\nfor month in range(1,13):\n    population=A@population\n    print(month,population.round(2))\nvalues,vectors=np.linalg.eig(A)\nprint(values)\n```\nThe stationary state solves A v = v. Real transition rates vary and need estimation and validation; not all transition matrices converge from every initial state. **Applications:** vibration modes, graph ranking, dominant risk directions and population dynamics.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Compute the stationary eigenvector\n\nFor A=[[.8,.3],[.2,.7]], det(A−λI)=λ²−1.5λ+.5=(λ−1)(λ−.5). At λ=1, the first equation is −.2v1+.3v2=0, so v1:v2=3:2. Normalise to 100 customers to obtain [60,40]. For λ=.5, v1+v2=0, so [1,−1] is a mode that decays by half. Check the equation directly instead of relying on the order or sign returned by software.\n\n```python\nimport numpy as np\nA=np.array([[.8,.3],[.2,.7]])\nassert np.allclose(A@[60,40],[60,40])\nassert np.allclose(A@[1,-1],[.5,-.5])\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {
@@ -759,6 +783,10 @@
     "chunks": [
       {
         "markdown": "## Business problem: reduce redundant customer features\nDimensionality reduction creates a representation with fewer features. **PCA** chooses orthogonal directions of maximum variance. Centre observations first; consider scaling features with different units.\n\n$$\nX=\\begin{bmatrix}-2&-1\\\\-1&-2\\\\1&2\\\\2&1\\end{bmatrix}\n$$\n\n$$\nC=\\frac{X^TX}{n-1}=\\begin{bmatrix}10/3&8/3\\\\8/3&10/3\\end{bmatrix}\n$$\n\nEigenvalues are 6 and 2/3. The first direction is proportional to (1,1).\n\n$$\n\\frac{6}{6+2/3}\\times100=90\\%\n$$\n\nKeeping one component gives 90% explained variance in this example. Reconstruct by projecting back to the original space.\n```python\nimport numpy as np\nX=np.array([[-2,-1],[-1,-2],[1,2],[2,1]],dtype=float)\nXc=X-X.mean(axis=0)\nC=np.cov(Xc,rowvar=False)\nvalues,vectors=np.linalg.eigh(C)\norder=np.argsort(values)[::-1]\nvalues=values[order]; vectors=vectors[:,order]\nscores=Xc@vectors[:,:1]\nprint(values/values.sum())\nprint(scores@vectors[:,:1].T+X.mean(axis=0))\n```\nIn professional projects use scikit-learn PCA (separately installed) and fit preprocessing only on training data.\n```python\nimport numpy as np\nfrom sklearn.decomposition import PCA\nX=np.array([[-2,-1],[-1,-2],[1,2],[2,1]])\npca=PCA(n_components=1)\nprint(pca.fit_transform(X))\nprint(pca.explained_variance_ratio_)\n```\nHigh variance need not be useful for predicting the target.\n## SVD: image approximation\nA grayscale image is a matrix of intensities. Singular value decomposition factors any real matrix:\n\n$$\nA=U\\Sigma V^T\n$$\n\nThe singular values are nonnegative. Keep the largest k to obtain a lower-rank approximation.\n\n$$\nA_k=U_k\\Sigma_kV_k^T\n$$\n\n```python\nimport numpy as np\nimport matplotlib.pyplot as plt\nimage=np.array([[8,8,0,0],[8,8,0,0],[0,0,2,2],[0,0,2,2]],dtype=float)\nU,s,Vt=np.linalg.svd(image,full_matrices=False)\nk=1\napprox=(U[:,:k]*s[:k])@Vt[:k,:]\nprint(s)\nprint(approx.round(2))\nplt.imshow(approx,cmap=\"gray\",vmin=0,vmax=8)\nplt.show()\n```\nThe singular values are 16 and 4 (plus zeros). Rank one retains 256/272 = 94.1% of squared energy but loses the small region. Low-rank storage needs approximately k(m+n+1) numbers rather than mn, ignoring encoding overhead; this tiny example is not necessarily smaller. SVD on centred data also supplies PCA directions. **Applications:** latent recommendation factors, text matrices, image approximation and scientific measurement analysis.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Follow the PCA pipeline from centring to reconstruction\n\nFor centred X=[[-2,-1],[-1,-2],[1,2],[2,1]], the covariance has diagonal 10/3 and off-diagonal 8/3. PC1=(1,1)/√2, eigenvalue 6; PC2=(1,−1)/√2, eigenvalue 2/3. Project each row onto PC1 to get a scalar score; reconstruct by multiplying the score by PC1. The first row becomes (−1.5,−1.5). Add the training mean back for uncentred data. The two original negative observations collapse to one score; explain the lost distinction.\n\n```python\nimport numpy as np\nX=np.array([[-2.,-1.],[-1.,-2.],[1.,2.],[2.,1.]])\nu=np.array([1.,1.])/np.sqrt(2)\nz=X@u; reconstructed=np.outer(z,u)\nassert np.allclose(reconstructed[0],[-1.5,-1.5])\nassert np.isclose(1-np.sum((X-reconstructed)**2)/np.sum(X**2),.9)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
         "simulation": null
       },
       {

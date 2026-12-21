@@ -9,6 +9,39 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — From sensor data to a decision\n\nAn electricity supplier receives three hourly demand readings: 4, 6 and 8 kW. The baseline for the next hour is 6 kW (mean of available readings). A forecast of 7 kW is not evidence of improvement until compared on later readings unavailable during training. If the actual next reading is 8 kW, baseline error is 2 kW and forecast error is 1 kW. A single test hour is insufficient to establish reliable improvement.\n\n```python\nreadings=[4,6,8]\nbaseline=sum(readings)/len(readings)\nactual=8\nassert baseline==6 and abs(actual-baseline)==2\nassert abs(actual-7)==1\nprint(baseline)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null,
+        "application": {
+          "id": "v17-energy",
+          "industry": "Electricity supply",
+          "concept": "Scientific workflow",
+          "source": "Hourly meter records",
+          "source_items": [
+            {
+              "label": "Readings (kW)",
+              "value": "4, 6, 8"
+            },
+            {
+              "label": "Later actual (kW)",
+              "value": "8"
+            }
+          ],
+          "operation": "Define target, compare two predictions",
+          "result": "Validation",
+          "result_items": [
+            {
+              "label": "Baseline error",
+              "value": "2 kW"
+            },
+            {
+              "label": "Candidate error",
+              "value": "1 kW"
+            }
+          ],
+          "caption": "Use many comparable held-out hours before recommending the candidate."
+        }
+      },
+      {
         "markdown": "### Simulation 01 — Electricity demand\n\nVisual: houses connected to a power supply; controls for temperature (0–35 °C) and households (50–500). Show household and total demand in kW. This is a simplified illustrative model, not an operational forecast.\n\n\n$$\np(T)=1.2+0.18\\max(0,20-T)\n$$\n\n$$\nP=Np(T)\n$$\n\n\nHere, temperature is T in degrees Celsius, N is household count, p is demand per household in kW and P is total demand in kW.\n\nAt 10 °C, household demand is 3 kW; 100 households require 300 kW.\n\n$$\np(10)=1.2+0.18(20-10)=3\\ \\mathrm{kW}\n$$\n\n\n\n$$\nP=100(3)=300\\ \\mathrm{kW}\n$$\n\nAbove 20 °C the heating term is zero; cooling demand is not represented.\n\n```python\nimport ipywidgets as w\nfrom IPython.display import display\n@w.interact(T=(0,35,1), N=(50,500,10))\ndef demand(T=10,N=100):\n    p=1.2+0.18*max(0,20-T)\n    print(f'Household: {p:.2f} kW | Total: {N*p:.2f} kW')\n```\n\n",
         "simulation": 1
       },
@@ -26,6 +59,43 @@
       {
         "markdown": "| Type | Question | Supermarket example |\n|---|---|---|\n| Descriptive | What happened? | How many items sold? |\n| Diagnostic | Why might it have happened? | Investigate a sales decline. |\n| Predictive | What might happen? | Forecast Saturday sales. |\n| Prescriptive | What should we do? | Choose an order quantity. |\n\nDiagnostic analysis investigates explanations, not automatic proof of causes. Predictions are uncertain; prescriptions depend on objectives and constraints.\n\n### Experimental questions\n\nAn experiment asks whether an intervention changes an outcome. A retailer could randomly assign eligible stores to a new display or the existing display, then compare sales while recording baseline differences. Randomisation can reduce confounding; it does not remove measurement problems or guarantee a valid experiment. Use a descriptive query instead of a model when the question can be answered directly from recorded data.\n\n",
         "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — One dataset, four decisions\n\nA supermarket sells 60 units on Monday, 50 on Tuesday and 40 on Wednesday. Descriptive: compute the decline of 20 units. Diagnostic: investigate availability and footfall; do not infer a cause from three values. Predictive: use a baseline forecast of 50 units. Prescriptive: compare candidate orders using a stated shortage and surplus cost, not the highest predicted sales alone.\n\n```python\nsales=[60,50,40]\nassert sales[-1]-sales[0]==-20\nassert sum(sales)/len(sales)==50\nprint('Baseline',sum(sales)/len(sales))\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null,
+        "application": {
+          "id": "v17-four",
+          "industry": "Supermarket analytics",
+          "concept": "Problem framing",
+          "source": "Sales history",
+          "source_items": [
+            {
+              "label": "Mon",
+              "value": "60"
+            },
+            {
+              "label": "Tue",
+              "value": "50"
+            },
+            {
+              "label": "Wed",
+              "value": "40"
+            }
+          ],
+          "operation": "Describe, investigate, predict, decide",
+          "result": "Baseline",
+          "result_items": [
+            {
+              "label": "Change",
+              "value": "-20"
+            },
+            {
+              "label": "Mean",
+              "value": "50"
+            }
+          ],
+          "caption": "Each question requires a different kind of evidence."
+        }
       },
       {
         "markdown": "### Simulation 03 — Sales forecast\n\nVisual: bar chart of Monday–Friday sales (320, 350, 390, 420, 500) and Saturday forecast. Growth slider −30% to 50%.\n\n\n$$\nF=500\\left(1+\\frac{g}{100}\\right)\n$$\n\n\nF is forecast units and g is the growth rate expressed as a percentage number (10 means 10%).\n\nAt 10% growth, forecast sales are 550 units.\n\n$$\nF=500\\left(1+\\frac{10}{100}\\right)=550\n$$\n\nThis is a scenario, not a fitted forecasting model.\n\n```python\nimport ipywidgets as w\nimport matplotlib.pyplot as plt\n@w.interact(g=(-30,50,1))\ndef forecast(g=10):\n    f=500*(1+g/100)\n    plt.bar(['Mon','Tue','Wed','Thu','Fri','Sat*'],[320,350,390,420,500,f]); plt.ylabel('Units'); plt.show()\n    print(f'Forecast: {f:.0f} units')\n```\n\n",
@@ -47,6 +117,39 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Stratified sampling and weights\n\nA factory has 80 day-shift components with a 5% defect rate and 20 night-shift components with a 20% rate. An equal-size sample from both shifts would estimate 12.5% if unweighted. Weight the stratum rates by their population shares: 0.8×0.05+0.2×0.20=8%. These are hypothetical known rates; real samples have sampling uncertainty. A convenience sample of the day shift would miss the night-shift risk.\n\n```python\nrates=[.05,.2]; weights=[.8,.2]\nweighted=sum(r*w for r,w in zip(rates,weights))\nassert abs(weighted-.08)<1e-12\nprint(weighted)\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null,
+        "application": {
+          "id": "v17-strata",
+          "industry": "Quality control",
+          "concept": "Stratified sampling",
+          "source": "Production population",
+          "source_items": [
+            {
+              "label": "Day shift",
+              "value": "80 at 5%"
+            },
+            {
+              "label": "Night shift",
+              "value": "20 at 20%"
+            }
+          ],
+          "operation": "Weight each rate by shift size",
+          "result": "Population estimate",
+          "result_items": [
+            {
+              "label": "Weighted",
+              "value": "8%"
+            },
+            {
+              "label": "Unweighted",
+              "value": "12.5%"
+            }
+          ],
+          "caption": "Equal sample sizes do not imply equal population weights."
+        }
+      },
+      {
         "markdown": "### Simulation 05 — Sampling a population\n\nVisual: 100 dots, selected dots highlighted; sample size 5–100 and shuffle seed. Display population mean, sample mean and signed error.\n\n```python\nimport ipywidgets as w\nimport matplotlib.pyplot as plt\nimport numpy as np\ndef draw_indices(size, seed):\n    values = list(range(size))\n    state = seed & 0xffffffff\n    for i in range(size - 1, 0, -1):\n        state = (1664525 * state + 1013904223) & 0xffffffff\n        j = (state * (i + 1)) // 4294967296\n        values[i], values[j] = values[j], values[i]\n    return values\npopulation=np.array([40+(i*37%61) for i in range(100)])\n@w.interact(n=(5,100,1),seed=(0,100,1))\ndef sample(n=20,seed=1):\n    idx=draw_indices(100,seed)[:n]\n    plt.scatter(range(100),population,alpha=.3); plt.scatter(idx,population[idx]); plt.ylabel('Value'); plt.show()\n    print(population.mean(),population[idx].mean(),population[idx].mean()-population.mean())\n```\n\n",
         "simulation": 5
       },
@@ -66,6 +169,43 @@
         "simulation": null
       },
       {
+        "markdown": "### Worked industry investigation — Operational success criteria\n\nA logistics company records 90 valid on-time deliveries, 10 valid late deliveries and five missing arrival timestamps. The valid-record on-time rate is 90%, not 90/105. Report 5/105 missing and state the exclusion policy. Define a comparison period before inspecting outcomes. Hypothesis: a revised dispatch process improves on-time rate relative to the comparable baseline. A controlled evaluation must account for route mix.\n\n```python\non,late,missing=90,10,5\nassert on/(on+late)==.9\nprint(round(100*missing/(on+late+missing),2))\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null,
+        "application": {
+          "id": "v17-objective",
+          "industry": "Delivery analytics",
+          "concept": "Success criterion",
+          "source": "Delivery records",
+          "source_items": [
+            {
+              "label": "On time",
+              "value": "90"
+            },
+            {
+              "label": "Late",
+              "value": "10"
+            },
+            {
+              "label": "Missing",
+              "value": "5"
+            }
+          ],
+          "operation": "Separate eligible observations from missing data",
+          "result": "Report",
+          "result_items": [
+            {
+              "label": "On-time rate",
+              "value": "90%"
+            },
+            {
+              "label": "Missingness",
+              "value": "4.76%"
+            }
+          ],
+          "caption": "Use the same eligibility criteria for baseline and candidate."
+        }
+      },
+      {
         "markdown": "### Simulation 07 — Delivery performance\n\nVisual: on-time versus late delivery bar. Select total deliveries (50–200), late deliveries and target (95% initially). N is the number of deliveries, L is late deliveries, t is the target percentage, r is the on-time rate and A is the number of additional on-time deliveries required. The target applies to a fixed batch. For 100 deliveries with 12 late, and a target of 95%:\n\n$$\nr=\\frac{100-12}{100}\\times100\\%=88\\%\n$$\n\n\n\n$$\nA=\\max(0,95-88)=7\n$$\n\n\n\n\n$$\nr=\\frac{N-L}{N}\\times100\\%\n$$\n\n$$\nA=\\max\\left(0,\\left\\lceil\\frac{Nt}{100}\\right\\rceil-(N-L)\\right)\n$$\n\n\n```python\nimport ipywidgets as w\nimport matplotlib.pyplot as plt\nfrom math import ceil\n@w.interact(N=(50,200,1),L=(0,200,1),target=(0,100,1))\ndef delivery(N=100,L=12,target=95):\n    L=min(L,N); on=N-L\n    plt.bar(['On time','Late'],[on,L]); plt.show()\n    print(f'On time: {100*on/N:.2f}% | Additional on-time in fixed batch: {max(0,ceil(N*target/100)-on)}')\n```\n\n",
         "simulation": 7
       },
@@ -83,6 +223,35 @@
       {
         "markdown": "Selection bias occurs when included observations differ systematically from the target population. Measurement bias is systematic measurement error. Survivorship bias excludes failures or missing cases. Confirmation bias favours evidence supporting existing beliefs. Responsible analysts document assumptions, limitations and uncertainty, minimise personal data, restrict access and consider fairness. South Africa's POPIA governs lawful processing of personal information; pseudonymisation alone does not make information anonymous.\n\n### Responsible decisions in practice\n\nBefore analysis, document purpose, data provenance and lawful processing basis; collect only necessary fields, restrict access, set retention rules and report quality limitations. Check whether errors or outcomes differ between relevant groups and investigate before recommending decisions. Data leakage occurs when unavailable future information or target-derived information enters features. Separate training and evaluation data in later modelling tasks. Pseudonymisation reduces direct identification but is not guaranteed anonymity. Use synthetic records in these demonstrations.\n\n",
         "simulation": null
+      },
+      {
+        "markdown": "### Worked industry investigation — Privacy and unequal model errors\n\nA synthetic learner dataset contains ID, age band, region and an outcome. Removing names does not prevent re-identification if a combination uniquely identifies a person. Retain only necessary fields; aggregate small groups rather than publish individual rows. Compare errors by relevant groups: 8 errors in 40 cases versus 4 in 40 gives 20% and 10%. Differences warrant investigation, not automatic causal conclusions.\n\n```python\nfrom collections import Counter\nrows=[('20-29','North'),('20-29','North'),('30-39','West')]\ncounts=Counter(rows)\nassert sum(n==1 for n in counts.values())==1\nprint('Unique combinations',sum(n==1 for n in counts.values()))\n```\n\n**Independent check:** Change one assumption or input, predict the result before running the code, then explain any difference and record a limitation.",
+        "simulation": null,
+        "application": {
+          "id": "v17-privacy",
+          "industry": "Education analytics",
+          "concept": "Privacy and fairness",
+          "source": "Synthetic quasi-identifiers",
+          "source_items": [
+            {
+              "label": "20–29, North",
+              "value": "2"
+            },
+            {
+              "label": "30–39, West",
+              "value": "1"
+            }
+          ],
+          "operation": "Count unique combinations",
+          "result": "Disclosure risk",
+          "result_items": [
+            {
+              "label": "Unique groups",
+              "value": "1"
+            }
+          ],
+          "caption": "This is a synthetic example, not a guarantee of anonymisation."
+        }
       },
       {
         "markdown": "### Simulation 09 — Survey selection bias\n\nCompleters have 85% satisfaction; non-completers 45%. The target population has equal groups, so its satisfaction rate is 65%. Change the completer share in the sample. In the formula, w is a proportion from zero to one, not a percentage number; r is the weighted satisfaction percentage.\n\n\n$$\nr(w)=85w+45(1-w)\n$$\n\n\nWhen the survey contains 80% completers, the observed rate is 77%, a +12 percentage-point bias.\n\n$$\nr(0.5)=85(0.5)+45(0.5)=65\n$$\n\n\n\n$$\nr(0.8)=85(0.8)+45(0.2)=77\n$$\n\n\n\n$$\n\\mathrm{Bias}=77-65=12\\ \\mathrm{pp}\n$$\n\n\n\n```python\nimport ipywidgets as w\nimport matplotlib.pyplot as plt\n@w.interact(completers=(0,100,1))\ndef survey(completers=80):\n    observed=.85*completers+.45*(100-completers)\n    plt.bar(['Population','Sample'],[65,observed]); plt.ylim(0,100); plt.show()\n    print(f'Sample {observed:.1f}% | Bias {observed-65:+.1f} pp')\n```\n\n",
