@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}DS101 · Gateway theory{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/ds101-gateway.css' %}">{% endblock %}
+{% block content %}
+<section class="academic-reader gateway-exam">
+<header class="reader-heading"><h1>Mnandi Foods · Theory</h1><p>Section A · 15 marks · 60 minutes</p></header>
+{% if entry %}
+<section class="reader-panel"><h2>Before you begin</h2><p>Complete this closed-book examination independently. There are six written questions. Save your work regularly; unsaved responses are not recovered after the deadline. Starting the exam begins the server-enforced 60-minute window. This pilot permits one attempt.</p><p>Final marks require an independent assessor. This section alone does not qualify you for DS201.</p><form method="post">{% csrf_token %}<button class="reader-action" name="action" value="start">Start examination</button></form></section>
+{% else %}
+<section class="reader-panel"><p>Deadline: <time datetime="{{ deadline|date:'c' }}">{{ deadline|date:"j M Y, H:i T" }}</time></p>
+{% if editable %}
+<p id="gateway-countdown" data-seconds="{{ remaining }}" aria-live="off">Time remaining: {{ remaining }} seconds at page load.</p>
+<p>Save before navigating away. Submitting locks your answers.</p>
+<form method="post" id="gateway-exam-form">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+{% for q in questions %}<div class="gateway-question"><label for="{{ q.key }}">Question {{ forloop.counter }} · {{ q.maximum }} marks</label><p>{{ q.prompt }}</p><textarea id="{{ q.key }}" name="{{ q.key }}" maxlength="2500" rows="5">{{ q.answer }}</textarea></div>{% endfor %}
+<div class="reader-actions"><button class="reader-action" name="action" value="save">Save responses</button><button class="reader-action" name="action" value="submit">Submit final answers</button></div></form>
+<script src="{% static 'learning/ds101-gateway.js' %}" defer></script>
+{% else %}
+<p role="status">{% if expired %}Time ended. Your last saved answers are locked.{% else %}Submitted and locked.{% endif %}</p>
+{% if needs_finalise %}<form method="post">{% csrf_token %}<button class="reader-action" name="action" value="finalise_expired">Confirm expired submission</button></form>{% endif %}
+{% for q in questions %}<div class="gateway-question"><h3>Question {{ forloop.counter }} · {{ q.maximum }} marks</h3><p>{{ q.prompt }}</p><p class="gateway-answer">{{ q.answer|default:"No saved response." }}</p></div>{% endfor %}
+{% if result %}<h2>Verified theory result: {{ result.total }}/15</h2><p>{{ result.feedback }}</p><p>Section A minimum is 9/15. Full gateway qualification is assessed separately.</p>{% else %}<p>Awaiting independent review.</p>{% endif %}
+{% endif %}
+</section>
+{% endif %}
+</section>
+{% endblock %}

@@ -1,8 +1,14 @@
 from django.urls import path
 from . import public_learning, guest_foundations, ds101, ds101_competency, learning_studio, studio_views
 
+from . import ds101_gateway_views
+
 app_name = "public_learning"
 urlpatterns = [
+    path("learn/ds101/gateway/theory/", ds101_gateway_views.entry, name="ds101_gateway_theory"),
+    path("learn/ds101/gateway/theory/attempt/<uuid:attempt_id>/", ds101_gateway_views.attempt_view, name="ds101_gateway_theory_attempt"),
+    path("learn/ds101/gateway/theory/review/", ds101_gateway_views.review_queue, name="ds101_gateway_theory_queue"),
+    path("learn/ds101/gateway/theory/review/<uuid:attempt_id>/", ds101_gateway_views.review_attempt, name="ds101_gateway_theory_review"),
     path("learn/studio/discrete-continuous-data/", learning_studio.pilot, name="studio_pilot"),
     path("learn/studio/<slug:course>/", studio_views.library, name="studio_library"),
     path("learn/studio/<slug:course>/<slug:key>/", studio_views.episode, name="studio_episode"),
