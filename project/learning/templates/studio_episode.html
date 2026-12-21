@@ -14,7 +14,7 @@
 <div class="controls"><button type="button" id="episode-prev" disabled>Previous</button><button type="button" id="episode-play">Play</button><button type="button" id="episode-next">Next</button><button type="button" id="episode-reset">Restart</button>
 <label>Mode <select id="episode-mode"><option value="mock">Silent timed preview</option><option value="speech">Local device speech</option><option value="manual">Read at my pace</option></select></label>
 <label>Speed <select id="episode-rate"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
-<label>Language <select id="episode-language"><option value="en">English</option></select></label>
+{% if languages|length > 1 %}<nav aria-label="Available languages">{% for language in languages %}<a href="?lang={{ language.code }}" {% if language.code == episode.locale %}aria-current="page"{% endif %}>{{ language.label }}</a> {% endfor %}</nav>{% else %}<p>Language: {% for language in languages %}{{ language.label }}{% endfor %}</p>{% endif %}
 <label><input type="checkbox" id="episode-show-visual" checked> Visuals</label>
 <label><input type="checkbox" id="episode-large-text"> Larger text</label></div>
 <p id="episode-status" role="status">Silent preview uses estimated timing. No generated audio.</p>
