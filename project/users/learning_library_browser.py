@@ -63,7 +63,7 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             page.goto(url + "/fields/data-science/", wait_until="domcontentloaded")
             page.locator('a[href="/learn/ds101/"]').click()
             expect(page.get_by_role("heading", name="DS101 — Data Science Foundations", exact=True)).to_be_visible()
-            expect(page.get_by_text("Modules 03–06 are planned, not published.")).to_be_visible()
+            expect(page.get_by_text("Modules 04–06 are planned, not published.")).to_be_visible()
             keys = ["scientific-workflow", "problem-types", "populations-and-samples", "research-objectives", "responsible-data-science"]
             defaults = [
                 ["Total: 300.0 kW", "Pearson r ="],
@@ -216,6 +216,34 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
                         expect(card.locator("svg[data-sql-visual]")).to_be_visible()
                         expect(card.locator("tbody tr")).to_have_count(len(choice["rows"]))
                         expect(card.locator("[role=status]")).to_contain_text(str(len(choice["rows"]))+" result rows")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+            self.assertFalse(errors,errors)
+            browser.close()
+
+    def test_ds101_algorithm_visual_steps(self):
+        from learning.ds101 import lessons
+        port=urlsplit(self.live_server_url).port
+        origin=f"http://{HOST}:{port}"
+        with sync_playwright() as p:
+            browser=p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1","--no-proxy-server"])
+            page=browser.new_page(viewport={"width":360,"height":800},reduced_motion="reduce")
+            errors=[]
+            page.on("pageerror",lambda error:errors.append(str(error)))
+            for row in lessons(3):
+                page.goto(origin+"/learn/ds101/lesson/"+row["key"]+"/",wait_until="domcontentloaded")
+                apps=page.locator("[data-ds101-application]")
+                expect(apps).to_have_count(sum("application" in c for c in row["chunks"]))
+                expect(apps.first).to_be_visible()
+                demos=[c["algorithm"] for c in row["chunks"] if "algorithm" in c]
+                cards=page.locator("[data-ds101-algorithm]")
+                expect(cards).to_have_count(len(demos))
+                for card,data in zip(cards.all(),demos,strict=True):
+                    for i,state in enumerate(data["states"]):
+                        card.locator("select").select_option(str(i))
+                        expect(card.locator("svg[data-algorithm-visual]")).to_be_visible()
+                        expect(card.locator("[role=status]")).to_contain_text(state["note"])
+                    card.get_by_role("button",name="Reset",exact=True).click()
+                    expect(card.locator("select")).to_have_value("0")
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
             self.assertFalse(errors,errors)
             browser.close()

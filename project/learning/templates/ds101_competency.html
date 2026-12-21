@@ -6,7 +6,7 @@
 <nav class="reader-breadcrumbs"><a href="{% url 'public_learning:ds101_home' %}">DS101 notes</a> / <a href="{{ workspace_url }}">Competency workspace</a></nav>
 <header class="reader-heading"><h1>{{ module_label }} · Competency workspace</h1><p>Practice {{ best }}/{{ question_total }} · Verified laboratories {{ lab_passes }}/{{ lab_total }}</p><progress value="{{ lab_passes }}" max="{{ lab_total }}" aria-label="Verified laboratories"></progress>{% if module_passed %}<p role="status">{{ module_label }} competency verified. Not the full Level 1 credential.</p>{% endif %}</header>
 {% if not foundation %}<p>Complete <a href="{% url 'learning:foundation_v3_home' %}">Common Data Foundations</a> before submitting assessed work. Formative practice is available.</p>{% endif %}
-{% if not previous_verified %}<p>Complete verified Module 01 competency before assessed Module 02 work.</p>{% endif %}
+{% if not previous_verified %}<p>Complete verified {{ previous_module_label }} competency before assessed {{ module_label }} work.</p>{% endif %}
 <nav class="reader-actions"><a class="reader-action" href="{{ practice_url }}">Practice ({{ question_total }})</a><a class="reader-action" href="{{ assessment_url }}">Competency assessment</a></nav>
 {% if activity == 'practice' %}
 <section class="reader-panel"><h2>Practice centre</h2><p>Answer all questions. Best score of {{ practice_min }}/{{ question_total }} unlocks laboratories when the prerequisite is met. Practice is not an official grade.</p>{% if latest %}<p role="status">Latest: {{ latest.correct }}/{{ question_total }} · Best: {{ best }}/{{ question_total }}</p>{% endif %}

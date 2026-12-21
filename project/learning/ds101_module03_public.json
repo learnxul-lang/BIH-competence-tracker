@@ -1,0 +1,1554 @@
+[
+  {
+    "key": "algorithm-structures",
+    "number": "03.01",
+    "title": "Choosing data structures",
+    "chunks": [
+      {
+        "markdown": "## Why data structures matter\n\nA **data structure** is a way of organising data so that we can store, find and update it efficiently. Choosing the wrong structure can make an otherwise correct program slow or waste memory.\n\n| Structure | Main properties | Data science use |\n|---|---|---|\n| List | Ordered, mutable, allows duplicates | Raw observations |\n| Tuple | Ordered, immutable sequence | Fixed coordinate or composite key |\n| Dictionary | Key-value mapping, unique keys | Counts by category |\n| Set | Unique hashable elements | Membership and duplicate detection |\n| NumPy array | Fixed-shape homogeneous numeric data (usually) | Numerical computation |\n\nA list stores references and supports indexing. Python lists are dynamic arrays; inserting at the front shifts remaining references. A tuple cannot be changed in place, but it may contain mutable objects. A dictionary or set uses hashing: lookup is expected O(1) under normal conditions, not a worst-case guarantee.",
+        "simulation": null
+      },
+      {
+        "markdown": "### List — E-commerce product catalogue\n\nAn online clothing shop retrieves products from its database to display them in a chosen order. A newly stocked product can be added to the displayed collection; a discontinued product can be removed.\n\n**Why this approach?** A list preserves order, can be changed and allows repeated values. The database is normally the permanent record; the list is an in-memory result.\n\n```python\nproducts = [\"T-shirt\", \"Hoodie\", \"Jeans\"]\nproducts.append(\"Sneakers\")\nproducts.remove(\"Hoodie\")\nprint(products)  # ['T-shirt', 'Jeans', 'Sneakers']\n```",
+        "simulation": null,
+        "application": {
+          "id": "retail-list",
+          "concept": "List",
+          "industry": "E-commerce product catalogue",
+          "source": "Products displayed",
+          "source_items": [
+            {
+              "label": "Index 0",
+              "value": "T-shirt"
+            },
+            {
+              "label": "Index 1",
+              "value": "Hoodie"
+            },
+            {
+              "label": "Index 2",
+              "value": "Jeans"
+            }
+          ],
+          "operation": "Add Sneakers; remove Hoodie",
+          "result": "Updated catalogue",
+          "result_items": [
+            {
+              "label": "Index 0",
+              "value": "T-shirt"
+            },
+            {
+              "label": "Index 1",
+              "value": "Jeans"
+            },
+            {
+              "label": "Index 2",
+              "value": "Sneakers"
+            }
+          ],
+          "caption": "The order of the remaining products is preserved."
+        }
+      },
+      {
+        "markdown": "### Tuple — Logistics delivery coordinates\n\nA courier stores a location as a latitude-longitude pair. A location observation has two positions that must not be swapped accidentally.\n\n**Why this approach?** A tuple is an ordered sequence whose slots cannot be reassigned. Create a new tuple when recording a different location; immutability does not guarantee the underlying measurement is accurate.\n\n```python\nlocation = (-29.85, 31.02)\nlatitude, longitude = location\nprint(latitude, longitude)\n# -29.85 31.02\n```",
+        "simulation": null,
+        "application": {
+          "id": "delivery-tuple",
+          "concept": "Tuple",
+          "industry": "Logistics delivery coordinates",
+          "source": "GPS observation",
+          "source_items": [
+            {
+              "label": "Latitude",
+              "value": "−29.85°"
+            },
+            {
+              "label": "Longitude",
+              "value": "31.02°"
+            }
+          ],
+          "operation": "Package into a fixed pair",
+          "result": "Delivery point",
+          "result_items": [
+            {
+              "label": "Index 0",
+              "value": "−29.85"
+            },
+            {
+              "label": "Index 1",
+              "value": "31.02"
+            }
+          ],
+          "caption": "Illustrative Durban-area coordinates; latitude is first and longitude second."
+        }
+      },
+      {
+        "markdown": "### Dictionary — Retail inventory lookup\n\nA warehouse employee scans SKU H02 to check how many hoodies are available. A dictionary maps each unique product code to a quantity.\n\n**Why this approach?** The key identifies the item and gives expected constant-time lookup. Updating a value does not require locating a position by scanning a list.\n\n```python\nstock = {\"T01\": 18, \"H02\": 7, \"J03\": 12}\nsku = \"H02\"\nif stock.get(sku, 0) >= 2:\n    stock[sku] -= 2\nprint(stock[sku])  # 5\n```",
+        "simulation": null,
+        "application": {
+          "id": "stock-dictionary",
+          "concept": "Dictionary",
+          "industry": "Retail inventory lookup",
+          "source": "Stock by SKU",
+          "source_items": [
+            {
+              "label": "T01",
+              "value": "18 T-shirts"
+            },
+            {
+              "label": "H02",
+              "value": "7 Hoodies"
+            },
+            {
+              "label": "J03",
+              "value": "12 Jeans"
+            }
+          ],
+          "operation": "Look up H02; sell 2 units",
+          "result": "Updated H02 stock",
+          "result_items": [
+            {
+              "label": "Before",
+              "value": "7 units"
+            },
+            {
+              "label": "After",
+              "value": "5 units"
+            }
+          ],
+          "caption": "A key maps to one current quantity. Real inventory transactions need database-level consistency."
+        }
+      },
+      {
+        "markdown": "### Set — Retail loyalty analytics\n\nA retailer receives five purchase records from customers A, B, A, C and B. It wants the number of distinct shoppers, not the number of transactions.\n\n**Why this approach?** A set retains each distinct hashable customer ID once. Keep the original purchases: repeated IDs are legitimate purchases, not automatically bad data.\n\n```python\npurchases = [\"A\", \"B\", \"A\", \"C\", \"B\"]\ncustomers = set(purchases)\nprint(len(customers))  # 3\nprint(sorted(customers))  # ['A', 'B', 'C']\n```",
+        "simulation": null,
+        "application": {
+          "id": "customer-set",
+          "concept": "Set",
+          "industry": "Retail loyalty analytics",
+          "source": "Purchase customer IDs",
+          "source_items": [
+            {
+              "label": "1",
+              "value": "A"
+            },
+            {
+              "label": "2",
+              "value": "B"
+            },
+            {
+              "label": "3",
+              "value": "A"
+            },
+            {
+              "label": "4",
+              "value": "C"
+            },
+            {
+              "label": "5",
+              "value": "B"
+            }
+          ],
+          "operation": "Collect unique IDs",
+          "result": "Distinct shoppers",
+          "result_items": [
+            {
+              "label": "Unique",
+              "value": "A"
+            },
+            {
+              "label": "Unique",
+              "value": "B"
+            },
+            {
+              "label": "Unique",
+              "value": "C"
+            }
+          ],
+          "caption": "Five transactions, three unique customers. Sorting is only for display."
+        }
+      },
+      {
+        "markdown": "### NumPy array — Manufacturing sensor analysis\n\nA factory records the temperatures of three machines at the same time. An analyst needs to convert every reading from Celsius to Fahrenheit and flag readings above a threshold.\n\n**Why this approach?** A numeric array supports elementwise operations on many readings. The shape describes the dimensions; the numeric dtype supports consistent numerical work.\n\n```python\nimport numpy as np\ntemperatures = np.array([20, 30, 40])\nfahrenheit = temperatures * 1.8 + 32\nprint(fahrenheit)  # [ 68.  86. 104.]\nprint(temperatures > 30)  # [False False True]\n```",
+        "simulation": null,
+        "application": {
+          "id": "sensor-array",
+          "concept": "NumPy array",
+          "industry": "Manufacturing sensor analysis",
+          "source": "Machine temperature (°C)",
+          "source_items": [
+            {
+              "label": "Machine A",
+              "value": "20"
+            },
+            {
+              "label": "Machine B",
+              "value": "30"
+            },
+            {
+              "label": "Machine C",
+              "value": "40"
+            }
+          ],
+          "operation": "Convert all readings: F = 1.8C + 32",
+          "result": "Temperature (°F)",
+          "result_items": [
+            {
+              "label": "Machine A",
+              "value": "68"
+            },
+            {
+              "label": "Machine B",
+              "value": "86"
+            },
+            {
+              "label": "Machine C",
+              "value": "104"
+            }
+          ],
+          "caption": "The array operation applies the same formula to all three measurements."
+        }
+      },
+      {
+        "markdown": "### Worked example — Count categories\n\n```python\nobservations = [\"North\",\"South\",\"North\",\"West\"]\ncounts = {}\nfor region in observations:\n    counts[region] = counts.get(region, 0) + 1\nprint(counts)\n```\n\n**Important:** equal measurements may represent separate valid observations. Investigate the business key before removing records.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Simulation 01 — Choose a structure\n\nCompare the way a shop's product sequence retains order and repeated values with a set of distinct product codes. The numeric IDs are simplified product identifiers.",
+        "simulation": null,
+        "algorithm": {
+          "id": "structures",
+          "title": "Choose a structure",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "List",
+              "values": [
+                4,
+                7,
+                4,
+                9
+              ],
+              "focus": [],
+              "note": "Ordered values; duplicate 4 is retained."
+            },
+            {
+              "label": "Tuple",
+              "values": [
+                4,
+                7,
+                4,
+                9
+              ],
+              "focus": [],
+              "note": "Ordered, fixed sequence; items cannot be reassigned."
+            },
+            {
+              "label": "Set (sorted for display)",
+              "values": [
+                4,
+                7,
+                9
+              ],
+              "focus": [],
+              "note": "Distinct values; display sorting is not set ordering."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 02 — Dictionary lookup\n\nSelect a student ID, as in a school results system. Find the associated mark or observe the missing-key result.",
+        "simulation": null,
+        "algorithm": {
+          "id": "lookup",
+          "title": "Dictionary lookup",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Student A",
+              "values": [
+                "A:82",
+                "B:65",
+                "C:94"
+              ],
+              "focus": [
+                0
+              ],
+              "note": "Key A maps to 82."
+            },
+            {
+              "label": "Student B",
+              "values": [
+                "A:82",
+                "B:65",
+                "C:94"
+              ],
+              "focus": [
+                1
+              ],
+              "note": "Key B maps to 65."
+            },
+            {
+              "label": "Missing D",
+              "values": [
+                "A:82",
+                "B:65",
+                "C:94"
+              ],
+              "focus": [],
+              "note": "D is absent. get('D') returns None by default."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "algorithm-stacks-queues",
+    "number": "03.02",
+    "title": "Stacks, queues and processing order",
+    "chunks": [
+      {
+        "markdown": "## Processing observations in the correct order\n\nA **stack** follows last in, first out (LIFO). Think of a pile of notebooks: the newest notebook is removed first. A **queue** follows first in, first out (FIFO), like a line of patients at a clinic.\n\n| Operation | Stack | Queue |\n|---|---|---|\n| Add | push | enqueue |\n| Remove | pop newest | dequeue oldest |\n| Python | list.append / pop | collections.deque.append / popleft |\n\n```python\nfrom collections import deque\nqueue = deque([\"A\",\"B\"])\nqueue.append(\"C\")\nprint(queue.popleft())  # A\nstack = [10,20]\nstack.append(30)\nprint(stack.pop())      # 30\n```\n\nPython deque supports efficient operations at either end. In contrast, removing the first element of a list usually shifts all remaining elements. A priority queue processes by priority, not necessarily arrival; ties need a policy. A bounded processing queue can also control memory use.\n\n**Key principle:** handle empty structures explicitly. Do not silently invent a record when the queue is empty.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Stack — Data-cleaning undo history\n\nA data analyst renames a column, fills missing values and filters rows. The latest change should be undone before the earlier ones.\n\n**Why this approach?** A stack follows LIFO: the newest saved action is removed first. Real undo also needs a reversible operation or saved state.\n\n```python\nhistory = [\"Rename\", \"Fill missing\", \"Filter rows\"]\nlast_action = history.pop()\nprint(last_action)  # Filter rows\n```",
+        "simulation": null,
+        "application": {
+          "id": "undo-stack",
+          "concept": "Stack",
+          "industry": "Data-cleaning undo history",
+          "source": "Saved actions (oldest first)",
+          "source_items": [
+            {
+              "label": "Bottom",
+              "value": "Rename"
+            },
+            {
+              "label": "Middle",
+              "value": "Fill missing"
+            },
+            {
+              "label": "Top",
+              "value": "Filter rows"
+            }
+          ],
+          "operation": "Pop the latest action",
+          "result": "Remaining history",
+          "result_items": [
+            {
+              "label": "Bottom",
+              "value": "Rename"
+            },
+            {
+              "label": "Top",
+              "value": "Fill missing"
+            }
+          ],
+          "caption": "Pop identifies the last action; the actual undo logic must restore its prior state."
+        }
+      },
+      {
+        "markdown": "### Queue — E-commerce order fulfilment\n\nAn online store receives three orders. The warehouse processes them in arrival order unless business rules specify otherwise.\n\n**Why this approach?** A queue follows FIFO. A deque removes the oldest item without shifting all remaining references.\n\n```python\nfrom collections import deque\norders = deque([\"ORD-101\", \"ORD-102\", \"ORD-103\"])\nnext_order = orders.popleft()\nprint(next_order)  # ORD-101\nprint(list(orders))\n```",
+        "simulation": null,
+        "application": {
+          "id": "order-queue",
+          "concept": "Queue",
+          "industry": "E-commerce order fulfilment",
+          "source": "Orders in arrival order",
+          "source_items": [
+            {
+              "label": "Front",
+              "value": "ORD-101"
+            },
+            {
+              "label": "Next",
+              "value": "ORD-102"
+            },
+            {
+              "label": "Rear",
+              "value": "ORD-103"
+            }
+          ],
+          "operation": "Dequeue ORD-101 for packing",
+          "result": "Waiting orders",
+          "result_items": [
+            {
+              "label": "Front",
+              "value": "ORD-102"
+            },
+            {
+              "label": "Rear",
+              "value": "ORD-103"
+            }
+          ],
+          "caption": "The warehouse processes the earliest waiting order first."
+        }
+      },
+      {
+        "markdown": "### Priority queue — IT incident response\n\nA company's support system receives a routine request, a server outage and a warning. High-priority incidents should be handled before low-priority requests, even if they arrive later.\n\n**Why this approach?** A heap-based priority queue efficiently removes the smallest priority number. An arrival counter resolves equal-priority ties.\n\n```python\nimport heapq\nincidents = []\nfor sequence, (priority, issue) in enumerate(\n    [(3, \"Routine\"), (1, \"Outage\"), (2, \"Warning\")]\n):\n    heapq.heappush(incidents, (priority, sequence, issue))\nprint(heapq.heappop(incidents)[2])  # Outage\n```",
+        "simulation": null,
+        "application": {
+          "id": "priority-queue",
+          "concept": "Priority queue",
+          "industry": "IT incident response",
+          "source": "Incoming incidents",
+          "source_items": [
+            {
+              "label": "Priority 3",
+              "value": "Routine"
+            },
+            {
+              "label": "Priority 1",
+              "value": "Outage"
+            },
+            {
+              "label": "Priority 2",
+              "value": "Warning"
+            }
+          ],
+          "operation": "Remove the smallest priority number",
+          "result": "Next incident",
+          "result_items": [
+            {
+              "label": "Priority 1",
+              "value": "Outage"
+            },
+            {
+              "label": "Waiting",
+              "value": "Warning, Routine"
+            }
+          ],
+          "caption": "This is an IT example, not a medical triage rule. Equal priority uses arrival order."
+        }
+      },
+      {
+        "markdown": "### Simulation 03 — Stack: last in, first out\n\nImagine the values are numbered data-cleaning actions. Step through adding and undoing the newest action.",
+        "simulation": null,
+        "algorithm": {
+          "id": "stack",
+          "title": "Stack: last in, first out",
+          "kind": "stack",
+          "states": [
+            {
+              "label": "Start",
+              "values": [
+                10,
+                20
+              ],
+              "focus": [],
+              "note": "20 is the top."
+            },
+            {
+              "label": "Push 30",
+              "values": [
+                10,
+                20,
+                30
+              ],
+              "focus": [
+                2
+              ],
+              "note": "30 becomes the top."
+            },
+            {
+              "label": "Pop",
+              "values": [
+                10,
+                20
+              ],
+              "focus": [
+                1
+              ],
+              "note": "30 was removed; 20 is now the top."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 04 — Queue: first in, first out\n\nImagine A, B and C are warehouse orders. Add an order to the rear and process the oldest order first.",
+        "simulation": null,
+        "algorithm": {
+          "id": "queue",
+          "title": "Queue: first in, first out",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Start",
+              "values": [
+                "A",
+                "B"
+              ],
+              "focus": [
+                0
+              ],
+              "note": "A is next."
+            },
+            {
+              "label": "Enqueue C",
+              "values": [
+                "A",
+                "B",
+                "C"
+              ],
+              "focus": [
+                0
+              ],
+              "note": "C joins the rear."
+            },
+            {
+              "label": "Dequeue",
+              "values": [
+                "B",
+                "C"
+              ],
+              "focus": [
+                0
+              ],
+              "note": "A leaves first; B is next."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "algorithm-search",
+    "number": "03.03",
+    "title": "Searching and locating observations",
+    "chunks": [
+      {
+        "markdown": "## Linear search\n\n**Linear search** checks values one at a time until a match is found or the list ends. It works on unsorted data. In the worst case it checks all n elements.\n\n```python\ndef linear_search(values,target):\n    for i,value in enumerate(values):\n        if value == target:\n            return i\n    return -1\n\nprint(linear_search([4,7,9,2],9))  # 2\n```\n\n## Binary search\n\n**Binary search** repeatedly halves the search interval. It requires sorted data and efficient access to the middle element. Searching arbitrary unsorted data with this method is incorrect.\n\n$$\nm=\\left\\lfloor\\frac{l+h}{2}\\right\\rfloor\n$$\n\nl and h are inclusive lower and upper indices; m is the midpoint. For a list of n positive elements, the worst-case comparison count of ordinary binary search is:\n\n$$\nC_{\\max}(n)=\\lfloor\\log_2 n\\rfloor+1\n$$\n\nFor n = 64, at most 7 comparisons. Linear search can need 64. Sorting once may be worthwhile for many searches, but not necessarily for one search.\n\n```python\ndef binary_search(values, target):\n    lo, hi = 0, len(values)-1\n    while lo <= hi:\n        mid = (lo+hi)//2\n        if values[mid] == target:\n            return mid\n        if values[mid] < target:\n            lo = mid+1\n        else:\n            hi = mid-1\n    return -1\n\nprint(binary_search([2,4,6,8,10,12,14],14))  # 6\n```\n\nWhen duplicates exist, an ordinary binary search may return any matching index. A first-match requirement needs an explicit boundary-search algorithm.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Linear search — Unsorted warehouse records\n\nA warehouse has a small, unsorted batch of item codes. An employee needs to find code 9 without sorting the batch first.\n\n**Why this approach?** Linear search is appropriate for a one-off scan of unsorted data; it stops when a match is found.\n\n```python\ncodes = [4, 7, 9, 2]\nfor index, code in enumerate(codes):\n    if code == 9:\n        print(index)  # 2\n        break\n```",
+        "simulation": null,
+        "application": {
+          "id": "linear-receipts",
+          "concept": "Linear search",
+          "industry": "Unsorted warehouse records",
+          "source": "Shelf scan order",
+          "source_items": [
+            {
+              "label": "First",
+              "value": "4"
+            },
+            {
+              "label": "Second",
+              "value": "7"
+            },
+            {
+              "label": "Third",
+              "value": "9"
+            },
+            {
+              "label": "Fourth",
+              "value": "2"
+            }
+          ],
+          "operation": "Check 4, then 7, then 9",
+          "result": "Search result",
+          "result_items": [
+            {
+              "label": "Index",
+              "value": "2"
+            },
+            {
+              "label": "Probes",
+              "value": "3"
+            }
+          ],
+          "caption": "A missing code may require scanning every item."
+        }
+      },
+      {
+        "markdown": "### Binary search — Sorted product identifiers\n\nAn inventory system repeatedly searches a sorted in-memory sequence of product IDs. It needs to find product 14.\n\n**Why this approach?** Binary search discards half of the remaining interval each step. The data must be sorted and support efficient midpoint access.\n\n```python\nfrom bisect import bisect_left\nids = [2, 4, 6, 8, 10, 12, 14]\ntarget = 14\ni = bisect_left(ids, target)\nprint(i if i < len(ids) and ids[i] == target else -1)\n# 6\n```",
+        "simulation": null,
+        "application": {
+          "id": "binary-threshold",
+          "concept": "Binary search",
+          "industry": "Sorted product identifiers",
+          "source": "Sorted IDs",
+          "source_items": [
+            {
+              "label": "Start",
+              "value": "2, 4, 6"
+            },
+            {
+              "label": "Middle",
+              "value": "8"
+            },
+            {
+              "label": "End",
+              "value": "10, 12, 14"
+            }
+          ],
+          "operation": "Probe 8 → 12 → 14",
+          "result": "Search result",
+          "result_items": [
+            {
+              "label": "Index",
+              "value": "6"
+            },
+            {
+              "label": "Probes",
+              "value": "3"
+            }
+          ],
+          "caption": "For a single unsorted search, the sorting cost may outweigh binary search's benefit."
+        }
+      },
+      {
+        "markdown": "### Simulation 05 — Linear search for 9\n\nSearch an unsorted shelf-code list for item 9. Count how many codes are checked.",
+        "simulation": null,
+        "algorithm": {
+          "id": "linear",
+          "title": "Linear search for 9",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Check 4",
+              "values": [
+                4,
+                7,
+                9,
+                2
+              ],
+              "focus": [
+                0
+              ],
+              "note": "Comparison 1: not a match."
+            },
+            {
+              "label": "Check 7",
+              "values": [
+                4,
+                7,
+                9,
+                2
+              ],
+              "focus": [
+                1
+              ],
+              "note": "Comparison 2: not a match."
+            },
+            {
+              "label": "Check 9",
+              "values": [
+                4,
+                7,
+                9,
+                2
+              ],
+              "focus": [
+                2
+              ],
+              "note": "Comparison 3: found at index 2."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 06 — Binary search for 14\n\nFind product 14 in a sorted catalogue. Observe which IDs can be discarded at each step.",
+        "simulation": null,
+        "algorithm": {
+          "id": "binary",
+          "title": "Binary search for 14",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Search indices 0–6",
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                10,
+                12,
+                14
+              ],
+              "focus": [
+                3
+              ],
+              "note": "Midpoint 8: discard indices 0–3."
+            },
+            {
+              "label": "Search indices 4–6",
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                10,
+                12,
+                14
+              ],
+              "focus": [
+                5
+              ],
+              "note": "Midpoint 12: discard indices 4–5."
+            },
+            {
+              "label": "Search index 6",
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                10,
+                12,
+                14
+              ],
+              "focus": [
+                6
+              ],
+              "note": "Found 14 at index 6 in 3 comparisons."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "algorithm-sorting",
+    "number": "03.04",
+    "title": "Sorting and ordering data",
+    "chunks": [
+      {
+        "markdown": "## Sorting\n\nSorting places values into a defined order. A **stable sort** preserves the relative order of records with equal keys. For example, sorting by score should preserve arrival order when two scores are equal if stability is required.\n\nBubble sort repeatedly compares neighbouring items and swaps them when out of order. Insertion sort grows a sorted prefix by moving each new item into the correct position. Both can require quadratic work on reversed input.\n\n```python\ndef insertion_sort(values):\n    result = list(values)\n    for i in range(1,len(result)):\n        item = result[i]\n        j = i-1\n        while j >= 0 and result[j] > item:\n            result[j+1] = result[j]\n            j -= 1\n        result[j+1] = item\n    return result\n\nprint(insertion_sort([5,2,4,1]))  # [1,2,4,5]\n```\n\n## Merge sort\n\nDivide the data into halves, sort each half, then merge the sorted halves. Each merge takes linear work in the number of items merged. There are about log₂ n levels.\n\n$$\nT(n)=2T(n/2)+O(n)=O(n\\log n)\n$$\n\nThe recurrence describes a balanced split; standard merge sort needs additional storage proportional to n for its merge buffers. Insertion sort can operate in place, but the example above deliberately copies the input.\n\n### Use library sorting for real projects\n\n```python\nrecords = [(\"A\",85),(\"B\",90),(\"C\",85)]\nordered = sorted(records,key=lambda row: row[1],reverse=True)\nprint(ordered)  # B, then A, then C\n```\n\nPython sorting is stable. sorted returns a new list; list.sort changes the original list. Use a clear key and define how missing values should be handled.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Bubble sort — Small product-price comparison\n\nA store trainee wants to arrange four promotional prices in ascending order. Comparing neighbours makes the sorting process easy to observe.\n\n**Why this approach?** Bubble sort is a useful teaching model, but quadratic worst-case work makes it unsuitable for large catalogues. Use library sorting for real production jobs.\n\n```python\nprices = [50, 20, 40, 10]\nfor end in range(len(prices)-1, 0, -1):\n    for i in range(end):\n        if prices[i] > prices[i+1]:\n            prices[i], prices[i+1] = prices[i+1], prices[i]\nprint(prices)\n```",
+        "simulation": null,
+        "application": {
+          "id": "bubble-prices",
+          "concept": "Bubble sort",
+          "industry": "Small product-price comparison",
+          "source": "Prices (R)",
+          "source_items": [
+            {
+              "label": "0",
+              "value": "50"
+            },
+            {
+              "label": "1",
+              "value": "20"
+            },
+            {
+              "label": "2",
+              "value": "40"
+            },
+            {
+              "label": "3",
+              "value": "10"
+            }
+          ],
+          "operation": "Swap adjacent out-of-order prices",
+          "result": "Ascending prices",
+          "result_items": [
+            {
+              "label": "0",
+              "value": "10"
+            },
+            {
+              "label": "1",
+              "value": "20"
+            },
+            {
+              "label": "2",
+              "value": "40"
+            },
+            {
+              "label": "3",
+              "value": "50"
+            }
+          ],
+          "caption": "Every full pass moves the largest remaining price toward its final position."
+        }
+      },
+      {
+        "markdown": "### Insertion sort — Small ordered shipment batches\n\nA dispatcher maintains a short list of delivery time slots. A new time slot must be inserted into the correct position.\n\n**Why this approach?** Insertion is useful when a short list is nearly sorted. Moving elements in a Python list still takes linear time per insertion.\n\n```python\nfrom bisect import insort\nslots = [8, 10, 12]\ninsort(slots, 9)\nprint(slots)  # [8, 9, 10, 12]\n```",
+        "simulation": null,
+        "application": {
+          "id": "insertion-orders",
+          "concept": "Insertion sort",
+          "industry": "Small ordered shipment batches",
+          "source": "Existing time slots",
+          "source_items": [
+            {
+              "label": "First",
+              "value": "08:00"
+            },
+            {
+              "label": "Second",
+              "value": "10:00"
+            },
+            {
+              "label": "Third",
+              "value": "12:00"
+            }
+          ],
+          "operation": "Insert 09:00",
+          "result": "Updated schedule",
+          "result_items": [
+            {
+              "label": "1",
+              "value": "08:00"
+            },
+            {
+              "label": "2",
+              "value": "09:00"
+            },
+            {
+              "label": "3",
+              "value": "10:00"
+            },
+            {
+              "label": "4",
+              "value": "12:00"
+            }
+          ],
+          "caption": "bisect finds the position efficiently; list insertion shifts the later elements. The simulation teaches insertion sort's related sorted-prefix idea."
+        }
+      },
+      {
+        "markdown": "### Merge — Bank transaction reconciliation\n\nTwo branches export transactions in chronological order. The analyst needs a single ordered stream, without sorting the entire collection again.\n\n**Why this approach?** Merge combines already sorted sequences in linear work. A full merge sort repeatedly uses this operation after dividing unsorted data.\n\n```python\nfrom heapq import merge\nbranch_a = [2, 5]\nbranch_b = [1, 4]\nprint(list(merge(branch_a, branch_b)))\n# [1, 2, 4, 5]\n```",
+        "simulation": null,
+        "application": {
+          "id": "merge-transactions",
+          "concept": "Merge",
+          "industry": "Bank transaction reconciliation",
+          "source": "Sorted transaction times",
+          "source_items": [
+            {
+              "label": "Branch A",
+              "value": "02, 05"
+            },
+            {
+              "label": "Branch B",
+              "value": "01, 04"
+            }
+          ],
+          "operation": "Compare each stream's next timestamp",
+          "result": "Combined stream",
+          "result_items": [
+            {
+              "label": "1",
+              "value": "01"
+            },
+            {
+              "label": "2",
+              "value": "02"
+            },
+            {
+              "label": "3",
+              "value": "04"
+            },
+            {
+              "label": "4",
+              "value": "05"
+            }
+          ],
+          "caption": "Time slots are simplified; production timestamps require consistent time zones and tie handling."
+        }
+      },
+      {
+        "markdown": "### Simulation 07 — Bubble sort: ascending\n\nTreat the numbers as promotional prices in tens of rand. Follow each adjacent swap.",
+        "simulation": null,
+        "algorithm": {
+          "id": "bubble",
+          "title": "Bubble sort: ascending",
+          "kind": "bars",
+          "states": [
+            {
+              "label": "Initial",
+              "values": [
+                5,
+                2,
+                4,
+                1
+              ],
+              "focus": [],
+              "note": "Compare neighbours."
+            },
+            {
+              "label": "Swap 5 and 2",
+              "values": [
+                2,
+                5,
+                4,
+                1
+              ],
+              "focus": [
+                0,
+                1
+              ],
+              "note": "First swap."
+            },
+            {
+              "label": "Swap 5 and 4",
+              "values": [
+                2,
+                4,
+                5,
+                1
+              ],
+              "focus": [
+                1,
+                2
+              ],
+              "note": "Second swap."
+            },
+            {
+              "label": "Swap 5 and 1",
+              "values": [
+                2,
+                4,
+                1,
+                5
+              ],
+              "focus": [
+                2,
+                3
+              ],
+              "note": "Largest value reaches the end."
+            },
+            {
+              "label": "Second pass",
+              "values": [
+                2,
+                1,
+                4,
+                5
+              ],
+              "focus": [
+                1,
+                2
+              ],
+              "note": "4 reaches its final position."
+            },
+            {
+              "label": "Third pass",
+              "values": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "focus": [
+                0,
+                1
+              ],
+              "note": "Sorted."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 08 — Insertion sort: grow a sorted prefix\n\nTreat the values as delivery-time slots. Follow the growth of the sorted prefix.",
+        "simulation": null,
+        "algorithm": {
+          "id": "insertion",
+          "title": "Insertion sort: grow a sorted prefix",
+          "kind": "bars",
+          "states": [
+            {
+              "label": "Start",
+              "values": [
+                5,
+                2,
+                4,
+                1
+              ],
+              "focus": [
+                0
+              ],
+              "note": "One-item prefix is sorted."
+            },
+            {
+              "label": "Insert 2",
+              "values": [
+                2,
+                5,
+                4,
+                1
+              ],
+              "focus": [
+                0,
+                1
+              ],
+              "note": "Prefix of two sorted."
+            },
+            {
+              "label": "Insert 4",
+              "values": [
+                2,
+                4,
+                5,
+                1
+              ],
+              "focus": [
+                0,
+                1,
+                2
+              ],
+              "note": "Prefix of three sorted."
+            },
+            {
+              "label": "Insert 1",
+              "values": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "focus": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "note": "All four sorted."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 09 — Merge two sorted sequences\n\nTreat the numbers as simplified timestamps from two branches. Follow the next earliest transaction.",
+        "simulation": null,
+        "algorithm": {
+          "id": "merge",
+          "title": "Merge two sorted sequences",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Compare first elements",
+              "values": [
+                2,
+                5,
+                "|",
+                1,
+                4
+              ],
+              "focus": [
+                0,
+                3
+              ],
+              "note": "1 is smaller; append 1."
+            },
+            {
+              "label": "Remaining",
+              "values": [
+                2,
+                5,
+                "|",
+                4
+              ],
+              "focus": [
+                0,
+                3
+              ],
+              "note": "Append 2 next."
+            },
+            {
+              "label": "Remaining",
+              "values": [
+                5,
+                "|",
+                4
+              ],
+              "focus": [
+                0,
+                2
+              ],
+              "note": "Append 4 next."
+            },
+            {
+              "label": "Merged",
+              "values": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "focus": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "note": "Append remaining 5."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "algorithm-complexity",
+    "number": "03.05",
+    "title": "Big O and algorithmic complexity",
+    "chunks": [
+      {
+        "markdown": "## Measuring growth rather than seconds\n\n**Time complexity** describes how operation cost grows with input size. **Space complexity** describes how memory needs grow. Big O is an asymptotic upper bound; it is not an exact operation count or a prediction in seconds.\n\n| Growth | Example |\n|---|---|\n| O(1) | Access a list element by valid index |\n| O(log n) | Binary search on a sorted list |\n| O(n) | Sum all observations |\n| O(n log n) | Standard merge sort |\n| O(n²) | Compare every ordered pair |\n\n### Worked example\n\nA nested loop with n iterations in each loop performs n² body executions:\n\n```python\nn = 8\ncount = 0\nfor i in range(n):\n    for j in range(n):\n        count += 1\nprint(count)  # 64\n```\n\n$$\nC(n)=n^2\n$$\n\nDoubling n multiplies this count by four. A triangular loop visiting unordered distinct pairs has n(n−1)/2 iterations, still quadratic.\n\n$$\nC_{\\mathrm{pairs}}(n)=\\frac{n(n-1)}{2}\n$$\n\n### Time–space trade-offs\n\nA dictionary of counts may require extra space proportional to the number of unique keys, but can avoid repeated scans. Copying a list needs O(n) extra references; updating an element in place needs O(1) extra space. The input itself is not counted as auxiliary memory.\n\n**Important:** specify the input size, operation being counted and best/average/worst-case assumptions. Hash lookup has expected constant time, while collisions can worsen the cost.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Complexity — Scaling a retail analytics pipeline\n\nA retailer expands from 100 to 200 products. One operation per product grows from 100 to 200; checking every ordered pair grows from 10,000 to 40,000.\n\n**Why this approach?** Growth estimates help identify expensive work before deployment; counts do not predict exact runtime.\n\n```python\nfor n in (100, 200):\n    print(n, n*n)\n# 100 10000\n# 200 40000\n```",
+        "simulation": null,
+        "application": {
+          "id": "growth-retail",
+          "concept": "Complexity",
+          "industry": "Scaling a retail analytics pipeline",
+          "source": "100 products",
+          "source_items": [
+            {
+              "label": "One pass",
+              "value": "100"
+            },
+            {
+              "label": "All ordered pairs",
+              "value": "10,000"
+            }
+          ],
+          "operation": "Double the number of products",
+          "result": "200 products",
+          "result_items": [
+            {
+              "label": "One pass",
+              "value": "200"
+            },
+            {
+              "label": "All ordered pairs",
+              "value": "40,000"
+            }
+          ],
+          "caption": "Linear count doubles; quadratic count increases fourfold."
+        }
+      },
+      {
+        "markdown": "### Nested loops — Product similarity analytics\n\nA recommendation team compares products in a small catalogue to identify similar items. Comparing every item with itself and both directions creates redundant work when similarity is symmetric.\n\n**Why this approach?** For symmetric comparisons of distinct items, evaluate each unordered pair once; this reduces work but remains quadratic.\n\n```python\nfrom itertools import combinations\nitems = [\"A\", \"B\", \"C\", \"D\"]\npairs = list(combinations(items, 2))\nprint(len(pairs))  # 6\n```",
+        "simulation": null,
+        "application": {
+          "id": "pairwise-lab",
+          "concept": "Nested loops",
+          "industry": "Product similarity analytics",
+          "source": "Products",
+          "source_items": [
+            {
+              "label": "A",
+              "value": "T-shirt"
+            },
+            {
+              "label": "B",
+              "value": "Hoodie"
+            },
+            {
+              "label": "C",
+              "value": "Jeans"
+            },
+            {
+              "label": "D",
+              "value": "Sneakers"
+            }
+          ],
+          "operation": "Compare each distinct unordered pair",
+          "result": "Six comparisons",
+          "result_items": [
+            {
+              "label": "A",
+              "value": "B, C, D"
+            },
+            {
+              "label": "B",
+              "value": "C, D"
+            },
+            {
+              "label": "C",
+              "value": "D"
+            }
+          ],
+          "caption": "Four items give 16 full ordered pairs or six unordered distinct pairs."
+        }
+      },
+      {
+        "markdown": "### Auxiliary space — Laboratory measurement processing\n\nA chemistry lab needs corrected instrument readings while keeping raw observations available for audit.\n\n**Why this approach?** Copying costs extra storage but preserves raw data. In-place processing can reduce auxiliary space when changing the original is acceptable.\n\n```python\nraw = [1, 2, 3, 4]\ncorrected = [x * 2 for x in raw]\nprint(raw, corrected)\n```",
+        "simulation": null,
+        "application": {
+          "id": "copy-measurements",
+          "concept": "Auxiliary space",
+          "industry": "Laboratory measurement processing",
+          "source": "Raw readings",
+          "source_items": [
+            {
+              "label": "Sample 1",
+              "value": "1"
+            },
+            {
+              "label": "Sample 2",
+              "value": "2"
+            },
+            {
+              "label": "Sample 3",
+              "value": "3"
+            },
+            {
+              "label": "Sample 4",
+              "value": "4"
+            }
+          ],
+          "operation": "Apply calibration factor 2 to a new list",
+          "result": "Corrected readings",
+          "result_items": [
+            {
+              "label": "Sample 1",
+              "value": "2"
+            },
+            {
+              "label": "Sample 2",
+              "value": "4"
+            },
+            {
+              "label": "Sample 3",
+              "value": "6"
+            },
+            {
+              "label": "Sample 4",
+              "value": "8"
+            }
+          ],
+          "caption": "The original list remains unchanged for quality assurance."
+        }
+      },
+      {
+        "markdown": "### Simulation 10 — Compare operation growth\n\nImagine the input size represents the number of products. Compare theoretical operation counts, not actual seconds.",
+        "simulation": null,
+        "algorithm": {
+          "id": "growth",
+          "title": "Compare operation growth",
+          "kind": "bars",
+          "states": [
+            {
+              "label": "n = 8",
+              "values": [
+                1,
+                3,
+                8,
+                24,
+                64
+              ],
+              "focus": [],
+              "note": "Illustrative counts for constant, logarithmic, linear, n log n and quadratic growth; not measured times."
+            },
+            {
+              "label": "n = 16",
+              "values": [
+                1,
+                4,
+                16,
+                64,
+                256
+              ],
+              "focus": [],
+              "note": "Illustrative counts for constant, logarithmic, linear, n log n and quadratic growth; not measured times."
+            },
+            {
+              "label": "n = 32",
+              "values": [
+                1,
+                5,
+                32,
+                160,
+                1024
+              ],
+              "focus": [],
+              "note": "Illustrative counts for constant, logarithmic, linear, n log n and quadratic growth; not measured times."
+            },
+            {
+              "label": "n = 64",
+              "values": [
+                1,
+                6,
+                64,
+                384,
+                4096
+              ],
+              "focus": [],
+              "note": "Illustrative counts for constant, logarithmic, linear, n log n and quadratic growth; not measured times."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 11 — Nested loops and pair counts\n\nImagine comparing every product with every other product. See how the number of ordered pairs grows.",
+        "simulation": null,
+        "algorithm": {
+          "id": "nested",
+          "title": "Nested loops and pair counts",
+          "kind": "bars",
+          "states": [
+            {
+              "label": "n = 4",
+              "values": [
+                4,
+                16
+              ],
+              "focus": [],
+              "note": "One loop visits 4 elements; two full nested loops visit 16 ordered pairs."
+            },
+            {
+              "label": "n = 8",
+              "values": [
+                8,
+                64
+              ],
+              "focus": [],
+              "note": "One loop visits 8 elements; two full nested loops visit 64 ordered pairs."
+            },
+            {
+              "label": "n = 16",
+              "values": [
+                16,
+                256
+              ],
+              "focus": [],
+              "note": "One loop visits 16 elements; two full nested loops visit 256 ordered pairs."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 12 — Time versus extra space\n\nA laboratory wants to preserve original readings. Compare an in-place update with making a separate copy.",
+        "simulation": null,
+        "algorithm": {
+          "id": "memory",
+          "title": "Time versus extra space",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "In-place update",
+              "values": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "focus": [],
+              "note": "The original list is changed; no second list is required."
+            },
+            {
+              "label": "Copy first",
+              "values": [
+                1,
+                2,
+                3,
+                4,
+                "|",
+                1,
+                2,
+                3,
+                4
+              ],
+              "focus": [],
+              "note": "A second list needs storage proportional to the number of items."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "algorithm-benchmarking",
+    "number": "03.06",
+    "title": "Benchmarking and practical optimisation",
+    "chunks": [
+      {
+        "markdown": "## Measure before optimising\n\nAn algorithm's theoretical complexity predicts growth, but actual runtime also depends on implementation, hardware, data distribution and overhead. **Benchmarking** is a controlled comparison of implementations on the same workload.\n\n```python\nfrom time import perf_counter\nfrom statistics import median\n\ndef measure(fn,values,target,repeats=7):\n    times = []\n    for _ in range(repeats):\n        start = perf_counter()\n        fn(values,target)\n        times.append(perf_counter()-start)\n    return median(times)\n\ndef linear(values,target):\n    return target in values\n\ndef hashed(values,target):\n    return target in values\n\ndata = list(range(10000))\nlookup = set(data)\nprint(measure(linear,data,-1))\nprint(measure(hashed,lookup,-1))\n```\n\nThe set is built before timing: this compares repeated lookups, not total one-off cost. Time construction separately. Try several sizes, repeat each measurement and report the median. Check correctness before comparing speed; do not claim a universal speedup from one device.\n\n## Optimise duplicate detection\n\n```python\ndef unique_in_order(values):\n    seen = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n            result.append(value)\n    return result\n\nprint(unique_in_order([2,7,2,9,7,4]))\n```\n\nExpected output: [2,7,9,4]. For hashable input, this uses expected O(n) time and O(u) extra memory for u distinct values. A repeated list membership check may take quadratic time.\n\n### Investigation\n\nCompare a repeated-scan implementation with the set-based implementation at n = 100, 1000 and 10000. Use identical inputs, verify identical results, record construction and lookup costs, and plot the median runtime. Actual timings are device-dependent; the teaching simulations show operation counts, not invented timings.",
+        "simulation": null
+      },
+      {
+        "markdown": "### Benchmarking — High-volume stock lookup\n\nA stock dashboard checks thousands of product codes repeatedly. The team compares a list scan with membership in a set, using identical queries.\n\n**Why this approach?** A fair experiment checks results first and measures construction time separately from repeated lookup time. Do not invent benchmark measurements.\n\n```python\nfrom time import perf_counter\nfrom statistics import median\nids = list(range(10000))\nstart = perf_counter()\nlookup = set(ids)\nbuild = perf_counter() - start\nassert (-1 in ids) == (-1 in lookup)\ndef trial(collection):\n    times = []\n    for _ in range(7):\n        start = perf_counter()\n        for _ in range(1000):\n            -1 in collection\n        times.append(perf_counter() - start)\n    return median(times)\nprint(\"Build:\", build)\nprint(\"List:\", trial(ids), \"Set:\", trial(lookup))\n```",
+        "simulation": null,
+        "application": {
+          "id": "benchmark-shop",
+          "concept": "Benchmarking",
+          "industry": "High-volume stock lookup",
+          "source": "Same query workload",
+          "source_items": [
+            {
+              "label": "Catalogue",
+              "value": "10,000 IDs"
+            },
+            {
+              "label": "Query",
+              "value": "Absent ID −1"
+            },
+            {
+              "label": "Trials",
+              "value": "Repeated"
+            }
+          ],
+          "operation": "Measure both implementations",
+          "result": "Record evidence",
+          "result_items": [
+            {
+              "label": "List",
+              "value": "Median time"
+            },
+            {
+              "label": "Set",
+              "value": "Build + median lookup"
+            },
+            {
+              "label": "Check",
+              "value": "Identical result"
+            }
+          ],
+          "caption": "Times are measured on the learner's device. Each timed trial runs 1,000 identical lookups."
+        }
+      },
+      {
+        "markdown": "### Optimisation — Logistics event deduplication\n\nA delivery tracking system receives event IDs, some repeated because a message was retried. It needs one copy of each event ID in first-arrival order.\n\n**Why this approach?** A set tracks previously seen event IDs and a list preserves order. Distinct events with identical measurement values must not be removed merely because their values match.\n\n```python\nevents = [\"E2\", \"E7\", \"E2\", \"E9\", \"E7\", \"E4\"]\nseen = set()\nprocessed = []\nfor event in events:\n    if event not in seen:\n        seen.add(event)\n        processed.append(event)\nprint(processed)\n```",
+        "simulation": null,
+        "application": {
+          "id": "dedup-logistics",
+          "concept": "Optimisation",
+          "industry": "Logistics event deduplication",
+          "source": "Incoming event IDs",
+          "source_items": [
+            {
+              "label": "1",
+              "value": "E2"
+            },
+            {
+              "label": "2",
+              "value": "E7"
+            },
+            {
+              "label": "3",
+              "value": "E2"
+            },
+            {
+              "label": "4",
+              "value": "E9"
+            },
+            {
+              "label": "5",
+              "value": "E7"
+            },
+            {
+              "label": "6",
+              "value": "E4"
+            }
+          ],
+          "operation": "Keep first occurrence of each event ID",
+          "result": "Processed event IDs",
+          "result_items": [
+            {
+              "label": "1",
+              "value": "E2"
+            },
+            {
+              "label": "2",
+              "value": "E7"
+            },
+            {
+              "label": "3",
+              "value": "E9"
+            },
+            {
+              "label": "4",
+              "value": "E4"
+            }
+          ],
+          "caption": "A production system may require durable idempotency across processes; an in-memory set is a teaching example."
+        }
+      },
+      {
+        "markdown": "### Simulation 13 — Compare search work\n\nImagine searching sorted product IDs repeatedly. Compare worst-case probe counts; exclude the cost of initial sorting.",
+        "simulation": null,
+        "algorithm": {
+          "id": "benchmark",
+          "title": "Compare search work",
+          "kind": "bars",
+          "states": [
+            {
+              "label": "n = 8",
+              "values": [
+                8,
+                4
+              ],
+              "focus": [],
+              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+            },
+            {
+              "label": "n = 16",
+              "values": [
+                16,
+                5
+              ],
+              "focus": [],
+              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+            },
+            {
+              "label": "n = 32",
+              "values": [
+                32,
+                6
+              ],
+              "focus": [],
+              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+            },
+            {
+              "label": "n = 64",
+              "values": [
+                64,
+                7
+              ],
+              "focus": [],
+              "note": "Worst-case comparisons for linear search and ordinary binary search on sorted data. Sorting cost is excluded."
+            }
+          ]
+        }
+      },
+      {
+        "markdown": "### Simulation 14 — Remove repeated scans\n\nTreat the numbers as delivery event IDs. Compare repeated list scans with a set of seen IDs; both methods must produce the same distinct sequence.",
+        "simulation": null,
+        "algorithm": {
+          "id": "optimise",
+          "title": "Remove repeated scans",
+          "kind": "tiles",
+          "states": [
+            {
+              "label": "Repeated list membership",
+              "values": [
+                2,
+                7,
+                2,
+                9,
+                7,
+                4
+              ],
+              "focus": [],
+              "note": "Repeated scans can cost up to n² comparisons."
+            },
+            {
+              "label": "Use a set",
+              "values": [
+                2,
+                7,
+                9,
+                4
+              ],
+              "focus": [],
+              "note": "Maintain seen values while preserving first occurrence order. Hash lookup is expected constant time, not guaranteed."
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

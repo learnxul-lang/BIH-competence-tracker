@@ -93,12 +93,12 @@ def competence_context(request, revision, current, gate):
     from .ds101_competency import LESSON_KEY as DS101_KEY, catalogue as ds101_catalogue, route as ds101_route
     ds101_revision, _ = ds101_catalogue()
     ds101_m02_revision, _ = ds101_catalogue(2)
-    ds101_revisions = {DS101_KEY: ds101_revision, "ds101-module-02":ds101_m02_revision}
+    ds101_revisions = {DS101_KEY: ds101_revision, "ds101-module-02":ds101_m02_revision, "ds101-module-03":ds101_catalogue(3)[0]}
     def resume_url(record):
         if record.lesson_key in ds101_revisions and record.revision == ds101_revisions[record.lesson_key] and (unrestricted_learning(user) or learning_study_path(user) == "DS"):
             if record.status == "submitted":
                 return reverse("learning:grade_results", args=[record.pk])
-            return ds101_route(record.activity_key.split("-",1)[0], 2 if record.lesson_key == "ds101-module-02" else 1)
+            return ds101_route(record.activity_key.split("-",1)[0], int(record.lesson_key.rsplit("-",1)[1]))
         if record.pk in foundation_links:
             return foundation_links[record.pk]
         if record.revision == revision and record.lesson_key in current:

@@ -9,3 +9,18 @@
 [data-ds101-sql] pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}[data-ds101-sql] .ds101-visual{overflow-x:auto}[data-ds101-sql] select{max-width:100%}
 
 [data-ds101-sql]{display:grid;gap:12px}[data-ds101-sql] label{display:grid;gap:6px;font-weight:600}[data-ds101-sql] .ds101-sql-art{min-width:0;overflow:hidden}[data-ds101-sql] .ds101-sql-art svg{width:100%;height:auto;max-width:520px}[data-ds101-sql] .ds101-result{margin:0}[data-ds101-sql] pre{margin:0}
+
+[data-ds101-algorithm]{display:grid;gap:12px}[data-ds101-algorithm] label{display:grid;gap:6px;font-weight:600}[data-ds101-algorithm] select{max-width:100%;width:100%}[data-ds101-algorithm] .ds101-algorithm-nav{display:flex;gap:8px;flex-wrap:wrap}[data-ds101-algorithm] button{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}[data-ds101-algorithm] button:disabled{opacity:.5;cursor:default}[data-ds101-algorithm] .ds101-result{margin:0}
+
+/* Applied Clarity: self-contained, no-script business data-flow visuals. */
+.ds101-classroom .ds101-application{box-sizing:border-box;max-width:100%;min-width:0;margin:1rem 0 1.5rem;padding:1rem;border:1px solid #94a3b866;border-radius:12px;display:grid;gap:12px}
+.ds101-application figcaption{font-size:1rem;color:inherit}
+.ds101-application .ds101-app-group{min-width:0;display:grid;gap:8px}
+.ds101-application .ds101-app-group h4{margin:0;font-size:.9rem}
+.ds101-application .ds101-app-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:8px;min-width:0}
+.ds101-application .ds101-app-item{background:#eff6ff;color:#17233b;border:1px solid #93c5fd;border-radius:7px;padding:9px;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.ds101-application .ds101-app-item small{font-size:.75rem;color:#475569}
+.ds101-application .ds101-app-item strong{font-size:.95rem;line-height:1.35}
+.ds101-application .ds101-app-output .ds101-app-item{background:#ecfdf5;border-color:#6ee7b7}
+.ds101-application .ds101-app-operation{display:grid;justify-items:center;gap:3px;text-align:center;font-size:.9rem}
+.ds101-application p{margin:0;font-size:.88rem}
