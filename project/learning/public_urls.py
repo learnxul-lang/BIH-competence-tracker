@@ -1,9 +1,11 @@
 from django.urls import path
-from . import public_learning, guest_foundations, ds101, ds101_competency, learning_studio
+from . import public_learning, guest_foundations, ds101, ds101_competency, learning_studio, studio_views
 
 app_name = "public_learning"
 urlpatterns = [
     path("learn/studio/discrete-continuous-data/", learning_studio.pilot, name="studio_pilot"),
+    path("learn/studio/<slug:course>/", studio_views.library, name="studio_library"),
+    path("learn/studio/<slug:course>/<slug:key>/", studio_views.episode, name="studio_episode"),
     path("learn/ds101/module-06/competency/", ds101_competency.workspace, {"module":6}, name="ds101_m06_competency"),
     path("learn/ds101/module-06/competency/<slug:activity>/", ds101_competency.workspace, {"module":6}, name="ds101_m06_activity"),
     path("learn/ds101/module-05/competency/", ds101_competency.workspace, {"module":5}, name="ds101_m05_competency"),
