@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}DS101 applied mastery practice{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}">{% endblock %}
+{% block content %}<main class="academic-reader"><nav><a href="{{ workspace_url }}">Competency workspace</a></nav><h1>{{ module_label }} · Applied mastery practice</h1><p>Calculate the answer before checking. Round to at least three decimal places when needed. Supplemental practice does not change official marks or progression.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="variant" value="{{ variant }}">
+{% for q in questions %}<fieldset class="reader-panel"><legend>{{ forloop.counter }}. {{ q }}</legend><label for="mastery-{{ forloop.counter0 }}">Numerical answer</label><input id="mastery-{{ forloop.counter0 }}" name="number{{ forloop.counter0 }}" type="text" inputmode="decimal" maxlength="80" required></fieldset>{% endfor %}<button type="submit" class="btn btn-primary">Check answers</button></form>
+{% if results %}<section class="reader-panel" aria-live="polite"><h2>Feedback</h2>{% for q in results %}<p>{{ forloop.counter }}. {% if q.correct %}Correct{% else %}Review{% endif %} — your answer {{ q.given }}; expected {{ q.expected|floatformat:5 }}. {{ q.explanation }}.</p>{% endfor %}</section>{% endif %}
+<p><a class="reader-action" href="{{ mastery_url }}?variant={{ next_variant }}">Try another scenario</a></p></main>{% endblock %}

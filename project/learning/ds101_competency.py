@@ -22,6 +22,7 @@ from .prerequisites import participant_foundation
 from .public_learning import enabled
 from .python_assessment import validate_cases, validate_sql_cases
 from .python_views import studio_response
+from .ds101_mastery import evidence_for, fresh_cases, mastery_questions, mark_number
 
 LESSON_KEY = "ds101-module-01"
 VERSION = "ds101-m01-v1.1"
@@ -272,8 +273,27 @@ def workspace(request, activity=None, module=1):
     destination = lambda key=None: route(key,module)
     assessment_fn = {1:assessment_content,2:module2_assessment,3:module3_assessment,4:module4_assessment,5:module5_assessment,6:module6_assessment}[module]
     labs = {lab["id"]: lab for lab in data["labs"]}
-    if activity not in {None, "practice", "assessment", *labs}:
+    if activity not in {None, "practice", "mastery", "assessment", *labs}:
         raise Http404
+    if activity == "mastery":
+        try:
+            variant = int(request.POST.get("variant", request.GET.get("variant", "0")))
+        except (ValueError, TypeError):
+            return HttpResponseBadRequest("Invalid practice variant.")
+        if not 0 <= variant <= 99:
+            return HttpResponseBadRequest("Invalid practice variant.")
+        questions = mastery_questions(request.user,revision,module,variant)
+        results = []
+        if request.method == "POST":
+            if request.POST.get("revision") != revision:
+                return HttpResponseBadRequest("Activity version changed. Reload.")
+            for i,q in enumerate(questions):
+                raw = request.POST.get(f"number{i}", "")[:80]
+                results.append({**q, "given":raw,"correct":mark_number(raw,q["expected"])})
+        from django.shortcuts import render
+        response = render(request,"ds101_mastery.html",{"module_label":module_label,"revision":revision,"variant":variant,"next_variant":(variant+1)%100,"questions":[q["prompt"] for q in questions],"results":results,"workspace_url":destination(),"mastery_url":destination("mastery")})
+        response["X-Robots-Tag"]="noindex, nofollow"
+        return response
     foundation = bypass or bool((participant_foundation(request.user) or {}).get("passed"))
     previous_verified = bypass or all(module_verified(request.user,m) for m in range(1,module))
     scope = dict(user=request.user, version=practice_version(revision,module), unit=f"module-{module:02}")
@@ -348,8 +368,8 @@ def workspace(request, activity=None, module=1):
             if not row.python_exercise_id:
                 exercise = PythonExercise.objects.create(lesson_key=lesson_key,revision=revision,activity_key=active_key,
                     **{"language":lab.get("language","python") if lab else "manual", "starter":lab["starter"] if lab else "",
-                    "public_tests":lab["public_tests"] if lab else [], "assessor_tests":lab["assessor_tests"] if lab else [],
-                    "rubric":lab["rubric"] if lab else assessment_fn(request.user,revision,attempt_no)[1]})
+                    "public_tests":lab["public_tests"] if lab else [], "assessor_tests":fresh_cases(request.user,revision,module,lab,active_key) if lab else [],
+                    "rubric":(lab["rubric"]+"\nV1.8 independent evidence: "+evidence_for(module,lab["id"])+"\nReviewer: verify actual repository outputs, independently execute generated inputs and record live modification; do not accept browser reports alone.") if lab else assessment_fn(request.user,revision,attempt_no)[1]})
                 row.python_exercise = exercise
             row.answer, row.evidence_url, row.practice_report = answer, evidence, reflection
             if action == "submit":
@@ -382,7 +402,7 @@ def workspace(request, activity=None, module=1):
         "studio_cases_id":"ds101-lab-cases","python_target":"ds101-code","plot_enabled":True,
         "pass_mark":PASS_MARK, "module":module, "module_label":module_label, "question_total":total_questions,
         "practice_min":practice_min, "lab_total":len(labs), "previous_verified":previous_verified,"previous_module_label":f"Modules 01–{module-1:02}" if module>2 else "Module 01",
-        "workspace_url":destination(), "practice_url":destination("practice"), "assessment_url":destination("assessment"),
+        "workspace_url":destination(), "practice_url":destination("practice"), "mastery_url":destination("mastery"), "lab_evidence":evidence_for(module,lab["id"]) if lab else "", "assessment_url":destination("assessment"),
         "language":lab.get("language","python") if lab else "manual", "sqlite_required":module == 2,
     })
     response["X-Robots-Tag"] = "noindex, nofollow"
