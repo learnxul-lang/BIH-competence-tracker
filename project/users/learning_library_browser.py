@@ -334,3 +334,46 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
             self.assertFalse(errors,errors)
             browser.close()
+
+    def test_ds101_complete_mobile_and_offline_teaching(self):
+        from learning.ds101 import lessons
+        origin=f"http://{HOST}:{urlsplit(self.live_server_url).port}"
+        selectors="[data-ds101],[data-ds101-sql],[data-ds101-algorithm],[data-ds101-linear],[data-ds101-calculus],[data-ds101-probability]"
+        with sync_playwright() as p:
+            browser=p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1","--no-proxy-server"])
+            ctx=browser.new_context(viewport={"width":360,"height":800},reduced_motion="reduce")
+            ctx.route("https://**/*",lambda route:route.abort())
+            page=ctx.new_page()
+            errors=[]
+            page.on("pageerror",lambda error:errors.append(str(error)))
+            static=browser.new_context(java_script_enabled=False,viewport={"width":360,"height":800},reduced_motion="reduce")
+            static.route("https://**/*",lambda route:route.abort())
+            offline=static.new_page()
+            total=0
+            for module in range(1,7):
+                for row in lessons(module):
+                    url=origin+"/learn/ds101/lesson/"+row["key"]+"/"
+                    page.goto(url,wait_until="domcontentloaded")
+                    cards=page.locator(selectors)
+                    expected=sum(any(c.get(k) for k in ("simulation","demo","algorithm","linear","calculus","probability")) for c in row["chunks"])
+                    expect(cards).to_have_count(expected)
+                    for card in cards.all():
+                        expect(card).to_be_visible()
+                        self.assertTrue(card.get_attribute("aria-label"))
+                        for control in card.locator("input[type=range],select").all():
+                            if not control.is_visible(): continue
+                            if control.evaluate("(el)=>el.tagName==='SELECT'"):
+                                choices=control.locator("option")
+                                control.select_option(choices.last.get_attribute("value") or choices.last.inner_text())
+                            else:
+                                control.fill(control.get_attribute("max"))
+                            expect(card).to_be_visible()
+                        total+=1
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),360)
+                    offline.goto(url,wait_until="domcontentloaded")
+                    expect(offline.get_by_text("Worked industry investigation",exact=False).first).to_be_visible()
+                    expect(offline.locator(selectors)).to_have_count(expected)
+                    self.assertLessEqual(offline.evaluate("document.documentElement.scrollWidth"),360)
+            self.assertEqual(total,74)
+            self.assertFalse(errors,errors)
+            browser.close()
