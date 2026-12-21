@@ -63,7 +63,7 @@ class LearningLibraryBrowser(StaticLiveServerTestCase):
             page.goto(url + "/fields/data-science/", wait_until="domcontentloaded")
             page.locator('a[href="/learn/ds101/"]').click()
             expect(page.get_by_role("heading", name="DS101 — Data Science Foundations", exact=True)).to_be_visible()
-            expect(page.get_by_text("Modules 04–06 are planned, not published.")).to_be_visible()
+            expect(page.get_by_text("Modules 05–06 are planned, not published.")).to_be_visible()
             keys = ["scientific-workflow", "problem-types", "populations-and-samples", "research-objectives", "responsible-data-science"]
             defaults = [
                 ["Total: 300.0 kW", "Pearson r ="],
