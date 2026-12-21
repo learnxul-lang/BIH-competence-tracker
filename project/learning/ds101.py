@@ -36,7 +36,9 @@ def classroom(request, key=None):
         for chunk in row["chunks"]:
             rendered = render_lesson(chunk["markdown"], {"path": "docs/ds101/DS101_V1.0_Module_01.md" if module == 1 else f"docs/ds101/DS101_V1.{module}_Module_{module:02}.md"}, "", {}, math_blocks=True)
             sections.append({"html": mark_safe(rendered["html"]), "simulation": chunk["simulation"], "demo": chunk.get("demo"), "algorithm": chunk.get("algorithm"), "application": chunk.get("application"), "linear": chunk.get("linear"), "calculus": chunk.get("calculus"), "probability": chunk.get("probability")})
+    from .studio_library import episode_link
     response = render(request, "ds101_classroom.html", {
+        "studio_link": episode_link(request, "ds101", key),
         "title": row["title"] if row else TITLE,
         "course_title": TITLE, "key": key, "links": links, "sections": sections,
         "public_classroom_v13": True, "guest_course": True,
