@@ -21,9 +21,9 @@ class StudioLibraryTests(SimpleTestCase):
         self.assertEqual(set(sources), {(course,key) for course,cards in lib.CARDS.items() for key in cards})
         for source in sources.values():
             episode = lib.build_episode(source)
-            self.assertEqual(len(episode["turns"]), 4)
+            self.assertEqual(len(episode["turns"]), 8)
             self.assertEqual(episode["status"], "draft")
-            self.assertEqual(len(episode["timing"]), 4)
+            self.assertEqual(len(episode["timing"]), 8)
             self.assertTrue(all(t["audio"] is None and not t["verified"] for t in episode["timing"]))
             self.assertTrue(episode["visual"] and episode["checkpoint"]["feedback"])
 
@@ -66,7 +66,7 @@ class StudioLibraryTests(SimpleTestCase):
         call_command("studio_inventory","--all-drafts","--episodes",stdout=out)
         data = json.loads(out.getvalue())
         self.assertEqual(len(data),81)
-        self.assertTrue(all(e["status"]=="draft" and len(e["turns"])==4 for e in data))
+        self.assertTrue(all(e["status"]=="draft" and len(e["turns"])==8 for e in data))
 
     def test_translated_content_must_match_source(self):
         source = lib.source_map()[("ds101","scientific-workflow")]
