@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}DS101 · Examination results{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/ds101-gateway.css' %}">{% endblock %}
+{% block content %}
+<section class="academic-reader gateway-exam gateway-project">
+<header class="reader-heading"><h1>DS101 · Examination results</h1><p>Mnandi Foods Profit Intelligence Gateway · 75/100 overall and 60% in every section.</p></header>
+{% if queue %}
+<section class="reader-panel"><h2>Moderation queue</h2>
+{% for u in queue %}<p><a href="{% url 'public_learning:ds101_gateway_results_moderate' u.pk %}">{{ u.username }} · Candidate {{ u.pk }}</a></p>{% empty %}<p>No candidates.</p>{% endfor %}
+<nav aria-label="Queue pages">{% if queue.has_previous %}<a href="?page={{ queue.previous_page_number }}">Previous</a>{% endif %} Page {{ queue.number }} of {{ queue.paginator.num_pages }} {% if queue.has_next %}<a href="?page={{ queue.next_page_number }}">Next</a>{% endif %}</nav>
+</section>
+{% else %}
+<section class="reader-panel"><h2>{% if record %}Locked academic transcript{% else %}Provisional examination progress{% endif %}</h2>
+<p>Candidate: {{ candidate.username }} · ID {{ candidate.pk }}</p>
+<p>{{ verified }}/5 independently graded sections.</p>
+{% for row in rows %}
+<section><h3>{{ row.key }} — {{ row.title }}</h3><p>{% if row.mark != None %}{{ row.mark }}/{{ row.maximum }} · {{ row.status }}{% else %}Awaiting official grade · {{ row.maximum }} available{% endif %}. Minimum {{ row.minimum }}/{{ row.maximum }}.</p>
+{% if row.mark != None %}<progress value="{{ row.mark }}" max="{{ row.maximum }}" aria-label="{{ row.title }} score">{{ row.mark }}</progress>{% endif %}
+</section>{% endfor %}
+{% if complete %}<h3>Total: {{ total }}/100</h3><p>{% if competent %}Competent{% else %}Not yet competent{% endif %}{% if not record %} — provisional, awaiting independent moderation{% endif %}.</p>{% else %}<p>Final score unavailable until every section has an official grade.</p>{% endif %}
+{% if blocked %}<p>Section C does not meet the requirement for supervised assessment. D/E cannot proceed. Request an academic review; no final result is issued under the current policy.</p>{% endif %}
+{% if record %}<p>Official record {{ record.pk }} · Moderated {{ record.approved_at|date:"Y-m-d H:i T" }}.</p><p>DS201 progression: {% if progression %}Eligible{% else %}Locked{% endif %}.</p><p>Print this page for your academic record.</p>{% if drift %}<p>Source record inconsistency detected. Progression withheld; contact BIH administration.</p>{% endif %}{% endif %}
+{% if moderator_view %}<p><a href="{% url 'public_learning:ds101_gateway_results_queue' %}">Back to moderation queue</a></p>{% if record %}<p>Moderator: {{ record.moderator.username }}</p><p>Moderation rationale: {{ record.moderation_note }}</p>{% elif can_approve %}<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><label for="note">Independent moderation rationale</label><textarea id="note" name="note" maxlength="4000" required></textarea><p>Confirm the official outcome above. This action locks the result, including unsuccessful outcomes.</p><button type="submit" class="reader-action">Approve and lock examination outcome</button></form>{% else %}<p>Approval unavailable: incomplete grades, prerequisites or moderator conflict of interest.</p>{% endif %}{% else %}<p><a href="{% url 'public_learning:ds101_home' %}">Return to DS101</a></p>{% endif %}
+</section>{% endif %}</section>
+{% endblock %}
