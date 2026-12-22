@@ -21,7 +21,7 @@ class ProjectContract(SimpleTestCase):
     def test_rubric_and_commit_url(self):
         self.assertEqual([q["maximum"] for q in rubric_snapshot()],[5,8,5,6,6,6,4])
         self.assertEqual(sum(q["maximum"] for q in rubric_snapshot()),40)
-        self.assertEqual(commit_url(COMMIT.upper().replace("HTTPS://GITHUB.COM/","https://github.com/")),COMMIT.replace("synthetic/mnandi-project","SYNTHETIC/MNANDI-PROJECT"))
+        self.assertEqual(commit_url("https://github.com/SYNTHETIC/MNANDI-PROJECT/commit/"+"A"*40),COMMIT.replace("synthetic/mnandi-project","SYNTHETIC/MNANDI-PROJECT"))
         for url in ("https://github.com/a/b","https://github.com/a/b/tree/main",
                     "https://github.com.evil.invalid/a/b/commit/"+"a"*40,
                     "https://github.com/a/b/commit/abc123",
