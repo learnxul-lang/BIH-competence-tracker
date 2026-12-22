@@ -381,3 +381,42 @@ class GatewayLiveCodingGrade(models.Model):
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(total__lte=10), name="gateway_coding_grade_max")]
+
+
+class CDFGatewayTheoryAttempt(models.Model):
+    """One issued Section A snapshot per learner/version. No legacy grade writes."""
+    import uuid
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="cdf_theory_attempts")
+    version = models.CharField(max_length=40)
+    questions = models.JSONField()
+    reviewer_rubric = models.JSONField()
+    answers = models.JSONField(default=dict)
+    started_at = models.DateTimeField()
+    deadline = models.DateTimeField()
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=12, default="open")
+    revision = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "version"], name="cdf_gateway_theory_one_attempt"),
+            models.CheckConstraint(condition=models.Q(deadline__gt=models.F("started_at")), name="cdf_gateway_theory_valid_deadline"),
+            models.CheckConstraint(condition=(
+                models.Q(status="open", submitted_at__isnull=True) |
+                models.Q(status__in=["submitted", "expired"], submitted_at__isnull=False)
+            ), name="cdf_gateway_theory_valid_state"),
+        ]
+
+
+class CDFGatewayTheoryGrade(models.Model):
+    """Independent review; one immutable result for the pilot attempt."""
+    attempt = models.OneToOneField(CDFGatewayTheoryAttempt, on_delete=models.PROTECT, related_name="official_grade")
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    marks = models.JSONField()
+    total = models.PositiveSmallIntegerField()
+    feedback = models.TextField(max_length=4000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(total__lte=20), name="cdf_gateway_theory_grade_max")]

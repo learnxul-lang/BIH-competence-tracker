@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}CDF Final Competency Gateway{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/ds101-gateway.css' %}">{% endblock %}
+{% block content %}<section class="academic-reader gateway-exam">
+<header class="reader-heading"><h1>Common Data Foundations · Final Competency Gateway</h1><p>V1.0 pilot · 100 marks · 75% overall · 60% per section</p></header>
+<section class="reader-panel"><h2>Eligibility</h2>
+<p>Mastered practice sets: {{ checks.mastered }}/34</p><p>Officially passed labs: {{ checks.labs_passed }}/34</p><p>Officially passed phase assessments: {{ checks.phases_passed }}/6</p>
+<p>{% if checks.eligible %}Eligible for the Section A pilot.{% else %}Complete all verified prerequisites before starting.{% endif %}</p></section>
+<section class="reader-panel"><h2>Examination sections</h2>
+{% for key, name, maximum, minimum, minutes in sections %}<div class="gateway-question"><h3>{{ key }} · {{ name }}</h3><p>{{ maximum }} marks · minimum {{ minimum }}/{{ maximum }} · {% if key == 'C' %}7 days{% else %}{{ minutes }} minutes{% endif %}</p>
+{% if key == 'A' %}{% if theory_result %}<p>Verified theory: {{ theory_result.total }}/20</p>{% endif %}{% if checks.eligible %}<a class="reader-action" href="{% url 'learning:cdf_gateway_theory' %}">Open theory examination</a>{% endif %}{% else %}<p>Planned — not yet implemented.</p>{% endif %}</div>{% endfor %}
+<p>Gateway qualification is incomplete. This pilot does not change existing qualification or unlock specialist courses.</p></section></section>{% endblock %}

@@ -5,7 +5,14 @@ from . import df_professional, df_laboratories, sql_mastery, cdf_review, route_c
 
 app_name = 'learning'
 
+from . import cdf_gateway_views
+
 urlpatterns = [
+    path('learning/cdf-gateway/', cdf_gateway_views.dashboard, name='cdf_gateway_dashboard'),
+    path('learning/cdf-gateway/theory/', cdf_gateway_views.entry, name='cdf_gateway_theory'),
+    path('learning/cdf-gateway/theory/<uuid:attempt_id>/', cdf_gateway_views.attempt_view, name='cdf_gateway_theory_attempt'),
+    path('learning/cdf-gateway/review/', cdf_gateway_views.review_queue, name='cdf_gateway_theory_queue'),
+    path('learning/cdf-gateway/review/<uuid:attempt_id>/', cdf_gateway_views.review_attempt, name='cdf_gateway_theory_review'),
     path('learning/foundation/professional/df001/sql/<slug:key>/', sql_mastery.lesson, name='sql_lesson'),
     path('learning/foundation/professional/df001/sql-labs/<slug:key>/', sql_mastery.laboratory, name='sql_lab'),
     path('learning/foundation/topics/<slug:topic>/', foundation_views.foundation_topic, name='foundation_topic'),
