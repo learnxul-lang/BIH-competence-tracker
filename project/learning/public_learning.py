@@ -176,9 +176,18 @@ def sitemap(request):
     if not indexable(request):
         raise Http404
     from .route_consolidation import canonical_paths
-    paths = sorted(canonical_paths(published_lessons()))
+    paths = canonical_paths(published_lessons())
+    from users.learning_library import field_cards, is_learning_host
+    if is_learning_host(request):
+        from .ds101 import public_rows
+        paths.update({reverse("users:home"), reverse("users:learning_library"),
+                      reverse("public_learning:ds101_home")})
+        paths.update(reverse("users:learning_field", args=[field["slug"]])
+                     for field in field_cards() if field["available"])
+        paths.update(reverse("public_learning:ds101_lesson", args=[row["key"]])
+                     for row in public_rows())
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-    xml += "".join("<url><loc>"+escape(origin()+p)+"</loc></url>" for p in paths)
+    xml += "".join("<url><loc>"+escape(origin()+p)+"</loc></url>" for p in sorted(paths))
     return HttpResponse(xml+"</urlset>", content_type="application/xml")
 
 
@@ -190,4 +199,4 @@ def robots(request):
         return HttpResponse("User-agent: *\nDisallow: /\n", content_type="text/plain")
     if not indexable(request):
         return HttpResponse("User-agent: *\nDisallow: /learn/\nDisallow: /learning/\nDisallow: /admin/\nDisallow: /workspace/\n", content_type="text/plain")
-    return HttpResponse("User-agent: *\nDisallow: /learning/\nDisallow: /admin/\nDisallow: /workspace/\nDisallow: /login/\nDisallow: /register/\nDisallow: /password-reset/\nSitemap: "+origin()+"/sitemap.xml\n", content_type="text/plain")
+    return HttpResponse("User-agent: *\nDisallow: /learning/\nDisallow: /admin/\nDisallow: /workspace/\nDisallow: /login/\nDisallow: /register/\nDisallow: /password-reset/\nDisallow: /learn/studio/\nDisallow: /learn/ds101/gateway/\nDisallow: /learn/ds101/competency/\nDisallow: /learn/ds101/module-*/competency/\nSitemap: "+origin()+"/sitemap.xml\n", content_type="text/plain")
