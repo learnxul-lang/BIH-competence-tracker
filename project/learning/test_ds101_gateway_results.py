@@ -54,7 +54,7 @@ class ResultsTests(TestCase):
         self.b=GatewayPracticalGrade.objects.create(attempt=b,total=16,verification={},**common)
         self.c=GatewayProjectGrade.objects.create(attempt=c,total=32,verification={},repository_verified=True,**common)
         s=GatewaySupervisedSession.objects.create(project=c,assessor=self.reviewer,scheduled_by=self.moderator,version=DE_VERSION,
-            scheduled_at=now,phase="coding_done",defence_questions=[],challenge={},private_control={"secret":"hidden"})
+            scheduled_at=now,phase="coding_done",defence_questions=[],challenge={},private_control={"secret":"PRIVATE_CONTROL_SENTINEL_DS101_206"})
         self.d=GatewayDefenceGrade.objects.create(session=s,total=12,verification={},**common)
         self.e=GatewayLiveCodingGrade.objects.create(session=s,total=8,verification={},**common)
         self.url=reverse(NS+"_moderate",args=[self.candidate.pk])
@@ -78,7 +78,7 @@ class ResultsTests(TestCase):
         response=self.client.get(reverse(NS),HTTP_HOST=HOST)
         self.assertContains(response,"80/100")
         self.assertNotContains(response,"Independent moderation complete")
-        self.assertNotContains(response,"hidden")
+        self.assertNotContains(response,"PRIVATE_CONTROL_SENTINEL_DS101_206")
         self.assertIn("no-store",response["Cache-Control"])
         self.assertEqual(self.client.get(self.url,HTTP_HOST=HOST).status_code,403)
     def test_access_stale_and_pending(self):
