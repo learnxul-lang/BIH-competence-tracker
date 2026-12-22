@@ -88,7 +88,7 @@ def schedule(request):
     if not is_administrator(request.user):
         raise PermissionDenied
     if request.method=="GET":
-        projects=verified_projects().order_by("submitted_at").values("id","user_id")[:100]
+        projects=verified_projects().exclude(user=request.user).order_by("submitted_at").values("id","user_id")[:100]
         from users.models import RoleGrant
         assessors=[u for u in get_user_model().objects.filter(
             pk__in=RoleGrant.objects.filter(role=RoleGrant.Role.ASSESSOR).values("user_id"),is_active=True).order_by("username")
@@ -112,6 +112,8 @@ def schedule(request):
     with transaction.atomic():
         project=get_object_or_404(GatewayProjectAttempt.objects.select_for_update(),pk=ident)
         verify_project(project)
+        if project.user_id==request.user.pk:
+            raise PermissionDenied("A candidate cannot schedule their own assessment.")
         assessor=get_object_or_404(get_user_model().objects.select_for_update(),pk=assessor_id)
         if assessor.pk==project.user_id or not eligible_assessor(assessor):
             raise PermissionDenied("Choose a different approved DS assessor.")
