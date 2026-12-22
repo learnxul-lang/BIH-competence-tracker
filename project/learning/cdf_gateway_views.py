@@ -15,6 +15,7 @@ from users.access import is_participant, is_assessor, unrestricted_learning, lea
 from users.learning_library import is_learning_host
 from .public_learning import enabled, flag
 from .cdf_gateway import eligibility, SECTIONS, qualification
+from .cdf_pilot import pilot_member
 from .models import CDFGatewayTheoryAttempt, CDFGatewayTheoryGrade
 from .cdf_gateway_theory import VERSION, DURATION_MINUTES, issue_questions, parse_answers, parse_grade
 
@@ -24,7 +25,7 @@ def gate(request):
 
 def participant(request):
     gate(request)
-    if not is_participant(request.user) or learning_study_path(request.user) not in {"DS", "DE"}:
+    if not pilot_member(request.user):
         raise PermissionDenied
 
 def learner(request):
