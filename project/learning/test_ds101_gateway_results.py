@@ -72,7 +72,7 @@ class ResultsTests(TestCase):
         self.assertFalse(progression_eligible(self.candidate))
         with override_settings(BIH_DS201_PROGRESSION_ENABLED=True):
             self.assertTrue(progression_eligible(self.candidate))
-            GatewayTheoryGrade.objects.filter(pk=self.a.pk).update(total=11)
+            GatewayTheoryGrade.objects.filter(pk=self.a.pk).update(feedback="Changed source evidence")
             self.assertFalse(progression_eligible(self.candidate))
         self.client.force_login(self.candidate)
         response=self.client.get(reverse(NS),HTTP_HOST=HOST)
@@ -101,6 +101,13 @@ class ResultsTests(TestCase):
         self.assertFalse(GatewayFinalResult.objects.get().competent)
         with override_settings(BIH_DS201_PROGRESSION_ENABLED=True):
             self.assertFalse(progression_eligible(self.candidate))
+    def test_empty_moderation_queue(self):
+        self.client.force_login(self.moderator)
+        GatewayTheoryAttempt.objects.all().update(version="previous")
+        GatewayPracticalAttempt.objects.all().update(version="previous")
+        GatewayProjectAttempt.objects.all().update(version="previous")
+        response=self.client.get(reverse(NS+"_queue"),HTTP_HOST=HOST)
+        self.assertContains(response,"No candidates.")
     def test_csrf(self):
         client=Client(enforce_csrf_checks=True)
         client.force_login(self.moderator)

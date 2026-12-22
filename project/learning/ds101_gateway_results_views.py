@@ -12,7 +12,7 @@ from .public_learning import enabled, flag
 from .ds101_gateway_project_views import private_render, private_headers
 from .ds101_gateway_supervised_views import qualified
 from .ds101_gateway_results import (VERSION, source_grades, summary, fingerprint,
-    can_moderate, finalise, progression_eligible)
+    can_moderate, finalise, progression_eligible, A_VERSION, B_VERSION, C_VERSION)
 from .models import GatewayFinalResult, GatewayTheoryAttempt, GatewayPracticalAttempt, GatewayProjectAttempt
 
 NS = "public_learning:ds101_gateway_results"
@@ -59,12 +59,12 @@ def queue(request):
     from django.core.paginator import Paginator
     from django.db.models import Q
     users = get_user_model().objects.filter(
-        Q(pk__in=GatewayTheoryAttempt.objects.values("user_id")) |
-        Q(pk__in=GatewayPracticalAttempt.objects.values("user_id")) |
-        Q(pk__in=GatewayProjectAttempt.objects.values("user_id"))
+        Q(pk__in=GatewayTheoryAttempt.objects.filter(version=A_VERSION).values("user_id")) |
+        Q(pk__in=GatewayPracticalAttempt.objects.filter(version=B_VERSION).values("user_id")) |
+        Q(pk__in=GatewayProjectAttempt.objects.filter(version=C_VERSION).values("user_id"))
     ).exclude(pk=request.user.pk).order_by("pk")
     page = Paginator(users, 25).get_page(request.GET.get("page"))
-    return private_render(request, "ds101_gateway_results.html", dict(queue=page))
+    return private_render(request, "ds101_gateway_results.html", dict(queue=page, queue_view=True))
 
 
 @never_cache

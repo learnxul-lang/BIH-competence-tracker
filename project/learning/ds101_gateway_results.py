@@ -77,7 +77,12 @@ def summary(grades):
     report = evaluate({key: grades[name].total if grades[name] else None
                        for key, _, _, _, name in SECTIONS})
     sources = {name: dict(id=g.pk, reviewer=g.reviewer_id, total=g.total,
-                          graded_at=g.created_at.isoformat())
+                          graded_at=g.created_at.isoformat(),
+                          evidence_sha256=hashlib.sha256(json.dumps(dict(
+                              marks=g.marks, feedback=g.feedback,
+                              verification=getattr(g,"verification",None),
+                              repository_verified=getattr(g,"repository_verified",None)),
+                              sort_keys=True,separators=(",",":")).encode()).hexdigest())
                for name, g in grades.items() if g is not None}
     report["source_grades"] = sources
     return report

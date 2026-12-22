@@ -4,7 +4,7 @@
 {% block content %}
 <section class="academic-reader gateway-exam gateway-project">
 <header class="reader-heading"><h1>DS101 · Examination results</h1><p>Mnandi Foods Profit Intelligence Gateway · 75/100 overall and 60% in every section.</p></header>
-{% if queue %}
+{% if queue_view %}
 <section class="reader-panel"><h2>Moderation queue</h2>
 {% for u in queue %}<p><a href="{% url 'public_learning:ds101_gateway_results_moderate' u.pk %}">{{ u.username }} · Candidate {{ u.pk }}</a></p>{% empty %}<p>No candidates.</p>{% endfor %}
 <nav aria-label="Queue pages">{% if queue.has_previous %}<a href="?page={{ queue.previous_page_number }}">Previous</a>{% endif %} Page {{ queue.number }} of {{ queue.paginator.num_pages }} {% if queue.has_next %}<a href="?page={{ queue.next_page_number }}">Next</a>{% endif %}</nav>
