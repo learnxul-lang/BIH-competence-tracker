@@ -5,7 +5,7 @@ import django.db.models.deletion
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("learning", "0011_gateway_supervised"),
+        ("learning", "0013_cdf_gateway_sections"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
     operations = [
