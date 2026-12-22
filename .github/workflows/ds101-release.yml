@@ -36,4 +36,4 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: python -m pip install -r requirements.txt numpy==2.2.6
-      - run: python project/manage.py test learning.test_ds101_mastery learning.test_ds101_release learning.test_ds101_gateway_data learning.test_ds101_gateway_theory learning.test_ds101_gateway_practical --verbosity 2
+      - run: python project/manage.py test learning.test_ds101_mastery learning.test_ds101_release learning.test_ds101_gateway_data learning.test_ds101_gateway_theory learning.test_ds101_gateway_practical learning.test_ds101_gateway_project --verbosity 2

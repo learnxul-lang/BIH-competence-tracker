@@ -268,3 +268,59 @@ class GatewayPracticalGrade(models.Model):
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(total__lte=20), name="gateway_practical_grade_max")]
+
+
+class GatewayProjectAttempt(models.Model):
+    """Pinned seven-day Section C attempt, independent of legacy coursework."""
+    import uuid
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="gateway_project_attempts")
+    version = models.CharField(max_length=40)
+    rubric = models.JSONField()
+    answers = models.JSONField(default=dict)
+    started_at = models.DateTimeField()
+    deadline = models.DateTimeField()
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=12, default="open")
+    revision = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "version"], name="gateway_project_one_attempt"),
+            models.CheckConstraint(condition=models.Q(deadline__gt=models.F("started_at")), name="gateway_project_valid_deadline"),
+            models.CheckConstraint(condition=(
+                models.Q(status="open", submitted_at__isnull=True) |
+                models.Q(status__in=["submitted", "expired"], submitted_at__isnull=False)
+            ), name="gateway_project_valid_state"),
+        ]
+
+
+class GatewayProjectDataset(models.Model):
+    """Exact issued bytes and independent private verification fixture."""
+    attempt = models.OneToOneField(GatewayProjectAttempt, on_delete=models.PROTECT, related_name="dataset")
+    generator_version = models.CharField(max_length=40)
+    learner_archive = models.BinaryField(editable=False)
+    archive_sha256 = models.CharField(max_length=64)
+    reviewer_evidence = models.JSONField()
+    novel_archive = models.BinaryField(editable=False)
+    novel_sha256 = models.CharField(max_length=64)
+    novel_evidence = models.JSONField()
+
+
+class GatewayProjectGrade(models.Model):
+    """One independent result per pilot attempt; no automatic credential."""
+    attempt = models.OneToOneField(GatewayProjectAttempt, on_delete=models.PROTECT, related_name="official_grade")
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    marks = models.JSONField()
+    verification = models.JSONField()
+    total = models.PositiveSmallIntegerField()
+    repository_verified = models.BooleanField(default=False)
+    feedback = models.TextField(max_length=4000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(total__lte=40), name="gateway_project_grade_max"),
+            models.CheckConstraint(condition=models.Q(repository_verified=True) | models.Q(total=0),
+                                   name="gateway_project_verified_marks"),
+        ]

@@ -16,3 +16,9 @@
 .gateway-practical .gateway-fixture,.gateway-practical .python-console{max-width:100%;min-width:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box}
 .gateway-practical .python-studio,.gateway-practical .eng-panel{box-sizing:border-box;max-width:100%;min-width:0;overflow:auto}
 .gateway-practical [data-eng-results]{overflow-x:auto;max-width:100%}
+
+.gateway-project .gateway-digest{overflow-wrap:anywhere;word-break:break-all}
+.gateway-project .gateway-fixture{max-width:100%;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;box-sizing:border-box}
+.gateway-project input[type=url],.gateway-project input[type=text],.gateway-project input:not([type]),.gateway-project select{box-sizing:border-box;display:block;max-width:100%;width:100%;font:inherit;padding:10px;border:1px solid #94a3b8;border-radius:8px}
+.gateway-project .reader-panel{overflow-wrap:anywhere}
+.gateway-project .reader-action{white-space:normal}
