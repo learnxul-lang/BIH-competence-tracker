@@ -1,10 +1,15 @@
 from django.urls import path
 from . import public_learning, guest_foundations, ds101, ds101_competency, learning_studio, studio_views
 
-from . import ds101_gateway_views, ds101_gateway_practical_views, ds101_gateway_project_views
+from . import ds101_gateway_views, ds101_gateway_practical_views, ds101_gateway_project_views, ds101_gateway_supervised_views
 
 app_name = "public_learning"
 urlpatterns = [
+    path("learn/ds101/gateway/supervised/", ds101_gateway_supervised_views.candidate, name="ds101_gateway_supervised"),
+    path("learn/ds101/gateway/supervised/schedule/", ds101_gateway_supervised_views.schedule, name="ds101_gateway_supervised_schedule"),
+    path("learn/ds101/gateway/supervised/assessor/", ds101_gateway_supervised_views.assessor_queue, name="ds101_gateway_supervised_queue"),
+    path("learn/ds101/gateway/supervised/assessor/<uuid:session_id>/", ds101_gateway_supervised_views.assessor_session, name="ds101_gateway_supervised_assessor"),
+    path("learn/ds101/gateway/supervised/session/<uuid:session_id>/", ds101_gateway_supervised_views.candidate_session, name="ds101_gateway_supervised_candidate"),
     path("learn/ds101/gateway/project/", ds101_gateway_project_views.entry, name="ds101_gateway_project"),
     path("learn/ds101/gateway/project/attempt/<uuid:attempt_id>/", ds101_gateway_project_views.attempt_view, name="ds101_gateway_project_attempt"),
     path("learn/ds101/gateway/project/attempt/<uuid:attempt_id>/data/", ds101_gateway_project_views.download, name="ds101_gateway_project_download"),
