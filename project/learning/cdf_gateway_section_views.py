@@ -16,6 +16,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 from users.access import is_participant, learning_study_path
 from .cdf_gateway import VERSION, eligibility, SECTIONS
 from .cdf_gateway_views import learner, reviewer
+from .cdf_pilot import pilot_member
 from .cdf_gateway_sections import (CRITERIA,DURATIONS,MINIMUM,PROJECT_FIELDS,issue_practical,
     issue_project,issue_defence,parse_answers,parse_grade,field,sha,COMMIT)
 from .models import CDFGatewaySectionAttempt as Attempt, CDFGatewaySectionGrade as Grade
@@ -160,7 +161,7 @@ def schedule(request):
         return HttpResponseBadRequest(str(exc))
     with transaction.atomic():
         project=get_object_or_404(projects().select_for_update(),pk=ident)
-        if project.user_id==request.user.pk or not is_participant(project.user) or learning_study_path(project.user) not in {"DS","DE"} or not eligibility(project.user)["eligible"]:
+        if project.user_id==request.user.pk or not pilot_member(project.user) or not eligibility(project.user)["eligible"]:
             raise PermissionDenied
         get_user_model().objects.select_for_update().get(pk=request.user.pk)
         if Attempt.objects.filter(version=VERSION,section="D",user=project.user).exists():
@@ -203,7 +204,7 @@ def review(request,attempt_id):
                     return HttpResponse("Outside the start window.",status=409)
                 if Attempt.objects.filter(section="D",version=VERSION,supervisor=request.user,status="open",deadline__gt=current).exclude(pk=row.pk).exists():
                     return HttpResponse("Another supervised session is active.",status=409)
-                if not is_participant(row.user) or not eligibility(row.user)["eligible"] or not projects().filter(user=row.user).exists():
+                if not pilot_member(row.user) or not eligibility(row.user)["eligible"] or not projects().filter(user=row.user).exists():
                     raise PermissionDenied
                 row.status="open";row.started_at=current;row.deadline=current+timedelta(minutes=30)
                 row.save(update_fields=["status","started_at","deadline"])
