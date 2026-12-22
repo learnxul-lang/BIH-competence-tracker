@@ -1068,3 +1068,97 @@ class GatewayProjectBrowserSmoke(StaticLiveServerTestCase):
         self.assertEqual(row.answers["dataset_sha256"],digest)
         self.assertEqual(bytes(row.dataset.learner_archive),payload)
         self.assertFalse(GatewayProjectGrade.objects.exists())
+
+
+class GatewaySupervisedBrowserSmoke(StaticLiveServerTestCase):
+    def test_assigned_defence_and_live_coding_runtime(self):
+        from datetime import timedelta
+        from urllib.parse import urlsplit
+        from unittest.mock import patch
+        from django.test import override_settings
+        from django.utils import timezone
+        from users.models import RoleGrant
+        from .models import (GatewayProjectAttempt,GatewayProjectGrade,GatewaySupervisedSession,
+                             GatewayDefenceGrade,GatewayLiveCodingGrade)
+        from .ds101_gateway_project import VERSION as PROJECT_VERSION,rubric_snapshot
+        from .ds101_gateway_supervised import VERSION,defence_snapshot,issue_challenge
+
+        host="learn.beaconinnovationhub.co.za"
+        origin=f"http://{host}:{urlsplit(self.live_server_url).port}"
+        ns="public_learning:ds101_gateway_supervised"
+        candidate=User.objects.create_user(username="live-browser-candidate")
+        assessor=User.objects.create_user(username="live-browser-assessor")
+        for user in (candidate,assessor):
+            User_Registration_Table.objects.create(user=user,active_status="approved",study_path="DS")
+        RoleGrant.objects.create(user=assessor,role=RoleGrant.Role.ASSESSOR)
+        project=GatewayProjectAttempt.objects.create(user=candidate,version=PROJECT_VERSION,rubric=rubric_snapshot(),
+            answers={"commit_url":"https://github.com/synthetic/live/commit/"+"a"*40,"evidence":{"c2":"Reconciled SQL"}},
+            started_at=timezone.now()-timedelta(days=2),deadline=timezone.now()+timedelta(days=5),
+            submitted_at=timezone.now()-timedelta(days=1),status="submitted")
+        GatewayProjectGrade.objects.create(attempt=project,reviewer=assessor,marks={},verification={},total=32,
+            repository_verified=True,feedback="Verified")
+        session=GatewaySupervisedSession(project=project,assessor=assessor,scheduled_by=assessor,
+            version=VERSION,scheduled_at=timezone.now()-timedelta(minutes=1),defence_questions=defence_snapshot())
+        session.challenge,session.private_control=issue_challenge(session.pk,"category")
+        session.save()
+        from django.test import Client
+        learner_client=Client();learner_client.force_login(candidate)
+        reviewer_client=Client();reviewer_client.force_login(assessor)
+        with override_settings(ALLOWED_HOSTS=[host,"localhost","127.0.0.1"],
+                               BIH_PUBLIC_LEARNING_ENABLED=True,
+                               BIH_DS101_GATEWAY_SUPERVISED_ENABLED=True), \
+             patch("learning.ds101_gateway_supervised_views.participant_foundation",return_value={"passed":True}), \
+             patch("learning.ds101_gateway_supervised_views.module_verified",return_value=True), \
+             sync_playwright() as p:
+            browser=p.chromium.launch(headless=True,args=[
+                f"--host-resolver-rules=MAP {host} 127.0.0.1",
+                f"--proxy-bypass-list={host};localhost;127.0.0.1",
+                f"--unsafely-treat-insecure-origin-as-secure={origin}"])
+            lc=browser.new_context(viewport={"width":390,"height":844},reduced_motion="reduce")
+            rc=browser.new_context(viewport={"width":1000,"height":800})
+            for ctx,client in ((lc,learner_client),(rc,reviewer_client)):
+                ctx.add_cookies([{"name":k,"value":m.value,"url":origin} for k,m in client.cookies.items()])
+            learner=lc.new_page();reviewer=rc.new_page()
+            errors=[]
+            learner.on("pageerror",lambda e:errors.append(str(e)))
+            learner.goto(origin+reverse(ns+"_candidate",args=[session.pk]),wait_until="load")
+            expect(learner.get_by_text("Waiting for the assigned assessor to start the defence.")).to_be_visible()
+            expect(learner.get_by_text(session.challenge["prompt"],exact=True)).to_have_count(0)
+            reviewer.goto(origin+reverse(ns+"_assessor",args=[session.pk]),wait_until="load")
+            reviewer.get_by_role("button",name="Start 20-minute defence").click()
+            expect(reviewer.get_by_role("heading",name="Technical defence",exact=True)).to_be_visible()
+            learner.reload(wait_until="load")
+            expect(learner.get_by_role("heading",name="Technical defence in progress")).to_be_visible()
+            expect(learner.get_by_text(session.defence_questions[0]["prompt"],exact=True)).to_have_count(0)
+            for q in session.defence_questions:
+                reviewer.locator(f'#{q["key"]}-mark').fill(str(q["maximum"]))
+                reviewer.locator(f'#{q["key"]}-evidence').fill("Observed independent reasoning.")
+            reviewer.locator("#defence-feedback").fill("Verified defence.")
+            reviewer.get_by_role("button",name="Record defence and close").click()
+            expect(reviewer.get_by_role("button",name="Start 30-minute coding session")).to_be_visible()
+            reviewer.get_by_role("button",name="Start 30-minute coding session").click()
+            learner.reload(wait_until="load")
+            expect(learner.get_by_role("heading",name="Live coding · Unseen product category")).to_be_visible()
+            learner.locator("#live-code").fill("print(len(records))")
+            panel=learner.locator("[data-python-studio]")
+            panel.locator("[data-python-run]").click()
+            expect(panel.locator("[data-python-output]")).to_contain_text("4",timeout=190000)
+            learner.locator("#live-explanation").fill("Counted supplied records.")
+            learner.locator("#live-evidence").fill("Four records.")
+            learner.get_by_role("button",name="Save code").click()
+            expect(learner.locator("#live-code")).to_have_value("print(len(records))")
+            learner.reload(wait_until="load")
+            expect(learner.locator("#live-explanation")).to_have_value("Counted supplied records.")
+            self.assertLessEqual(learner.evaluate("document.documentElement.scrollWidth"),390)
+            learner.get_by_role("button",name="Submit final code").click()
+            expect(learner.get_by_text("Code submitted and locked.",exact=True)).to_be_visible()
+            expect(learner.get_by_text("Private novel input and verification controls")).to_have_count(0)
+            reviewer.reload(wait_until="load")
+            expect(reviewer.get_by_text("Private novel input and verification controls")).to_be_visible()
+            self.assertFalse(errors,errors)
+            browser.close()
+        session.refresh_from_db()
+        self.assertEqual(session.phase,"coding_done")
+        self.assertEqual(session.coding_answers["code"],"print(len(records))")
+        self.assertEqual(GatewayDefenceGrade.objects.get(session=session).total,15)
+        self.assertFalse(GatewayLiveCodingGrade.objects.filter(session=session).exists())

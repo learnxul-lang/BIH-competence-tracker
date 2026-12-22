@@ -91,6 +91,20 @@ class SupervisedTests(TestCase):
         secure=Client(enforce_csrf_checks=True);secure.force_login(self.admin)
         self.assertEqual(secure.post(url,self.schedule_data(),HTTP_HOST=HOST).status_code,403)
         self.assertFalse(GatewaySupervisedSession.objects.exists())
+    def test_overlapping_assignment_and_prestart_reschedule(self):
+        row=self.assigned()
+        self.assertEqual(self.post(reverse(NS+"_schedule"),self.schedule_data()|{"scenario":"expiry"}).status_code,302)
+        row.refresh_from_db()
+        self.assertEqual(len(row.schedule_history),2)
+        self.assertEqual(row.challenge["title"],SCENARIOS["expiry"])
+        other=GatewayProjectAttempt.objects.create(user=self.other,version=PROJECT_VERSION,rubric=rubric_snapshot(),
+            started_at=timezone.now()-timedelta(days=2),deadline=timezone.now()+timedelta(days=5),
+            submitted_at=timezone.now()-timedelta(days=1),status="submitted")
+        GatewayProjectGrade.objects.create(attempt=other,reviewer=self.assessor,marks={},verification={},total=30,
+            repository_verified=True,feedback="Verified")
+        self.assertEqual(self.post(reverse(NS+"_schedule"),self.schedule_data()|{"project_id":str(other.pk)}).status_code,409)
+        self.assertEqual(GatewaySupervisedSession.objects.count(),1)
+
     def test_full_assigned_workflow(self):
         row=self.assigned()
         assessor=reverse(NS+"_assessor",args=[row.pk]);candidate=reverse(NS+"_candidate",args=[row.pk])
@@ -105,8 +119,9 @@ class SupervisedTests(TestCase):
         self.assertEqual(self.post(assessor,{"action":"start_defence"}).status_code,409)
         questions={q["key"]+"_prompt":"Project-specific question "+q["key"] for q in row.defence_questions}
         self.assertEqual(self.post(assessor,questions|{"action":"questions"}).status_code,302)
-        with patch("learning.ds101_gateway_supervised_views.now",return_value=row.scheduled_at):
-            self.assertEqual(self.post(assessor,{"action":"start_defence"}).status_code,302)
+        row.scheduled_at=timezone.now()-timedelta(seconds=1)
+        row.save(update_fields=["scheduled_at"])
+        self.assertEqual(self.post(assessor,{"action":"start_defence"}).status_code,302)
         row.refresh_from_db();self.assertEqual(row.defence_deadline-row.defence_started_at,timedelta(minutes=20))
         self.login(self.user);self.assertNotContains(self.get(candidate),"Project-specific question")
         self.login(self.admin);self.assertEqual(self.post(reverse(NS+"_schedule"),self.schedule_data()).status_code,409)

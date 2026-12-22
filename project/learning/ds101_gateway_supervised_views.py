@@ -51,7 +51,9 @@ def verify_project(project):
         raise PermissionDenied("Verified Section C (at least 24/40) and all prerequisites are required.")
 
 def render_page(request, context):
-    return private_render(request,"ds101_gateway_supervised.html",context)
+    response=private_render(request,"ds101_gateway_supervised.html",context)
+    response["Content-Security-Policy"]=response["Content-Security-Policy"].replace("img-src 'self'","img-src 'self' blob:")
+    return response
 
 def result(model,row):
     return model.objects.filter(session=row).values("total","marks","feedback").first()
@@ -110,12 +112,20 @@ def schedule(request):
     with transaction.atomic():
         project=get_object_or_404(GatewayProjectAttempt.objects.select_for_update(),pk=ident)
         verify_project(project)
-        assessor=get_object_or_404(get_user_model(),pk=assessor_id)
+        assessor=get_object_or_404(get_user_model().objects.select_for_update(),pk=assessor_id)
         if assessor.pk==project.user_id or not eligible_assessor(assessor):
             raise PermissionDenied("Choose a different approved DS assessor.")
-        row=GatewaySupervisedSession.objects.filter(project=project).first()
+        row=GatewaySupervisedSession.objects.select_for_update().filter(project=project).first()
         if row and row.phase!="scheduled":
             return HttpResponse("Started sessions cannot be reassigned or rescheduled.",status=409)
+        # Reserve a conservative 80-minute window (30-minute start grace,
+        # 20-minute defence and 30-minute coding). Active unfinished sessions
+        # are checked again at start. Serialize assignments on assessor lock.
+        conflicts=GatewaySupervisedSession.objects.filter(assessor=assessor,
+            scheduled_at__gt=scheduled-timedelta(minutes=80),
+            scheduled_at__lt=scheduled+timedelta(minutes=80)).exclude(project=project)
+        if conflicts.exists():
+            return HttpResponse("Assessor already has an overlapping session.",status=409)
         if row is None:
             row=GatewaySupervisedSession(id=uuid.uuid4(),project=project,version=VERSION)
         challenge,control=issue_challenge(row.pk,scenario)
@@ -155,7 +165,8 @@ def candidate_session(request,session_id):
         row=get_object_or_404(GatewaySupervisedSession.objects.select_for_update(),pk=session_id,project__user=request.user,version=VERSION)
         verify_project(row.project)
         if row.phase!="coding":return HttpResponse("Coding is not open.",status=409)
-        if now()>=row.coding_deadline:
+        current=now()
+        if current>=row.coding_deadline:
             row.phase="coding_done";row.coding_submitted_at=row.coding_deadline
             row.save(update_fields=["phase","coding_submitted_at"])
             return redirect(NS+"_candidate",session_id=row.pk)
@@ -169,7 +180,7 @@ def candidate_session(request,session_id):
         row.coding_answers=answers;row.revision+=1
         fields=["coding_answers","revision"]
         if action=="submit":
-            row.phase="coding_done";row.coding_submitted_at=now()
+            row.phase="coding_done";row.coding_submitted_at=current
             fields+=["phase","coding_submitted_at"]
         row.save(update_fields=fields)
     return redirect(NS+"_candidate",session_id=session_id)
@@ -194,6 +205,8 @@ def assessor_session(request,session_id):
         verify_project(row.project)
         return show(request,row,"assessor")
     with transaction.atomic():
+        # Serialize phase starts for this assessor with scheduling.
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
         row=get_object_or_404(rows.select_for_update(),pk=session_id)
         verify_project(row.project)
         action=request.POST.get("action");current=now()
@@ -205,10 +218,14 @@ def assessor_session(request,session_id):
             elif action=="start_defence" and row.phase=="scheduled":
                 if not row.scheduled_at<=current<=row.scheduled_at+timedelta(minutes=30):
                     return HttpResponse("Start within the scheduled window or request rescheduling.",status=409)
+                if GatewaySupervisedSession.objects.filter(assessor=request.user,phase__in=["defence","defence_done","coding"]).exclude(pk=row.pk).exists():
+                    return HttpResponse("Complete the previous active session before starting another.",status=409)
                 row.phase="defence";row.defence_started_at=current
                 row.defence_deadline=current+timedelta(minutes=DEFENCE_MINUTES)
                 row.save(update_fields=["phase","defence_started_at","defence_deadline"])
             elif action=="finish_defence" and row.phase=="defence":
+                if current<row.defence_started_at:
+                    return HttpResponse("Defence has not begun.",status=409)
                 marks,evidence,feedback=parse_marks(request.POST,row.defence_questions)
                 GatewayDefenceGrade.objects.create(session=row,reviewer=request.user,marks=marks,verification=evidence,total=sum(marks.values()),feedback=feedback)
                 row.phase="defence_done";row.save(update_fields=["phase"])
