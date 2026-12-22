@@ -461,3 +461,27 @@ class CDFGatewaySectionGrade(models.Model):
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(total__lte=35), name="cdf_section_grade_max")]
+
+
+class GatewayFinalResult(models.Model):
+    """Append-only moderated examination record; no credential or legacy grade."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="gateway_final_results")
+    version = models.CharField(max_length=40)
+    theory = models.OneToOneField(GatewayTheoryGrade, on_delete=models.PROTECT)
+    practical = models.OneToOneField(GatewayPracticalGrade, on_delete=models.PROTECT)
+    project = models.OneToOneField(GatewayProjectGrade, on_delete=models.PROTECT)
+    defence = models.OneToOneField(GatewayDefenceGrade, on_delete=models.PROTECT)
+    coding = models.OneToOneField(GatewayLiveCodingGrade, on_delete=models.PROTECT)
+    snapshot = models.JSONField()
+    total = models.PositiveSmallIntegerField()
+    competent = models.BooleanField()
+    moderator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="gateway_moderations")
+    moderation_note = models.TextField(max_length=4000)
+    approved_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "version"], name="gateway_final_one_result"),
+            models.CheckConstraint(condition=models.Q(total__lte=100), name="gateway_final_total_max"),
+            models.CheckConstraint(condition=models.Q(competent=False) | models.Q(total__gte=75), name="gateway_final_pass_total"),
+        ]

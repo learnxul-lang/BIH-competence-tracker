@@ -28,6 +28,8 @@
 <section class="fv-panel fv-teaching classroom-reader">
 {% if studio_link %}<p><a href="{{ studio_link }}">Learning Studio</a></p>{% endif %}
 {% if not key %}
+{% if gateway_results_link %}<p><a href="{% url 'public_learning:ds101_gateway_results' %}">Examination results and progress</a></p>{% endif %}
+{% if gateway_moderation_link %}<p><a href="{% url 'public_learning:ds101_gateway_results_queue' %}">Examination moderation centre</a></p>{% endif %}
 <article class="academic-note"><p>Intermediate · Prerequisite: <a href="{% url 'public_learning:guest_home' %}">Common Data Foundations</a></p>
 <p>Learn to formulate measurable questions, investigate evidence and make responsible data-driven decisions.</p>
 <h2>Module 01 · Visual Learning Edition</h2><p>5 lessons · 10 simulations · 1 privacy demonstration</p>
