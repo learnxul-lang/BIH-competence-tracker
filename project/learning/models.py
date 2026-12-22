@@ -420,3 +420,44 @@ class CDFGatewayTheoryGrade(models.Model):
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(total__lte=20), name="cdf_gateway_theory_grade_max")]
+
+class CDFGatewaySectionAttempt(models.Model):
+    """Version-pinned B/C/D assessment, separate from legacy and DS101."""
+    import uuid
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="cdf_section_attempts")
+    version = models.CharField(max_length=40)
+    section = models.CharField(max_length=1)
+    issued = models.JSONField(default=dict)
+    private_control = models.JSONField(default=dict)
+    answers = models.JSONField(default=dict)
+    status = models.CharField(max_length=12, default="open")
+    revision = models.PositiveIntegerField(default=0)
+    started_at = models.DateTimeField(null=True, blank=True)
+    deadline = models.DateTimeField(null=True, blank=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    supervisor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="cdf_supervised_attempts")
+    scheduled_at = models.DateTimeField(null=True, blank=True)
+    released_at = models.DateTimeField(null=True, blank=True)
+    oral_evidence = models.TextField(blank=True, max_length=4000)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "version", "section"], name="cdf_section_one_attempt"),
+            models.CheckConstraint(condition=models.Q(section__in=["B","C","D"]), name="cdf_section_valid_key"),
+            models.CheckConstraint(condition=models.Q(status="scheduled", started_at__isnull=True, deadline__isnull=True, submitted_at__isnull=True, section="D") | (models.Q(started_at__isnull=False, deadline__gt=models.F("started_at")) & (models.Q(status="open", submitted_at__isnull=True) | models.Q(status__in=["submitted","expired"], submitted_at__isnull=False))), name="cdf_section_valid_state"),
+            models.CheckConstraint(condition=models.Q(section="D", supervisor__isnull=False, scheduled_at__isnull=False) | models.Q(section__in=["B","C"], supervisor__isnull=True, scheduled_at__isnull=True, released_at__isnull=True), name="cdf_section_supervision"),
+        ]
+
+
+class CDFGatewaySectionGrade(models.Model):
+    attempt = models.OneToOneField(CDFGatewaySectionAttempt, on_delete=models.PROTECT, related_name="official_grade")
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="cdf_section_reviews")
+    marks = models.JSONField()
+    verification = models.JSONField()
+    total = models.PositiveSmallIntegerField()
+    feedback = models.TextField(max_length=4000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(total__lte=35), name="cdf_section_grade_max")]

@@ -5,9 +5,15 @@ from . import df_professional, df_laboratories, sql_mastery, cdf_review, route_c
 
 app_name = 'learning'
 
-from . import cdf_gateway_views
+from . import cdf_gateway_views, cdf_gateway_section_views
 
 urlpatterns = [
+    path('learning/cdf-gateway/sections/<str:section>/', cdf_gateway_section_views.entry, name='cdf_section_entry'),
+    path('learning/cdf-gateway/attempt/<uuid:attempt_id>/', cdf_gateway_section_views.attempt_view, name='cdf_section_attempt'),
+    path('learning/cdf-gateway/dataset/<uuid:attempt_id>/', cdf_gateway_section_views.download, name='cdf_section_download'),
+    path('learning/cdf-gateway/assessor/', cdf_gateway_section_views.queue, name='cdf_section_queue'),
+    path('learning/cdf-gateway/assessor/schedule/', cdf_gateway_section_views.schedule, name='cdf_section_schedule'),
+    path('learning/cdf-gateway/assessor/<uuid:attempt_id>/', cdf_gateway_section_views.review, name='cdf_section_review'),
     path('learning/cdf-gateway/', cdf_gateway_views.dashboard, name='cdf_gateway_dashboard'),
     path('learning/cdf-gateway/theory/', cdf_gateway_views.entry, name='cdf_gateway_theory'),
     path('learning/cdf-gateway/theory/<uuid:attempt_id>/', cdf_gateway_views.attempt_view, name='cdf_gateway_theory_attempt'),

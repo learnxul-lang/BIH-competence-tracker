@@ -1,4 +1,4 @@
-"""Protected CDF Section A pilot. Default off; no legacy qualification writes."""
+"""Protected CDF gateway pilot. Default off; no legacy grade writes."""
 from datetime import timedelta
 import uuid
 from django.contrib.auth import get_user_model
@@ -46,9 +46,13 @@ def dashboard(request):
     checks = eligibility(request.user)
     attempt = CDFGatewayTheoryAttempt.objects.filter(user=request.user, version=VERSION).first()
     result = official_result(attempt) if attempt else None
-    marks = {"A": result["total"]} if result else {}
+    from .cdf_gateway_results import official_marks
+    from .models import CDFGatewaySectionAttempt
+    marks = official_marks(request.user)
+    attempts = {r.section:r.status for r in CDFGatewaySectionAttempt.objects.filter(user=request.user,version=VERSION)}
+    section_rows = [{"key":k,"name":n,"maximum":m,"minimum":lo,"minutes":t,"mark":marks.get(k),"status":attempts.get(k,"Not started")} for k,n,m,lo,t in SECTIONS]
     return private_render(request, "cdf_gateway_dashboard.html", {
-        "checks": checks, "sections": SECTIONS, "summary": qualification(marks, checks["eligible"]),
+        "checks": checks, "sections": section_rows, "summary": qualification(marks, checks["eligible"]),
         "theory_result": result,
     })
 
