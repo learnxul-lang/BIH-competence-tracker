@@ -1,10 +1,16 @@
 from django.urls import path
 from . import public_learning, guest_foundations, ds101, ds101_competency, learning_studio, studio_views
 
-from . import ds101_gateway_views, ds101_gateway_practical_views
+from . import ds101_gateway_views, ds101_gateway_practical_views, ds101_gateway_project_views
 
 app_name = "public_learning"
 urlpatterns = [
+    path("learn/ds101/gateway/project/", ds101_gateway_project_views.entry, name="ds101_gateway_project"),
+    path("learn/ds101/gateway/project/attempt/<uuid:attempt_id>/", ds101_gateway_project_views.attempt_view, name="ds101_gateway_project_attempt"),
+    path("learn/ds101/gateway/project/attempt/<uuid:attempt_id>/data/", ds101_gateway_project_views.download, name="ds101_gateway_project_download"),
+    path("learn/ds101/gateway/project/review/", ds101_gateway_project_views.review_queue, name="ds101_gateway_project_queue"),
+    path("learn/ds101/gateway/project/review/<uuid:attempt_id>/", ds101_gateway_project_views.review_attempt, name="ds101_gateway_project_review"),
+    path("learn/ds101/gateway/project/review/<uuid:attempt_id>/data/<slug:kind>/", ds101_gateway_project_views.review_download, name="ds101_gateway_project_review_download"),
     path("learn/ds101/gateway/practical/", ds101_gateway_practical_views.entry, name="ds101_gateway_practical"),
     path("learn/ds101/gateway/practical/attempt/<uuid:attempt_id>/", ds101_gateway_practical_views.attempt_view, name="ds101_gateway_practical_attempt"),
     path("learn/ds101/gateway/practical/review/", ds101_gateway_practical_views.review_queue, name="ds101_gateway_practical_queue"),

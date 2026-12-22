@@ -996,3 +996,75 @@ class GatewayPracticalBrowserSmoke(StaticLiveServerTestCase):
         attempt=GatewayPracticalAttempt.objects.get(pk=draft["pk"],user=user)
         self.assertEqual(attempt.status,"submitted")
         self.assertEqual(attempt.answers,draft["answers"])
+
+
+class GatewayProjectBrowserSmoke(StaticLiveServerTestCase):
+    def test_project_no_javascript_download_draft_and_final_submission(self):
+        from hashlib import sha256
+        from io import BytesIO
+        import json
+        from urllib.parse import urlsplit
+        from unittest.mock import patch
+        from zipfile import ZipFile
+        from django.test import override_settings
+        from .models import GatewayProjectAttempt, GatewayProjectGrade
+
+        host = "learn.beaconinnovationhub.co.za"
+        origin = f"http://{host}:{urlsplit(self.live_server_url).port}"
+        namespace = "public_learning:ds101_gateway_project"
+        user = User.objects.create_user(username="gateway-project-browser")
+        User_Registration_Table.objects.create(user=user, active_status="approved", study_path="DS")
+        self.client.force_login(user)
+        commit = "https://github.com/synthetic/mnandi-browser/commit/"+"a"*40
+        with override_settings(ALLOWED_HOSTS=[host,"localhost","127.0.0.1"],
+                               BIH_PUBLIC_LEARNING_ENABLED=True,
+                               BIH_DS101_GATEWAY_PROJECT_ENABLED=True,
+                               BIH_DS101_PROJECT_DATASET_SECRET="test-only-project-dataset-secret-never-production"), \
+             patch("learning.ds101_gateway_project_views.participant_foundation",return_value={"passed":True}), \
+             patch("learning.ds101_gateway_project_views.module_verified",return_value=True), \
+             sync_playwright() as p:
+            browser=p.chromium.launch(headless=True,args=[
+                f"--host-resolver-rules=MAP {host} 127.0.0.1",
+                f"--proxy-bypass-list={host};localhost;127.0.0.1"])
+            context=browser.new_context(viewport={"width":390,"height":844},java_script_enabled=False,
+                                        accept_downloads=True,reduced_motion="reduce")
+            context.route("https://fonts.googleapis.com/**",lambda route:route.abort())
+            context.add_cookies([{"name":k,"value":m.value,"url":origin}
+                                 for k,m in self.client.cookies.items()])
+            page=context.new_page()
+            page.goto(origin+reverse(namespace),wait_until="load")
+            with page.expect_response(lambda res:res.request.method=="POST" and res.url==origin+reverse(namespace)) as started:
+                page.get_by_role("button",name="Start independent project").click()
+            self.assertEqual(started.value.status,302)
+            expect(page.get_by_role("heading",name="Submit evidence")).to_be_visible()
+            digest=page.locator("#project-digest").input_value()
+            with page.expect_download() as download:
+                page.get_by_role("link",name="Download issued dataset ZIP").click()
+            payload=download.value.path().read_bytes()
+            self.assertEqual(sha256(payload).hexdigest(),digest)
+            with ZipFile(BytesIO(payload)) as z:
+                self.assertEqual(len(json.loads(z.read("manifest.json"))["files"]),10)
+                self.assertEqual(len(z.namelist()),11)
+            page.locator("#project-commit").fill(commit)
+            page.locator("#project-run").fill("Run tests in an isolated environment.")
+            page.locator("#project-provenance").fill("Preserve manifest and experiment seed.")
+            for i in range(1,8):
+                page.locator(f"#project-c{i}").fill(f"Evidence C{i} in report/findings.md")
+            page.locator('input[name="attestation"]').check()
+            page.get_by_role("button",name="Save draft").click()
+            expect(page.locator("#project-c1")).to_have_value("Evidence C1 in report/findings.md")
+            page.reload(wait_until="load")
+            expect(page.locator("#project-commit")).to_have_value(commit)
+            expect(page.locator("#project-c7")).to_have_value("Evidence C7 in report/findings.md")
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),390)
+            page.get_by_role("button",name="Submit final project").click()
+            expect(page.get_by_text("Project submitted and locked.",exact=True)).to_be_visible()
+            expect(page.get_by_role("button",name="Submit final project")).to_have_count(0)
+            browser.close()
+        # ORM assertions run only after Playwright's event loop exits.
+        row=GatewayProjectAttempt.objects.get(user=user)
+        self.assertEqual(row.status,"submitted")
+        self.assertEqual(row.answers["commit_url"],commit)
+        self.assertEqual(row.answers["dataset_sha256"],digest)
+        self.assertEqual(bytes(row.dataset.learner_archive),payload)
+        self.assertFalse(GatewayProjectGrade.objects.exists())
