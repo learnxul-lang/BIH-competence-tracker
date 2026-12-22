@@ -324,3 +324,60 @@ class GatewayProjectGrade(models.Model):
             models.CheckConstraint(condition=models.Q(repository_verified=True) | models.Q(total=0),
                                    name="gateway_project_verified_marks"),
         ]
+
+
+class GatewaySupervisedSession(models.Model):
+    """One assigned D/E pilot session per verified project. No legacy grade writes."""
+    import uuid
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    project = models.OneToOneField(GatewayProjectAttempt, on_delete=models.PROTECT, related_name="supervised_session")
+    assessor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="gateway_supervised_assignments")
+    scheduled_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="gateway_supervised_schedules")
+    version = models.CharField(max_length=40)
+    scheduled_at = models.DateTimeField()
+    meeting_url = models.CharField(max_length=180, blank=True)
+    phase = models.CharField(max_length=16, default="scheduled")
+    defence_questions = models.JSONField()
+    challenge = models.JSONField()
+    private_control = models.JSONField()
+    defence_started_at = models.DateTimeField(null=True, blank=True)
+    defence_deadline = models.DateTimeField(null=True, blank=True)
+    coding_started_at = models.DateTimeField(null=True, blank=True)
+    coding_deadline = models.DateTimeField(null=True, blank=True)
+    coding_submitted_at = models.DateTimeField(null=True, blank=True)
+    coding_answers = models.JSONField(default=dict)
+    revision = models.PositiveIntegerField(default=0)
+    schedule_history = models.JSONField(default=list)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(phase__in=["scheduled","defence","defence_done","coding","coding_done"]), name="gateway_supervised_valid_phase"),
+            models.CheckConstraint(condition=models.Q(defence_deadline__isnull=True) | models.Q(defence_deadline__gt=models.F("defence_started_at")), name="gateway_supervised_d_deadline"),
+            models.CheckConstraint(condition=models.Q(coding_deadline__isnull=True) | models.Q(coding_deadline__gt=models.F("coding_started_at")), name="gateway_supervised_e_deadline"),
+        ]
+
+
+class GatewayDefenceGrade(models.Model):
+    session = models.OneToOneField(GatewaySupervisedSession, on_delete=models.PROTECT, related_name="defence_grade")
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="gateway_defence_reviews")
+    marks = models.JSONField()
+    verification = models.JSONField()
+    total = models.PositiveSmallIntegerField()
+    feedback = models.TextField(max_length=4000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(total__lte=15), name="gateway_defence_grade_max")]
+
+
+class GatewayLiveCodingGrade(models.Model):
+    session = models.OneToOneField(GatewaySupervisedSession, on_delete=models.PROTECT, related_name="coding_grade")
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="gateway_coding_reviews")
+    marks = models.JSONField()
+    verification = models.JSONField()
+    total = models.PositiveSmallIntegerField()
+    feedback = models.TextField(max_length=4000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(total__lte=10), name="gateway_coding_grade_max")]
