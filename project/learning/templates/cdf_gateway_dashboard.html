@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}CDF Final Competency Gateway{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/ds101-gateway.css' %}">{% endblock %}
+{% block content %}<section class="academic-reader gateway-exam">
+<header class="reader-heading"><h1>Common Data Foundations · Final Competency Gateway</h1><p>V1.0 pilot · 100 marks · 75% overall · 60% per section</p></header>
+<section class="reader-panel"><h2>Eligibility</h2>
+<p>Mastered practice sets: {{ checks.mastered }}/34</p><p>Officially passed labs: {{ checks.labs_passed }}/34</p><p>Officially passed phase assessments: {{ checks.phases_passed }}/6</p>
+<p>{% if checks.eligible %}Eligible for the gateway pilot.{% else %}Complete all verified prerequisites before starting.{% endif %}</p></section>
+<section class="reader-panel"><h2>Examination sections</h2>
+{% for item in sections %}<div class="gateway-question"><h3>{{ item.key }} · {{ item.name }}</h3><p>{{ item.maximum }} marks · minimum {{ item.minimum }}/{{ item.maximum }} · {% if item.key == 'C' %}7 days{% else %}{{ item.minutes }} minutes{% endif %}</p><p>{% if item.mark != None %}Verified result: {{ item.mark }}/{{ item.maximum }}{% else %}{{ item.status }}{% endif %}</p>{% if checks.eligible %}{% if item.key == 'A' %}<a class="reader-action" href="{% url 'learning:cdf_gateway_theory' %}">Open theory</a>{% else %}<a class="reader-action" href="{% url 'learning:cdf_section_entry' item.key %}">Open section {{ item.key }}</a>{% endif %}{% endif %}</div>{% endfor %}
+<p>Verified aggregate: {{ summary.total }}/100. {% if summary.passed %}Gateway requirements met. Specialist credit depends on separate release approval.{% elif summary.complete %}Gateway not passed.{% else %}Awaiting all official section results.{% endif %}</p></section></section>{% endblock %}

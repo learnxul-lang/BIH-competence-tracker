@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}CDF · Gateway assessor{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/ds101-gateway.css' %}">{% endblock %}
+{% block content %}<section class="academic-reader gateway-exam">
+<header class="reader-heading"><h1>Gateway theory · Independent review</h1></header>
+{% if queue != None %}
+<section class="reader-panel"><h2>Awaiting review</h2>{% for item in queue %}<p><a href="{% url 'learning:cdf_gateway_theory_review' item.id %}">Attempt {{ item.id }}</a> · {{ item.deadline }}</p>{% empty %}<p>No eligible submissions.</p>{% endfor %}</section>
+{% else %}
+<section class="reader-panel"><p>Candidate reference: {{ candidate_id }} · Deadline {{ deadline }}</p><p>Mark each response against the pinned rubric. Accept equivalent correct reasoning. Record evidence; no automated mark is awarded.</p>
+{% if not result %}<form method="post">{% csrf_token %}{% endif %}
+{% for q in questions %}<div class="gateway-question"><h2>Question {{ forloop.counter }} · {{ q.maximum }} marks</h2><p>{{ q.prompt }}</p><h3>Saved response</h3><p class="gateway-answer">{{ q.answer|default:"No saved response." }}</p><h3>Private marking criterion</h3><p>{{ q.criterion }}</p>{% if not result %}<label for="{{ q.key }}">Awarded mark (0–{{ q.maximum }})</label><input type="number" id="{{ q.key }}" name="{{ q.key }}" min="0" max="{{ q.maximum }}" step="1" required>{% endif %}</div>{% endfor %}
+{% if result %}<h2>Official result: {{ result.total }}/20</h2><p>{{ result.feedback }}</p><p>Result is locked.</p>{% else %}<label for="feedback">Independent evidence and feedback</label><textarea id="feedback" name="feedback" rows="6" maxlength="4000" required></textarea><button class="reader-action" type="submit">Record official marks</button></form>{% endif %}
+</section>{% endif %}</section>{% endblock %}
