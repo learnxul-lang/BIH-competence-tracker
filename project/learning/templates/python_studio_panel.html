@@ -1,4 +1,4 @@
-<details {% if classroom_open %}open{% endif %} class="python-studio reader-panel" id="{{ studio_id }}" data-python-studio{% if sqlite_required %} data-python-sqlite{% endif %} data-target="{{ python_target }}" data-cases="{{ studio_cases_id }}" data-frame="{% url 'learning:python_frame' %}">
+<details {% if classroom_open %}open{% endif %} class="python-studio reader-panel" id="{{ studio_id }}" data-python-studio{% if exam_fixture_id %} data-python-fixture="{{ exam_fixture_id }}"{% endif %}{% if sqlite_required %} data-python-sqlite{% endif %} data-target="{{ python_target }}" data-cases="{{ studio_cases_id }}" data-frame="{% url 'learning:python_frame' %}">
 <summary><strong>Python Studio</strong><span class="python-studio-subtitle">Browser-based practice and testing</span></summary>
 {{ cases|json_script:studio_cases_id }}
 <p class="activity-help">Browser runtime. Never enter secrets. Tests are advisory; first run downloads the interpreter.</p>

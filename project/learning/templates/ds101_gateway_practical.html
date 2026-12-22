@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}DS101 · Gateway practical{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/ds101-gateway.css' %}">{% endblock %}
+{% block content %}<section class="academic-reader gateway-exam gateway-practical">
+<header class="reader-heading"><h1>Mnandi Foods · Practical examination</h1><p>Section B · 20 marks · 120 minutes</p></header>
+{% if entry %}
+<section class="reader-panel"><h2>Before you begin</h2><p>Four tasks, one shared deadline. Open documentation is allowed under supervision; AI, other people and external solutions are not allowed. Work independently. Run code in the browser only. First runtime load may require internet access. Save often; only acknowledged saves are retained.</p><p>One pilot attempt; no automatic proctoring or automatic marks. Section B alone cannot qualify you for DS201.</p><form method="post">{% csrf_token %}<button name="action" value="start" class="reader-action">Start practical examination</button></form></section>
+{% else %}
+<section class="reader-panel"><p>Deadline: <time datetime="{{ deadline|date:'c' }}">{{ deadline|date:"j M Y, H:i T" }}</time></p>
+{% if editable %}<p id="gateway-countdown" data-seconds="{{ remaining }}">Time remaining: {{ remaining }} seconds at page load.</p>
+<form method="post" id="gateway-practical-form">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+<nav aria-label="Practical tasks" class="gateway-task-nav">{% for q in questions %}<a href="#task-{{ q.key }}" data-gateway-tab="{{ q.key }}">{{ q.key|upper }}</a>{% endfor %}</nav>
+<p id="gateway-save-status" role="status" aria-live="polite">Changes are saved on request or automatically while connected. Save before leaving.</p>
+{% for q in questions %}<section class="gateway-question" id="task-{{ q.key }}" data-gateway-task="{{ q.key }}">
+<h2>{{ q.key|upper }} · {{ q.title }}</h2><p>5 marks · suggested {{ q.minutes }} min</p><p>{{ q.prompt }}</p>
+<details><summary>Issued input and schema</summary><pre class="gateway-fixture">{{ q.fixture }}</pre></details>
+<label for="{{ q.editor_id }}">Solution ({{ q.language }})</label><textarea id="{{ q.editor_id }}" name="{{ q.key }}_code" rows="10" maxlength="6000" spellcheck="false">{{ q.answer.code }}</textarea>
+{% include "ds101_gateway_practical_runtime.html" with cases=empty_cases %}
+<label for="{{ q.key }}-explanation">Findings and explanation</label><textarea id="{{ q.key }}-explanation" name="{{ q.key }}_explanation" rows="4" maxlength="2500">{{ q.answer.explanation }}</textarea>
+<label for="{{ q.key }}-evidence">Validation evidence and outputs (paste text; browser output is advisory)</label><textarea id="{{ q.key }}-evidence" name="{{ q.key }}_evidence" rows="4" maxlength="3000">{{ q.answer.evidence }}</textarea>
+</section>{% endfor %}
+<div class="reader-actions"><button class="reader-action" name="action" value="save">Save all responses</button><button class="reader-action" name="action" value="submit">Submit final answers</button></div></form>
+<script src="{% static 'learning/engineering_sql.js' %}" defer></script><script src="{% static 'learning/engineering_studio.js' %}" defer></script><script src="{% static 'learning/python_studio.js' %}" defer></script><script src="{% static 'learning/ds101-gateway.js' %}" defer></script><script src="{% static 'learning/ds101-gateway-practical.js' %}" defer></script>
+{% else %}<p role="status">{% if expired %}Time ended. Your last saved answers are locked.{% else %}Submitted and locked.{% endif %}</p>
+{% if needs_finalise %}<form method="post">{% csrf_token %}<button name="action" value="finalise_expired">Confirm expired submission</button></form>{% endif %}
+{% for q in questions %}<section class="gateway-question"><h2>{{ q.key|upper }} · {{ q.title }}</h2><p>{{ q.prompt }}</p><h3>Saved solution</h3><pre class="gateway-fixture">{{ q.answer.code }}</pre><p class="gateway-answer">{{ q.answer.explanation }}</p><p class="gateway-answer">{{ q.answer.evidence }}</p></section>{% endfor %}
+{% if result %}<h2>Verified practical result: {{ result.total }}/20</h2><p>{{ result.feedback }}</p><p>Section B minimum: 12/20. Full gateway qualification is separate.</p>{% else %}<p>Awaiting independent review.</p>{% endif %}{% endif %}</section>{% endif %}</section>{% endblock %}

@@ -1,0 +1,18 @@
+.gateway-exam{max-width:860px;margin-inline:auto;min-width:0}
+.gateway-exam .reader-panel{padding:clamp(12px,3vw,24px);box-sizing:border-box;min-width:0}
+.gateway-exam .gateway-question{padding:1rem 0;border-bottom:1px solid #cbd5e1;min-width:0;overflow-wrap:anywhere}
+.gateway-exam label{display:block;font-weight:650;margin:.5rem 0}
+.gateway-exam textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;resize:vertical;padding:10px;border:1px solid #94a3b8;border-radius:8px}
+.gateway-exam input[type=number]{max-width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px}
+.gateway-exam .gateway-answer{white-space:pre-wrap;overflow-wrap:anywhere}
+.gateway-exam .reader-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.gateway-exam :focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.gateway-exam #gateway-countdown{font-variant-numeric:tabular-nums;font-weight:650}
+
+.gateway-practical .gateway-task-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.gateway-practical .gateway-task-nav a{padding:10px 16px;border:1px solid #94a3b8;border-radius:8px;text-decoration:none}
+.gateway-practical .gateway-task-nav [aria-current]{background:#1d4ed8;color:white}
+.gateway-practical [hidden]{display:none!important}
+.gateway-practical .gateway-fixture,.gateway-practical .python-console{max-width:100%;min-width:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box}
+.gateway-practical .python-studio,.gateway-practical .eng-panel{box-sizing:border-box;max-width:100%;min-width:0;overflow:auto}
+.gateway-practical [data-eng-results]{overflow-x:auto;max-width:100%}

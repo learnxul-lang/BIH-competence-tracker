@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}DS101 · Practical assessor{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/ds101-gateway.css' %}">{% endblock %}
+{% block content %}<section class="academic-reader gateway-exam gateway-practical"><header class="reader-heading"><h1>Practical examination · Independent review</h1></header>
+{% if queue != None %}<section class="reader-panel"><h2>Awaiting review</h2>{% for item in queue %}<p><a href="{% url 'public_learning:ds101_gateway_practical_review' item.id %}">Attempt {{ item.id }}</a> · {{ item.deadline }}</p>{% empty %}<p>No eligible submissions.</p>{% endfor %}</section>
+{% else %}<section class="reader-panel"><p>Candidate reference: {{ candidate_id }}</p><p>Compare the immutable submitted solution with the issued fixture. Independently rerun in the sandbox on the novel fixture and check against controls. Reviewer editor changes do not change the submitted solution. Record your own observations for each task. No server-side learner code execution.</p>
+{% if not result %}<form method="post">{% csrf_token %}{% endif %}
+{% for q in questions %}<section class="gateway-question"><h2>{{ q.key|upper }} · {{ q.title }}</h2><p>{{ q.prompt }}</p><h3>Original submitted code</h3><pre class="gateway-fixture">{{ q.answer.code }}</pre><h3>Submitted findings and evidence</h3><p class="gateway-answer">{{ q.answer.explanation }}</p><p class="gateway-answer">{{ q.answer.evidence }}</p>
+<details><summary>Issued input and reviewer control</summary><pre class="gateway-fixture">{{ q.issued_fixture }}</pre><pre class="gateway-fixture">{{ q.review.issued_control }}</pre></details>
+<details><summary>Novel independent fixture and control</summary><pre class="gateway-fixture">{{ q.fixture }}</pre><pre class="gateway-fixture">{{ q.review.novel_control }}</pre></details>
+<p>{{ q.review.criterion }}</p>
+{% if not result %}<label for="{{ q.editor_id }}">Reviewer sandbox copy (novel input)</label><textarea id="{{ q.editor_id }}" rows="8" maxlength="6000" spellcheck="false">{{ q.answer.code }}</textarea>
+{% include "ds101_gateway_practical_runtime.html" with cases=empty_cases %}
+<label for="{{ q.key }}-correctness">Correctness (0–2)</label><input id="{{ q.key }}-correctness" name="{{ q.key }}_correctness" type="number" min="0" max="2" required>
+<label for="{{ q.key }}-validation">Validation (0–2)</label><input id="{{ q.key }}-validation" name="{{ q.key }}_validation" type="number" min="0" max="2" required>
+<label for="{{ q.key }}-interpretation">Interpretation (0–1)</label><input id="{{ q.key }}-interpretation" name="{{ q.key }}_interpretation" type="number" min="0" max="1" required>
+<label for="{{ q.key }}-verification">Independent verification evidence</label><textarea id="{{ q.key }}-verification" name="{{ q.key }}_verification" maxlength="4000" rows="4" required></textarea>{% endif %}</section>{% endfor %}
+{% if result %}<h2>Official result: {{ result.total }}/20</h2><p>{{ result.feedback }}</p><p>Result locked.</p>{% else %}<label for="feedback">Feedback for learner</label><textarea name="feedback" id="feedback" maxlength="4000" rows="5" required></textarea><button class="reader-action" type="submit">Record official marks</button></form>{% endif %}
+</section><script src="{% static 'learning/engineering_sql.js' %}" defer></script><script src="{% static 'learning/engineering_studio.js' %}" defer></script><script src="{% static 'learning/python_studio.js' %}" defer></script>{% endif %}</section>{% endblock %}
