@@ -964,9 +964,22 @@ class GatewayPracticalBrowserSmoke(StaticLiveServerTestCase):
 
             page.locator("#b4-explanation").fill("Saved across a reload")
             expect(page.locator("#gateway-save-status")).to_have_text("Saved on server.",timeout=30000)
-            attempt=GatewayPracticalAttempt.objects.get(user=user)
-            self.assertEqual(attempt.answers["b4"]["explanation"],"Saved across a reload")
-            self.assertEqual(attempt.answers["b1"]["code"],"SELECT COUNT(*) AS attempts FROM deliveries;")
+            # Playwright's synchronous API runs an asyncio loop on this thread.
+            # Read the persisted draft through an independent synchronous worker.
+            from concurrent.futures import ThreadPoolExecutor
+            from django.db import connections
+
+            def read_draft():
+                try:
+                    return GatewayPracticalAttempt.objects.filter(user_id=user.pk).values("pk","answers","status").get()
+                finally:
+                    connections.close_all()
+
+            with ThreadPoolExecutor(max_workers=1) as worker:
+                draft=worker.submit(read_draft).result(timeout=15)
+            self.assertEqual(draft["status"],"open")
+            self.assertEqual(draft["answers"]["b4"]["explanation"],"Saved across a reload")
+            self.assertEqual(draft["answers"]["b1"]["code"],"SELECT COUNT(*) AS attempts FROM deliveries;")
             page.reload(wait_until="load")
             expect(page.locator("#b4-explanation")).to_have_value("Saved across a reload")
             page.locator("[data-gateway-tab=b1]").click()
@@ -975,8 +988,11 @@ class GatewayPracticalBrowserSmoke(StaticLiveServerTestCase):
             page.once("dialog",lambda dialog:dialog.accept())
             page.get_by_role("button",name="Submit final answers").click()
             expect(page.get_by_text("Submitted and locked.",exact=True)).to_be_visible()
-            self.assertFalse(GatewayPracticalGrade.objects.exists())
-            attempt.refresh_from_db()
-            self.assertEqual(attempt.status,"submitted")
             self.assertFalse(errors,errors)
             browser.close()
+
+        # The browser event loop has exited; final ORM assertions are safe here.
+        self.assertFalse(GatewayPracticalGrade.objects.exists())
+        attempt=GatewayPracticalAttempt.objects.get(pk=draft["pk"],user=user)
+        self.assertEqual(attempt.status,"submitted")
+        self.assertEqual(attempt.answers,draft["answers"])
