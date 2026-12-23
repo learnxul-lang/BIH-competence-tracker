@@ -38,7 +38,7 @@ jobs:
       - run: python -m pip install -r requirements.txt numpy==2.2.6
       - run: python project/manage.py test learning.test_ds101_mastery learning.test_ds101_release learning.test_ds101_gateway_data learning.test_ds101_gateway_theory learning.test_ds101_gateway_practical learning.test_ds101_gateway_project learning.test_ds101_gateway_supervised learning.test_cdf_gateway learning.test_cdf_gateway_sections learning.test_gateway_pilot --verbosity 2
   gateway-browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       BIH_ENV: test
@@ -51,14 +51,11 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: python -m pip install -r requirements.txt playwright==1.52.0
+      - run: python -m pip install -r requirements.txt playwright==1.56.0
       - run: python -m playwright install --with-deps chromium
       - run: python project/manage.py migrate --noinput
       - run: python project/manage.py check_gateway_schema
       - name: Synthetic participants on local Django servers
         run: >-
           python project/manage.py test --verbosity 2
-          learning.browser_runtime_smoke.GatewayPracticalBrowserSmoke
-          learning.browser_runtime_smoke.GatewayProjectBrowserSmoke
-          learning.browser_runtime_smoke.GatewaySupervisedBrowserSmoke
-          learning.browser_runtime_smoke.SQLMasteryBrowserSmoke
+          learning.cdf_gateway_browser.CDFGatewayBrowser
