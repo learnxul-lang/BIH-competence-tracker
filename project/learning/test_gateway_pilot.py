@@ -59,6 +59,11 @@ class GatewayPilot(TestCase):
                  patch(view + "module_verified", return_value=True):
                 self.assertEqual(self.get(url).status_code, 200, section)
         self.assertEqual(self.get(self.cdf).status_code, 200)
+        with patch("learning.cdf_gateway_views.eligibility", return_value={"eligible": True}):
+            for section in "BCD":
+                entry = reverse("learning:cdf_section_entry", args=[section])
+                self.assertEqual(self.get(entry).status_code, 200)
+            self.assertEqual(self.get(reverse("learning:cdf_gateway_theory")).status_code, 200)
         for model in (CDFGatewayTheoryAttempt, CDFGatewaySectionAttempt, GatewayTheoryAttempt,
                       GatewayPracticalAttempt, GatewayProjectAttempt, GatewaySupervisedSession):
             self.assertFalse(model.objects.exists())
