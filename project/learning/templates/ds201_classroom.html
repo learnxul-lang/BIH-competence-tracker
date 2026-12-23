@@ -1,0 +1,84 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ title }} | DS201 | BIH Learning{% endblock %}
+{% block extra_styles %}
+<link rel="stylesheet" href="{% static 'learning/reader.css' %}">
+<link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}">
+<link rel="stylesheet" href="{% static 'learning/classroom.css' %}">
+<link rel="stylesheet" href="{% static 'learning/bih_signature.css' %}">
+<link rel="stylesheet" href="{% static 'learning/course_navigation.css' %}">
+<link rel="stylesheet" href="{% static 'learning/public_classroom_v13.css' %}">
+<link rel="stylesheet" href="{% static 'learning/ds201.css' %}">
+{% endblock %}
+{% block body_attributes %} class="bih-classroom-page public-classroom-v13"{% endblock %}
+{% block content %}
+{% include "public_classroom_toolbar.html" %}
+<div class="foundation-workspace academic-reader ds201-classroom">
+<div class="fv-layout">
+<aside class="fv-sidebar"><details open><summary>Course contents</summary>
+<nav aria-label="DS201 course contents">
+<a href="{% url 'public_learning:ds201_home' %}" {% if not key %}aria-current="page"{% endif %}>Course overview</a>
+<h3>{{ module_label }}</h3>
+{% for link in links %}<a href="{{ link.url }}" {% if key == link.key %}aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}
+<a href="{% url 'public_learning:ds201_home' %}#practice">Knowledge self-check</a>
+</nav></details></aside>
+<div class="fv-main">
+{% include "public_lesson_header.html" with lesson_module=module_label lesson_title=title only %}
+<section class="fv-panel fv-teaching classroom-reader">
+<article class="academic-note">
+{% if not key %}
+<p>V1.0 teaching preview · Intermediate · DS101 is the prerequisite for future assessed work.</p>
+<p>{{ curriculum.intro }}</p>
+<h2>Learning outcomes</h2><ul>{% for outcome in curriculum.outcomes %}<li>{{ outcome }}</li>{% endfor %}</ul>
+<h2>Lessons</h2><ol>{% for link in links %}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{% endfor %}</ol>
+<h2 id="practice">Knowledge assessment — ungraded self-check</h2>
+<p>Choose your answer, then reveal the explanation. This practice does not record grades or grant access.</p>
+{% for q in curriculum.questions %}
+<fieldset class="ds201-question"><legend>{{ forloop.counter }}. {{ q.question }}</legend>
+{% with n=forloop.counter %}{% for option in q.options %}
+<label><input type="radio" name="practice-{{ n }}" value="{{ forloop.counter0 }}"> {{ option }}</label>
+{% endfor %}{% endwith %}
+<details><summary>Show answer and reasoning</summary><p>{% for option in q.options %}{% if forloop.counter0 == q.answer %}<strong>{{ option }}</strong>{% endif %}{% endfor %} — {{ q.explanation }}</p></details>
+</fieldset>{% endfor %}
+<h2>Planned practical laboratories</h2><p>These are proposed laboratory specifications, not active assessments. Tasks, datasets, rubrics and assessor cases remain to be implemented.</p>
+<ul>{% for lab in curriculum.labs %}<li><strong>{{ lab.0 }} — {{ lab.1 }}:</strong> {{ lab.2 }}</li>{% endfor %}</ul>
+<h2>Competency self-check</h2><p>Personal, temporary checklist. It does not verify competence.</p>
+<ul class="ds201-checklist">{% for outcome in curriculum.outcomes %}<li><label><input type="checkbox"> {{ outcome }}</label></li>{% endfor %}</ul>
+{% else %}
+{{ lesson_html }}
+{% if key == "introduction-to-statistics" %}
+<figure class="ds201-figure"><figcaption>Interruption duration (hours)</figcaption>
+{% for community,hours in outage_values %}<div class="ds201-bar"><span>Community {{ community }}</span><span class="ds201-bar-fill" style="width:{% widthratio hours 8 65 %}%"></span><strong>{{ hours }} h</strong></div>{% endfor %}
+</figure>
+{% elif key == "population-and-sample" %}
+<section class="ds201-figure" data-sampling>
+<h2>Explore sampling choices</h2>
+<p id="ds201-sample-description">Choose four observations from the fictional population. Highlighted scores form the sample.</p>
+<div class="ds201-score-grid" aria-label="Population scores">{% for score in population %}<span data-score="{{ score }}" {% if score == 48 or score == 55 or score == 75 or score == 87 %}class="selected"{% endif %}>{{ score }}</span>{% endfor %}</div>
+<fieldset><legend>Sampling choice</legend>
+<label><input type="radio" name="sampling-choice" value="balanced" checked> Across score ranges</label>
+<label><input type="radio" name="sampling-choice" value="high"> Highest scores</label>
+<label><input type="radio" name="sampling-choice" value="low"> Lowest scores</label>
+</fieldset>
+<div class="ds201-metrics" aria-live="polite"><p>Population mean: <strong data-population-mean>66.67%</strong></p><p>Sample mean: <strong data-sample-mean>66.25%</strong></p><p>Estimation error: <strong data-error>-0.42 percentage points</strong></p></div>
+<p data-interpretation>Selected scores cover a wider range; this sample happens to be closer to the population mean. This selection is not necessarily representative.</p>
+<noscript><p>JavaScript is disabled. All sampling choices and means are listed in the worked table above.</p></noscript></section>
+{% elif key == "variables-and-scales" %}
+<figure class="ds201-figure"><figcaption>Study hours vs assessment score (%)</figcaption>
+<svg viewBox="0 0 320 210" role="img" aria-label="Scatter plot: assessment scores generally increase with study hours. Exact values are in the lesson table.">
+<g fill="none" stroke="currentColor" opacity=".55"><path d="M42 12 V176 H304"/><path d="M38 176 H42 M38 94 H42 M38 12 H42"/></g>
+<g fill="currentColor" font-size="10"><text x="20" y="180">0</text><text x="14" y="98">50</text><text x="9" y="16">100</text><text x="36" y="191">0</text><text x="167" y="191">5</text><text x="294" y="191">10</text><text x="144" y="205">Study hours</text></g>
+<g fill="#2563eb"><circle cx="68.2" cy="113.68" r="4"/><circle cx="94.4" cy="98.92" r="4"/><circle cx="120.6" cy="108.76" r="4"/><circle cx="146.8" cy="80.88" r="4"/><circle cx="173" cy="85.8" r="4"/><circle cx="199.2" cy="57.92" r="4"/><circle cx="225.4" cy="64.48" r="4"/><circle cx="251.6" cy="39.88" r="4"/><circle cx="277.8" cy="46.44" r="4"/><circle cx="304" cy="26.76" r="4"/></g></svg>
+</figure>
+{% elif key == "investigation-designs" %}
+<figure class="ds201-figure"><figcaption>Study designs and confounding</figcaption><div class="ds201-diagrams"><div><strong>Observational</strong><p>Existing groups → record outcomes</p></div><div><strong>Experiment</strong><p>Random assignment → control / treatment → compare outcomes</p></div></div><p class="ds201-confounder"><strong>Hot weather</strong> → ice cream sales<br> <strong>Hot weather</strong> → swimming incidents</p></figure>
+{% elif key == "statistical-investigation" %}
+<figure class="ds201-figure"><figcaption>Mean assessment score (%)</figcaption><div class="ds201-bar"><span>Standard</span><span class="ds201-bar-fill" style="width:42.25%"></span><strong>65%</strong></div><div class="ds201-bar"><span>Mentored</span><span class="ds201-bar-fill" style="width:50.7%"></span><strong>78%</strong></div><p>Difference: 13 percentage points.</p></figure>
+{% endif %}
+{% endif %}
+</article>
+</section>
+{% include "public_lesson_navigation.html" %}
+</div></div></div>
+<script src="{% static 'learning/ds201.js' %}" defer></script>
+<script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>
+{% endblock %}
