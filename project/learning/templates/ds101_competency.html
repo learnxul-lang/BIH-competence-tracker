@@ -5,6 +5,15 @@
 <main class="academic-reader ds101-competency">
 <nav class="reader-breadcrumbs"><a href="{% url 'public_learning:ds101_home' %}">DS101 notes</a> / <a href="{{ workspace_url }}">Competency workspace</a></nav>
 <header class="reader-heading"><h1>{{ module_label }} · Competency workspace</h1><p>Practice {{ best }}/{{ question_total }} · Verified laboratories {{ lab_passes }}/{{ lab_total }}</p><progress value="{{ lab_passes }}" max="{{ lab_total }}" aria-label="Verified laboratories"></progress>{% if module_passed %}<p role="status">{{ module_label }} competency verified. Not the full Level 1 credential.</p>{% endif %}</header>
+{% if gateway_links %}
+<section class="reader-panel" aria-labelledby="gateway-heading">
+  <h2 id="gateway-heading">DS101 final assessment</h2>
+  <p>Choose a section to review its requirements or resume your work.</p>
+  <nav class="reader-actions" aria-label="Final assessment sections">
+    {% for label, url in gateway_links %}<a class="reader-action" href="{{ url }}">{{ label }}</a>{% endfor %}
+  </nav>
+</section>
+{% endif %}
 {% if not foundation %}<p>Complete <a href="{% url 'learning:foundation_v3_home' %}">Common Data Foundations</a> before submitting assessed work. Formative practice is available.</p>{% endif %}
 {% if not previous_verified %}<p>Complete verified {{ previous_module_label }} competency before assessed {{ module_label }} work.</p>{% endif %}
 <nav class="reader-actions"><a class="reader-action" href="{{ practice_url }}">Practice ({{ question_total }})</a><a class="reader-action" href="{{ mastery_url }}">Applied mastery practice</a><a class="reader-action" href="{{ assessment_url }}">Competency assessment</a></nav>
