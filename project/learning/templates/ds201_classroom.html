@@ -17,25 +17,30 @@
 <aside class="fv-sidebar"><details open><summary>Course contents</summary>
 <nav aria-label="DS201 course contents">
 <a href="{% url 'public_learning:ds201_home' %}" {% if not key %}aria-current="page"{% endif %}>Course overview</a>
-<h3>{{ module_label }}</h3>
-{% for link in links %}<a href="{{ link.url }}" {% if key == link.key %}aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}
-<a href="{% url 'public_learning:ds201_home' %}#practice">Knowledge self-check</a>
+{% for module in modules %}
+<h3>{{ module.data.module }}</h3>
+{% for link in module.links %}<a href="{{ link.url }}" {% if key == link.key %}aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}
+<a href="{% url 'public_learning:ds201_home' %}#{{ module.practice_id }}">Module {{ module.identifier }} knowledge self-check</a>
+{% endfor %}
 </nav></details></aside>
 <div class="fv-main">
 {% include "public_lesson_header.html" with lesson_module=module_label lesson_title=title only %}
 <section class="fv-panel fv-teaching classroom-reader">
 <article class="academic-note">
 {% if not key %}
-<p>V1.0 teaching preview · Intermediate · DS101 is the prerequisite for future assessed work.</p>
+<p>V1.1 teaching preview · Intermediate · DS101 is the prerequisite for future assessed work.</p>
+{% for module in modules %}{% with curriculum=module.data links=module.links %}
+<section id="module-{{ module.identifier }}">
+<h2>{{ curriculum.module }}</h2>
 <p>{{ curriculum.intro }}</p>
 <h2>Learning outcomes</h2><ul>{% for outcome in curriculum.outcomes %}<li>{{ outcome }}</li>{% endfor %}</ul>
 <h2>Lessons</h2><ol>{% for link in links %}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{% endfor %}</ol>
-<h2 id="practice">Knowledge assessment — ungraded self-check</h2>
+<h2 id="{{ module.practice_id }}">Knowledge assessment — ungraded self-check</h2>
 <p>Choose your answer, then reveal the explanation. This practice does not record grades or grant access.</p>
 {% for q in curriculum.questions %}
 <fieldset class="ds201-question"><legend>{{ forloop.counter }}. {{ q.question }}</legend>
 {% with n=forloop.counter %}{% for option in q.options %}
-<label><input type="radio" name="practice-{{ n }}" value="{{ forloop.counter0 }}"> {{ option }}</label>
+<label><input type="radio" name="practice-{{ module.identifier }}-{{ n }}" value="{{ forloop.counter0 }}"> {{ option }}</label>
 {% endfor %}{% endwith %}
 <details><summary>Show answer and reasoning</summary><p>{% for option in q.options %}{% if forloop.counter0 == q.answer %}<strong>{{ option }}</strong>{% endif %}{% endfor %} — {{ q.explanation }}</p></details>
 </fieldset>{% endfor %}
@@ -43,6 +48,8 @@
 <ul>{% for lab in curriculum.labs %}<li><strong>{{ lab.0 }} — {{ lab.1 }}:</strong> {{ lab.2 }}</li>{% endfor %}</ul>
 <h2>Competency self-check</h2><p>Personal, temporary checklist. It does not verify competence.</p>
 <ul class="ds201-checklist">{% for outcome in curriculum.outcomes %}<li><label><input type="checkbox"> {{ outcome }}</label></li>{% endfor %}</ul>
+</section>
+{% endwith %}{% endfor %}
 {% else %}
 {{ lesson_html }}
 {% if key == "introduction-to-statistics" %}
@@ -73,6 +80,8 @@
 <figure class="ds201-figure"><figcaption>Study designs and confounding</figcaption><div class="ds201-diagrams"><div><strong>Observational</strong><p>Existing groups → record outcomes</p></div><div><strong>Experiment</strong><p>Random assignment → control / treatment → compare outcomes</p></div></div><p class="ds201-confounder"><strong>Hot weather</strong> → ice cream sales<br> <strong>Hot weather</strong> → swimming incidents</p></figure>
 {% elif key == "statistical-investigation" %}
 <figure class="ds201-figure"><figcaption>Mean assessment score (%)</figcaption><div class="ds201-bar"><span>Standard</span><span class="ds201-bar-fill" style="width:42.25%"></span><strong>65%</strong></div><div class="ds201-bar"><span>Mentored</span><span class="ds201-bar-fill" style="width:50.7%"></span><strong>78%</strong></div><p>Difference: 13 percentage points.</p></figure>
+{% else %}
+{% include "ds201_module01_visuals.html" %}
 {% endif %}
 {% endif %}
 </article>
@@ -80,5 +89,6 @@
 {% include "public_lesson_navigation.html" %}
 </div></div></div>
 <script src="{% static 'learning/ds201.js' %}" defer></script>
+<script src="{% static 'learning/ds201_module01.js' %}" defer></script>
 <script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>
 {% endblock %}

@@ -1,4 +1,4 @@
-"""DS201 V1.0 public teaching preview. No protected assessment or progression writes."""
+"""DS201 public teaching preview. No protected assessment or progression writes."""
 import json
 from pathlib import Path
 
@@ -13,10 +13,26 @@ from .public_learning import enabled
 from .reader import render_lesson
 
 SOURCE = Path(__file__).with_name("ds201_public.json")
+MODULE_SOURCES = {0: SOURCE, 1: SOURCE.with_name("ds201_module01_public.json")}
+DOCUMENTS = {0: "docs/ds201/DS201_V1.0_Module_00.md",
+             1: "docs/ds201/DS201_V1.1_Module_01.md"}
 
 
-def curriculum():
-    return json.loads(SOURCE.read_text(encoding="utf-8"))
+def curriculum(module=0):
+    return json.loads(MODULE_SOURCES[module].read_text(encoding="utf-8"))
+
+
+def course_modules():
+    modules = []
+    for number in MODULE_SOURCES:
+        data = curriculum(number)
+        links = [{"key": row["key"], "title": row["number"] + " — " + row["title"],
+                  "url": reverse("public_learning:ds201_lesson", args=[row["key"]])}
+                 for row in data["lessons"]]
+        modules.append({"number": number, "identifier": f"{number:02}",
+                        "practice_id": "practice" if number == 0 else f"practice-{number:02}",
+                        "data": data, "links": links})
+    return modules
 
 
 @never_cache
@@ -25,30 +41,30 @@ def classroom(request, key=None):
     from users.learning_library import is_learning_host
     if not enabled() or not is_learning_host(request):
         raise Http404
-    data = curriculum()
-    rows = data["lessons"]
-    links = [{"key": row["key"], "title": row["number"] + " — " + row["title"],
-              "url": reverse("public_learning:ds201_lesson", args=[row["key"]])}
-             for row in rows]
-    index = next((i for i, row in enumerate(rows) if row["key"] == key), None)
+    modules = course_modules()
+    rows = [(module, row) for module in modules for row in module["data"]["lessons"]]
+    links = [link for module in modules for link in module["links"]]
+    index = next((i for i, (_, r) in enumerate(rows) if r["key"] == key), None)
     if key is not None and index is None:
         raise Http404
-    row = rows[index] if index is not None else None
+    module, row = rows[index] if index is not None else (modules[0], None)
+    data = module["data"]
     html = (mark_safe(render_lesson(row["markdown"],
-            {"path": "docs/ds201/DS201_V1.0_Module_00.md"}, "", {}, math_blocks=True)["html"])
+            {"path": DOCUMENTS[module["number"]]}, "", {}, math_blocks=True)["html"])
             if row else "")
     response = render(request, "ds201_classroom.html", {
         "title": row["title"] if row else data["course"],
-        "course_title": data["course"], "module_label": data["module"],
-        "key": key, "links": links, "lesson_html": html, "curriculum": data,
+        "course_title": data["course"],
+        "module_label": data["module"] if row else "Modules 00–01 — Public teaching preview",
+        "key": key, "links": links, "lesson_html": html, "curriculum": data, "modules": modules,
         "public_classroom_v13": True, "guest_course": True,
         "previous": links[index-1] if index is not None and index > 0 else None,
         "following": links[index+1] if index is not None and index+1 < len(links) else
                      (links[0] if row is None else None),
         "population": [42,48,50,55,60,65,68,72,75,81,87,97],
         "outage_values": [("A",4),("B",6),("C",2),("D",8),("E",5)],
+        "delivery_values": [2,4,4,5,5,6,8,14],
     })
-    # No indexing or official access claims before review/release.
     response["X-Robots-Tag"] = "noindex, nofollow"
     response["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
