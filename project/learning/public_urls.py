@@ -1,5 +1,5 @@
 from django.urls import path
-from . import public_learning, guest_foundations, ds101, ds101_competency, learning_studio, studio_views
+from . import public_learning, guest_foundations, ds101, ds201, ds101_competency, learning_studio, studio_views
 
 from . import ds101_gateway_views, ds101_gateway_practical_views, ds101_gateway_project_views, ds101_gateway_supervised_views
 
@@ -39,6 +39,8 @@ urlpatterns = [
     path("learn/ds101/module-02/competency/<slug:activity>/", ds101_competency.workspace, {"module": 2}, name="ds101_m02_activity"),
     path("learn/ds101/competency/", ds101_competency.workspace, name="ds101_competency"),
     path("learn/ds101/competency/<slug:activity>/", ds101_competency.workspace, name="ds101_activity"),
+    path("learn/ds201/", ds201.classroom, name="ds201_home"),
+    path("learn/ds201/lesson/<slug:key>/", ds201.classroom, name="ds201_lesson"),
     path("learn/ds101/", ds101.classroom, name="ds101_home"),
     path("learn/ds101/lesson/<slug:key>/", ds101.classroom, name="ds101_lesson"),
     path("learn/common-data-foundations/", guest_foundations.home, name="guest_home"),
