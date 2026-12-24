@@ -15,3 +15,8 @@
 .ds201-checklist{list-style:none;padding-left:0}
 .ds201-checklist li{margin:.6rem 0}
 @media(max-width:450px){.ds201-score-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.ds201-bar>span:first-child{width:5rem;font-size:.85rem}.ds201-bar{gap:.35rem}}
+
+.ds201-eight{grid-template-columns:repeat(8,minmax(0,1fr))}
+.ds201-figure input[type=range]{width:100%;max-width:100%;margin:.7rem 0}
+.ds201-classroom section[id^=module-]{scroll-margin-top:1.5rem;margin:1.25rem 0 2rem}
+@media(max-width:450px){.ds201-eight{grid-template-columns:repeat(4,minmax(0,1fr))}}

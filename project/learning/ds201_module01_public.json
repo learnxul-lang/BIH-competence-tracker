@@ -1,0 +1,168 @@
+{
+  "version": "1.1",
+  "course": "DS201 — Statistics & Exploratory Data Analysis",
+  "module": "Module 01 — Descriptive Statistics",
+  "intro": "Descriptive statistics transforms raw data into meaningful summaries, helps understand distributions, identifies unusual observations and compares groups. Learners must understand why measures are appropriate, what they reveal and their limitations.",
+  "outcomes": [
+    "Construct frequency distributions and histograms.",
+    "Calculate and interpret measures of central tendency.",
+    "Calculate population and sample variance and standard deviation.",
+    "Interpret quartiles, percentiles and interquartile ranges.",
+    "Identify skewness and investigate outliers.",
+    "Standardise numerical observations.",
+    "Perform descriptive statistical investigations using Python."
+  ],
+  "lessons": [
+    {
+      "key": "frequency-distributions",
+      "number": "01.01",
+      "title": "Frequency Distributions",
+      "markdown": "A **frequency distribution** describes how often individual values or groups of values occur within a dataset.\n\n### Industry application: Logistics\n\nA fictional delivery company records eight delivery durations in hours: 2, 4, 4, 5, 5, 6, 8, 14. It wants to understand its typical duration and identify unusually long deliveries.\n\n| Duration (hours) | Frequency | Relative frequency |\n|---:|---:|---:|\n| 2 | 1 | 12.5% |\n| 4 | 2 | 25% |\n| 5 | 2 | 25% |\n| 6 | 1 | 12.5% |\n| 8 | 1 | 12.5% |\n| 14 | 1 | 12.5% |\n| Total | 8 | 100% |\n\n$$\nf_r=\\frac{f}{n}\n$$\n\nHere f is an observation's frequency and n the total number of observations.\n\n### Grouped frequency distributions\n\nFor many numerical values, organise observations into class intervals.\n\n| Delivery duration | Frequency |\n|---|---:|\n| 0 to less than 4 hours | 1 |\n| 4 to less than 8 hours | 5 |\n| 8 to less than 12 hours | 1 |\n| 12 to 16 hours (inclusive) | 1 |\n\nA histogram represents numerical intervals. Adjacent bars touch because intervals are contiguous. For unequal widths use frequency density so that area, rather than height, represents frequency.\n\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\ndurations = pd.Series([2,4,4,5,5,6,8,14])\nprint(durations.value_counts().sort_index())\ncounts, _, _ = plt.hist(durations, bins=[0,4,8,12,16], edgecolor=\"black\")\nassert counts.tolist() == [1,5,1,1]\nplt.xlabel(\"Delivery duration (hours)\")\nplt.ylabel(\"Frequency\")\nplt.show()\n```"
+    },
+    {
+      "key": "central-tendency",
+      "number": "01.02",
+      "title": "Measures of Central Tendency",
+      "markdown": "Measures of central tendency describe the central or typical value of a dataset.\n\n### Arithmetic mean\n\nThe arithmetic mean is the sum of observations divided by their number.\n\nPopulation mean:\n\n$$\n\\mu=\\frac{1}{N}\\sum_{i=1}^{N}x_i\n$$\n\nSample mean:\n\n$$\n\\bar{x}=\\frac{1}{n}\\sum_{i=1}^{n}x_i\n$$\n\nFor the delivery dataset:\n\n$$\n\\bar{x}=\\frac{2+4+4+5+5+6+8+14}{8}=6\\ \\mathrm{hours}\n$$\n\n### Median\n\nThe median is the middle value of an ordered dataset. The two middle observations in 2, 4, 4, 5, 5, 6, 8, 14 are both 5.\n\n$$\n\\mathrm{Median}=\\frac{5+5}{2}=5\\ \\mathrm{hours}\n$$\n\n### Mode\n\nThe mode is the most frequently occurring value. Both 4 and 5 occur twice: this dataset is bimodal.\n\n### Weighted mean\n\nThe weighted mean assigns different importance or frequency to observations.\n\n$$\n\\bar{x}_w=\\frac{\\sum_{i=1}^{n}w_ix_i}{\\sum_{i=1}^{n}w_i}\n$$\n\n| BIH team | Learners | Mean score |\n|---|---:|---:|\n| A | 3 | 80% |\n| B | 7 | 60% |\n\nThe combined mean is not simply 70% because teams differ in size.\n\n$$\n\\bar{x}_w=\\frac{3(80)+7(60)}{10}=66\\%\n$$\n\n| Measure | Suitable use | Limitation |\n|---|---|---|\n| Mean | Numerical data | Sensitive to extreme values |\n| Median | Skewed numerical data and ordered categories | Does not use the magnitude of every observation |\n| Mode | Most frequent category or observation | May be non-unique |\n| Weighted mean | Unequally sized groups or weighted observations | Requires appropriate weights |"
+    },
+    {
+      "key": "dispersion",
+      "number": "01.03",
+      "title": "Measures of Dispersion",
+      "markdown": "Measures of dispersion describe how far observations are spread out. Two datasets can have identical means but different variability.\n\n| Production process | Observations | Mean |\n|---|---|---:|\n| A | 78, 79, 80, 81, 82 | 80 |\n| B | 65, 72, 80, 88, 95 | 80 |\n\nProcess A is more consistent although both means are identical.\n\n### Range\n\n$$\nR=x_{\\max}-x_{\\min}\n$$\n\nFor delivery durations, the range is 14 − 2 = 12 hours. It depends entirely on two observations.\n\n### Variance\n\nVariance measures squared deviation from the mean, using the relevant population or sample denominator.\n\nPopulation variance:\n\n$$\n\\sigma^2=\\frac{\\sum_{i=1}^{N}(x_i-\\mu)^2}{N}\n$$\n\nSample variance:\n\n$$\ns^2=\\frac{\\sum_{i=1}^{n}(x_i-\\bar{x})^2}{n-1}\n$$\n\nDividing by n−1 gives the usual unbiased estimator of population variance for independent, identically distributed observations with finite variance.\n\nThe delivery mean is 6 hours.\n\n| Duration | Deviation from mean | Squared deviation |\n|---:|---:|---:|\n| 2 | −4 | 16 |\n| 4 | −2 | 4 |\n| 4 | −2 | 4 |\n| 5 | −1 | 1 |\n| 5 | −1 | 1 |\n| 6 | 0 | 0 |\n| 8 | 2 | 4 |\n| 14 | 8 | 64 |\n| Total | 0 | 94 |\n\nIf eight deliveries constitute the entire population of interest:\n\n$$\n\\sigma^2=\\frac{94}{8}=11.75\\ \\mathrm{hours}^2\n$$\n\nIf they are a sample for wider inference:\n\n$$\ns^2=\\frac{94}{7}\\approx13.43\\ \\mathrm{hours}^2\n$$\n\n### Standard deviation\n\nStandard deviation is the square root of variance, expressed in the original units.\n\n$$\n\\sigma=\\sqrt{\\sigma^2}\n$$\n\n$$\ns=\\sqrt{s^2}\n$$\n\nPopulation SD = 3.43 hours; sample SD = 3.66 hours.\n\n### Interactive simulation — influence of an extreme observation\n\nChange the longest delivery between 8 and 40 hours. The mean and sample standard deviation change, while the median remains 5 hours. At 14 hours the mean is 6.00 and sample SD is 3.66.\n\n```python\nimport numpy as np\nx = np.array([2,4,4,5,5,6,8,14])\nprint(\"Range:\", np.ptp(x))\nprint(\"Population variance:\", np.var(x, ddof=0))\nprint(\"Sample variance:\", np.var(x, ddof=1))\nprint(\"Population SD:\", np.std(x, ddof=0))\nprint(\"Sample SD:\", np.std(x, ddof=1))\nassert np.isclose(np.var(x, ddof=1), 94/7)\n```\n\nddof means delta degrees of freedom; ddof=1 changes the denominator from n to n−1."
+    },
+    {
+      "key": "quartiles-and-boxplots",
+      "number": "01.04",
+      "title": "Quartiles, Percentiles and Box Plots",
+      "markdown": "A percentile describes a position in an ordered distribution. The 90th percentile represents a value near or below which approximately 90% of observations lie, subject to calculation conventions and the data.\n\nQuartiles divide the ordered distribution into four portions: Q₁ is the 25th percentile, Q₂ the median and Q₃ the 75th percentile.\n\n### Linear interpolation method\n\nFor ordered data 2, 4, 4, 5, 5, 6, 8, 14, calculate the zero-based index:\n\n$$\nh=(n-1)p\n$$\n\np is the desired proportion between 0 and 1. For Q₃:\n\n$$\nh=(8-1)(0.75)=5.25\n$$\n\nIndices 5 and 6 contain 6 and 8.\n\n$$\nQ_3=6+0.25(8-6)=6.5\n$$\n\nDifferent accepted quartile conventions may produce slightly different values, especially for small datasets. Specify the convention used.\n\n### Interquartile range (IQR)\n\nThe IQR summarises the spread of the middle 50% of a distribution.\n\n$$\nIQR=Q_3-Q_1=6.5-4=2.5\\ \\mathrm{hours}\n$$\n\n### Box plot\n\nThe box shows Q₁ = 4 hours, median = 5 hours and Q₃ = 6.5 hours; whiskers extend to 2 and 8 hours under the usual 1.5-IQR rule. The potential outlier at 14 hours is plotted separately.\n\n```python\nimport numpy as np\nimport matplotlib.pyplot as plt\nx = np.array([2,4,4,5,5,6,8,14])\nq1,q2,q3 = np.percentile(x,[25,50,75],method=\"linear\")\niqr=q3-q1\nprint(\"Quartiles:\", q1,q2,q3)\nprint(\"IQR:\", iqr)\nassert (q1,q2,q3,iqr)==(4,5,6.5,2.5)\nplt.boxplot(x)\nplt.ylabel(\"Delivery duration (hours)\")\nplt.show()\n```"
+    },
+    {
+      "key": "skewness-and-outliers",
+      "number": "01.05",
+      "title": "Distribution Shape, Skewness and Outliers",
+      "markdown": "The shape of a distribution provides information not necessarily visible from the mean or standard deviation.\n\n### Skewness\n\nSkewness describes distribution asymmetry.\n\n| Shape | Description | Possible example |\n|---|---|---|\n| Symmetric | Balanced shape | Stable manufacturing measurements |\n| Positively skewed | Long right tail | Household income, delivery delays |\n| Negatively skewed | Long left tail | Scores on an easy assessment |\n\nFor many unimodal positively skewed distributions, mean > median; for many negatively skewed distributions, mean < median. These are patterns, not universal rules. A common population skewness coefficient is the third central moment divided by the cube of the standard deviation.\n\n$$\n\\gamma_1=\\frac{E[(X-\\mu)^3]}{\\sigma^3}\n$$\n\nThis coefficient is undefined for zero variance.\n\n### Outliers\n\nAn outlier is an unusually different observation. It may indicate incorrect data entry, measurement error, a genuine exceptional event, a rare pattern or a process change.\n\nThe 1.5-IQR rule flags potential outliers outside the following fences:\n\n$$\nL=Q_1-1.5(IQR)\n$$\n\n$$\nU=Q_3+1.5(IQR)\n$$\n\nFor delivery durations:\n\n$$\nL=4-1.5(2.5)=0.25\n$$\n\n$$\nU=6.5+1.5(2.5)=10.25\n$$\n\nThe 14-hour delivery is flagged. Investigate it; do not automatically delete it.\n\n```python\nimport numpy as np\nfrom scipy.stats import skew\nx=np.array([2,4,4,5,5,6,8,14])\nq1,q3=np.percentile(x,[25,75],method=\"linear\")\niqr=q3-q1\nlower,upper=q1-1.5*iqr,q3+1.5*iqr\noutliers=x[(x<lower)|(x>upper)]\nprint(\"Sample skewness:\",skew(x,bias=False))\nprint(\"Flagged observations:\",outliers)\nassert outliers.tolist()==[14]\n```\n\nIn fraud detection, an unusual transaction may be the very observation to investigate. Removing every statistical outlier may eliminate valuable evidence."
+    },
+    {
+      "key": "standardisation",
+      "number": "01.06",
+      "title": "Standardisation and Relative Variability",
+      "markdown": "A z-score measures the number of standard deviations an observation lies above or below a reference mean. For sample-based standardisation:\n\n$$\nz_i=\\frac{x_i-\\bar{x}}{s}\n$$\n\nFor a 14-hour delivery, using mean 6 and sample standard deviation calculated from the reference data:\n\n$$\nz=\\frac{14-6}{\\sqrt{94/7}}\\approx2.18\n$$\n\nThe delivery lies approximately 2.18 sample standard deviations above the mean. Standardisation places variables in different units on a comparable scale. It is undefined when reference SD is zero, and does not make a distribution normal.\n\n### Interactive simulation — z-score\n\nAdjust a hypothetical delivery duration from 0 to 18 hours, keeping mean 6 and sample SD 3.66 fixed. At 6 hours the z-score is zero; at 14 hours it is 2.18. The reference data are not recomputed.\n\n### Coefficient of variation\n\nCoefficient of variation (CV) measures dispersion relative to the mean.\n\n$$\nCV=\\frac{s}{\\bar{x}}\\times100\\%\n$$\n\n| Process | Mean production | Standard deviation | CV |\n|---|---:|---:|---:|\n| A | 100 units | 10 units | 10% |\n| B | 500 units | 20 units | 4% |\n\nProcess B has higher absolute SD but lower relative variability. CV is generally appropriate for ratio-scale quantities with a meaningful positive mean not close to zero."
+    },
+    {
+      "key": "applied-descriptive-analysis",
+      "number": "01.07",
+      "title": "Applied Descriptive Statistical Analysis",
+      "markdown": "### Industry case study — BIH technical performance\n\nBIH wants to determine whether two fictional training programmes produce consistent learner performance.\n\n| Learner | Programme A (%) | Programme B (%) |\n|---|---:|---:|\n| 1 | 62 | 40 |\n| 2 | 65 | 55 |\n| 3 | 70 | 70 |\n| 4 | 73 | 85 |\n| 5 | 80 | 100 |\n\n```python\nimport pandas as pd\nimport seaborn as sns\nimport matplotlib.pyplot as plt\ndf=pd.DataFrame({\n    \"Programme A\":[62,65,70,73,80],\n    \"Programme B\":[40,55,70,85,100]\n})\nprint(df.describe())\nprint(\"Sample variance:\",df.var())\nassert df.mean().tolist()==[70,70]\nassert df.var().tolist()==[49.5,562.5]\nsns.boxplot(data=df)\nplt.ylabel(\"Assessment score (%)\")\nplt.show()\n```\n\n| Statistic | Programme A | Programme B |\n|---|---:|---:|\n| Mean | 70 | 70 |\n| Median | 70 | 70 |\n| Range | 18 | 60 |\n| Sample variance | 49.50 | 562.50 |\n| Sample SD | 7.04 | 23.72 |\n\nBoth programmes have the same mean assessment score; Programme A produced more consistent results in this small dataset. Programme B produced both higher and lower scores. We cannot conclude that Programme A is better without investigating additional factors, sample size, participant selection and uncertainty."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which measure is generally more resistant to extreme observations?",
+      "options": [
+        "Mean",
+        "Median",
+        "Range"
+      ],
+      "answer": 1,
+      "explanation": "The median depends on position rather than extreme magnitudes."
+    },
+    {
+      "question": "What are the units of standard deviation when data are measured in kilograms?",
+      "options": [
+        "kg²",
+        "No units",
+        "kg"
+      ],
+      "answer": 2,
+      "explanation": "Standard deviation is the square root of variance, restoring the original units."
+    },
+    {
+      "question": "What is the denominator of the usual sample variance estimator?",
+      "options": [
+        "n",
+        "n − 1",
+        "n + 1"
+      ],
+      "answer": 1,
+      "explanation": "The usual unbiased sample variance estimator divides by n−1."
+    },
+    {
+      "question": "If Q₁ = 20 and Q₃ = 35, what is the IQR?",
+      "options": [
+        "15",
+        "27.5",
+        "55"
+      ],
+      "answer": 0,
+      "explanation": "IQR = Q₃ − Q₁ = 15."
+    },
+    {
+      "question": "A distribution with a long right tail is usually described as:",
+      "options": [
+        "Negatively skewed",
+        "Positively skewed",
+        "Symmetric"
+      ],
+      "answer": 1,
+      "explanation": "A long right tail indicates positive skew."
+    },
+    {
+      "question": "What does a z-score of −2 indicate?",
+      "options": [
+        "The observation is two standard deviations below the mean",
+        "The data value is −2",
+        "The variance is negative"
+      ],
+      "answer": 0,
+      "explanation": "The sign denotes direction and the magnitude denotes standard deviations."
+    },
+    {
+      "question": "What should be done when identifying a potential outlier?",
+      "options": [
+        "Always delete it",
+        "Investigate its origin and relevance",
+        "Replace it with zero"
+      ],
+      "answer": 1,
+      "explanation": "An unusual observation may be genuine and valuable."
+    }
+  ],
+  "labs": [
+    [
+      "LAB 01.01",
+      "Frequency Distribution and Histogram Analysis",
+      "Construct and interpret frequency distributions."
+    ],
+    [
+      "LAB 01.02",
+      "Central Tendency and Weighted Statistics",
+      "Choose and calculate appropriate summary measures."
+    ],
+    [
+      "LAB 01.03",
+      "Variance and Standard Deviation",
+      "Compare population and sample variability."
+    ],
+    [
+      "LAB 01.04",
+      "Quartile and Box Plot Analysis",
+      "Calculate quantiles and interpret box plots."
+    ],
+    [
+      "LAB 01.05",
+      "Skewness and Outlier Investigation",
+      "Flag and investigate unusual observations."
+    ],
+    [
+      "LAB 01.06",
+      "Z-Score Standardisation",
+      "Interpret standardised values and relative variability."
+    ],
+    [
+      "LAB 01.07",
+      "Independent Industrial Statistical Investigation",
+      "Complete a reproducible descriptive analysis."
+    ]
+  ]
+}
