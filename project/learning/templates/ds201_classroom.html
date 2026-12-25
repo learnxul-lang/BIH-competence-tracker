@@ -28,7 +28,7 @@
 <section class="fv-panel fv-teaching classroom-reader">
 <article class="academic-note">
 {% if not key %}
-<p>V1.1 teaching preview · Intermediate · DS101 is the prerequisite for future assessed work.</p>
+<p>V1.2 teaching preview · Intermediate · DS101 is the prerequisite for future assessed work.</p>
 {% for module in modules %}{% with curriculum=module.data links=module.links %}
 <section id="module-{{ module.identifier }}">
 <h2>{{ curriculum.module }}</h2>
@@ -82,6 +82,7 @@
 <figure class="ds201-figure"><figcaption>Mean assessment score (%)</figcaption><div class="ds201-bar"><span>Standard</span><span class="ds201-bar-fill" style="width:42.25%"></span><strong>65%</strong></div><div class="ds201-bar"><span>Mentored</span><span class="ds201-bar-fill" style="width:50.7%"></span><strong>78%</strong></div><p>Difference: 13 percentage points.</p></figure>
 {% else %}
 {% include "ds201_module01_visuals.html" %}
+{% include "ds201_module02_visuals.html" %}
 {% endif %}
 {% endif %}
 </article>
@@ -90,5 +91,6 @@
 </div></div></div>
 <script src="{% static 'learning/ds201.js' %}" defer></script>
 <script src="{% static 'learning/ds201_module01.js' %}" defer></script>
+<script src="{% static 'learning/ds201_module02.js' %}" defer></script>
 <script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>
 {% endblock %}

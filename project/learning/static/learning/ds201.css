@@ -20,3 +20,7 @@
 .ds201-figure input[type=range]{width:100%;max-width:100%;margin:.7rem 0}
 .ds201-classroom section[id^=module-]{scroll-margin-top:1.5rem;margin:1.25rem 0 2rem}
 @media(max-width:450px){.ds201-eight{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.ds201-sampling-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem}
+.ds201-sampling-grid input,.ds201-sampling-grid select,.ds201-figure select{width:100%;max-width:100%;box-sizing:border-box;padding:.45rem}
+.ds201-stack{display:flex;overflow:hidden;border-radius:6px;min-height:28px}.ds201-stack>span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.8rem;overflow:hidden}

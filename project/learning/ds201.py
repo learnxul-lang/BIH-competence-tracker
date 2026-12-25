@@ -13,9 +13,11 @@ from .public_learning import enabled
 from .reader import render_lesson
 
 SOURCE = Path(__file__).with_name("ds201_public.json")
-MODULE_SOURCES = {0: SOURCE, 1: SOURCE.with_name("ds201_module01_public.json")}
+MODULE_SOURCES = {0: SOURCE, 1: SOURCE.with_name("ds201_module01_public.json"),
+                  2: SOURCE.with_name("ds201_module02_public.json")}
 DOCUMENTS = {0: "docs/ds201/DS201_V1.0_Module_00.md",
-             1: "docs/ds201/DS201_V1.1_Module_01.md"}
+             1: "docs/ds201/DS201_V1.1_Module_01.md",
+             2: "docs/ds201/DS201_V1.2_Module_02.md"}
 
 
 def curriculum(module=0):
@@ -55,7 +57,7 @@ def classroom(request, key=None):
     response = render(request, "ds201_classroom.html", {
         "title": row["title"] if row else data["course"],
         "course_title": data["course"],
-        "module_label": data["module"] if row else "Modules 00–01 — Public teaching preview",
+        "module_label": data["module"] if row else "Modules 00–02 — Public teaching preview",
         "key": key, "links": links, "lesson_html": html, "curriculum": data, "modules": modules,
         "public_classroom_v13": True, "guest_course": True,
         "previous": links[index-1] if index is not None and index > 0 else None,
