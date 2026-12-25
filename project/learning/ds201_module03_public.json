@@ -1,0 +1,210 @@
+{
+  "version": "1.3",
+  "course": "DS201 — Statistics & Exploratory Data Analysis",
+  "module": "Module 03 — Hypothesis Testing",
+  "intro": "Learn to evaluate statistical evidence, select defensible tests and communicate uncertainty without confusing association with causation.",
+  "outcomes": [
+    "Formulate null and alternative hypotheses before analysing results.",
+    "Interpret p-values, significance levels and statistical decisions.",
+    "Explain Type I and II errors, statistical power and effect size.",
+    "Select and apply one-sample, Welch and paired t-tests.",
+    "Apply chi-square goodness-of-fit and independence tests.",
+    "Interpret ANOVA and post-hoc comparison requirements.",
+    "Select and interpret appropriate rank-based tests.",
+    "Handle multiple testing and report statistical evidence responsibly."
+  ],
+  "lessons": [
+    {
+      "key": "hypothesis-foundations",
+      "number": "03.01",
+      "title": "Foundations of Hypothesis Testing",
+      "markdown": "A hypothesis is a testable statement about a population or data-generating process. Hypothesis testing assesses how compatible observed data are with a proposed model.\n\n### Null and alternative hypotheses\n\n| Term | Meaning |\n|---|---|\n| Null hypothesis (H₀) | Baseline claim, usually no difference or effect |\n| Alternative hypothesis (H₁) | Competing claim |\n| Test statistic | Numerical summary of evidence against H₀ |\n| Significance level | Preselected limit on Type I error |\n\nA semiconductor manufacturer expects mean resistance of 100 Ω. Testing whether production has changed:\n\n$$\nH_0:\\mu=100,\\qquad H_1:\\mu\\ne100\n$$\n\nA two-sided alternative detects changes in either direction. A right-sided alternative uses $\\mu>100$; a left-sided alternative uses $\\mu<100$. Choose the question, direction, method and significance level before examining results. A directional test must be justified scientifically.\n\n### Workflow\n\nDefine the question → choose hypotheses and test → check assumptions → calculate evidence → make a decision → communicate effect, uncertainty and limitations."
+    },
+    {
+      "key": "p-values-and-significance",
+      "number": "03.02",
+      "title": "P-values and Statistical Significance",
+      "markdown": "A p-value is the probability, assuming the null model and test assumptions, of obtaining a test statistic at least as extreme as the observed statistic in the specified alternative direction(s).\n\nFor a two-sided standard normal test:\n\n$$\nz=\\frac{\\bar X-\\mu_0}{\\sigma/\\sqrt n},\\qquad p=2[1-\\Phi(|z|)]\n$$\n\nHere Φ is the standard normal cumulative distribution function. This z-test assumes known population SD and a normal sampling distribution.\n\n| Significance level α | Two-sided critical absolute z |\n|---|---|\n| 0.10 | 1.645 |\n| 0.05 | 1.960 |\n| 0.01 | 2.576 |\n\nIf p ≤ α, reject H₀; otherwise fail to reject H₀. For z = 2.00, p ≈ 0.0455, so reject at α = 0.05 but not α = 0.01.\n\nA p-value is not the probability that H₀ is true, not the probability of a replication, and not an effect size. Failure to reject does not prove equality.\n\nExplore the normal curve: change the observed statistic and significance level. Shaded tails represent the p-value, while critical boundaries represent the selected significance level."
+    },
+    {
+      "key": "statistical-errors-and-power",
+      "number": "03.03",
+      "title": "Type I Errors, Type II Errors and Power",
+      "markdown": "| Reality | Reject H₀ | Fail to reject H₀ |\n|---|---|---|\n| H₀ true | Type I error (false positive) | Correct non-rejection |\n| Specified alternative true | Correct detection | Type II error (false negative) |\n\n$$\n\\alpha=P(\\text{reject }H_0\\mid H_0),\\qquad\n\\beta=P(\\text{fail to reject }H_0\\mid H_1)\n$$\n\n$$\n\\text{Power}=1-\\beta\n$$\n\nFor composite hypotheses, error probabilities depend on the true parameter and design; α is a bound under the null and β is evaluated at a specified alternative.\n\nPower generally increases with sample size, effect magnitude and measurement precision, holding other factors fixed. Reducing α can reduce power. The standardised mean difference for two independent groups can be estimated using the pooled within-group SD:\n\n$$\nd=\\frac{\\bar x_B-\\bar x_A}{s_p},\\quad\ns_p=\\sqrt{\\frac{(n_A-1)s_A^2+(n_B-1)s_B^2}{n_A+n_B-2}}\n$$\n\nEffect size is distinct from significance. A small effect can be significant in a huge sample.\n\nFor an illustrative two-sided z-test with known population SD 10, α = 0.05, true mean shift Δ, and n independent observations:\n\n$$\n\\lambda=\\frac{\\Delta\\sqrt n}{10},\\quad\n\\text{Power}=1-\\Phi(1.959964-\\lambda)+\\Phi(-1.959964-\\lambda)\n$$\n\nIncrease n and Δ in the simulation and observe how the alternative distribution moves relative to the critical boundaries. This is a model-based planning example, not a guarantee for real data."
+    },
+    {
+      "key": "student-t-tests",
+      "number": "03.04",
+      "title": "One-Sample, Independent and Paired t-tests",
+      "markdown": "Use t-tests for questions about means when population variance is unknown and test assumptions are suitable.\n\n### One-sample t-test\n\n$$\nt=\\frac{\\bar x-\\mu_0}{s/\\sqrt n},\\qquad df=n-1\n$$\n\nFor resistance readings 102, 98, 101, 104, 100, 103, 105, 99 Ω: mean = 101.50, sample SD = 2.4495, SE = 0.8660, t = 1.7321, df = 7, two-sided p = 0.1269. The 95% confidence interval is [99.45, 103.55] Ω. At 5% significance, fail to reject a mean of 100 Ω.\n\n### Independent groups — Welch's t-test\n\n$$\nt=\\frac{\\bar x_B-\\bar x_A}{\\sqrt{s_A^2/n_A+s_B^2/n_B}}\n$$\n\nWelch's test uses an approximate degrees of freedom and does not require equal population variances. Standard and mentored groups have scores A = [62,65,70,73,80], B = [72,75,78,80,85]. Means are 70 and 78, difference 8 points, t = 2.0795, approximate df = 7.1805, p = 0.0751. Fail to reject at 5%; this does not establish equal performance.\n\n### Paired t-test\n\nUse matching observations, such as before and after scores for the same students. Analyse the differences dᵢ:\n\n$$\nt=\\frac{\\bar d}{s_d/\\sqrt n}\n$$\n\nFor pre = [60,68,72,55,80,62,66,74], post = [65,72,77,60,83,66,69,79], average improvement is 4.25 points, t ≈ 13.56, p ≈ 0.00000279. Before/after improvement alone does not establish causation.\n\n```python\nimport numpy as np\nfrom scipy import stats\nx = np.array([102,98,101,104,100,103,105,99])\na = np.array([62,65,70,73,80])\nb = np.array([72,75,78,80,85])\npre = np.array([60,68,72,55,80,62,66,74])\npost = np.array([65,72,77,60,83,66,69,79])\none = stats.ttest_1samp(x,100)\nwelch = stats.ttest_ind(b,a,equal_var=False)\npaired = stats.ttest_rel(post,pre)\nprint(one, one.confidence_interval())\nprint(welch, paired)\nassert one.pvalue > .05 and welch.pvalue > .05 and paired.pvalue < .05\n```\n\nIndependent observations (or independent pairs), adequate measurement and a suitable sampling distribution are required. Small samples with severe skew or outliers need special care; paired tests concern the distribution of differences."
+    },
+    {
+      "key": "chi-square-tests",
+      "number": "03.05",
+      "title": "Chi-square Tests",
+      "markdown": "Chi-square tests analyse categorical counts, not means. A goodness-of-fit test compares observed counts with specified expected proportions; a test of independence assesses association between categorical variables.\n\n$$\n\\chi^2=\\sum\\frac{(O-E)^2}{E}\n$$\n\nExample: fictional BIH mentoring and on-time submissions.\n\n| Group | On time | Late | Total |\n|---|---:|---:|---:|\n| Mentored | 36 | 24 | 60 |\n| Standard | 24 | 36 | 60 |\n| Total | 60 | 60 | 120 |\n\nUnder independence, expected count = row total × column total / grand total. Every expected cell is 30. The Pearson statistic is 4.8 with df = (2−1)(2−1) = 1; p ≈ 0.02846 without continuity correction. Reject independence at 5% under the assumptions.\n\n$$\nV=\\sqrt{\\frac{\\chi^2}{N\\min(r-1,c-1)}}=0.20\n$$\n\nCramér's V measures association strength. Association does not establish causation.\n\nGoodness of fit: counts [18,22,20] against equal expected counts [20,20,20] give χ² = 0.4, df = 2, p ≈ 0.819.\n\n```python\nfrom scipy import stats\nobserved = [[36,24],[24,36]]\nchi2,p,df,expected = stats.chi2_contingency(observed,correction=False)\nprint(chi2,p,df,expected)\nprint(stats.chisquare([18,22,20],[20,20,20]))\nassert abs(chi2-4.8)<1e-9 and p<.05\n```\n\nUse independent observations, mutually exclusive categories and adequate expected frequencies for the approximation. For sparse independent 2×2 tables, consider Fisher's exact test. Paired categorical observations need a different method."
+    },
+    {
+      "key": "analysis-of-variance",
+      "number": "03.06",
+      "title": "Analysis of Variance (ANOVA)",
+      "markdown": "One-way ANOVA assesses whether all group population means are equal.\n\n$$\nH_0:\\mu_A=\\mu_B=\\mu_C,\\quad\nF=\\frac{MS_{\\text{between}}}{MS_{\\text{within}}}\n$$\n\n| Group | Scores | Mean |\n|---|---|---:|\n| A | 60, 65, 70, 64, 66 | 65.0 |\n| B | 70, 75, 72, 74, 79 | 74.0 |\n| C | 80, 78, 82, 85, 79 | 80.8 |\n\nFor these fictional training scores, F ≈ 29.2609, df = (2,12), p ≈ 0.00002427. Reject the global null at 5%. At least one mean differs under the assumptions, but the test does not identify which groups differ.\n\n```python\nfrom scipy import stats\nA=[60,65,70,64,66]\nB=[70,75,72,74,79]\nC=[80,78,82,85,79]\nresult=stats.f_oneway(A,B,C)\nprint(result)\nassert result.pvalue<.05\n```\n\nClassical ANOVA assumes independent observations, normally distributed within-group errors and equal population variances. Consider Welch ANOVA for unequal variances where appropriate. Use a justified multiplicity-adjusted post-hoc procedure such as Tukey HSD under its assumptions; avoid unadjusted repeated comparisons."
+    },
+    {
+      "key": "nonparametric-tests",
+      "number": "03.07",
+      "title": "Non-parametric Alternatives",
+      "markdown": "Rank-based tests are useful when the question concerns relative ordering or distributional differences and a mean-based model is unsuitable. They still have assumptions; they are not automatic substitutes for t-tests.\n\n| Situation | Method | Important interpretation |\n|---|---|---|\n| Two independent groups | Mann–Whitney U | Compare distributions/rank tendency; not generally a median test |\n| Matched pairs | Wilcoxon signed-rank | Assesses paired differences around zero under symmetry |\n| Three or more independent groups | Kruskal–Wallis | Global comparison of rank distributions |\n\nUsing the independent and paired score examples from Lesson 03.04:\n\n```python\nimport numpy as np\nfrom scipy import stats\na = [62,65,70,73,80]\nb = [72,75,78,80,85]\npre = np.array([60,68,72,55,80,62,66,74])\npost = np.array([65,72,77,60,83,66,69,79])\nu = stats.mannwhitneyu(a,b,alternative='two-sided',method='asymptotic')\nw = stats.wilcoxon(post-pre,method='exact')\n# For this all-positive, nonzero set, the exact two-sided sign-permutation p is 2/2**8.\nprint(u,w)\nassert u.pvalue>.05 and w.pvalue<.05\n```\n\nU = 4.5, p ≈ 0.1161 with asymptotic tie correction. W = 0; the exact all-positive paired result is p = 0.0078125. Ties and zero differences require care in selecting an exact or approximate method. For rank-location or median interpretations, additional shape assumptions may be needed. Report the method, effect measure, uncertainty and limitations."
+    },
+    {
+      "key": "multiple-testing-and-reporting",
+      "number": "03.08",
+      "title": "Multiple Testing and Statistical Reporting",
+      "markdown": "When many hypotheses are tested, false positive risk increases. Under m independent true nulls with each test at level α:\n\n$$\nP(\\text{at least one false positive})=1-(1-\\alpha)^m\n$$\n\nTwenty independent tests at α = 0.05 give approximately 64.15% probability of at least one false positive.\n\nBonferroni controls family-wise error at α by using α/m per test, regardless of dependence. For five tests at family α = 0.05, the cutoff is 0.01. A false-discovery-rate procedure such as Benjamini–Hochberg addresses a different error target and has its own dependence conditions.\n\n```python\nimport numpy as np\np=np.array([.003,.012,.025,.040,.200])\nadjusted=np.minimum(1,p*len(p))\nprint(adjusted, adjusted<=.05)\nassert sum(adjusted<=.05)==1\n```\n\n### Test selection and reporting\n\n| Research question | Candidate method |\n|---|---|\n| Mean vs reference | One-sample t-test |\n| Two independent means | Welch t-test |\n| Paired mean change | Paired t-test |\n| Association between categorical variables | Chi-square independence test |\n| Three or more independent means | ANOVA |\n| Rank/distribution question | Suitable rank-based test |\n\nExample report: the mentored group scored an estimated 8 points higher than the standard group. Welch t(7.18) = 2.08, p = 0.075. The evidence does not meet the prespecified 5% threshold; sample sizes are small. Report confidence intervals where appropriate, avoid causal claims without a defensible design and distinguish practical importance from statistical significance. Declare all planned comparisons, missing data rules, deviations and limitations. Never select tests or stop collecting data merely to obtain significance."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What does a two-sided alternative test?",
+      "options": [
+        "Only increases",
+        "Differences in either direction",
+        "Proof of equality"
+      ],
+      "answer": 1,
+      "explanation": "It allows departures on either side of the null value."
+    },
+    {
+      "question": "p = 0.04 and α = 0.05. What is the decision?",
+      "options": [
+        "Accept H₀",
+        "Reject H₀ under the assumptions",
+        "H₀ has probability 4%"
+      ],
+      "answer": 1,
+      "explanation": "p is at or below the prespecified threshold."
+    },
+    {
+      "question": "Rejecting a true null hypothesis is which error?",
+      "options": [
+        "Type I",
+        "Type II",
+        "Sampling frame error"
+      ],
+      "answer": 0,
+      "explanation": "Type I error is a false positive."
+    },
+    {
+      "question": "What is power?",
+      "options": [
+        "Probability H₀ is false",
+        "Probability of rejecting H₀ at a specified true alternative",
+        "1 minus the p-value"
+      ],
+      "answer": 1,
+      "explanation": "Power equals 1−β."
+    },
+    {
+      "question": "Which test compares matched before/after means?",
+      "options": [
+        "Independent Welch test",
+        "Chi-square test",
+        "Paired t-test"
+      ],
+      "answer": 2,
+      "explanation": "It analyses within-pair differences."
+    },
+    {
+      "question": "Which test is suitable for independent categorical counts?",
+      "options": [
+        "Pearson chi-square independence",
+        "Paired t-test",
+        "One-sample t-test"
+      ],
+      "answer": 0,
+      "explanation": "The independence test compares observed and expected counts."
+    },
+    {
+      "question": "What follows a significant one-way ANOVA?",
+      "options": [
+        "All means differ",
+        "At least one differs under the model",
+        "The largest mean caused change"
+      ],
+      "answer": 1,
+      "explanation": "Follow-up comparisons need separate inference."
+    },
+    {
+      "question": "Does Mann–Whitney always test medians?",
+      "options": [
+        "Yes",
+        "No, a median interpretation requires additional assumptions",
+        "Only with p below .05"
+      ],
+      "answer": 1,
+      "explanation": "It compares rank distributions; similar-shape location models enable a narrower interpretation."
+    },
+    {
+      "question": "At family α = 0.05 across five Bonferroni tests, what is the threshold?",
+      "options": [
+        "0.25",
+        "0.05",
+        "0.01"
+      ],
+      "answer": 2,
+      "explanation": "Divide α by five."
+    },
+    {
+      "question": "Which is a defensible statistical report?",
+      "options": [
+        "Effect estimate, uncertainty, assumptions, test and limits",
+        "Only p-value",
+        "Causal claim from association"
+      ],
+      "answer": 0,
+      "explanation": "A transparent report gives context and limitations."
+    }
+  ],
+  "labs": [
+    [
+      "DS201-LAB-03.01",
+      "Hypothesis formulation",
+      "Define the estimand, hypotheses, direction and assumptions before data analysis."
+    ],
+    [
+      "DS201-LAB-03.02",
+      "Significance simulation",
+      "Compute and interpret p-values under changing thresholds."
+    ],
+    [
+      "DS201-LAB-03.03",
+      "Power and effect size",
+      "Investigate power for plausible effects and sample sizes."
+    ],
+    [
+      "DS201-LAB-03.04",
+      "Selecting t-tests",
+      "Choose and execute mean tests with assumptions and intervals."
+    ],
+    [
+      "DS201-LAB-03.05",
+      "Categorical association",
+      "Build observed and expected count tables; interpret association."
+    ],
+    [
+      "DS201-LAB-03.06",
+      "Comparing training groups",
+      "Run ANOVA and specify adjusted comparisons."
+    ],
+    [
+      "DS201-LAB-03.07",
+      "Rank-based investigation",
+      "Justify a rank-based test and its interpretation."
+    ],
+    [
+      "DS201-LAB-03.08",
+      "Independent statistical report",
+      "Prespecify comparisons, adjust multiplicity and present evidence with limitations."
+    ]
+  ]
+}

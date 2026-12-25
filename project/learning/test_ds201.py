@@ -106,3 +106,34 @@ class DS201PublicTests(SimpleTestCase):
         text=source.read_text(encoding="utf-8")
         for row in curriculum(2)["lessons"]:
             self.assertIn(row["markdown"],text)
+
+    def test_module03_classroom_and_cross_module_navigation(self):
+        data=curriculum(3)
+        self.assertEqual(data["version"],"1.3")
+        self.assertEqual(len(data["lessons"]),8)
+        self.assertEqual(len(data["questions"]),10)
+        self.assertEqual(len(data["labs"]),8)
+        keys=[row["key"] for module in range(4) for row in curriculum(module)["lessons"]]
+        self.assertEqual(len(keys),29)
+        self.assertEqual(len(set(keys)),29)
+        home=self.client.get(reverse("public_learning:ds201_home"), HTTP_HOST=HOST)
+        self.assertContains(home,"Module 03")
+        self.assertContains(home,'id="practice-03"')
+        self.assertContains(home,'name="practice-03-1"')
+        for row in data["lessons"]:
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[row["key"]]), HTTP_HOST=HOST)
+            self.assertContains(response,row["title"])
+            self.assertEqual(response["X-Robots-Tag"],"noindex, nofollow")
+            self.assertIn("no-store",response["Cache-Control"])
+        for key,marker in (("p-values-and-significance","data-ds201-pvalue"),("statistical-errors-and-power","data-ds201-power"),("multiple-testing-and-reporting","data-ds201-multiplicity")):
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[key]), HTTP_HOST=HOST)
+            self.assertContains(response,marker)
+            self.assertContains(response,"<math ")
+        previous=self.client.get(reverse("public_learning:ds201_lesson",args=["applied-statistical-inference"]), HTTP_HOST=HOST)
+        self.assertContains(previous,reverse("public_learning:ds201_lesson",args=["hypothesis-foundations"]))
+
+    def test_module03_document_parity(self):
+        source=Path(__file__).resolve().parents[2]/"docs/ds201/DS201_V1.3_Module_03.md"
+        text=source.read_text(encoding="utf-8")
+        for row in curriculum(3)["lessons"]:
+            self.assertIn(row["markdown"],text)
