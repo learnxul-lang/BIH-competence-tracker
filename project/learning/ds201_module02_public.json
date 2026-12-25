@@ -1,0 +1,177 @@
+{
+  "version": "1.2",
+  "course": "DS201 — Statistics & Exploratory Data Analysis",
+  "module": "Module 02 — Sampling & Statistical Inference",
+  "intro": "Statistical inference uses sample information to estimate unknown population characteristics. This module develops the mathematical and scientific foundations of decisions under uncertainty.",
+  "outcomes": [
+    "Distinguish probability and non-probability sampling methods.",
+    "Identify and evaluate sampling bias.",
+    "Understand sampling distributions.",
+    "Apply the Central Limit Theorem.",
+    "Calculate and interpret standard errors.",
+    "Construct and interpret confidence intervals.",
+    "Distinguish statistical uncertainty from practical importance.",
+    "Perform statistical inference using Python."
+  ],
+  "lessons": [
+    {
+      "key": "sampling-foundations",
+      "number": "02.01",
+      "title": "Foundations of Statistical Sampling",
+      "markdown": "Statistical inference uses sample evidence to estimate unknown population characteristics while quantifying uncertainty.\n\n### Industry application — manufacturing quality\n\nA manufacturer produces 100,000 electronic components monthly. Testing every component to investigate average resistance may be expensive or time-consuming. Select a random sample of, for example, 200 components, measure resistance, and estimate the population mean with uncertainty.\n\n| Term | Meaning |\n|---|---|\n| Target population | Entire group about which conclusions are required |\n| Sampling frame | List or system identifying eligible population units |\n| Sampling unit | Individual unit selected at a sampling stage |\n| Sample size | Number of observed units in a sample |\n| Representative sample | Sample that adequately reflects relevant population characteristics |\n| Sampling error | Difference arising from observing a sample rather than the whole population |\n\nRandom sampling error is distinct from measurement error, incorrect data entry and systematic selection bias. A sampling frame may incompletely cover the target population."
+    },
+    {
+      "key": "sampling-methods",
+      "number": "02.02",
+      "title": "Sampling Methods",
+      "markdown": "### Probability sampling\n\nProbability sampling uses a random selection mechanism under which eligible units have known, nonzero selection probabilities.\n\n| Method | Description | Example and warning |\n|---|---|---|\n| Simple random | Every possible sample of the specified size has equal probability without replacement | Randomly draw participant IDs from a complete frame |\n| Systematic | Select every kth unit after a random start | Periodicity in the frame may distort representativeness |\n| Stratified | Divide into non-overlapping meaningful strata, then randomly sample within each | Sample each BIH department |\n| Cluster | Randomly select groups; in one-stage cluster sampling, observe all units in selected clusters | Select sites; within-site observations may be correlated |\n\n### Proportionate stratified allocation\n\nA fictional BIH population has 150 members.\n\n| Department | Population size | Sample allocation |\n|---|---:|---:|\n| Data Science | 60 | 12 |\n| Cybersecurity | 40 | 8 |\n| Cloud & DevOps | 30 | 6 |\n| Networking | 20 | 4 |\n| Total | 150 | 30 |\n\nFor a sample of 30:\n\n$$\nn_h=\\frac{N_h}{N}n\n$$\n\n$$\nn_{\\mathrm{DS}}=\\frac{60}{150}(30)=12\n$$\n\nRandomly select the assigned number from each stratum, not just conveniently available members. Disproportionate allocations often require weights for population estimates.\n\n### Non-probability sampling\n\n| Method | Description | Limitation |\n|---|---|---|\n| Convenience | Recruit accessible participants | May omit key groups |\n| Purposive | Select participants with specific characteristics | Depends on researcher judgement |\n| Quota | Recruit fixed counts from categories | Selection within quotas may be biased |\n| Snowball | Participants refer other participants | May overrepresent connected groups |\n\nProbability sampling is generally preferable for design-based population inference. Non-probability methods can be valuable in exploratory and qualitative research but require explicit justification and qualified conclusions.\n\n```python\nimport numpy as np\nrng = np.random.default_rng(42)\nstrata = [(\"DS\",60,12),(\"CY\",40,8),(\"CD\",30,6),(\"NW\",20,4)]\nsample = []\nfor prefix, total, count in strata:\n    selected = rng.choice(total, size=count, replace=False)\n    sample.extend(f\"{prefix}-{i+1:03d}\" for i in selected)\nassert len(sample) == len(set(sample)) == 30\nprint(sample)\n```"
+    },
+    {
+      "key": "sampling-bias-and-size",
+      "number": "02.03",
+      "title": "Sampling Bias and Sample Size",
+      "markdown": "Sampling bias occurs when a sample-selection process systematically distorts the estimate.\n\n| Academic year | Population composition | Convenience sample composition |\n|---|---:|---:|\n| First | 40% | 80% |\n| Second | 35% | 15% |\n| Third | 25% | 5% |\n\nFirst-year students are substantially overrepresented. If assessment performance differs by academic year, the estimate may be biased.\n\nIncreasing sample size generally reduces random sampling variability under an appropriate design, but it does not necessarily eliminate bias.\n\n| Investigation | Sample size | Potential quality |\n|---|---:|---|\n| Random selection across departments | 200 | Potentially representative |\n| Survey answered only by top performers | 2,000 | Potentially biased |\n\n### Interactive example — precision versus sample size\n\nFor an independent sampling model with known population SD 20, standard error is 20 divided by the square root of n. The normal-theory 95% margin of error is approximately 1.96 times the standard error.\n\n| Sample size | Standard error | Approximate margin of error |\n|---:|---:|---:|\n| 25 | 4.00 | 7.84 |\n| 100 | 2.00 | 3.92 |\n| 400 | 1.00 | 1.96 |\n\nThis illustration assumes that the normal model or approximation is appropriate. A larger biased sample can still produce a misleading estimate."
+    },
+    {
+      "key": "sampling-distributions",
+      "number": "02.04",
+      "title": "Sampling Distributions",
+      "markdown": "A **sampling distribution** is the probability distribution of a statistic across possible samples under a specified sampling design. It is not the distribution of individual observations.\n\nConsider five equally probable population values: 2, 4, 6, 8, 10.\n\n$$\n\\mu=\\frac{2+4+6+8+10}{5}=6\n$$\n\nDraw two independent observations with replacement. Every ordered pair has probability 1/25.\n\n| First draw / second draw | 2 | 4 | 6 | 8 | 10 |\n|---|---:|---:|---:|---:|---:|\n| 2 | 2 | 3 | 4 | 5 | 6 |\n| 4 | 3 | 4 | 5 | 6 | 7 |\n| 6 | 4 | 5 | 6 | 7 | 8 |\n| 8 | 5 | 6 | 7 | 8 | 9 |\n| 10 | 6 | 7 | 8 | 9 | 10 |\n\nEach entry is the sample mean.\n\n| Sample mean | Probability |\n|---:|---:|\n| 2 | 0.04 |\n| 3 | 0.08 |\n| 4 | 0.12 |\n| 5 | 0.16 |\n| 6 | 0.20 |\n| 7 | 0.16 |\n| 8 | 0.12 |\n| 9 | 0.08 |\n| 10 | 0.04 |\n\nValues near the population mean are more probable in this sampling distribution than extreme means.\n\nFor independent, identically distributed observations with finite variance:\n\n$$\nE[\\bar{X}]=\\mu\n$$\n\n$$\n\\operatorname{Var}(\\bar{X})=\\frac{\\sigma^2}{n}\n$$\n\nThus, sample means tend to become less variable as sample size increases."
+    },
+    {
+      "key": "central-limit-and-standard-error",
+      "number": "02.05",
+      "title": "Central Limit Theorem and Standard Error",
+      "markdown": "### Central Limit Theorem (CLT)\n\nUnder suitable conditions, the standardised sampling distribution of the mean approaches a standard normal distribution as sample size increases. For independent identically distributed observations with finite, nonzero variance:\n\n$$\n\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}}\\xrightarrow{d}N(0,1)\n$$\n\nFor repeated independent draws with replacement from 2, 4, 6, 8, 10 with equal probabilities, the population mean is 6 and population variance is 8. The exact discrete sampling distribution concentrates around 6 as n increases; its standardised shape approaches normality.\n\n```python\nimport numpy as np\nimport matplotlib.pyplot as plt\nrng = np.random.default_rng(42)\npopulation = np.array([2,4,6,8,10])\nsample_size = 20\nrepetitions = 10_000\nsamples = rng.choice(population,size=(repetitions,sample_size),replace=True)\nsample_means = samples.mean(axis=1)\nprint(\"Mean of sample means:\",sample_means.mean())\nprint(\"Simulated SD of sample means:\",sample_means.std(ddof=1))\nprint(\"Theoretical standard error:\",np.sqrt(8/sample_size))\nassert abs(sample_means.mean()-6)<0.04\nassert abs(sample_means.std(ddof=1)-np.sqrt(8/sample_size))<0.04\nplt.hist(sample_means,bins=25,edgecolor=\"black\")\nplt.xlabel(\"Sample mean\")\nplt.ylabel(\"Frequency\")\nplt.show()\n```\n\nThere is no universal rule that n = 30 ensures a good normal approximation. Strong skew, heavy tails, dependence or poor sampling design may require other methods.\n\n### Standard error\n\nThe standard error measures variability of an estimator across repeated samples.\n\n$$\nSE(\\bar{X})=\\frac{\\sigma}{\\sqrt{n}}\n$$\n\nWhen the population SD is unknown, estimate it using the sample SD:\n\n$$\n\\widehat{SE}(\\bar{X})=\\frac{s}{\\sqrt{n}}\n$$\n\n| Standard deviation | Standard error |\n|---|---|\n| Describes variation among observations | Describes variation of an estimator across samples |\n| Measures dispersion | Measures statistical precision |\n| Does not necessarily decrease with n | Often decreases as n increases under a suitable design |\n\nFor sampling without replacement from a finite population, the design-based variance may require a finite population correction. Clustered and dependent observations require appropriate design-aware standard errors."
+    },
+    {
+      "key": "confidence-intervals",
+      "number": "02.06",
+      "title": "Confidence Intervals",
+      "markdown": "A confidence interval is calculated from sample data to estimate an unknown population parameter by a procedure with a specified long-run coverage under its assumptions.\n\n### Point and interval estimates\n\nAn illustrative electricity-consumption point estimate is 350 kWh. An illustrative 95% interval from 330 to 370 kWh conveys its uncertainty.\n\n### Known population standard deviation\n\nUnder suitable normality or large-sample conditions:\n\n$$\nCI=\\bar{x}\\pm z^*\\frac{\\sigma}{\\sqrt{n}}\n$$\n\nThe positive critical value z* is 1.645, 1.960 or 2.576 for 90%, 95% or 99% confidence, respectively.\n\n$$\nME=z^*\\frac{\\sigma}{\\sqrt{n}}\n$$\n\nWith sample mean 350 kWh, known SD 50 kWh and n = 25, the 95% normal-theory interval is 330.40 to 369.60 kWh.\n\nHolding other inputs constant, higher confidence produces a wider interval and increased sample size produces a narrower interval.\n\n### Unknown population standard deviation\n\nFor independent observations drawn from a normal population (exact in the normal model, approximately applicable under appropriate large-sample conditions), use Student's t-distribution:\n\n$$\nCI=\\bar{x}\\pm t_{\\alpha/2,n-1}^{*}\\frac{s}{\\sqrt{n}}\n$$\n\nThe critical value is positive; the degrees of freedom are n−1. For dependent observations or more complex sampling designs, use appropriate alternatives.\n\n### Interpreting a 95% confidence interval\n\nIf we repeat the sampling and interval construction under the same assumptions, about 95% of the resulting intervals contain the fixed population mean. A particular realised frequentist interval either contains or does not contain that mean; 95% is not the probability that the fixed mean lies in that realised interval.\n\nAn illustrative collection of ten intervals may include a miss; it is not a simulated demonstration of exact 95% coverage."
+    },
+    {
+      "key": "applied-statistical-inference",
+      "number": "02.07",
+      "title": "Applied Statistical Inference",
+      "markdown": "### Industry case study — semiconductor component manufacturing\n\nA manufacturer wants to estimate a batch's average resistance. A random sample of ten fictional readings in ohms is 99, 101, 100, 98, 102, 101, 99, 100, 100, 100. The population mean and standard deviation are unknown.\n\nSample mean:\n\n$$\n\\bar{x}=100\\ \\Omega\n$$\n\nSum of squared deviations = 12; sample standard deviation:\n\n$$\ns=\\sqrt{\\frac{12}{9}}\\approx1.1547\\ \\Omega\n$$\n\nStandard error:\n\n$$\nSE=\\frac{1.1547}{\\sqrt{10}}\\approx0.3651\\ \\Omega\n$$\n\nFor 95% confidence with 9 degrees of freedom, the positive t critical value is approximately 2.262.\n\n$$\nCI=100\\pm2.262(0.3651)\n$$\n\nThe resulting 95% interval is approximately 99.17–100.83 Ω. It estimates a population mean, not the range of individual component resistances or the proportion meeting a specification.\n\n```python\nimport numpy as np\nfrom scipy import stats\nresistance=np.array([99,101,100,98,102,101,99,100,100,100])\nn=len(resistance)\nmean=np.mean(resistance)\nsd=np.std(resistance,ddof=1)\nse=sd/np.sqrt(n)\nlower,upper=stats.t.interval(confidence=0.95,df=n-1,loc=mean,scale=se)\nassert mean==100\nassert np.isclose(sd,np.sqrt(12/9))\nassert round(lower,2)==99.17 and round(upper,2)==100.83\nprint(\"Sample mean:\",mean)\nprint(\"Sample SD:\",sd)\nprint(\"Standard error:\",se)\nprint(f\"95% CI: ({lower:.2f}, {upper:.2f})\")\n```\n\nSmall-sample t inference requires a defensible normal or approximately normal sampling model, and independence; these assumptions cannot be verified by the ten values alone.\n\n### Statistical evidence versus practical significance\n\nA technology company measures a 0.20 ms improvement in response time with a 95% interval of 0.10–0.30 ms. Its minimum practically useful improvement is 5 ms. While the interval excludes zero under a suitable model, the improvement falls well below the business threshold. Statistical precision is not practical importance.\n\n### Sample-size planning\n\nFor a known or well-estimated population standard deviation and desired margin of error E, under a suitable independent or simple random sampling approximation:\n\n$$\nn=\\left\\lceil\\left(\\frac{z^*\\sigma}{E}\\right)^2\\right\\rceil\n$$\n\nFor SD = 20, 95% confidence and E = 3:\n\n$$\nn=\\left\\lceil\\left(\\frac{1.96(20)}{3}\\right)^2\\right\\rceil=171\n$$\n\nAlways round up; account for nonresponse, finite-population and cluster-design considerations where relevant."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which sampling method divides a population into groups and randomly samples from each group?",
+      "options": [
+        "Cluster sampling",
+        "Stratified sampling",
+        "Convenience sampling"
+      ],
+      "answer": 1,
+      "explanation": "Stratified sampling selects within each stratum."
+    },
+    {
+      "question": "Does increasing sample size automatically eliminate selection bias?",
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "answer": 1,
+      "explanation": "Increased size reduces random variability under suitable designs, not systematic bias."
+    },
+    {
+      "question": "What is a sampling distribution?",
+      "options": [
+        "The distribution of individual observations",
+        "The distribution of a statistic across possible samples",
+        "A list of population members"
+      ],
+      "answer": 1,
+      "explanation": "Each possible sample contributes a statistic."
+    },
+    {
+      "question": "If population SD is 20 and n = 100, what is the standard error of the mean?",
+      "options": [
+        "2",
+        "20",
+        "0.2"
+      ],
+      "answer": 0,
+      "explanation": "20 divided by the square root of 100 equals 2."
+    },
+    {
+      "question": "What happens to standard error when sample size increases fourfold?",
+      "options": [
+        "It doubles",
+        "It halves",
+        "It remains unchanged"
+      ],
+      "answer": 1,
+      "explanation": "The square root of the sample size doubles."
+    },
+    {
+      "question": "Which distribution is commonly used for a population mean with unknown variance under normal-model assumptions?",
+      "options": [
+        "Student's t-distribution",
+        "Uniform distribution",
+        "Poisson distribution"
+      ],
+      "answer": 0,
+      "explanation": "The t procedure accounts for estimating the standard deviation."
+    },
+    {
+      "question": "What happens when confidence increases from 95% to 99%, holding other inputs fixed?",
+      "options": [
+        "The interval becomes narrower",
+        "The interval becomes wider",
+        "Nothing changes"
+      ],
+      "answer": 1,
+      "explanation": "The positive critical value increases."
+    },
+    {
+      "question": "Does a statistically detectable improvement necessarily have practical importance?",
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "answer": 1,
+      "explanation": "Assess the effect against an appropriate practically meaningful threshold."
+    }
+  ],
+  "labs": [
+    [
+      "LAB 02.01",
+      "Probability Sampling Methods",
+      "Implement and compare probability sampling designs."
+    ],
+    [
+      "LAB 02.02",
+      "Sampling Bias Investigation",
+      "Identify selection limitations and propose improvements."
+    ],
+    [
+      "LAB 02.03",
+      "Sampling Distribution Simulation",
+      "Compute and interpret repeated-sample statistics."
+    ],
+    [
+      "LAB 02.04",
+      "Central Limit Theorem Experiment",
+      "Investigate distribution shape across sample sizes."
+    ],
+    [
+      "LAB 02.05",
+      "Standard Error and Sample-Size Planning",
+      "Quantify precision and plan sample sizes."
+    ],
+    [
+      "LAB 02.06",
+      "Confidence Interval Analysis",
+      "Construct and interpret appropriate confidence intervals."
+    ],
+    [
+      "LAB 02.07",
+      "Independent Statistical Inference Investigation",
+      "Produce reproducible evidence and limitations."
+    ]
+  ]
+}

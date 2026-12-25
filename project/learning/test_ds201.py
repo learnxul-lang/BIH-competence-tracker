@@ -74,3 +74,35 @@ class DS201PublicTests(SimpleTestCase):
         text=source.read_text(encoding="utf-8")
         for row in curriculum(1)["lessons"]:
             self.assertIn(row["markdown"],text)
+
+    def test_module02_classroom_and_cross_module_navigation(self):
+        data=curriculum(2)
+        self.assertEqual(len(data["lessons"]),7)
+        self.assertEqual(len(data["questions"]),8)
+        self.assertEqual(len(data["labs"]),7)
+        keys=[row["key"] for module in range(3) for row in curriculum(module)["lessons"]]
+        self.assertEqual(len(keys),len(set(keys)))
+        self.assertEqual(len(keys),21)
+        home=self.client.get(reverse("public_learning:ds201_home"), HTTP_HOST=HOST)
+        self.assertContains(home,"Module 02")
+        self.assertContains(home,'id="practice-02"')
+        self.assertContains(home,'name="practice-02-1"')
+        for row in data["lessons"]:
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[row["key"]]), HTTP_HOST=HOST)
+            self.assertContains(response,row["title"].replace("&","&amp;"))
+            self.assertEqual(response["X-Robots-Tag"],"noindex, nofollow")
+            self.assertIn("no-store",response["Cache-Control"])
+        for key,marker in (("sampling-bias-and-size","data-ds201-sample-size"),("central-limit-and-standard-error","data-ds201-clt"),("confidence-intervals","data-ds201-ci")):
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[key]), HTTP_HOST=HOST)
+            self.assertContains(response,marker)
+        confidence=self.client.get(reverse("public_learning:ds201_lesson",args=["confidence-intervals"]), HTTP_HOST=HOST)
+        self.assertContains(confidence,"330.40")
+        self.assertContains(confidence,"<math ")
+        previous=self.client.get(reverse("public_learning:ds201_lesson",args=["applied-descriptive-analysis"]), HTTP_HOST=HOST)
+        self.assertContains(previous,reverse("public_learning:ds201_lesson",args=["sampling-foundations"]))
+
+    def test_module02_document_parity(self):
+        source=Path(__file__).resolve().parents[2]/"docs/ds201/DS201_V1.2_Module_02.md"
+        text=source.read_text(encoding="utf-8")
+        for row in curriculum(2)["lessons"]:
+            self.assertIn(row["markdown"],text)
