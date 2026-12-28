@@ -1,4 +1,4 @@
-"""DS201 public teaching preview. No protected assessment or progression writes."""
+"""DS201 public teaching release. No protected assessment or progression writes."""
 import json
 from pathlib import Path
 
@@ -68,7 +68,7 @@ def classroom(request, key=None):
     response = render(request, "ds201_classroom.html", {
         "title": row["title"] if row else data["course"],
         "course_title": data["course"],
-        "module_label": data["module"] if row else "Modules 00–07 — Public teaching preview",
+        "module_label": data["module"] if row else "Modules 00–07 — Public teaching release",
         "key": key, "links": links, "lesson_html": html, "curriculum": data, "modules": modules,
         "public_classroom_v13": True, "guest_course": True,
         "module00_labs_enabled": flag(FLAG) and pilot_cohort_contains(request.user),
