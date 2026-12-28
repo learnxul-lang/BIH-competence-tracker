@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 from users.models import User_Registration_Table
 from . import fed101
+from .fed101_teaching import teaching_catalogue
 from .models import FoundationPracticeAttempt, LessonSubmission, SubmissionGrade
 
 HOST = "learn.beaconinnovationhub.co.za"
@@ -21,8 +22,16 @@ class FED101PublicTests(SimpleTestCase):
         self.assertEqual(len(data["units"]), 22)
         self.assertEqual(sum("source_level" in row for row in data["units"]), 19)
         version, questions = fed101.practice_catalogue()
-        self.assertTrue(version.startswith("fed101-"))
+        self.assertEqual(version, "fed101-072324bdd9525e6b38a7f3831bac5fc5")
         self.assertEqual(sum(map(len, questions.values())), 88)
+
+    def test_teaching_overlay_coverage(self):
+        edition = teaching_catalogue()
+        self.assertEqual(edition["teaching_version"], "2.0.0-rc.1")
+        self.assertEqual(set(edition["units"]), {row["code"] for row in fed101.catalogue()["units"]})
+        self.assertEqual(sum(unit["visual"]["kind"] == "scenario" for unit in edition["units"].values()), 17)
+        self.assertEqual({unit["visual"]["kind"] for unit in edition["units"].values()},
+                         {"scenario", "form", "box", "layout", "logic", "search"})
 
     def test_public_classroom_and_all_lessons(self):
         self.assertContains(self.get("fed101_home"), "22")
@@ -31,6 +40,13 @@ class FED101PublicTests(SimpleTestCase):
                 response = self.get("fed101_lesson", [unit["slug"]])
                 self.assertContains(response, unit["title"])
                 self.assertContains(response, "Run preview")
+                self.assertContains(response, "Teaching edition 2.0.0-rc.1")
+                self.assertContains(response, "Worked example: follow the reasoning")
+                self.assertContains(response, "Common mistake and debugging")
+                self.assertContains(response, "Workplace application")
+                self.assertContains(response, 'id="fed-teaching-visual"')
+                self.assertContains(response, "Reveal explanation (ungraded)")
+                self.assertNotContains(response, 'self-check-grade')
                 self.assertContains(response, reverse("public_learning:fed101_lab", args=[unit["slug"]]))
                 self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
                 self.assertNotContains(response, 'name="q0"')
