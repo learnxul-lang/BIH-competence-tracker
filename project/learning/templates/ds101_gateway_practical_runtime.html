@@ -1,0 +1,6 @@
+{{ q.fixture|json_script:q.fixture_id }}
+{% if q.language == "sql" %}
+{% include "engineering_panel.html" with language="sql" python_target=q.editor_id studio_cases_id=q.cases_id studio_id=q.studio_id exam_fixture_id=q.fixture_id classroom_open=True %}
+{% else %}
+{% include "python_studio_panel.html" with python_target=q.editor_id studio_cases_id=q.cases_id studio_id=q.studio_id exam_fixture_id=q.fixture_id classroom_open=True plot_enabled=True %}
+{% endif %}

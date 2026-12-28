@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}CDF · {{ title|default:"Gateway review" }}{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/ds101-gateway.css' %}">{% endblock %}
+{% block content %}<section class="academic-reader gateway-exam gateway-practical gateway-project">
+<header class="reader-heading"><h1>Common Data Foundations · {{ title|default:"Gateway assessment" }}</h1><p>Protected pilot · {% if section %}Section {{ section }}{% endif %}</p><p><a href="{% url 'learning:cdf_gateway_dashboard' %}">Candidate dashboard</a></p></header>
+<section class="reader-panel">
+{% if schedule %}
+<h2>Schedule defence and live modification</h2><p>Initial pilot: the signed-in superuser is the assigned independent supervisor. Arrange the meeting separately. UTC time.</p>
+<form method="post">{% csrf_token %}<label for="project">Verified project</label><select id="project" name="project" required>{% for p in projects %}<option value="{{ p.id }}">Candidate {{ p.user_id }} · {{ p.id }}</option>{% endfor %}</select><label for="scheduled">UTC date and time</label><input id="scheduled" type="datetime-local" name="scheduled" required><button class="reader-action">Schedule</button></form>
+{% elif queue %}
+<h2>Independent review queue</h2><p><a href="{% url 'learning:cdf_section_schedule' %}">Schedule Section D</a> · <a href="{% url 'learning:cdf_gateway_theory_queue' %}">Theory review queue</a></p>
+{% for row in rows %}<p><a href="{% url 'learning:cdf_section_review' row.id %}">Section {{ row.section }} · Candidate {{ row.user_id }}</a> · {{ row.status }}</p>{% empty %}<p>No eligible submissions or assigned sessions.</p>{% endfor %}
+{% elif review %}
+<h2>Independent review · Candidate {{ candidate_id }}</h2>
+{% if section == "D" and not ready %}
+<p>Scheduled: {{ scheduled_at }} · Deadline: {{ deadline|default:"Not started" }}</p>
+{% for prompt in oral %}<p>{{ prompt }}</p>{% endfor %}
+<details><summary>Submitted project evidence</summary><pre class="gateway-fixture">{{ project_text }}</pre></details>
+{% if status == "scheduled" %}<form method="post">{% csrf_token %}<button name="action" value="start" class="reader-action">Start 30-minute session</button></form>
+{% elif not released_at %}<form method="post">{% csrf_token %}<label for="oral">Observed oral evidence</label><textarea id="oral" name="oral_evidence" rows="6" maxlength="4000" required></textarea><button name="action" value="release" class="reader-action">Record defence and release coding</button></form>
+{% else %}<p>Coding released. Review after submission or deadline.</p>{% endif %}
+{% elif ready %}
+<p>Original evidence is locked. Do not execute candidate code on the application server. Use a separate disposable reviewer environment.</p>
+{% if oral_evidence %}<h3>Recorded oral evidence</h3><p class="gateway-answer">{{ oral_evidence }}</p>{% endif %}
+<details><summary>Issued contract and data</summary><pre class="gateway-fixture">{{ issued_text }}</pre></details>
+<h3>Submitted evidence</h3><pre class="gateway-fixture">{{ answers_text }}</pre>
+<details><summary>Private reviewer fixture and controls</summary><pre class="gateway-fixture">{{ control_text }}</pre></details>
+{% if result %}<h3>Official result: {{ result.total }}</h3><p>{{ result.feedback }}</p>
+{% else %}<form method="post">{% csrf_token %}
+{% for key,label,maximum in criteria %}<div class="gateway-question"><label for="{{ key }}">{{ label }} · {{ maximum }} marks</label><input type="number" id="{{ key }}" name="{{ key }}" min="0" max="{{ maximum }}" required><label for="{{ key }}-verification">Independent evidence</label><textarea id="{{ key }}-verification" name="{{ key }}_verification" rows="3" maxlength="4000" required></textarea></div>{% endfor %}
+{% if section == "C" %}<label for="attestation">Verified exact commit and issued digest?</label><select id="attestation" name="repository_verified"><option value="no">No</option><option value="yes">Yes</option></select>{% else %}<label for="attestation">Independently verified issued and novel work?</label><select id="attestation" name="independent_verified"><option value="no">No</option><option value="yes">Yes</option></select>{% endif %}
+<label for="feedback">Feedback</label><textarea id="feedback" name="feedback" rows="4" maxlength="4000" required></textarea><button class="reader-action" name="action" value="grade">Record official marks</button></form>{% endif %}
+{% endif %}
+{% elif entry %}
+<h2>Before you begin</h2>
+{% if section == "D" %}<p>Wait for an assigned supervisor. A verified passing Section C submission is required.</p>{% else %}<p>One attempt. The server enforces the deadline. Save before leaving; final submission locks your answers. No AI or external assistance. Browser output is advisory; marks require independent review.</p><p>Duration: {% if section == "C" %}7 days{% else %}{{ duration }} minutes{% endif %}</p><form method="post">{% csrf_token %}<button name="action" value="start" class="reader-action">Start examination</button></form>{% endif %}
+{% elif waiting_release and not expired and status != "submitted" %}
+<p>Scheduled: {{ scheduled_at }}. {% if status == "scheduled" %}Awaiting supervisor start.{% else %}Oral defence in progress. The coding task appears after supervisor release. Reload when instructed. Deadline: {{ deadline }}.{% endif %}</p>
+{% else %}
+<p>Deadline: {{ deadline }}</p>
+{% if editable %}<p id="gateway-countdown" data-seconds="{{ remaining }}">Time remaining: {{ remaining }} seconds</p><form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{% else %}<p>{% if expired %}Time ended; last acknowledged work locked.{% else %}Submitted and locked.{% endif %}</p>{% endif %}
+{% if section == "C" %}<p>{{ project_prompt }}</p><p><a href="{% url 'learning:cdf_section_download' attempt_id %}">Download issued CSV</a></p><p class="gateway-digest">SHA-256: {{ digest }}</p>
+{% for key,limit,value in project_fields %}<label for="{{ key }}">{{ key|capfirst }}</label>{% if editable %}<textarea id="{{ key }}" name="{{ key }}" maxlength="{{ limit }}" rows="4">{{ value }}</textarea>{% else %}<p class="gateway-answer">{{ value|default:"No response." }}</p>{% endif %}{% endfor %}
+{% else %}{% for q in tasks %}<div class="gateway-question"><h2>{{ q.title }}</h2><p>{{ q.prompt }}</p><details><summary>Issued input</summary><pre class="gateway-fixture">{{ q.fixture }}</pre></details>
+{% if editable %}<label for="{{ q.editor_id }}">Python solution</label><textarea id="{{ q.editor_id }}" name="{{ q.key }}_code" rows="10" maxlength="6000" spellcheck="false">{{ q.answer.code }}</textarea>{% include "ds101_gateway_practical_runtime.html" %}
+<label for="{{ q.key }}-explanation">Explanation</label><textarea id="{{ q.key }}-explanation" name="{{ q.key }}_explanation" rows="4" maxlength="2500">{{ q.answer.explanation }}</textarea>
+<label for="{{ q.key }}-evidence">Validation and outputs</label><textarea id="{{ q.key }}-evidence" name="{{ q.key }}_evidence" rows="4" maxlength="3000">{{ q.answer.evidence }}</textarea>
+{% else %}<pre class="gateway-fixture">{{ q.answer.code }}</pre><p class="gateway-answer">{{ q.answer.explanation }}</p><p class="gateway-answer">{{ q.answer.evidence }}</p>{% endif %}</div>{% endfor %}{% endif %}
+{% if editable %}<div class="reader-actions"><button name="action" value="save" class="reader-action">Save draft</button><button name="action" value="submit" class="reader-action">Submit final answers</button></div></form>{% elif needs_finalise %}<form method="post">{% csrf_token %}<button name="action" value="finalise_expired" class="reader-action">Confirm expired submission</button></form>{% endif %}
+{% if result %}<h2>Verified result: {{ result.total }}</h2><p>{{ result.feedback }}</p>{% elif not editable %}<p>Awaiting independent review.</p>{% endif %}
+{% endif %}
+</section></section>
+<script src="{% static 'learning/python_studio.js' %}" defer></script><script src="{% static 'learning/ds101-gateway.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}DS101 · Independent industry project{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/ds101-gateway.css' %}">{% endblock %}
+{% block content %}
+<section class="academic-reader gateway-exam gateway-project">
+<header class="reader-heading"><h1>Mnandi Foods · Profit Intelligence System</h1><p>Section C · 40 marks · 7 days · minimum 24/40</p></header>
+<section class="reader-panel"><h2>Your assignment</h2><p>Sales are growing, but management is concerned about declining profitability. Investigate product contribution, spoilage, stock shortages, supplier reliability, delivery costs and promotions. Use the ten supplied tables where relevant, justify exclusions, and compare feasible pricing and inventory decisions. Treat suspected causes as hypotheses.</p><p>Report operating contribution rather than net profit when overheads are absent. Preserve raw data, do not double-count sales, costs or waste, and distinguish observed sales from latent demand.</p>
+{% if entry %}<p>Starting creates one individualised synthetic dataset and begins a seven-day server-enforced window. Complete your work in your own Python/SQL environment. Submit a pinned GitHub commit with synthetic data only, execution instructions and component evidence. Only acknowledged drafts are retained. No automatic marking.</p><form method="post">{% csrf_token %}<button class="reader-action" name="action" value="start">Start independent project</button></form>{% else %}
+<p>Deadline: <time datetime="{{ deadline|date:'c' }}">{{ deadline|date:"j M Y, H:i T" }}</time></p>
+<a class="reader-action" href="{% url 'public_learning:ds101_gateway_project_download' attempt_id %}">Download issued dataset ZIP</a>
+<p>Generator version: {{ dataset.generator_version }}</p><p>Archive SHA-256: <code class="gateway-digest">{{ dataset.archive_sha256 }}</code></p>
+{% endif %}</section>
+<section class="reader-panel"><h2>Project repository</h2><p>Include README, raw and processed data, manifest.json, sql/schema.sql, sql/analysis.sql, src/validation.py, src/algorithms.py, src/mathematics.py, src/probability.py, notebooks/investigation.ipynb, tests, report/findings.md and requirements.txt. Include dependency versions, your experiment seeds, outputs, plots, audit trail and reproducible commands. Keep the original issued raw files byte-identical. Do not include credentials or real personal data. The issued ZIP fingerprint replaces disclosure of the confidential generator seed.</p></section>
+{% if entry %}<section class="reader-panel"><h2>Assessment rubric</h2>{% for c in components %}<div class="gateway-question"><h3>{{ c.key|upper }} · {{ c.title }} ({{ c.maximum }})</h3><p>{{ c.criterion }}</p></div>{% endfor %}</section>
+{% elif editable %}
+<section class="reader-panel"><h2>Submit evidence</h2><p>Save your draft before leaving. Final submission locks the commit URL and all evidence. Make sure your assigned assessor can access the pinned commit; the website does not fetch or verify repositories automatically.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+<label for="project-commit">GitHub commit URL (full SHA)</label><input id="project-commit" type="url" name="commit_url" maxlength="240" value="{{ answers.commit_url|default:'' }}" placeholder="https://github.com/owner/repo/commit/full-sha">
+<label for="project-digest">Issued archive SHA-256</label><input id="project-digest" name="dataset_sha256" maxlength="64" value="{{ answers.dataset_sha256|default:dataset.archive_sha256 }}">
+<label for="project-run">Reproduction commands and dependencies</label><textarea id="project-run" name="run_instructions" maxlength="4000" rows="5">{{ answers.run_instructions|default:'' }}</textarea>
+<label for="project-provenance">Dataset provenance, experiment seeds and raw-to-processed audit</label><textarea id="project-provenance" name="provenance" maxlength="3000" rows="5">{{ answers.provenance|default:'' }}</textarea>
+{% for c in components %}<div class="gateway-question"><h3>{{ c.key|upper }} · {{ c.title }} ({{ c.maximum }} marks)</h3><p>{{ c.criterion }}</p><label for="project-{{ c.key }}">Evidence paths, findings and explanation</label><textarea id="project-{{ c.key }}" name="{{ c.key }}" maxlength="2500" rows="4">{{ c.evidence }}</textarea></div>{% endfor %}
+<label><input type="checkbox" name="attestation" value="yes"{% if answers.attestation %} checked{% endif %}> I confirm this is my independent work, contains synthetic data only and can be independently reproduced.</label>
+<div class="reader-actions"><button name="action" value="save" class="reader-action">Save draft</button><button name="action" value="submit" class="reader-action">Submit final project</button></div></form></section>
+{% else %}<section class="reader-panel"><p role="status">{% if expired %}Project window ended. Your last saved evidence is locked.{% else %}Project submitted and locked.{% endif %}</p>
+{% if needs_finalise %}<form method="post">{% csrf_token %}<button name="action" value="finalise_expired" class="reader-action">Confirm expired submission</button></form>{% endif %}
+<h2>Pinned submission</h2><p class="gateway-answer">{{ answers.commit_url|default:"No commit supplied." }}</p><p class="gateway-answer">{{ answers.run_instructions }}</p><p class="gateway-answer">{{ answers.provenance }}</p>
+{% for c in components %}<div class="gateway-question"><h3>{{ c.key|upper }} · {{ c.title }} ({{ c.maximum }})</h3><p class="gateway-answer">{{ c.evidence|default:"No saved evidence." }}</p></div>{% endfor %}
+{% if result %}<h2>Verified project result: {{ result.total }}/40</h2><p>{{ result.feedback }}</p><p>Section C minimum: 24/40. Full gateway qualification is separate.</p>{% else %}<p>Awaiting independent review.</p>{% endif %}</section>
+{% endif %}</section>{% endblock %}

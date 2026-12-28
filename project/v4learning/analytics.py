@@ -7,8 +7,9 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core import signing
+from django.core.cache import cache
 from django.db import DatabaseError
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -64,6 +65,10 @@ def tracking_context(request):
     if not enabled():
         return {"enabled":False}
     try:
+        # Clean up expired analytics on the first classroom visit each day.
+        # Never touch accounts, submissions or grades.
+        if cache.add("v4-expiry-sweep", True, timeout=86400):
+            AcquisitionFlow.objects.filter(expires_at__lte=timezone.now()).delete()
         flow=flow_for(request)
         return {"enabled":True,"consented":bool(flow),
                 "source":signing.dumps(source_for(request),salt="bih-v4-source")}
@@ -97,12 +102,22 @@ def consent(request):
            *(reverse("public_learning:module",args=[row["module"]]) for row in rows),
            *(reverse("public_learning:guest_professional", args=[key]) for key in KEYS),
            *(reverse("public_learning:guest_sql", args=[row["id"]]) for row in lessons())}
+    from users.learning_library import is_learning_host
+    ds_paths = {}
+    if is_learning_host(request):
+        from learning.ds101 import public_rows
+        ds_paths = {reverse("public_learning:ds101_lesson", args=[r["key"]]): "ds101:" + r["key"]
+                    for r in public_rows()}
+        ds_paths[reverse("public_learning:ds101_home")] = "ds101:overview"
+        paths.update(ds_paths)
     path=request.POST.get("return_to","")
     if path not in paths:
         path=reverse("public_learning:guest_home")
     action=request.POST.get("action")
     lesson=request.POST.get("lesson","course")
-    if lesson not in {"course",*(row["id"] for row in rows)}:
+    if path in ds_paths:
+        lesson = ds_paths[path]
+    elif lesson not in {"course",*(row["id"] for row in rows)}:
         return HttpResponseBadRequest("Unknown public lesson.")
     try:
         flow=flow_for(request)
@@ -112,7 +127,7 @@ def consent(request):
             request.session.pop("v4_consent",None)
         elif action=="accept":
             if flow is None:
-                if not throttle("v4_consent","anonymous-consent"):
+                if not throttle("v4_consent", request.META.get("REMOTE_ADDR") or "anonymous-consent"):
                     return HttpResponse("Too many requests.",status=429)
                 try:
                     source=signing.loads(request.POST.get("source",""),salt="bih-v4-source",max_age=3600)
@@ -133,7 +148,8 @@ def consent(request):
             if action=="simulation":
                 event(flow,"simulation_interaction",lesson)
                 return HttpResponse(status=204)
-            event(flow,"practice_cta_click",lesson)
+            if action=="practice":
+                event(flow,"practice_cta_click",lesson)
             if action=="register":
                 event(flow,"registration_started")
                 return redirect("users:register")
@@ -188,5 +204,14 @@ def practice_completed(user):
 def report(request):
     if not enabled():
         raise Http404
-    rows=AcquisitionEvent.objects.filter(flow__expires_at__gt=timezone.now()).values("flow__source","event").annotate(flows=Count("flow_id",distinct=True)).order_by("flow__source","event")
-    return render(request,"v4learning/analytics.html",{"rows":rows})
+    active = AcquisitionEvent.objects.filter(flow__expires_at__gt=timezone.now())
+    rows = active.values("flow__source", "event").annotate(
+        flows=Count("flow_id", distinct=True)).order_by("flow__source", "event")
+    daily = active.filter(event="registration_submitted").values(
+        "created_at__date", "flow__source").annotate(
+        submissions=Count("flow_id", distinct=True)).order_by("-created_at__date", "flow__source")
+    totals = active.filter(flow__source="google").aggregate(**{
+        name: Count("flow_id", filter=Q(event=name), distinct=True)
+        for name in ("public_lesson_view", "registration_started", "registration_submitted")
+    })
+    return render(request, "v4learning/analytics.html", {"rows": rows, "daily": daily, "totals": totals})

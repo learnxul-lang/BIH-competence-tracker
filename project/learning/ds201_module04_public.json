@@ -1,0 +1,210 @@
+{
+  "version": "1.4",
+  "course": "DS201 — Statistics & Exploratory Data Analysis",
+  "module": "Module 04 — Experimental Design & A/B Testing",
+  "intro": "Design defensible experiments, compare interventions and quantify uncertainty. Learn to separate associations from causal effects and statistical significance from practical value.",
+  "outcomes": [
+    "Design controlled experiments with a defined experimental unit, treatment and comparison.",
+    "Use randomization and blocking appropriately.",
+    "Identify confounding, selection bias and limits of causal inference.",
+    "Specify primary outcomes, guardrails and a transparent protocol.",
+    "Calculate, test and interpret A/B conversion-rate contrasts.",
+    "Plan sample size using baseline rates, a meaningful effect and power.",
+    "Evaluate experiment integrity, missing outcomes and causal interpretation.",
+    "Produce a reproducible analysis with assumptions, uncertainty and limitations."
+  ],
+  "lessons": [
+    {
+      "key": "experimental-design-foundations",
+      "number": "04.01",
+      "title": "Introduction to Experimental Design",
+      "markdown": "Experimental design is the systematic process of planning an investigation to evaluate how changing one or more factors affects an outcome.\n\n### BIH mentorship programme\n\nBIH wants to investigate whether additional technical mentorship improves assessment performance. Recruit 100 eligible participants, randomly allocate 50 to standard learning (control) and 50 to standard learning plus mentorship (treatment), administer the same assessment under similar conditions, then estimate the difference in mean scores. These are fictional planning numbers, not a completed study or a sample-size recommendation.\n\n| Term | Meaning |\n|---|---|\n| Experimental unit | Unit independently assigned to a treatment |\n| Treatment | Intervention being investigated |\n| Control | Comparison condition, often existing practice |\n| Independent variable | Factor deliberately changed |\n| Dependent variable | Measured outcome |\n| Extraneous variable | Another factor that may influence outcomes |\n\nAn experiment can compare two active teaching methods; a control need not receive no support. If entire teams, not students, are assigned, teams are the experimental units. Treating all members as independent would underestimate uncertainty when within-team outcomes are correlated.\n\nApplications include software interface tests, manufacturing quality, education and agricultural experiments. Define eligibility, intervention, comparison, outcome, time window and analysis before collecting results."
+    },
+    {
+      "key": "experimental-randomization",
+      "number": "04.02",
+      "title": "Randomization and Experimental Groups",
+      "markdown": "Randomization assigns experimental units to treatment conditions using chance. It reduces systematic differences between groups and supports estimation of treatment effects under a defensible design. Characteristics balance in expectation, not necessarily perfectly in any single experiment.\n\nRandom sampling decides who enters a study; random assignment decides which intervention they receive. A randomized experiment need not represent the whole target population.\n\n### Blocking (stratified randomization)\n\nDivide participants into groups based on a pre-treatment characteristic, such as beginner, intermediate and advanced experience. Randomly assign treatments within each block. Blocking can improve balance and precision when the blocking variable predicts outcomes. Preserve the design during analysis.\n\n```python\nimport numpy as np\nrng = np.random.default_rng(42)\nids = np.arange(1,21)\nassigned = rng.permutation(ids)\ncontrol, treatment = assigned[:10], assigned[10:]\nprint('Control:',control,'Treatment:',treatment)\nassert len(set(control)&set(treatment))==0\nassert len(np.unique(np.concatenate([control,treatment])))==20\n# Four participants per experience block, two assigned to each arm.\nblocks = np.arange(1,13).reshape(3,4)\nfor block in blocks:\n    shuffled = rng.permutation(block)\n    print('Block:',block,'A:',shuffled[:2],'B:',shuffled[2:])\n```\n\nKeep assignment rules and seed for auditability in simulations; in a live experiment, conceal upcoming allocations from recruiters. Use stable participant-level assignment so repeat visits do not switch treatment."
+    },
+    {
+      "key": "experimental-bias-and-confounding",
+      "number": "04.03",
+      "title": "Confounding, Selection Bias and Causality",
+      "markdown": "A confounder is a pre-treatment variable associated with treatment and outcome that can distort the estimated treatment–outcome relationship. Selection bias occurs when the process of entering or remaining in a study creates systematically misleading comparisons.\n\n### Fictional example — mentorship and experience\n\n| Prior experience | Mentored mean (n) | Standard mean (n) |\n|---|---:|---:|\n| Beginner | 65 (10) | 60 (40) |\n| Advanced | 85 (40) | 80 (10) |\n| Overall | 81 (50) | 64 (50) |\n\nWithin each experience group the observed difference is 5 points. Overall it is 17 points because the mentored group contains more advanced participants. The unadjusted contrast mixes experience and mentorship; even the within-group contrast is not automatically causal because other confounders may remain.\n\nRandom assignment helps break the relationship between baseline characteristics and treatment. In observational data we must justify identification assumptions, consider measured and unmeasured confounders, and avoid controlling for variables affected by treatment without a causal rationale.\n\n### Distinguish evidence\n\n- Association: two variables vary together.\n- Causal effect: the difference between outcomes under alternative interventions for a defined population.\n- A randomized assignment can support causal inference if implementation, measurement, missingness and interference are handled appropriately.\n- External validity (generalization) is separate from internal validity (credibility of the comparison)."
+    },
+    {
+      "key": "experimental-outcome-measures",
+      "number": "04.04",
+      "title": "Outcome Measures and Experiment Protocol",
+      "markdown": "An outcome is the variable used to evaluate an intervention. Choose a primary outcome before the experiment and specify its measurement and aggregation.\n\n| Example | Primary outcome | Guardrail outcome |\n|---|---|---|\n| BIH mentorship | Score on a common assessment | Participant withdrawal rate |\n| Registration page | Fraction of eligible assigned users who register | Error rate or accessibility failures |\n| Manufacturing | Fraction of defective components | Production time |\n\nFor conversion rate (one binary outcome per experimental unit):\n\n$$\n\\hat p=\\frac{\\text{number of converted assigned units}}{\\text{number of eligible assigned units}}\n$$\n\nUse a prespecified follow-up window and denominator. Do not count sessions as independent users if the assignment unit is a user. Separate primary confirmatory measures from secondary exploratory measures; multiple confirmatory outcomes require a multiplicity plan.\n\nA protocol should specify question, eligible population, unit, treatments, allocation rule, hypothesis, minimum practically important effect, power, planned sample size, follow-up, outcome data quality, missing data handling, stopping rule, statistical method, guardrails and privacy/ethical safeguards.\n\nAvoid changing the primary metric or stopping as soon as p becomes significant. If interim monitoring is needed, use a prespecified sequential design with valid inference."
+    },
+    {
+      "key": "ab-testing",
+      "number": "04.05",
+      "title": "A/B Testing and Difference in Conversion Rates",
+      "markdown": "An A/B test randomly compares two versions of a service, intervention or product. One version is the control (A); the other is the treatment (B).\n\n### Fictional BIH registration-page experiment\n\n| Version | Assigned eligible users | Registered | Conversion rate |\n|---|---:|---:|---:|\n| A — existing page | 1,000 | 100 | 10% |\n| B — revised page | 1,000 | 130 | 13% |\n\nAbsolute uplift = 13% − 10% = 3 percentage points. Relative uplift = (13% − 10%)/10% = 30%. The latter is not an increase of 30 percentage points. If baseline rate is zero, relative uplift is undefined.\n\nDefine the null and alternative before testing:\n\n$$\nH_0:p_B-p_A=0,\\qquad H_1:p_B-p_A\\ne0\n$$\n\nFor large independent groups, use the two-proportion z-test with pooled null estimate:\n\n$$\n\\hat p=\\frac{x_A+x_B}{n_A+n_B},\\qquad\nz=\\frac{\\hat p_B-\\hat p_A}{\\sqrt{\\hat p(1-\\hat p)(1/n_A+1/n_B)}}\n$$\n\nHere pooled rate = 0.115, z ≈ 2.1027, two-sided p ≈ 0.03549. Reject H₀ at 0.05 if assumptions and design hold.\n\nAn approximate 95% confidence interval uses the unpooled standard error:\n\n$$\n(\\hat p_B-\\hat p_A)\\pm1.96\\sqrt{\\frac{\\hat p_A(1-\\hat p_A)}{n_A}+\\frac{\\hat p_B(1-\\hat p_B)}{n_B}}\n$$\n\nThe interval is [0.00207, 0.05793], or approximately [0.21, 5.79] percentage points. Although the estimate is 3 points, the data do not establish that the uplift exceeds a practically important threshold of 2 points.\n\n```python\nfrom math import sqrt\nfrom scipy.stats import norm\nn_a,n_b,x_a,x_b=1000,1000,100,130\npa,pb=x_a/n_a,x_b/n_b\npooled=(x_a+x_b)/(n_a+n_b)\nse0=sqrt(pooled*(1-pooled)*(1/n_a+1/n_b))\nz=(pb-pa)/se0\np=2*norm.sf(abs(z))\nse=sqrt(pa*(1-pa)/n_a+pb*(1-pb)/n_b)\nci=(pb-pa-1.96*se,pb-pa+1.96*se)\nprint('Absolute uplift, relative uplift, z, p, CI:',pb-pa,(pb-pa)/pa,z,p,ci)\nassert abs(p-0.03548845)<1e-7\nassert ci[0]>0 and ci[0]<.02<ci[1]\n```\n\nThe normal approximation needs independent units and adequate event and non-event counts; consider exact or score-based methods for sparse data. Cluster assignment, repeated outcomes or interference require design-aware analysis."
+    },
+    {
+      "key": "experimental-power-and-size",
+      "number": "04.06",
+      "title": "Sample Size, Minimum Detectable Effect and Power",
+      "markdown": "Statistical power is the probability of detecting a specified effect under an assumed data-generating model. Size experiments before collecting data to avoid underpowered or unnecessarily large studies.\n\nDefine the baseline rate, minimum detectable effect (MDE), significance level, desired power and allocation ratio. The MDE is the effect size the design aims to detect with the chosen power; it is not the observed estimate or guaranteed detection threshold.\n\nFor an approximately balanced two-arm conversion experiment with independent users, normal approximation and two-sided test:\n\n$$\n\\bar p=\\frac{p_A+p_B}{2}\n$$\n\n$$\nn\\approx\\frac{\\left[z_{1-\\alpha/2}\\sqrt{2\\bar p(1-\\bar p)}+z_{1-\\beta}\\sqrt{p_A(1-p_A)+p_B(1-p_B)}\\right]^2}{(p_B-p_A)^2}\n$$\n\nHere n is required per arm. At baseline 10%, target 13%, α = 0.05 and power 80%, n ≈ 1773.98, so round up to 1,774 independently assigned users per arm (3,548 total). The earlier A/B example contained 1,000 per arm; a statistically significant observed result is possible even though the planning power for this specified effect is below 80%.\n\n```python\nfrom math import sqrt,ceil\nfrom scipy.stats import norm\npa,pb,alpha,power=.10,.13,.05,.80\npbar=(pa+pb)/2\nn=(norm.ppf(1-alpha/2)*sqrt(2*pbar*(1-pbar))+\n   norm.ppf(power)*sqrt(pa*(1-pa)+pb*(1-pb)))**2/(pb-pa)**2\nprint('Per arm:',ceil(n),'Total:',2*ceil(n))\nassert ceil(n)==1774\n```\n\nThis is approximate. A smaller effect requires more data. Attrition, unequal allocation, clustering, repeated measurements, and multiple comparisons may require different calculations. For a real launch, validate assumptions and plan for missing outcomes; do not use post-hoc observed power to reinterpret p-values."
+    },
+    {
+      "key": "experiment-integrity-and-limitations",
+      "number": "04.07",
+      "title": "Experiment Integrity and Causal Interpretation",
+      "markdown": "A valid experimental comparison requires more than assigning groups randomly.\n\n| Threat | Example | Response |\n|---|---|---|\n| Allocation or logging failure | Users who should see A are shown B | Audit assignment and exposure before analysis |\n| Attrition | Treatment participants disproportionately miss assessment | Compare missingness, report reasons, conduct sensitivity analysis |\n| Non-compliance | Assigned mentored students attend no sessions | Preserve original assignment in primary analysis |\n| Interference | Students in different arms share treatment materials | Consider appropriate group-level assignment or design |\n| Novelty/seasonality | Traffic changes over the trial | Run groups concurrently and prespecify the duration |\n| Measurement changes | Assessment is easier for treatment group | Use the same measurement protocol |\n\nIntention-to-treat (ITT) compares units according to original randomized assignment, estimating the effect of offering/assigning treatment. It does not mean missing outcomes become known; use a justified missing-outcome approach, report uncertainty and avoid silently dropping non-compliers.\n\nInspect the achieved allocation. A sample ratio mismatch (SRM) can indicate an assignment or data pipeline issue. Check it against the planned assignment mechanism (e.g. a chi-square goodness-of-fit test for independent 50:50 assignment); a signal calls for investigation, not deletion of observations. Exact balanced allocation has a different expected count mechanism.\n\nRespect informed participation where required, fair access to essential support, data minimization, confidentiality, and an agreed review process. Do not infer causation merely because p is below α; causal interpretation also depends on design, implementation and assumptions."
+    },
+    {
+      "key": "applied-experimental-investigation",
+      "number": "04.08",
+      "title": "Applied Investigation: Design, Analyse and Report",
+      "markdown": "### BIH challenge\n\nResearch question: Does offering additional technical mentorship improve common assessment performance after four weeks?\n\n| Design component | Proposed specification |\n|---|---|\n| Population | Eligible BIH participants in the relevant cohort |\n| Unit | Individual participant, if independent assignment is feasible |\n| Treatment | Offer standard teaching plus technical mentorship |\n| Control | Existing standard teaching |\n| Primary outcome | Common assessment score on a 0–100 scale at week four |\n| Assignment | Randomize within experience blocks |\n| Alternative | Mean assessment scores differ |\n| Analysis | Estimate difference and confidence interval with design-aware adjustment for blocks |\n| Guardrails | Withdrawal, unequal access, quality of standard support |\n\nSpecify sample size using plausible outcome variability and a practically meaningful difference, not the earlier illustrative 100 participants. Prespecify handling of missingness, deviations and assessment timing.\n\nUse a synthetic example to explore reporting of independent mean outcomes for a simple unblocked trial:\n\n```python\nimport numpy as np\nfrom scipy.stats import ttest_ind\nrng=np.random.default_rng(2027)\na=rng.normal(70,10,60)\nb=rng.normal(75,10,60)\nresult=ttest_ind(b,a,equal_var=False)\nci=result.confidence_interval()\nprint('Estimated mean difference:',b.mean()-a.mean())\nprint('Welch p:',result.pvalue,'95% CI:',ci)\nassert ci.low < b.mean()-a.mean() < ci.high\n```\n\nThis synthetic continuous-outcome example is not actual BIH data or an analysis of a blocked trial. For an actual blocked trial, adjust for blocks and account for the assignment design; choose appropriate confidence intervals. Report recruitment, treatment fidelity, sample sizes, missingness, estimate, interval, test, practical importance, guardrails, limitations and reproducible code. A decision may be to adopt, revise, gather more evidence, or discontinue the intervention. Avoid describing an inconclusive trial as proof of no effect."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What is an experimental unit?",
+      "options": [
+        "The unit independently assigned to a treatment",
+        "Any measurement in a dataset",
+        "The group mean"
+      ],
+      "answer": 0,
+      "explanation": "Assignment determines the experimental unit."
+    },
+    {
+      "question": "What does random assignment guarantee?",
+      "options": [
+        "Exact equality of all baseline characteristics",
+        "Balance in expectation, not perfect balance",
+        "Population representativeness"
+      ],
+      "answer": 1,
+      "explanation": "Chance imbalance is possible, and sampling is a separate process."
+    },
+    {
+      "question": "Why use blocks?",
+      "options": [
+        "To estimate every causal effect automatically",
+        "To avoid random assignment",
+        "To balance an important pre-treatment characteristic"
+      ],
+      "answer": 2,
+      "explanation": "Randomization occurs within blocks."
+    },
+    {
+      "question": "Mentorship differs by experience and experience predicts scores. What is the threat?",
+      "options": [
+        "Confounding",
+        "Always a Type I error",
+        "A zero outcome"
+      ],
+      "answer": 0,
+      "explanation": "Experience can distort the unadjusted comparison."
+    },
+    {
+      "question": "When should the primary outcome be specified?",
+      "options": [
+        "After reviewing significance",
+        "Before collecting experiment results",
+        "Only after deployment"
+      ],
+      "answer": 1,
+      "explanation": "Prespecification limits selective reporting."
+    },
+    {
+      "question": "Conversion rises from 10% to 13%. What is absolute uplift?",
+      "options": [
+        "30 percentage points",
+        "3 percentage points",
+        "13 percentage points"
+      ],
+      "answer": 1,
+      "explanation": "Subtract rates; relative uplift is 30%."
+    },
+    {
+      "question": "If the 95% interval is 0.21–5.79 percentage points, is a 2-point uplift established?",
+      "options": [
+        "Yes, because the point estimate is 3",
+        "Yes, because p is below .05",
+        "No, the interval includes effects below 2 points"
+      ],
+      "answer": 2,
+      "explanation": "Statistical and practical significance differ."
+    },
+    {
+      "question": "What usually happens to required sample size when the detectable effect decreases?",
+      "options": [
+        "Increases",
+        "Decreases",
+        "Remains constant"
+      ],
+      "answer": 0,
+      "explanation": "Smaller effects require more precision, holding other factors fixed."
+    },
+    {
+      "question": "What does intention-to-treat compare?",
+      "options": [
+        "Only those who complied",
+        "Units by original assignment",
+        "Only participants with the largest scores"
+      ],
+      "answer": 1,
+      "explanation": "ITT estimates the effect of assignment and still needs a missing-data strategy."
+    },
+    {
+      "question": "Can observational association alone establish causation?",
+      "options": [
+        "Yes, if p is significant",
+        "Yes, if the sample is large",
+        "No, causal identification requires further design and assumptions"
+      ],
+      "answer": 2,
+      "explanation": "Significance alone does not identify the effect of an intervention."
+    }
+  ],
+  "labs": [
+    [
+      "DS201-LAB-04.01",
+      "Define an experiment",
+      "Specify population, unit, treatment, comparison and outcome."
+    ],
+    [
+      "DS201-LAB-04.02",
+      "Randomization and blocking",
+      "Generate reproducible allocation and inspect baseline balance."
+    ],
+    [
+      "DS201-LAB-04.03",
+      "Confounding investigation",
+      "Compare crude and stratified fictional outcomes; explain confounding."
+    ],
+    [
+      "DS201-LAB-04.04",
+      "Experimental protocol",
+      "Prespecify outcomes, guardrails, missingness, stopping and analysis."
+    ],
+    [
+      "DS201-LAB-04.05",
+      "A/B conversion analysis",
+      "Estimate uplift, two-sided p-value and confidence interval in Python."
+    ],
+    [
+      "DS201-LAB-04.06",
+      "Power and sample-size planning",
+      "Calculate sample size under plausible alternatives and document limitations."
+    ],
+    [
+      "DS201-LAB-04.07",
+      "Experiment integrity audit",
+      "Investigate synthetic assignment, missingness, non-compliance and interference."
+    ],
+    [
+      "DS201-LAB-04.08",
+      "BIH mentorship investigation",
+      "Deliver preregistered design, reproducible synthetic analysis and a defensible report."
+    ]
+  ]
+}

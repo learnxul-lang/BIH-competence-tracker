@@ -61,7 +61,14 @@ def foundation_status(user, study_path):
     legacy = legacy_foundation_status(user, study_path if study_path in DATA_PATHS else "DS")
     passed = (mastered == len(labs) and done == len(labs) and
               passed_phases == len(phases) and capstone["complete"])
-    return {"key": LESSON_KEY, "published": True, "passed": bool(passed or legacy["passed"]),
+    # Explicit release flag grants additional credit; existing qualifications are never revoked.
+    gateway_passed = False
+    from .public_learning import flag
+    if flag("BIH_CDF_GATEWAY_CREDIT_ENABLED") and study_path in DATA_PATHS and not (passed or legacy["passed"]):
+        from .cdf_gateway_results import official_qualification
+        gateway_passed = official_qualification(user)["passed"]
+    return {"key": LESSON_KEY, "published": True, "passed": bool(passed or legacy["passed"] or gateway_passed),
+            "gateway_passed": gateway_passed,
             "bypass": bypass, "previous_credit": legacy["passed"], "labs_done": done, "labs_total": len(labs),
             "mastered": mastered, "phases_passed": passed_phases, "phases_total": len(phases),
             "mark": capstone["mark"], "capstone_submitted": bool(capstone["record"] and capstone["record"].status == "submitted"),

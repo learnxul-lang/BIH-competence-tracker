@@ -47,10 +47,17 @@
       if(pending)return;
       if(!code.trim()||code.length>16000){status.textContent="Enter code (maximum 16,000 characters).";return;}
       let program=sql?sqlProgram(code,mode,cases):null;
+      if(sql && root.dataset.engFixture){
+        let fixture;
+        try { fixture=JSON.parse(document.getElementById(root.dataset.engFixture).textContent); }
+        catch (_) { status.textContent="Issued input unavailable.";return; }
+        if(typeof fixture!=="string"||fixture.length>8000||!["query","plan"].includes(mode)){status.textContent="Invalid issued input or action.";return;}
+        program=window.BIH_SQL_PROGRAM+"\n_risa_sql_database.close()\n_risa_sql_database=_sql_create(False)\n_risa_sql_database.executescript(_sql_base64.b64decode("+JSON.stringify(b64(fixture))+").decode('utf-8'))\n_sql_run(_risa_sql_database,_sql_base64.b64decode("+JSON.stringify(b64(code))+").decode('utf-8'),"+JSON.stringify(mode)+")\n";
+      }
       if(sql&&(!program||program.length>20000)){status.textContent="SQL input or test suite exceeds the runtime limit.";return;}
       if(current&&current!==api)current.reset("Another workspace opened. Runtime reset.");
       if(sql&&mode==="test")reset("Fresh test database.");
-      current=api;pending={id:crypto.randomUUID(),mode,source:code,program,original:editor.value};
+      current=api;pending={id:typeof crypto.randomUUID==="function"?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,"0")).join(""),mode,source:code,program,original:editor.value};
       results.replaceChildren();schema.replaceChildren();output.textContent="";lastTable=null;lastReport="";if(report)report.value="";if(exportButton)exportButton.disabled=true;
       controls(true);status.textContent="Running…";
       timer=setTimeout(()=>reset("Execution timed out. Runtime reset."),sql?180000:20000);
@@ -104,6 +111,7 @@
       if((sql&&d.type==="runtime-ready")||(!sql&&d.type==="ready")){
         clearInterval(ping);ping=null;if(!ready){ready=true;dispatch();}return;
       }
+      if(sql&&d.type==="runtime-status"){status.textContent=String(d.message||"Starting runtime…").slice(0,300);return;}
       if(sql&&d.type==="runtime-error"){reset("Runtime unavailable: "+String(d.detail||"").slice(0,300));return;}
       if(!pending||d.id!==pending.id||d.type!=="result"||typeof d.output!=="string")return;
       const job=pending;pending=null;clear();controls(false);status.textContent="Finished · advisory";

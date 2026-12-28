@@ -1,0 +1,144 @@
+{
+  "version": "1.0",
+  "course": "DS201 — Statistics & Exploratory Data Analysis",
+  "module": "Module 00 — Introduction to Statistical Investigations",
+  "intro": "Data scientists investigate real-world problems, collect and examine evidence, and use statistical methods to draw defensible conclusions. This module introduces the scientific reasoning required before advanced statistical analysis.",
+  "outcomes": [
+    "Formulate statistical questions independently.",
+    "Distinguish descriptive and inferential statistics.",
+    "Identify populations and samples.",
+    "Correctly classify variables and measurement scales.",
+    "Distinguish observational and experimental studies.",
+    "Recognise statistical bias and confounding.",
+    "Perform basic group analysis using Python.",
+    "Communicate statistical findings and limitations."
+  ],
+  "lessons": [
+    {
+      "key": "introduction-to-statistics",
+      "number": "00.01",
+      "title": "Introduction to Statistics",
+      "markdown": "**Statistics** is the science of collecting, organising, analysing, interpreting and presenting data to understand phenomena and support decision-making.\n\n### Real-world scenario — electricity distribution\n\nAn electricity distribution company wants to understand why some communities experience more power interruptions than others. It collects the number and duration of interruptions, electricity consumption, weather conditions, equipment age and maintenance frequency. A data scientist investigates patterns, evaluates explanations and communicates findings.\n\n### Branches of statistics\n\n| Branch | Meaning | Example |\n|---|---|---|\n| Descriptive statistics | Summarises and describes observed data. | Calculate the mean duration of interruptions recorded this month. |\n| Inferential statistics | Uses sample data to draw conclusions about a wider population while accounting for uncertainty. | Estimate interruption duration across an entire network from sampled communities. |\n\nConsider these fictional observations:\n\n| Community | Interruption duration (hours) |\n|---|---:|\n| A | 4 |\n| B | 6 |\n| C | 2 |\n| D | 8 |\n| E | 5 |\n\n$$\n\\bar{x}=\\frac{4+6+2+8+5}{5}=5\\ \\mathrm{hours}\n$$\n\nThis describes five observations; it does not automatically establish that the network-wide mean is five hours. The chart below shows the same recorded values.\n\n### Career applications\n\n| Industry | Application |\n|---|---|\n| Healthcare | Evaluate treatment outcomes |\n| Finance | Investigate financial uncertainty |\n| Manufacturing | Monitor product quality |\n| Education | Evaluate learner performance |\n| Energy | Investigate consumption and reliability |\n| Telecommunications | Analyse network performance |"
+    },
+    {
+      "key": "statistical-questions",
+      "number": "00.02",
+      "title": "Statistical Questions",
+      "markdown": "A **statistical question** anticipates variability in data and can be investigated using observations.\n\n| Non-statistical question | Statistical question |\n|---|---|\n| How old is Thabo? | What is the average age of BIH participants? |\n| What was one student's mark? | How does performance vary across students? |\n| What is this product's price? | How do product prices vary across suppliers? |\n\n### Types of statistical questions\n\n| Type | Example |\n|---|---|\n| Descriptive | What is the average attendance rate of BIH participants? |\n| Comparative | Do different BIH departments have different completion rates? |\n| Associational | Is attendance associated with assessment performance? |\n| Inferential | What is the estimated average assessment score across all BIH participants? |\n| Causal | Does additional mentoring improve assessment performance? |\n\nA causal question requires stronger evidence than simply finding a relationship between two variables."
+    },
+    {
+      "key": "population-and-sample",
+      "number": "00.03",
+      "title": "Populations, Samples and Statistical Units",
+      "markdown": "A **population** is the entire group of individuals, objects or observations relevant to a statistical investigation. A **sample** is a subset of that population selected for investigation.\n\nSampling enables researchers to investigate a population without necessarily measuring every member.\n\n### Parameters and statistics\n\n| Parameter | Statistic |\n|---|---|\n| Numerical measure of a population | Numerical measure of a sample |\n| Population mean: μ | Sample mean: x̄ |\n| Population standard deviation: σ | Sample standard deviation: s |\n| Often unknown | Calculated from sample data |\n\n### Units of observation and analysis\n\nAn **observational unit** is the individual entity from which measurements are collected. A **unit of analysis** is the entity about which conclusions are drawn.\n\nBIH might record one attendance observation per participant per week but investigate attendance at department level. Confusing these units can lead to incorrect statistical conclusions.\n\n### Interactive demonstration — how sampling affects estimates\n\nA fictional population consists of twelve participant scores: 42, 48, 50, 55, 60, 65, 68, 72, 75, 81, 87 and 97. Compare the following four-person samples with the population mean.\n\n| Selection | Sample | Sample mean (%) |\n|---|---|---:|\n| Across score ranges | 48, 55, 75, 87 | 66.25 |\n| Highest scores | 75, 81, 87, 97 | 85.00 |\n| Lowest scores | 42, 48, 50, 55 | 48.75 |\n\nThe population mean is approximately 66.67%. Selecting only high or low scores produces a biased estimate in this example. Selecting a wider range of scores happens to be closer to the population mean; it is not a random sampling method and does not guarantee representativeness.\n\n**Key principle:** the quality of a sample depends on both how it was selected and its size."
+    },
+    {
+      "key": "variables-and-scales",
+      "number": "00.04",
+      "title": "Variables and Measurement Scales",
+      "markdown": "A **variable** is a characteristic of an observational unit that can take different values.\n\n### Classification of variables\n\n| Variable type | Description | Example |\n|---|---|---|\n| Qualitative, nominal | Categories without order | Department, blood group |\n| Qualitative, ordinal | Ordered categories | Satisfaction level, experience level |\n| Quantitative, discrete | Countable numerical values | Number of projects, defects |\n| Quantitative, continuous | Measured values along a continuum | Temperature, completion time |\n\n### Measurement scales\n\n| Scale | Meaning | Example |\n|---|---|---|\n| Nominal | Categories without order | Department |\n| Ordinal | Categories with a meaningful order | Beginner, intermediate, advanced |\n| Interval | Equal intervals, no meaningful absolute zero | Temperature in °C |\n| Ratio | Equal intervals and meaningful absolute zero | Mass, duration, revenue (nonnegative amounts) |\n\nMeasurement scales determine which statistical operations are meaningful. The mode of departments is meaningful; averaging department identification numbers is not. The median satisfaction category and mean revenue can be meaningful.\n\n### Explanatory and response variables\n\nAn **independent variable**, or explanatory variable, is used to explain or investigate variation in another variable. A **dependent variable**, or response variable, is the outcome being investigated. In observational studies, the explanatory variable is not necessarily manipulated.\n\nConsider the fictional paired observations of study hours and assessment score below:\n\n| Study hours | Assessment score (%) |\n|---:|---:|\n| 1 | 38 |\n| 2 | 47 |\n| 3 | 41 |\n| 4 | 58 |\n| 5 | 55 |\n| 6 | 72 |\n| 7 | 68 |\n| 8 | 83 |\n| 9 | 79 |\n| 10 | 91 |\n\nExplanatory variable: study hours. Response variable: assessment performance. These observations suggest a positive association, not proof that study hours alone caused higher marks."
+    },
+    {
+      "key": "investigation-designs",
+      "number": "00.05",
+      "title": "Statistical Investigation Designs",
+      "markdown": "### Observational studies\n\nThe researcher observes and records information without assigning an intervention. Example: investigate the relationship between attendance and assessment marks using existing BIH records.\n\n### Experimental studies\n\nThe researcher assigns a treatment or intervention and measures its effect. Example: randomly assign participants to receive either standard training (control) or additional mentoring (treatment), then compare outcomes.\n\n| Design | Description | Example |\n|---|---|---|\n| Cross-sectional | Measures observations at one point or period in time | Participant performance this month |\n| Longitudinal | Follows the same observational units over time | Participant performance over six months |\n\n### Confounding variables\n\nA **confounding variable** is a variable that can distort an investigated relationship because it is linked to the explanatory variable and affects the outcome, and is not a consequence of the explanatory variable.\n\nFor example, hot weather may increase both ice cream sales and swimming incidents. Temperature may therefore explain part of the observed association between the two.\n\n**Correlation does not automatically establish causation.**"
+    },
+    {
+      "key": "statistical-investigation",
+      "number": "00.06",
+      "title": "Conducting a Statistical Investigation",
+      "markdown": "### Investigation workflow\n\n1. Define the statistical question.\n2. Identify the population and variables.\n3. Design the investigation.\n4. Collect and validate data.\n5. Analyse the data.\n6. Interpret the results.\n7. Communicate findings and limitations.\n\n### Worked investigation using Python\n\nBIH wants to investigate whether participants receiving additional technical mentoring achieve higher assessment scores than participants receiving standard training. All records below are fictional.\n\n| Participant | Training | Experience | Score (%) |\n|---|---|---|---:|\n| P01 | Standard | Beginner | 60 |\n| P02 | Standard | Intermediate | 70 |\n| P03 | Standard | Beginner | 55 |\n| P04 | Standard | Intermediate | 75 |\n| P05 | Mentored | Beginner | 72 |\n| P06 | Mentored | Intermediate | 84 |\n| P07 | Mentored | Beginner | 65 |\n| P08 | Mentored | Intermediate | 91 |\n\n| Component | Identification |\n|---|---|\n| Population | BIH participants eligible for technical training |\n| Observational unit | Individual participant |\n| Explanatory variable | Training type |\n| Response variable | Assessment score |\n| Potential confounders | Prior experience, study hours and motivation |\n\n```python\nimport pandas as pd\n\ndata = {\n    \"participant\": [\"P01\", \"P02\", \"P03\", \"P04\",\n                    \"P05\", \"P06\", \"P07\", \"P08\"],\n    \"training\": [\"Standard\"] * 4 + [\"Mentored\"] * 4,\n    \"score\": [60, 70, 55, 75, 72, 84, 65, 91]\n}\ndf = pd.DataFrame(data)\nassert df[\"participant\"].is_unique\nassert df[\"score\"].between(0, 100).all()\nsummary = df.groupby(\"training\")[\"score\"].agg([\"count\", \"mean\", \"min\", \"max\"])\nassert summary.loc[\"Standard\", \"mean\"] == 65\nassert summary.loc[\"Mentored\", \"mean\"] == 78\nprint(summary)\n```\n\n| Training | Count | Mean (%) | Minimum (%) | Maximum (%) |\n|---|---:|---:|---:|---:|\n| Mentored | 4 | 78 | 65 | 91 |\n| Standard | 4 | 65 | 55 | 75 |\n\nThe observed difference in mean scores is 13 percentage points (78% − 65%). The mentored participants scored higher in this dataset. However, the small sample and unknown training assignment method prevent us from establishing that mentoring caused the difference."
+    },
+    {
+      "key": "bias-and-integrity",
+      "number": "00.07",
+      "title": "Statistical Bias and Research Integrity",
+      "markdown": "**Statistical bias** is a systematic error that can distort statistical results.\n\n| Type | Example |\n|---|---|\n| Selection bias | Selecting only high-performing participants |\n| Non-response bias | Participants experiencing difficulties are less likely to complete a survey |\n| Measurement bias | A faulty instrument consistently records incorrect measurements |\n| Survivorship bias | Investigating only successfully completed projects |\n| Confirmation bias | Focusing on findings that support an existing belief |\n\n### Responsible statistical investigation\n\nA data scientist must protect confidential participant information, preserve original data, document cleaning decisions, report findings that contradict expectations, avoid misleading visualisations, communicate uncertainty and avoid fabricating or manipulating results."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which branch of statistics uses samples to draw conclusions about a population?",
+      "options": [
+        "Descriptive statistics",
+        "Inferential statistics",
+        "Data engineering"
+      ],
+      "answer": 1,
+      "explanation": "Inferential statistics draws population-level conclusions from sample evidence."
+    },
+    {
+      "question": "Which measurement scale describes temperature in degrees Celsius?",
+      "options": [
+        "Ratio",
+        "Nominal",
+        "Interval"
+      ],
+      "answer": 2,
+      "explanation": "Celsius has equal intervals but no meaningful absolute zero."
+    },
+    {
+      "question": "What is the measurement scale of satisfaction levels: low, medium and high?",
+      "options": [
+        "Ordinal",
+        "Continuous",
+        "Nominal"
+      ],
+      "answer": 0,
+      "explanation": "These categories have a meaningful order."
+    },
+    {
+      "question": "Which investigation design involves assigning participants to treatment groups?",
+      "options": [
+        "Observational",
+        "Experimental",
+        "Cross-sectional survey"
+      ],
+      "answer": 1,
+      "explanation": "An experiment assigns an intervention."
+    },
+    {
+      "question": "Does an association between study hours and assessment marks prove causation?",
+      "options": [
+        "Yes",
+        "No",
+        "Only if the correlation is positive"
+      ],
+      "answer": 1,
+      "explanation": "Other explanations, including confounding variables, may exist."
+    }
+  ],
+  "labs": [
+    [
+      "LAB 00.01",
+      "Statistical Problem Framing",
+      "Formulate answerable statistical questions"
+    ],
+    [
+      "LAB 00.02",
+      "Population and Sample Investigation",
+      "Evaluate sample representativeness"
+    ],
+    [
+      "LAB 00.03",
+      "Variable Classification",
+      "Identify variable types and measurement scales"
+    ],
+    [
+      "LAB 00.04",
+      "Comparative Statistical Analysis",
+      "Analyse and compare groups using Pandas"
+    ],
+    [
+      "LAB 00.05",
+      "Research Design and Bias Detection",
+      "Evaluate investigation quality"
+    ],
+    [
+      "LAB 00.06",
+      "Independent Statistical Investigation",
+      "Complete a reproducible investigation"
+    ]
+  ]
+}

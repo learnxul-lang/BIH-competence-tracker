@@ -19,7 +19,7 @@ from users.learning_library import is_learning_host
 from .activity_views import valid_evidence
 from .models import FoundationPracticeAttempt, LessonSubmission, PythonExercise
 from .prerequisites import participant_foundation
-from .public_learning import enabled
+from .public_learning import enabled, flag
 from .python_assessment import validate_cases, validate_sql_cases
 from .python_views import studio_response
 from .ds101_mastery import evidence_for, fresh_cases, mastery_questions, mark_number
@@ -390,7 +390,16 @@ def workspace(request, activity=None, module=1):
         summary.append({"id":key,"title":item["title"],"url":destination(key),"passed":passed(saved),
                         "status":"Verified pass" if passed(saved) else "Reviewed" if saved and saved.grades.exists() else "Awaiting review" if saved and saved.status=="submitted" else "Draft saved" if saved else "Not started"})
     grade = record.grades.first() if record else None
+    # Limit discovery to the final workspace. Each destination still verifies
+    # the participant, all prerequisites and its own independent release flag.
+    gateway_links = []
+    if module == 6 and not activity and not bypass and foundation and previous_verified and assessment_open and passed(records.get("assessment")):
+        for section, label in (("theory", "Theory"), ("practical", "Practical"),
+                               ("project", "Industry project"), ("supervised", "Supervised assessment")):
+            if flag(f"BIH_DS101_GATEWAY_{section.upper()}_ENABLED"):
+                gateway_links.append((label, reverse(f"public_learning:ds101_gateway_{section}")))
     response = studio_response(request,"ds101_competency.html",{
+        "gateway_links": gateway_links,
         "revision":revision,"activity":activity,"questions":questions,"best":best,"latest":latest,
         "labs":summary,"lab":lab,"record":record,"grade":grade,"foundation":foundation,
         "unlocked":unlocked,"assessment_open":assessment_open,"lab_passes":lab_passes,

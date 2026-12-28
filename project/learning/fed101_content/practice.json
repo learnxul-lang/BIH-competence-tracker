@@ -1,0 +1,926 @@
+{
+  "W00": [
+    {
+      "prompt": "Which layer describes the meaning of page content?",
+      "options": [
+        "JavaScript",
+        "HTML",
+        "CSS"
+      ],
+      "answer": 1,
+      "explanation": "HTML gives content structure and semantics."
+    },
+    {
+      "prompt": "What does HTTP 404 normally mean?",
+      "options": [
+        "Resource not found",
+        "Request successful",
+        "CSS invalid"
+      ],
+      "answer": 0,
+      "explanation": "The server cannot find the requested resource."
+    },
+    {
+      "prompt": "Which task normally needs a trusted backend?",
+      "options": [
+        "Changing a button colour",
+        "Showing a local label",
+        "Persisting an authorised enrolment"
+      ],
+      "answer": 2,
+      "explanation": "An enrolment must be validated and stored by the server."
+    },
+    {
+      "prompt": "What is the DOM?",
+      "options": [
+        "A representation of the HTML document",
+        "A network address",
+        "A colour palette"
+      ],
+      "answer": 0,
+      "explanation": "The DOM represents document nodes that scripts can inspect and update."
+    }
+  ],
+  "H01": [
+    {
+      "prompt": "Where is the page title placed?",
+      "options": [
+        "Inside head",
+        "Inside a table",
+        "Inside a button"
+      ],
+      "answer": 0,
+      "explanation": "The document title belongs in head."
+    },
+    {
+      "prompt": "Which attribute supplies an image text alternative?",
+      "options": [
+        "href",
+        "alt",
+        "src"
+      ],
+      "answer": 1,
+      "explanation": "alt is the image text alternative."
+    },
+    {
+      "prompt": "Which element is appropriate for a navigation destination?",
+      "options": [
+        "button",
+        "div",
+        "a with href"
+      ],
+      "answer": 2,
+      "explanation": "Links navigate; buttons perform actions."
+    },
+    {
+      "prompt": "What is a table appropriate for?",
+      "options": [
+        "Two-dimensional tabular data",
+        "All page layouts",
+        "Replacing headings"
+      ],
+      "answer": 0,
+      "explanation": "Tables express relationships between rows and columns."
+    }
+  ],
+  "H02": [
+    {
+      "prompt": "What is the main purpose of semantic HTML?",
+      "options": [
+        "Choose visual colours",
+        "Describe content meaning",
+        "Reduce internet latency"
+      ],
+      "answer": 1,
+      "explanation": "Semantic elements express content roles."
+    },
+    {
+      "prompt": "Which element suits an independent notice?",
+      "options": [
+        "article",
+        "span",
+        "br"
+      ],
+      "answer": 0,
+      "explanation": "An article is independently meaningful content."
+    },
+    {
+      "prompt": "What should drive heading order?",
+      "options": [
+        "Desired font size",
+        "Alphabetical order",
+        "Content hierarchy"
+      ],
+      "answer": 2,
+      "explanation": "Heading levels represent information structure."
+    },
+    {
+      "prompt": "Which element is the generic fallback container?",
+      "options": [
+        "nav",
+        "div",
+        "main"
+      ],
+      "answer": 1,
+      "explanation": "div does not imply a specific semantic role."
+    }
+  ],
+  "H03": [
+    {
+      "prompt": "What connects a label for value to an input?",
+      "options": [
+        "Its title",
+        "Its id",
+        "Its CSS margin"
+      ],
+      "answer": 1,
+      "explanation": "The for attribute matches an input id."
+    },
+    {
+      "prompt": "Which attribute identifies a submitted form key?",
+      "options": [
+        "name",
+        "alt",
+        "class"
+      ],
+      "answer": 0,
+      "explanation": "name identifies the control in form data."
+    },
+    {
+      "prompt": "Can client-side validation replace server validation?",
+      "options": [
+        "Yes, with required",
+        "Yes, with HTTPS",
+        "No"
+      ],
+      "answer": 2,
+      "explanation": "Client requests can bypass browser checks."
+    },
+    {
+      "prompt": "Which HTML element groups related form controls?",
+      "options": [
+        "fieldset",
+        "article",
+        "header"
+      ],
+      "answer": 0,
+      "explanation": "fieldset and legend identify related controls."
+    }
+  ],
+  "H04": [
+    {
+      "prompt": "Which is preferred for an action?",
+      "options": [
+        "Native button",
+        "Clickable unlabeled div",
+        "An image with no label"
+      ],
+      "answer": 0,
+      "explanation": "A native button supports focus and keyboard activation."
+    },
+    {
+      "prompt": "What is appropriate alt text for a purely decorative image?",
+      "options": [
+        "The file name",
+        "Empty alt",
+        "A long unrelated paragraph"
+      ],
+      "answer": 1,
+      "explanation": "Empty alt lets assistive technology ignore decorative images."
+    },
+    {
+      "prompt": "Why retain a visible focus indicator?",
+      "options": [
+        "For SEO only",
+        "To increase CPU speed",
+        "So keyboard users know the active control"
+      ],
+      "answer": 2,
+      "explanation": "Focus indicates where keyboard actions apply."
+    },
+    {
+      "prompt": "What does an automated audit prove?",
+      "options": [
+        "Some detectable checks, not total accessibility",
+        "Every user can operate the site",
+        "All designs have adequate contrast"
+      ],
+      "answer": 0,
+      "explanation": "Manual checks are also required."
+    }
+  ],
+  "H05": [
+    {
+      "prompt": "Where does title metadata belong?",
+      "options": [
+        "head",
+        "footer",
+        "inside every h2"
+      ],
+      "answer": 0,
+      "explanation": "The document title is head metadata."
+    },
+    {
+      "prompt": "Can meta keywords guarantee rank?",
+      "options": [
+        "Always",
+        "No",
+        "Only for HTTPS"
+      ],
+      "answer": 1,
+      "explanation": "No metadata guarantees rankings."
+    },
+    {
+      "prompt": "What does canonical communicate?",
+      "options": [
+        "The user's password",
+        "A hidden answer key",
+        "A preferred URL for duplicate/similar pages"
+      ],
+      "answer": 2,
+      "explanation": "A canonical indicates a preferred URL."
+    },
+    {
+      "prompt": "What is a reliable control for private assessment access?",
+      "options": [
+        "robots.txt",
+        "Server authorisation",
+        "A hidden link"
+      ],
+      "answer": 1,
+      "explanation": "Only server access control protects private content."
+    }
+  ],
+  "H06": [
+    {
+      "prompt": "Why set suitable image width and height?",
+      "options": [
+        "Reserve layout space",
+        "Hide the image",
+        "Replace alt"
+      ],
+      "answer": 0,
+      "explanation": "Dimensions help reduce unexpected layout shifts."
+    },
+    {
+      "prompt": "Which element creates native disclosure functionality?",
+      "options": [
+        "div",
+        "details with summary",
+        "table"
+      ],
+      "answer": 1,
+      "explanation": "details and summary support built-in interactivity."
+    },
+    {
+      "prompt": "What should a readiness review include?",
+      "options": [
+        "Only colour choices",
+        "Only SEO metadata",
+        "Semantics, accessibility and validation"
+      ],
+      "answer": 2,
+      "explanation": "Production quality spans structure and behaviour."
+    },
+    {
+      "prompt": "Why prefer external CSS and JS for larger projects?",
+      "options": [
+        "Separation and maintainability",
+        "To encrypt markup",
+        "To remove all network requests"
+      ],
+      "answer": 0,
+      "explanation": "Separate assets support organisation and reuse."
+    }
+  ],
+  "C01": [
+    {
+      "prompt": "What does padding represent?",
+      "options": [
+        "Space inside the border",
+        "Space between unrelated pages",
+        "The URL"
+      ],
+      "answer": 0,
+      "explanation": "Padding separates content from its border."
+    },
+    {
+      "prompt": "When two ordinary equal-specificity rules compete, which wins?",
+      "options": [
+        "Alphabetically first",
+        "Later in cascade order",
+        "Always shorter rule"
+      ],
+      "answer": 1,
+      "explanation": "Order resolves a tie in the same cascade context."
+    },
+    {
+      "prompt": "What does border-box width include?",
+      "options": [
+        "Only margin",
+        "Only content",
+        "Content, padding and border"
+      ],
+      "answer": 2,
+      "explanation": "border-box includes padding and border."
+    },
+    {
+      "prompt": "Which selector is generally reusable for multiple cards?",
+      "options": [
+        "A unique id",
+        "A class",
+        "The html lang attribute"
+      ],
+      "answer": 1,
+      "explanation": "Classes are reusable across elements."
+    }
+  ],
+  "C02": [
+    {
+      "prompt": "Which layout controls rows and columns together?",
+      "options": [
+        "Grid",
+        "A table used for visual layout",
+        "A colour rule"
+      ],
+      "answer": 0,
+      "explanation": "CSS Grid supports 2D track layout."
+    },
+    {
+      "prompt": "What should determine a breakpoint?",
+      "options": [
+        "A random device model",
+        "When content needs layout change",
+        "Every 20 pixels"
+      ],
+      "answer": 1,
+      "explanation": "Breakpoints should solve content/layout problems."
+    },
+    {
+      "prompt": "Which method suits one-dimensional toolbar alignment?",
+      "options": [
+        "Float only",
+        "Absolute positioning for each item",
+        "Flexbox"
+      ],
+      "answer": 2,
+      "explanation": "Flexbox is designed for one-dimensional layout."
+    },
+    {
+      "prompt": "What should be checked at 320px?",
+      "options": [
+        "Only title text",
+        "Content usability and overflow",
+        "Whether JavaScript is minified"
+      ],
+      "answer": 1,
+      "explanation": "Narrow widths expose overflow and usability problems."
+    }
+  ],
+  "C03": [
+    {
+      "prompt": "What does var(--accent) read?",
+      "options": [
+        "An HTML id",
+        "A CSS custom property",
+        "A URL query"
+      ],
+      "answer": 1,
+      "explanation": "var reads a custom property."
+    },
+    {
+      "prompt": "Which pseudo-class indicates keyboard-visible focus?",
+      "options": [
+        "focus-visible",
+        "before",
+        "checked"
+      ],
+      "answer": 0,
+      "explanation": ":focus-visible helps style focus when appropriate."
+    },
+    {
+      "prompt": "What is a benefit of a reusable base button class?",
+      "options": [
+        "It copies HTML into CSS",
+        "It blocks keyboard use",
+        "Consistent styles with less duplication"
+      ],
+      "answer": 2,
+      "explanation": "Shared components improve consistency."
+    },
+    {
+      "prompt": "Should essential meaning come only from a pseudo-element?",
+      "options": [
+        "No",
+        "Yes on all browsers",
+        "Only with flexbox"
+      ],
+      "answer": 0,
+      "explanation": "Important information should be represented in the document."
+    }
+  ],
+  "C04": [
+    {
+      "prompt": "Which media feature reflects reduced-motion preference?",
+      "options": [
+        "max-height",
+        "prefers-reduced-motion",
+        "orientation only"
+      ],
+      "answer": 1,
+      "explanation": "It reflects a user's reduced-motion preference."
+    },
+    {
+      "prompt": "What does @supports check?",
+      "options": [
+        "Whether a CSS feature is supported",
+        "Whether the user has signed in",
+        "Whether JavaScript ran"
+      ],
+      "answer": 0,
+      "explanation": "@supports detects CSS declaration support."
+    },
+    {
+      "prompt": "Why not rely on hover for essential content?",
+      "options": [
+        "Hover improves SEO",
+        "Hover is mandatory on all devices",
+        "Touch and keyboard users may not have hover"
+      ],
+      "answer": 2,
+      "explanation": "Essential content must be available without hover."
+    },
+    {
+      "prompt": "Which function can create bounded fluid sizes?",
+      "options": [
+        "clamp()",
+        "rgb()",
+        "url()"
+      ],
+      "answer": 0,
+      "explanation": "clamp sets minimum, preferred and maximum values."
+    }
+  ],
+  "C05": [
+    {
+      "prompt": "What should happen before choosing styles?",
+      "options": [
+        "Identify content and layout requirements",
+        "Add !important everywhere",
+        "Copy a screenshot blindly"
+      ],
+      "answer": 0,
+      "explanation": "Requirements determine interface structure."
+    },
+    {
+      "prompt": "What is an appropriate stress test?",
+      "options": [
+        "Only the exact brief text",
+        "Long text and smaller widths",
+        "Only one desktop browser"
+      ],
+      "answer": 1,
+      "explanation": "Flexible interfaces tolerate varied content."
+    },
+    {
+      "prompt": "What proves maintainability best?",
+      "options": [
+        "Number of CSS files alone",
+        "Number of colours",
+        "Reusable styles and understandable changes"
+      ],
+      "answer": 2,
+      "explanation": "Maintainability means future changes are predictable."
+    },
+    {
+      "prompt": "Why document layout decisions?",
+      "options": [
+        "To help teammates understand tradeoffs",
+        "To remove the need for testing",
+        "To conceal inaccessible controls"
+      ],
+      "answer": 0,
+      "explanation": "Documentation explains choices and tradeoffs."
+    }
+  ],
+  "J01": [
+    {
+      "prompt": "Which operator compares without implicit coercion?",
+      "options": [
+        "===",
+        "=",
+        "+"
+      ],
+      "answer": 0,
+      "explanation": "Strict equality compares type and value."
+    },
+    {
+      "prompt": "Which value represents failed numeric conversion?",
+      "options": [
+        "null always",
+        "NaN",
+        "false always"
+      ],
+      "answer": 1,
+      "explanation": "NaN represents a not-a-number result."
+    },
+    {
+      "prompt": "What is the value of Number('12') + 2?",
+      "options": [
+        "122",
+        "NaN",
+        "14"
+      ],
+      "answer": 2,
+      "explanation": "Number converts the string before numeric addition."
+    },
+    {
+      "prompt": "Which binding is appropriate when it must be reassigned?",
+      "options": [
+        "let",
+        "const",
+        "doctype"
+      ],
+      "answer": 0,
+      "explanation": "let permits reassignment."
+    }
+  ],
+  "J02": [
+    {
+      "prompt": "Which array method selects matching elements?",
+      "options": [
+        "map",
+        "filter",
+        "join"
+      ],
+      "answer": 1,
+      "explanation": "filter returns elements satisfying its predicate."
+    },
+    {
+      "prompt": "What is the first index of a JavaScript array?",
+      "options": [
+        "0",
+        "1",
+        "-1"
+      ],
+      "answer": 0,
+      "explanation": "JavaScript arrays are zero-indexed."
+    },
+    {
+      "prompt": "What does a function return value provide?",
+      "options": [
+        "Only CSS",
+        "A network address",
+        "Its result to the caller"
+      ],
+      "answer": 2,
+      "explanation": "return passes a result to the caller."
+    },
+    {
+      "prompt": "Which case should a total function handle?",
+      "options": [
+        "Empty input",
+        "Only a list of exactly three",
+        "Only positive CSS values"
+      ],
+      "answer": 0,
+      "explanation": "Empty input is a normal boundary case."
+    }
+  ],
+  "J03": [
+    {
+      "prompt": "Which API safely inserts plain user text?",
+      "options": [
+        "innerHTML",
+        "textContent",
+        "eval"
+      ],
+      "answer": 1,
+      "explanation": "textContent does not parse text as markup."
+    },
+    {
+      "prompt": "What can querySelector return if nothing matches?",
+      "options": [
+        "null",
+        "Always an array",
+        "A CSS file"
+      ],
+      "answer": 0,
+      "explanation": "querySelector returns null when no element matches."
+    },
+    {
+      "prompt": "How do you attach a click listener?",
+      "options": [
+        "Set a CSS variable",
+        "Set document.title",
+        "addEventListener"
+      ],
+      "answer": 2,
+      "explanation": "addEventListener registers event handling."
+    },
+    {
+      "prompt": "What does preventDefault do on form submit?",
+      "options": [
+        "Stops the default submission/navigation",
+        "Deletes the form permanently",
+        "Makes validation server-side"
+      ],
+      "answer": 0,
+      "explanation": "It cancels the event's default action when cancelable."
+    }
+  ],
+  "J04": [
+    {
+      "prompt": "What is object spread by default?",
+      "options": [
+        "A shallow copy",
+        "A guaranteed deep copy",
+        "A database transaction"
+      ],
+      "answer": 0,
+      "explanation": "Spread copies top-level properties."
+    },
+    {
+      "prompt": "What is the result of destructuring {title} from an object?",
+      "options": [
+        "It deletes title",
+        "It binds the title property",
+        "It creates a module"
+      ],
+      "answer": 1,
+      "explanation": "Destructuring extracts a named property."
+    },
+    {
+      "prompt": "Which keywords share module bindings?",
+      "options": [
+        "if and else",
+        "try and catch",
+        "import and export"
+      ],
+      "answer": 2,
+      "explanation": "Modules exchange bindings using import/export."
+    },
+    {
+      "prompt": "What do arrow functions capture lexically?",
+      "options": [
+        "this",
+        "Network status",
+        "CSS specificity"
+      ],
+      "answer": 0,
+      "explanation": "An arrow function does not define its own this binding."
+    }
+  ],
+  "J05": [
+    {
+      "prompt": "Does fetch automatically reject on all HTTP 404 responses?",
+      "options": [
+        "Yes",
+        "No; inspect response.ok",
+        "Only for JSON"
+      ],
+      "answer": 1,
+      "explanation": "HTTP error statuses normally still produce a Response."
+    },
+    {
+      "prompt": "What does await pause?",
+      "options": [
+        "The containing async function",
+        "Every browser tab",
+        "The server"
+      ],
+      "answer": 0,
+      "explanation": "await suspends that async function until settlement."
+    },
+    {
+      "prompt": "Where should confidential API keys be stored?",
+      "options": [
+        "Public HTML comment",
+        "Public JavaScript",
+        "Trusted server-side configuration"
+      ],
+      "answer": 2,
+      "explanation": "Browser code is inspectable by users."
+    },
+    {
+      "prompt": "What should a useful interface distinguish?",
+      "options": [
+        "Success, loading, empty and error states",
+        "Only success",
+        "Only the HTTP method"
+      ],
+      "answer": 0,
+      "explanation": "Different outcomes need understandable feedback."
+    }
+  ],
+  "J06": [
+    {
+      "prompt": "What does a closure retain access to?",
+      "options": [
+        "Its lexical environment",
+        "Only global variables",
+        "A CSS file"
+      ],
+      "answer": 0,
+      "explanation": "Closures retain lexical environment access."
+    },
+    {
+      "prompt": "What generally runs first after synchronous code, before next timer task?",
+      "options": [
+        "A later HTML request",
+        "Queued promise microtasks",
+        "Always a timer"
+      ],
+      "answer": 1,
+      "explanation": "Microtasks are drained before the next task."
+    },
+    {
+      "prompt": "What happens when two variables refer to the same object?",
+      "options": [
+        "Both become strings",
+        "They always deep-copy",
+        "Mutation through one can be observed through the other"
+      ],
+      "answer": 2,
+      "explanation": "Both bindings can refer to one object."
+    },
+    {
+      "prompt": "Does a zero-delay timer run during current synchronous code?",
+      "options": [
+        "No",
+        "Yes",
+        "Only with const"
+      ],
+      "answer": 0,
+      "explanation": "The callback waits for the current task to finish."
+    }
+  ],
+  "J07": [
+    {
+      "prompt": "What is a unit test best suited for?",
+      "options": [
+        "A small function with known inputs and outputs",
+        "Changing database credentials",
+        "Choosing brand colours"
+      ],
+      "answer": 0,
+      "explanation": "Unit tests verify isolated logic."
+    },
+    {
+      "prompt": "Which file helps npm installations remain repeatable?",
+      "options": [
+        "A screenshot",
+        "A package lockfile",
+        "An HTML alt attribute"
+      ],
+      "answer": 1,
+      "explanation": "A lockfile captures resolved versions."
+    },
+    {
+      "prompt": "What is a safe default for user text in the DOM?",
+      "options": [
+        "eval",
+        "innerHTML directly",
+        "textContent"
+      ],
+      "answer": 2,
+      "explanation": "textContent treats input as text."
+    },
+    {
+      "prompt": "What should debugging begin with?",
+      "options": [
+        "Reproducing the problem",
+        "Deleting all tests",
+        "Ignoring input validation"
+      ],
+      "answer": 0,
+      "explanation": "Reproduction provides evidence for investigation."
+    }
+  ],
+  "J08": [
+    {
+      "prompt": "What is interface state in a course search?",
+      "options": [
+        "The current query and selected filter",
+        "Only the course HTML file",
+        "The user's server password"
+      ],
+      "answer": 0,
+      "explanation": "State represents current application information."
+    },
+    {
+      "prompt": "Why keep source records separate from DOM elements?",
+      "options": [
+        "To prevent selection",
+        "To make rendering predictable and testable",
+        "To remove all CSS"
+      ],
+      "answer": 1,
+      "explanation": "Data can be transformed independently of rendering."
+    },
+    {
+      "prompt": "Which is appropriate when no results match?",
+      "options": [
+        "A server secret",
+        "A blank unexplained screen",
+        "A clear empty-state message"
+      ],
+      "answer": 2,
+      "explanation": "An empty state explains what happened."
+    },
+    {
+      "prompt": "Which is a useful defence task?",
+      "options": [
+        "Adapt the application to a new requirement",
+        "Read a copied solution aloud",
+        "Delete the source"
+      ],
+      "answer": 0,
+      "explanation": "A live modification demonstrates understanding."
+    }
+  ],
+  "G01": [
+    {
+      "prompt": "Which Git area selects changes for the next commit?",
+      "options": [
+        "Staging area",
+        "Remote issue tracker",
+        "Browser DOM"
+      ],
+      "answer": 0,
+      "explanation": "The index/staging area selects changes."
+    },
+    {
+      "prompt": "What should a pull request include?",
+      "options": [
+        "Private tokens",
+        "A change summary and test evidence",
+        "Only a screenshot with no source"
+      ],
+      "answer": 1,
+      "explanation": "A PR should be reviewable and reproducible."
+    },
+    {
+      "prompt": "What is appropriate when an AI tool proposes code?",
+      "options": [
+        "Merge it unreviewed",
+        "Upload learner passwords",
+        "Verify, test and explain it independently"
+      ],
+      "answer": 2,
+      "explanation": "Developers remain responsible for their code."
+    },
+    {
+      "prompt": "What identifies changes before staging?",
+      "options": [
+        "git diff and git status",
+        "CSS grid",
+        "fetch()"
+      ],
+      "answer": 0,
+      "explanation": "These commands inspect changes and worktree status."
+    }
+  ],
+  "P01": [
+    {
+      "prompt": "What should be written before implementation?",
+      "options": [
+        "Acceptance criteria",
+        "Only a colour palette",
+        "A qualification claim"
+      ],
+      "answer": 0,
+      "explanation": "Acceptance criteria define verifiable success."
+    },
+    {
+      "prompt": "Can a browser preview alone establish competence?",
+      "options": [
+        "Always",
+        "No; independent review and defence are needed",
+        "Yes if it loads"
+      ],
+      "answer": 1,
+      "explanation": "Competence requires independent evidence."
+    },
+    {
+      "prompt": "What type of dataset should an educational demo use?",
+      "options": [
+        "Private stolen records",
+        "Real passwords",
+        "Fictional or consented data"
+      ],
+      "answer": 2,
+      "explanation": "Use lawful, privacy-preserving data."
+    },
+    {
+      "prompt": "What does the capstone assess?",
+      "options": [
+        "Integrated application quality, defence and documentation",
+        "Framework popularity alone",
+        "Number of copied lines"
+      ],
+      "answer": 0,
+      "explanation": "The capstone evaluates transfer and explanation."
+    }
+  ]
+}

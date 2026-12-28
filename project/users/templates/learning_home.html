@@ -2,6 +2,7 @@
 <!doctype html>
 <html lang="en-ZA">
 <head>
+<link rel="canonical" href="https://learn.beaconinnovationhub.co.za{{ request.path }}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BIH Learning | Beacon Innovation Hub</title>
@@ -61,7 +62,7 @@
     <div class="bl-fields">{% for field in learning_fields %}<article class="bl-field bl-field--{{ field.kind }}" data-learning-field>
   <div class="bl-field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="{{ field.icon }}"/></svg></div>
   <h3>{{ field.name }}</h3><p>{{ field.description }}</p>
-  {% if not field.available %}<span class="bl-unavailable">Public course not yet published</span>{% endif %}
+  {% if field.preview_only %}<span class="bl-unavailable">Curriculum available · Lessons in development</span>{% elif not field.available %}<span class="bl-unavailable">Public course not yet published</span>{% endif %}
   <a class="bl-field-link" href="{% url 'users:learning_field' field.slug %}" aria-label="Explore {{ field.name }} courses">Explore field <span aria-hidden="true">→</span></a>
 </article>{% endfor %}</div>
   </section>

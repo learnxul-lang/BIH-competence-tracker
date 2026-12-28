@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ course.code }} — {{ course.title }} | BIH Learning</title>
+  <meta name="description" content="Explore BDE101 Modules 00–02 study material, interactive models and the full backend development curriculum.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://learn.beaconinnovationhub.co.za{% url 'public_learning:bde101_home' %}">
+  <link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/learning-home.css' %}">
+  <link rel="stylesheet" href="{% static 'css/learning-navigation.css' %}">
+  <link rel="stylesheet" href="{% static 'css/learning-components-v155.css' %}">
+  <link rel="stylesheet" href="{% static 'learning/bde101.css' %}">
+</head>
+<body class="bl-home">
+<a class="bl-skip" href="#main-content">Skip to content</a>
+{% include "learning_public_nav.html" %}
+<main id="main-content" class="bl-wrap bde-main">
+  <nav aria-label="Breadcrumb" class="bde-breadcrumb"><a href="{% url 'users:learning_library' %}">Courses</a> / <a href="{% url 'users:learning_field' 'back-end' %}">Back-End Development</a> / {{ course.code }}</nav>
+  <header class="bde-hero">
+    <p class="bl-eyebrow">Teaching release V{{ release.release }} · Curriculum V{{ course.version }}</p>
+    <h1>{{ course.code }} — {{ course.title }}</h1>
+    <p>{{ course.entry_level }} to {{ course.exit_level }} · {{ course.institution }}</p>
+    <p class="bde-notice"><strong>Modules 00–02 available.</strong> Study 24 lessons covering backend fundamentals, Python programming and database management, with examples, walkthroughs and ungraded self-checks. Later modules, formal laboratories, graded assessments and enrolment remain in development.</p>
+    <p>{% for item in projects %}<a class="bl-btn {% if forloop.last %}bl-btn-primary{% else %}bl-btn-secondary{% endif %}" href="{{ item.first_lesson }}">Start Module {{ item.module }}</a> {% endfor %}</p>
+    <dl class="bde-stats">
+      <div><dt>Modules</dt><dd>{{ course.modules|length }}</dd></div>
+      <div><dt>Total curriculum lessons</dt><dd>{{ lesson_count }}</dd></div>
+      <div><dt>Published lessons</dt><dd>{{ published_count }}</dd></div>
+      <div><dt>Estimated hours</dt><dd>{{ learning_hours }}</dd></div>
+      <div><dt>Competency projects</dt><dd>{{ project_count }}</dd></div>
+    </dl>
+    <p><strong>Prerequisites:</strong> {{ course.prerequisites }}</p>
+    <p><strong>Technology stack:</strong> {{ course.stack|join:", " }}</p>
+  </header>
+  <section aria-labelledby="bde-curriculum">
+    <h2 id="bde-curriculum">Curriculum</h2>
+    <div class="bde-modules">
+    {% for module in modules %}
+      <details class="bde-module" data-module-id="{{ module.id }}"{% if module.published %} open{% endif %}>
+        <summary><span class="bde-module-title">Module {{ module.id }} — {{ module.title }}</span><span class="bde-module-meta">{{ module.level }} · {{ module.lessons|length }} lessons · {{ module.hours }} hours</span></summary>
+        <div class="bde-module-body">
+          <ol class="bde-lessons">{% for lesson in module.lessons %}<li data-lesson-id="{{ lesson.id }}"><span>{{ lesson.id }}</span><span>{% if lesson.url %}<a class="bde-lesson-link" href="{{ lesson.url }}">{{ lesson.title }}</a> <small class="bde-available">Study material available</small>{% else %}{{ lesson.title }} <small class="bde-planned">Planned</small>{% endif %}</span></li>{% endfor %}</ol>
+          <p><strong>Competency:</strong> {{ module.competency }}</p>
+          <p><strong>Practical project:</strong> {{ module.project }}</p>
+        </div>
+      </details>
+    {% endfor %}
+    </div>
+  </section>
+  {% for item in projects %}<section class="bde-panel" aria-labelledby="{{ item.anchor }}"><h2 id="{{ item.anchor }}">Module {{ item.module }} readiness project</h2>
+    <h3>{{ item.project.title }}</h3><p>{{ item.project.description }}</p>
+    <h3>Deliverables</h3><ul>{% for item in item.project.deliverables %}<li>{{ item }}</li>{% endfor %}</ul>
+    <h3>Self-review</h3><ul>{% for item in item.project.review %}<li>{{ item }}</li>{% endfor %}</ul>
+  </section>{% endfor %}
+  <section class="bde-panel" aria-labelledby="bde-assessment"><h2 id="bde-assessment">Assessment framework</h2>
+    <p>Planned assessment weighting:</p>
+    <dl class="bde-assessment">{% for item in course.assessment %}<div><dt>{{ item.name }}</dt><dd>{{ item.weight }}%</dd></div>{% endfor %}</dl>
+    <h3>Completion requirements</h3><ul>{% for item in course.completion %}<li>{{ item }}</li>{% endfor %}</ul>
+  </section>
+  <section class="bde-panel" aria-labelledby="bde-pathway"><h2 id="bde-pathway">Long-term learning pathway</h2>
+    <ul>{% for item in course.pathway %}<li><strong>{{ item.code }} — {{ item.title }}</strong> ({{ item.level }}){% if not forloop.first %} — future proposal{% endif %}</li>{% endfor %}</ul>
+    <p>Advanced event-driven architecture, message brokers, distributed systems, microservice orchestration and high-availability engineering are reserved for the later proposed courses.</p>
+  </section>
+  <p><a class="bl-btn bl-btn-secondary" href="{% url 'users:learning_field' 'back-end' %}">Back to backend courses</a></p>
+</main>
+{% include "learning_shared_footer.html" %}
+<script src="{% static 'js/learning-navigation.js' %}" defer></script>
+<script src="{% static 'js/learning-public-theme.js' %}" defer></script>
+</body>
+</html>

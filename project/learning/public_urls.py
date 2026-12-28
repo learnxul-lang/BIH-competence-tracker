@@ -1,8 +1,39 @@
 from django.urls import path
-from . import public_learning, guest_foundations, ds101, ds101_competency, learning_studio, studio_views
+from . import fed101
+from . import public_learning, guest_foundations, ds101, ds201, ds101_competency, learning_studio, studio_views, bde101
+
+from . import ds101_gateway_views, ds101_gateway_practical_views, ds101_gateway_project_views, ds101_gateway_supervised_views
+
+from . import ds201_lab_views
 
 app_name = "public_learning"
 urlpatterns = [
+    path("learn/fed101/", fed101.classroom, name="fed101_home"),
+    path("learn/fed101/lesson/<slug:key>/", fed101.classroom, name="fed101_lesson"),
+    path("learn/fed101/runner/", fed101.runner, name="fed101_runner"),
+    path("learn/fed101/competency/", fed101.workspace, name="fed101_workspace"),
+    path("learn/fed101/competency/<slug:key>/", fed101.laboratory, name="fed101_lab"),
+    path("learn/bde101/", bde101.overview, name="bde101_home"),
+    path("learn/bde101/lesson/<slug:key>/", bde101.lesson, name="bde101_lesson"),
+    path("learn/ds101/gateway/supervised/", ds101_gateway_supervised_views.candidate, name="ds101_gateway_supervised"),
+    path("learn/ds101/gateway/supervised/schedule/", ds101_gateway_supervised_views.schedule, name="ds101_gateway_supervised_schedule"),
+    path("learn/ds101/gateway/supervised/assessor/", ds101_gateway_supervised_views.assessor_queue, name="ds101_gateway_supervised_queue"),
+    path("learn/ds101/gateway/supervised/assessor/<uuid:session_id>/", ds101_gateway_supervised_views.assessor_session, name="ds101_gateway_supervised_assessor"),
+    path("learn/ds101/gateway/supervised/session/<uuid:session_id>/", ds101_gateway_supervised_views.candidate_session, name="ds101_gateway_supervised_candidate"),
+    path("learn/ds101/gateway/project/", ds101_gateway_project_views.entry, name="ds101_gateway_project"),
+    path("learn/ds101/gateway/project/attempt/<uuid:attempt_id>/", ds101_gateway_project_views.attempt_view, name="ds101_gateway_project_attempt"),
+    path("learn/ds101/gateway/project/attempt/<uuid:attempt_id>/data/", ds101_gateway_project_views.download, name="ds101_gateway_project_download"),
+    path("learn/ds101/gateway/project/review/", ds101_gateway_project_views.review_queue, name="ds101_gateway_project_queue"),
+    path("learn/ds101/gateway/project/review/<uuid:attempt_id>/", ds101_gateway_project_views.review_attempt, name="ds101_gateway_project_review"),
+    path("learn/ds101/gateway/project/review/<uuid:attempt_id>/data/<slug:kind>/", ds101_gateway_project_views.review_download, name="ds101_gateway_project_review_download"),
+    path("learn/ds101/gateway/practical/", ds101_gateway_practical_views.entry, name="ds101_gateway_practical"),
+    path("learn/ds101/gateway/practical/attempt/<uuid:attempt_id>/", ds101_gateway_practical_views.attempt_view, name="ds101_gateway_practical_attempt"),
+    path("learn/ds101/gateway/practical/review/", ds101_gateway_practical_views.review_queue, name="ds101_gateway_practical_queue"),
+    path("learn/ds101/gateway/practical/review/<uuid:attempt_id>/", ds101_gateway_practical_views.review_attempt, name="ds101_gateway_practical_review"),
+    path("learn/ds101/gateway/theory/", ds101_gateway_views.entry, name="ds101_gateway_theory"),
+    path("learn/ds101/gateway/theory/attempt/<uuid:attempt_id>/", ds101_gateway_views.attempt_view, name="ds101_gateway_theory_attempt"),
+    path("learn/ds101/gateway/theory/review/", ds101_gateway_views.review_queue, name="ds101_gateway_theory_queue"),
+    path("learn/ds101/gateway/theory/review/<uuid:attempt_id>/", ds101_gateway_views.review_attempt, name="ds101_gateway_theory_review"),
     path("learn/studio/discrete-continuous-data/", learning_studio.pilot, name="studio_pilot"),
     path("learn/studio/<slug:course>/", studio_views.library, name="studio_library"),
     path("learn/studio/<slug:course>/<slug:key>/", studio_views.episode, name="studio_episode"),
@@ -18,6 +49,11 @@ urlpatterns = [
     path("learn/ds101/module-02/competency/<slug:activity>/", ds101_competency.workspace, {"module": 2}, name="ds101_m02_activity"),
     path("learn/ds101/competency/", ds101_competency.workspace, name="ds101_competency"),
     path("learn/ds101/competency/<slug:activity>/", ds101_competency.workspace, name="ds101_activity"),
+    path("learn/ds201/labs/", ds201_lab_views.index, name="ds201_lab_index"),
+    path("learn/ds201/labs/start/<str:lab_id>/", ds201_lab_views.start, name="ds201_lab_start"),
+    path("learn/ds201/labs/attempt/<uuid:attempt_id>/", ds201_lab_views.attempt, name="ds201_lab_attempt"),
+    path("learn/ds201/", ds201.classroom, name="ds201_home"),
+    path("learn/ds201/lesson/<slug:key>/", ds201.classroom, name="ds201_lesson"),
     path("learn/ds101/", ds101.classroom, name="ds101_home"),
     path("learn/ds101/lesson/<slug:key>/", ds101.classroom, name="ds101_lesson"),
     path("learn/common-data-foundations/", guest_foundations.home, name="guest_home"),

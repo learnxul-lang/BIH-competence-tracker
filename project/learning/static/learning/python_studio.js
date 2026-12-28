@@ -85,6 +85,14 @@
     }
     function start(kind, code, original) {
       if (pending) return;
+      if (root.dataset.pythonFixture && (kind === "run" || kind === "plot")) {
+        let fixture;
+        try { fixture = JSON.parse(document.getElementById(root.dataset.pythonFixture).textContent); }
+        catch (_) { status.textContent = "Issued input unavailable."; return; }
+        if (typeof fixture !== "string" || fixture.length > 8000) { status.textContent = "Invalid issued input."; return; }
+        reset("Starting with issued input in a fresh sandbox.");
+        code = fixture + "\n" + code;
+      }
       if (typeof code !== "string" || !code.trim() || code.length > MAX_SOURCE) {
         status.textContent = "Enter code or shorten the combined code and test suite (20,000 characters).";
         return;
@@ -94,7 +102,7 @@
       if (kind === "test"||kind==="trace") reset("Starting a fresh isolated runtime.");
       if(tracePanel){tracePanel.hidden=true;traceRows=[];}
       activeStudio = api;
-      const id = crypto.randomUUID();
+      const id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), v => v.toString(16).padStart(2,"0")).join("");
       pending = {id, kind, code, original};
       sequence = null; inputRow.hidden = true; results.replaceChildren(); clearPlot(); out.textContent = "";
       controls(true); status.textContent = ready ? "Running Python…" : "Starting Python (first download may take time)…";
@@ -214,7 +222,18 @@
       // Pyodide cannot discover its imports statically. Explicitly preload the
       // trusted, fixed dependency for SQLite activities before executing tests.
       const prelude = root.hasAttribute("data-python-sqlite") ? "import sqlite3\n" : "";
-      if(cases.length)start("test",prelude+harness(editor.value,cases),editor.value);
+      if (!cases.length) return;
+      let source = editor.value;
+      // Issued data must be in the same fresh namespace as the learner solution.
+      // Prefix it INSIDE the harness, not in a shared outer interpreter scope.
+      if (root.dataset.pythonFixture) {
+        let fixture;
+        try { fixture = JSON.parse(document.getElementById(root.dataset.pythonFixture).textContent); }
+        catch (_) { status.textContent = "Issued input unavailable."; return; }
+        if (typeof fixture !== "string" || fixture.length > 8000) { status.textContent = "Invalid issued input."; return; }
+        source = fixture + "\n" + source;
+      }
+      start("test",prelude+harness(source,cases),editor.value);
     });
     load.addEventListener("click",()=>{
       const pkg = PACKAGES[root.querySelector("[data-python-package]").value];

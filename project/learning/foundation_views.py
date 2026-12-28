@@ -255,6 +255,10 @@ def foundation_workspace(request,key):
     context["unified_course_contents"] = course_contents(
         foundation_modules(request.user, True, rows=rows), context["module_zero_links"], key)
     context["v4_learning_available"]=v4_enabled()
+    from .public_learning import flag, enabled
+    from users.learning_library import is_learning_host
+    from .cdf_pilot import pilot_available
+    context["cdf_gateway_available"] = enabled() and is_learning_host(request) and pilot_available(request.user) and not unrestricted_learning(request.user)
     if unit["kind"] == "capstone":
         import re
         context["capstone_task_sections"] = re.split(r"(?<=\.)\s+", unit["task"].strip())

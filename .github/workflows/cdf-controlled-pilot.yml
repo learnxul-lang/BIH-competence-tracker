@@ -1,0 +1,58 @@
+name: CDF Controlled Pilot
+on:
+  pull_request:
+    paths:
+      - 'project/learning/**'
+      - '.github/workflows/cdf-controlled-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-postgresql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: bih
+          POSTGRES_USER: bih
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bih -d bih"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      BIH_ENV: test
+      BIH_DEBUG: "false"
+      BIH_DB_ENGINE: postgresql
+      BIH_DB_NAME: bih
+      BIH_DB_USER: bih
+      BIH_DB_PASSWORD: ci-only-password
+      BIH_DB_HOST: localhost
+      BIH_DB_PORT: "5432"
+      BIH_DB_SSLMODE: disable
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements.txt
+      - run: python project/manage.py makemigrations --check --dry-run
+      - name: Apply migrations on isolated synthetic database
+        run: python project/manage.py migrate --noinput
+      - run: python project/manage.py check_cdf_gateway
+      - name: Full gateway regression and cohort isolation
+        run: python project/manage.py test learning.test_cdf_gateway learning.test_cdf_gateway_sections learning.test_cdf_pilot --verbosity 2
+      - name: Backup and restore rehearsal on synthetic PostgreSQL only
+        run: |
+          docker ps --filter ancestor=postgres:17 --format '{{.ID}}' | head -n 1 > /tmp/cdf-postgres-container
+          container="$(cat /tmp/cdf-postgres-container)"
+          test -n "$container"
+          docker exec "$container" pg_dump -U bih -d bih -Fc > /tmp/cdf-pilot.dump
+          docker exec "$container" createdb -U bih bih_restore
+          docker exec -i "$container" pg_restore -U bih -d bih_restore --exit-on-error < /tmp/cdf-pilot.dump
+          BIH_DB_NAME=bih_restore python project/manage.py check_cdf_gateway

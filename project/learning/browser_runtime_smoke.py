@@ -889,6 +889,285 @@ class DS101MathTypographyBrowserSmoke(StaticLiveServerTestCase):
             browser.close()
 
 
+class GatewayPracticalBrowserSmoke(StaticLiveServerTestCase):
+    def test_issued_runtimes_autosave_and_mobile_recovery(self):
+        from urllib.parse import urlsplit
+        from unittest.mock import patch
+        from django.test import override_settings
+        from .models import GatewayPracticalAttempt, GatewayPracticalGrade
+
+        host = "learn.beaconinnovationhub.co.za"
+        origin = f"http://{host}:{urlsplit(self.live_server_url).port}"
+        namespace = "public_learning:ds101_gateway_practical"
+        user = User.objects.create_user(username="gateway-practical-browser")
+        User_Registration_Table.objects.create(user=user, active_status="approved", study_path="DS")
+        self.client.force_login(user)
+        with override_settings(ALLOWED_HOSTS=[host, "localhost", "127.0.0.1"],
+                               BIH_PUBLIC_LEARNING_ENABLED=True,
+                               BIH_DS101_GATEWAY_PRACTICAL_ENABLED=True), \
+             patch("learning.ds101_gateway_practical_views.participant_foundation", return_value={"passed":True}), \
+             patch("learning.ds101_gateway_practical_views.module_verified", return_value=True), \
+             sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, args=[
+                f"--host-resolver-rules=MAP {host} 127.0.0.1",
+                f"--proxy-bypass-list={host};localhost;127.0.0.1",
+                f"--unsafely-treat-insecure-origin-as-secure={origin}"])
+            context = browser.new_context(viewport={"width":390,"height":844}, reduced_motion="reduce")
+            context.add_cookies([{"name":k,"value":m.value,"url":origin}
+                                 for k,m in self.client.cookies.items()])
+            page=context.new_page()
+            errors=[]
+            diagnostics=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.on("console",lambda msg:diagnostics.append("console: "+msg.text[:400]) if msg.type=="error" else None)
+            page.on("requestfailed",lambda req:diagnostics.append("request failed: "+req.url[:180]+" "+str(req.failure)[:250]))
+            page.on("response",lambda res:diagnostics.append(f"runtime HTTP {res.status}: {res.url[:200]}") if "/learning/python/frame/" in res.url or res.status>=400 else None)
+
+            def verify_output(panel, selector, expected):
+                try:
+                    expect(panel.locator(selector)).to_contain_text(expected,timeout=190000)
+                except AssertionError as exc:
+                    self.fail(f"{exc}\nPanel: {panel.inner_text()[-2500:]}\nPage errors: {errors}\nBrowser diagnostics: {diagnostics[-25:]}")
+            page.goto(origin+reverse(namespace), wait_until="load")
+            with page.expect_response(lambda response: response.request.method == "POST"
+                                      and response.url == origin+reverse(namespace)) as started:
+                page.get_by_role("button",name="Start practical examination").click()
+            self.assertEqual(started.value.status,302,
+                             f"Exam start POST rejected: HTTP {started.value.status}; {page.locator('body').inner_text()[:800]}")
+            expect(page.locator("#task-b1")).to_be_visible()
+            expect(page.locator("#task-b2")).not_to_be_visible()
+            sql=page.locator("#task-b1 [data-eng-studio]")
+            page.locator("#b1-editor").fill("SELECT COUNT(*) AS order_count FROM orders;")
+            with page.expect_response(lambda res: "/learning/python/frame/" in res.url and res.request.resource_type=="document",timeout=15000) as runtime:
+                sql.locator("[data-eng-run]").click()
+            self.assertEqual(runtime.value.status,200,f"Runtime frame request failed: {runtime.value.status}; errors={errors}; diagnostics={diagnostics}")
+            verify_output(sql,"[data-eng-results]","4")
+            # Verify new runs start from the issued fixture, not prior mutations.
+            page.locator("#b1-editor").fill("DELETE FROM deliveries; SELECT COUNT(*) FROM deliveries;")
+            sql.locator("[data-eng-run]").click()
+            expect(sql.locator("[data-eng-status]")).to_contain_text("Finished",timeout=190000)
+            page.locator("#b1-editor").fill("SELECT COUNT(*) AS attempts FROM deliveries;")
+            sql.locator("[data-eng-run]").click()
+            verify_output(sql,"[data-eng-results]","4")
+
+            for key,code,expected in (
+                ("b2","print(len(records))","12"),
+                ("b3","import numpy as np\nprint(np.asarray(features).shape)","(8, 3)"),
+                ("b4","print(0 < p < 1 and 0 < stock < n and trials == 5000)","True"),
+            ):
+                page.locator(f"[data-gateway-tab={key}]").click()
+                expect(page.locator(f"#task-{key}")).to_be_visible()
+                page.locator(f"#{key}-editor").fill(code)
+                panel=page.locator(f"#task-{key} [data-python-studio]")
+                panel.locator("[data-python-run]").click()
+                verify_output(panel,"[data-python-output]",expected)
+
+            page.locator("#b4-explanation").fill("Saved across a reload")
+            expect(page.locator("#gateway-save-status")).to_have_text("Saved on server.",timeout=30000)
+            # Playwright's synchronous API runs an asyncio loop on this thread.
+            # Read the persisted draft through an independent synchronous worker.
+            from concurrent.futures import ThreadPoolExecutor
+            from django.db import connections
+
+            def read_draft():
+                try:
+                    return GatewayPracticalAttempt.objects.filter(user_id=user.pk).values("pk","answers","status").get()
+                finally:
+                    connections.close_all()
+
+            with ThreadPoolExecutor(max_workers=1) as worker:
+                draft=worker.submit(read_draft).result(timeout=15)
+            self.assertEqual(draft["status"],"open")
+            self.assertEqual(draft["answers"]["b4"]["explanation"],"Saved across a reload")
+            self.assertEqual(draft["answers"]["b1"]["code"],"SELECT COUNT(*) AS attempts FROM deliveries;")
+            page.reload(wait_until="load")
+            expect(page.locator("#b4-explanation")).to_have_value("Saved across a reload")
+            page.locator("[data-gateway-tab=b1]").click()
+            expect(page.locator("#b1-editor")).to_have_value("SELECT COUNT(*) AS attempts FROM deliveries;")
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),390)
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.get_by_role("button",name="Submit final answers").click()
+            expect(page.get_by_text("Submitted and locked.",exact=True)).to_be_visible()
+            self.assertFalse(errors,errors)
+            browser.close()
+
+        # The browser event loop has exited; final ORM assertions are safe here.
+        self.assertFalse(GatewayPracticalGrade.objects.exists())
+        attempt=GatewayPracticalAttempt.objects.get(pk=draft["pk"],user=user)
+        self.assertEqual(attempt.status,"submitted")
+        self.assertEqual(attempt.answers,draft["answers"])
+
+
+class GatewayProjectBrowserSmoke(StaticLiveServerTestCase):
+    def test_project_no_javascript_download_draft_and_final_submission(self):
+        from hashlib import sha256
+        from io import BytesIO
+        import json
+        from urllib.parse import urlsplit
+        from unittest.mock import patch
+        from zipfile import ZipFile
+        from django.test import override_settings
+        from .models import GatewayProjectAttempt, GatewayProjectGrade
+
+        host = "learn.beaconinnovationhub.co.za"
+        origin = f"http://{host}:{urlsplit(self.live_server_url).port}"
+        namespace = "public_learning:ds101_gateway_project"
+        user = User.objects.create_user(username="gateway-project-browser")
+        User_Registration_Table.objects.create(user=user, active_status="approved", study_path="DS")
+        self.client.force_login(user)
+        commit = "https://github.com/synthetic/mnandi-browser/commit/"+"a"*40
+        with override_settings(ALLOWED_HOSTS=[host,"localhost","127.0.0.1"],
+                               BIH_PUBLIC_LEARNING_ENABLED=True,
+                               BIH_DS101_GATEWAY_PROJECT_ENABLED=True,
+                               BIH_DS101_PROJECT_DATASET_SECRET="test-only-project-dataset-secret-never-production"), \
+             patch("learning.ds101_gateway_project_views.participant_foundation",return_value={"passed":True}), \
+             patch("learning.ds101_gateway_project_views.module_verified",return_value=True), \
+             sync_playwright() as p:
+            browser=p.chromium.launch(headless=True,args=[
+                f"--host-resolver-rules=MAP {host} 127.0.0.1",
+                f"--proxy-bypass-list={host};localhost;127.0.0.1"])
+            context=browser.new_context(viewport={"width":390,"height":844},java_script_enabled=False,
+                                        accept_downloads=True,reduced_motion="reduce")
+            context.route("https://fonts.googleapis.com/**",lambda route:route.abort())
+            context.add_cookies([{"name":k,"value":m.value,"url":origin}
+                                 for k,m in self.client.cookies.items()])
+            page=context.new_page()
+            page.goto(origin+reverse(namespace),wait_until="load")
+            with page.expect_response(lambda res:res.request.method=="POST" and res.url==origin+reverse(namespace)) as started:
+                page.get_by_role("button",name="Start independent project").click()
+            self.assertEqual(started.value.status,302)
+            expect(page.get_by_role("heading",name="Submit evidence")).to_be_visible()
+            digest=page.locator("#project-digest").input_value()
+            with page.expect_download() as download:
+                page.get_by_role("link",name="Download issued dataset ZIP").click()
+            payload=download.value.path().read_bytes()
+            self.assertEqual(sha256(payload).hexdigest(),digest)
+            with ZipFile(BytesIO(payload)) as z:
+                self.assertEqual(len(json.loads(z.read("manifest.json"))["files"]),10)
+                self.assertEqual(len(z.namelist()),11)
+            page.locator("#project-commit").fill(commit)
+            page.locator("#project-run").fill("Run tests in an isolated environment.")
+            page.locator("#project-provenance").fill("Preserve manifest and experiment seed.")
+            for i in range(1,8):
+                page.locator(f"#project-c{i}").fill(f"Evidence C{i} in report/findings.md")
+            page.locator('input[name="attestation"]').check()
+            page.get_by_role("button",name="Save draft").click()
+            expect(page.locator("#project-c1")).to_have_value("Evidence C1 in report/findings.md")
+            page.reload(wait_until="load")
+            expect(page.locator("#project-commit")).to_have_value(commit)
+            expect(page.locator("#project-c7")).to_have_value("Evidence C7 in report/findings.md")
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),390)
+            page.get_by_role("button",name="Submit final project").click()
+            expect(page.get_by_text("Project submitted and locked.",exact=True)).to_be_visible()
+            expect(page.get_by_role("button",name="Submit final project")).to_have_count(0)
+            browser.close()
+        # ORM assertions run only after Playwright's event loop exits.
+        row=GatewayProjectAttempt.objects.get(user=user)
+        self.assertEqual(row.status,"submitted")
+        self.assertEqual(row.answers["commit_url"],commit)
+        self.assertEqual(row.answers["dataset_sha256"],digest)
+        self.assertEqual(bytes(row.dataset.learner_archive),payload)
+        self.assertFalse(GatewayProjectGrade.objects.exists())
+
+
+class GatewaySupervisedBrowserSmoke(StaticLiveServerTestCase):
+    def test_assigned_defence_and_live_coding_runtime(self):
+        from datetime import timedelta
+        from urllib.parse import urlsplit
+        from unittest.mock import patch
+        from django.test import override_settings
+        from django.utils import timezone
+        from users.models import RoleGrant
+        from .models import (GatewayProjectAttempt,GatewayProjectGrade,GatewaySupervisedSession,
+                             GatewayDefenceGrade,GatewayLiveCodingGrade)
+        from .ds101_gateway_project import VERSION as PROJECT_VERSION,rubric_snapshot
+        from .ds101_gateway_supervised import VERSION,defence_snapshot,issue_challenge
+
+        host="learn.beaconinnovationhub.co.za"
+        origin=f"http://{host}:{urlsplit(self.live_server_url).port}"
+        ns="public_learning:ds101_gateway_supervised"
+        candidate=User.objects.create_user(username="live-browser-candidate")
+        assessor=User.objects.create_user(username="live-browser-assessor")
+        for user in (candidate,assessor):
+            User_Registration_Table.objects.create(user=user,active_status="approved",study_path="DS")
+        RoleGrant.objects.create(user=assessor,role=RoleGrant.Role.ASSESSOR)
+        project=GatewayProjectAttempt.objects.create(user=candidate,version=PROJECT_VERSION,rubric=rubric_snapshot(),
+            answers={"commit_url":"https://github.com/synthetic/live/commit/"+"a"*40,"evidence":{"c2":"Reconciled SQL"}},
+            started_at=timezone.now()-timedelta(days=2),deadline=timezone.now()+timedelta(days=5),
+            submitted_at=timezone.now()-timedelta(days=1),status="submitted")
+        GatewayProjectGrade.objects.create(attempt=project,reviewer=assessor,marks={},verification={},total=32,
+            repository_verified=True,feedback="Verified")
+        session=GatewaySupervisedSession(project=project,assessor=assessor,scheduled_by=assessor,
+            version=VERSION,scheduled_at=timezone.now()-timedelta(minutes=1),defence_questions=defence_snapshot())
+        session.challenge,session.private_control=issue_challenge(session.pk,"category")
+        session.save()
+        from django.test import Client
+        learner_client=Client();learner_client.force_login(candidate)
+        reviewer_client=Client();reviewer_client.force_login(assessor)
+        with override_settings(ALLOWED_HOSTS=[host,"localhost","127.0.0.1"],
+                               BIH_PUBLIC_LEARNING_ENABLED=True,
+                               BIH_DS101_GATEWAY_SUPERVISED_ENABLED=True), \
+             patch("learning.ds101_gateway_supervised_views.participant_foundation",return_value={"passed":True}), \
+             patch("learning.ds101_gateway_supervised_views.module_verified",return_value=True), \
+             sync_playwright() as p:
+            browser=p.chromium.launch(headless=True,args=[
+                f"--host-resolver-rules=MAP {host} 127.0.0.1",
+                f"--proxy-bypass-list={host};localhost;127.0.0.1",
+                f"--unsafely-treat-insecure-origin-as-secure={origin}"])
+            lc=browser.new_context(viewport={"width":390,"height":844},reduced_motion="reduce")
+            rc=browser.new_context(viewport={"width":1000,"height":800})
+            for ctx,client in ((lc,learner_client),(rc,reviewer_client)):
+                ctx.add_cookies([{"name":k,"value":m.value,"url":origin} for k,m in client.cookies.items()])
+            learner=lc.new_page();reviewer=rc.new_page()
+            errors=[]
+            learner.on("pageerror",lambda e:errors.append(str(e)))
+            learner.goto(origin+reverse(ns+"_candidate",args=[session.pk]),wait_until="load")
+            expect(learner.get_by_text("Waiting for the assigned assessor to start the defence.")).to_be_visible()
+            expect(learner.get_by_text(session.challenge["prompt"],exact=True)).to_have_count(0)
+            reviewer.goto(origin+reverse(ns+"_assessor",args=[session.pk]),wait_until="load")
+            reviewer.get_by_role("button",name="Start 20-minute defence").click()
+            expect(reviewer.get_by_role("heading",name="Technical defence",exact=True)).to_be_visible()
+            learner.reload(wait_until="load")
+            expect(learner.get_by_role("heading",name="Technical defence in progress")).to_be_visible()
+            expect(learner.get_by_text(session.defence_questions[0]["prompt"],exact=True)).to_have_count(0)
+            for q in session.defence_questions:
+                reviewer.locator(f'#{q["key"]}-mark').fill(str(q["maximum"]))
+                reviewer.locator(f'#{q["key"]}-evidence').fill("Observed independent reasoning.")
+            reviewer.locator("#defence-feedback").fill("Verified defence.")
+            reviewer.get_by_role("button",name="Record defence and close").click()
+            expect(reviewer.get_by_role("button",name="Start 30-minute coding session")).to_be_visible()
+            reviewer.get_by_role("button",name="Start 30-minute coding session").click()
+            learner.reload(wait_until="load")
+            expect(learner.get_by_role("heading",name="Live coding · Unseen product category")).to_be_visible()
+            learner.locator("#live-code").fill("print(len(records))")
+            panel=learner.locator("[data-python-studio]")
+            panel.locator("[data-python-run]").click()
+            expect(panel.locator("[data-python-output]")).to_contain_text("4",timeout=190000)
+            learner.locator("#live-explanation").fill("Counted supplied records.")
+            learner.locator("#live-evidence").fill("Four records.")
+            learner.get_by_role("button",name="Save code").click()
+            expect(learner.locator("#live-code")).to_have_value("print(len(records))")
+            learner.reload(wait_until="load")
+            expect(learner.locator("#live-explanation")).to_have_value("Counted supplied records.")
+            self.assertLessEqual(learner.evaluate("document.documentElement.scrollWidth"),390)
+            learner.get_by_role("button",name="Submit final code").click()
+            expect(learner.get_by_text("Code submitted and locked.",exact=True)).to_be_visible()
+            expect(learner.get_by_text("Private novel input and verification controls")).to_have_count(0)
+            reviewer.reload(wait_until="load")
+            expect(reviewer.get_by_text("Private novel input and verification controls")).to_be_visible()
+            self.assertFalse(errors,errors)
+            browser.close()
+        session.refresh_from_db()
+        self.assertEqual(session.phase,"coding_done")
+        self.assertEqual(session.coding_answers["code"],"print(len(records))")
+        self.assertEqual(GatewayDefenceGrade.objects.get(session=session).total,15)
+        self.assertFalse(GatewayLiveCodingGrade.objects.filter(session=session).exists())
+
+
+# Included in the existing Browser Runtime Smoke workflow.
+from .ds201_lab_browser import DS201LabBrowserSmoke  # noqa: E402,F401
+
+
 class StudioV12BrowserSmoke(StaticLiveServerTestCase):
     """Test actual Django template and bundled JS with synthetic episodes, without network."""
     def test_studio_scene_controls_and_mobile_layout(self):

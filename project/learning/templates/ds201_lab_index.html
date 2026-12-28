@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Module 00 laboratories | DS201 | BIH{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/ds201-labs.css' %}">{% endblock %}
+{% block content %}
+<section class="academic-reader ds201-labs">
+<header class="reader-heading"><a href="{% url 'public_learning:ds201_home' %}">DS201 classroom</a><h1>Module 00 · Statistical foundations laboratories</h1><p>Protected practice · V{{ version }} · Six laboratories</p></header>
+<section class="reader-panel"><p>Work independently using the supplied synthetic datasets. Save your code, findings and validation evidence. Final submissions are locked. Browser results are advisory and do not award marks or qualifications.</p></section>
+<div class="ds201-lab-grid">
+{% for item in labs %}
+<section class="reader-panel ds201-lab-card"><p class="ds201-lab-meta">{{ item.spec.id }} · {{ item.spec.minutes }} min suggested</p><h2>{{ item.spec.title }}</h2><p>{{ item.spec.scenario }}</p>
+{% if item.attempt %}<p class="ds201-lab-status">{% if item.attempt.status == "submitted" %}Submitted{% else %}Draft saved{% endif %}</p><a class="reader-action" href="{% url 'public_learning:ds201_lab_attempt' item.attempt.pk %}">{% if item.attempt.status == "submitted" %}View submission{% else %}Continue laboratory{% endif %}</a>
+{% else %}<form method="post" action="{% url 'public_learning:ds201_lab_start' item.spec.id %}">{% csrf_token %}<button class="reader-action" name="action" value="start">Start laboratory</button></form>{% endif %}
+</section>
+{% endfor %}
+</div>
+</section>
+{% endblock %}
