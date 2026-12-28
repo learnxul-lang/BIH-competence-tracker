@@ -1,0 +1,75 @@
+{% load static %}
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ row.id }} — {{ row.title }} | BDE101</title>
+  <meta name="description" content="{{ row.objectives|first }}">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://learn.beaconinnovationhub.co.za{% url 'public_learning:bde101_lesson' row.slug %}">
+  <link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/learning-home.css' %}">
+  <link rel="stylesheet" href="{% static 'css/learning-navigation.css' %}">
+  <link rel="stylesheet" href="{% static 'css/learning-components-v155.css' %}">
+  <link rel="stylesheet" href="{% static 'learning/bde101.css' %}">
+</head>
+<body class="bl-home">
+<a class="bl-skip" href="#main-content">Skip to content</a>
+{% include "learning_public_nav.html" %}
+<main id="main-content" class="bl-wrap bde-main bde-classroom">
+  <nav aria-label="Breadcrumb" class="bde-breadcrumb"><a href="{% url 'users:learning_library' %}">Courses</a> / <a href="{% url 'public_learning:bde101_home' %}">BDE101</a> / {{ row.id }}</nav>
+  <header class="bde-hero">
+    <p class="bl-eyebrow">Module 00 · Lesson {{ row.id }} · V{{ release.release }}</p>
+    <h1>{{ row.title }}</h1>
+    <p>{{ row.minutes }} planned learning minutes · Beginner</p>
+    <details class="bde-outline"><summary>Module 00 lesson navigation</summary>
+      <nav aria-label="Module lessons"><ul>{% for item in outline %}<li><a href="{{ item.url }}"{% if item.id == row.id %} aria-current="page"{% endif %}>{{ item.id }} — {{ item.title }}</a></li>{% endfor %}</ul></nav>
+    </details>
+  </header>
+  <section class="bde-panel" aria-labelledby="bde-objectives"><h2 id="bde-objectives">Learning objectives</h2><ul>{% for objective in row.objectives %}<li>{{ objective }}</li>{% endfor %}</ul></section>
+  <article class="bde-panel bde-notes" aria-labelledby="bde-study"><h2 id="bde-study">Study notes</h2>
+    {% for section in row.sections %}<section class="bde-note-section"><h3>{{ section.title }}</h3>{% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>{% endfor %}
+  </article>
+  <section class="bde-panel" aria-labelledby="bde-example"><h2 id="bde-example">{{ row.example.title }}</h2>
+    <p>{{ row.example.description }}</p><pre class="bde-code"><code>{{ row.example.code }}</code></pre><p>{{ row.example.explanation }}</p>
+  </section>
+  <section class="bde-panel bde-simulation" aria-labelledby="bde-simulation" data-bde-demo>
+    <h2 id="bde-simulation">{{ row.simulation.title }}</h2><p>{{ row.simulation.instruction }}</p>
+    <div class="bde-demo-controls" data-bde-controls hidden>
+      <label for="bde-scenario">Choose a scenario</label>
+      <select id="bde-scenario" data-bde-select>{% for scenario in row.simulation.scenarios %}<option value="{{ forloop.counter0 }}">{{ scenario.label }}</option>{% endfor %}</select>
+      <div class="bde-demo-buttons"><button type="button" class="bl-btn bl-btn-secondary" data-bde-prev>Previous step</button><button type="button" class="bl-btn bl-btn-primary" data-bde-next>Next step</button><button type="button" class="bl-btn bl-btn-secondary" data-bde-reset>Reset</button></div>
+      <p class="bde-step-status" data-bde-status role="status" aria-live="polite"></p>
+    </div>
+    {% for scenario in row.simulation.scenarios %}
+      <div class="bde-scenario" data-bde-scenario="{{ forloop.counter0 }}">
+        <h3>{{ scenario.label }}</h3>
+        <ol class="bde-trace">{% for step in scenario.steps %}<li data-bde-step><div class="bde-step-number">{{ forloop.counter }}</div><div><strong>{{ step.name }}</strong><p>{{ step.detail }}</p></div></li>{% endfor %}</ol>
+        <p class="bde-outcome" data-bde-outcome><strong>Result:</strong> {{ scenario.outcome }}</p>
+      </div>
+    {% endfor %}
+    <noscript><p>All scenario traces are shown above. Step-by-step highlighting requires JavaScript.</p></noscript>
+  </section>
+  <section class="bde-panel" aria-labelledby="bde-practice"><h2 id="bde-practice">Guided self-study: {{ row.practice.title }}</h2>
+    <ol>{% for step in row.practice.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+    <div class="bde-practice-box"><h3>Expected evidence</h3><p>{{ row.practice.expected }}</p><h3>Independent challenge</h3><p>{{ row.practice.challenge }}</p></div>
+  </section>
+  <section class="bde-panel" aria-labelledby="bde-check"><h2 id="bde-check">Knowledge self-check</h2><p>Try each answer before revealing the explanation. These are ungraded practice questions.</p>
+    {% for question in questions %}<div class="bde-question" data-bde-question><h3>{{ forloop.counter }}. {{ question.prompt }}</h3><ol type="A">{% for option in question.options %}<li>{{ option }}</li>{% endfor %}</ol><details><summary>Reveal answer</summary><p><strong>{{ question.correct }}</strong> — {{ question.explanation }}</p></details></div>{% endfor %}
+  </section>
+  <section class="bde-panel" aria-labelledby="bde-competence"><h2 id="bde-competence">Competency checklist</h2><p>Check each item when you can explain or demonstrate it independently. This checklist is not saved or graded.</p>
+    <ul class="bde-checklist">{% for item in row.competency %}<li><label><input type="checkbox"> <span>{{ item }}</span></label></li>{% endfor %}</ul>
+  </section>
+  <section class="bde-panel" aria-labelledby="bde-reading"><h2 id="bde-reading">Further reading</h2><ul>{% for ref in row.references %}<li><a href="{{ ref.url }}" rel="noopener noreferrer" target="_blank">{{ ref.label }}</a></li>{% endfor %}</ul></section>
+  <nav aria-label="Lesson progression" class="bde-progression">
+    {% if previous %}<a class="bl-btn bl-btn-secondary" href="{{ previous }}">Previous lesson</a>{% else %}<a class="bl-btn bl-btn-secondary" href="{% url 'public_learning:bde101_home' %}">Course overview</a>{% endif %}
+    {% if following %}<a class="bl-btn bl-btn-primary" href="{{ following }}">Next lesson</a>{% else %}<a class="bl-btn bl-btn-primary" href="{% url 'public_learning:bde101_home' %}#bde-project">Module readiness project</a>{% endif %}
+  </nav>
+</main>
+{% include "learning_shared_footer.html" %}
+<script src="{% static 'learning/bde101.js' %}" defer></script>
+<script src="{% static 'js/learning-navigation.js' %}" defer></script>
+<script src="{% static 'js/learning-public-theme.js' %}" defer></script>
+</body>
+</html>

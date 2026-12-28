@@ -48,16 +48,16 @@
           {% include "course_art/ds101_regression.html" %}
           {% elif course.slug == "fed101" %}
           {% include "course_art/fed101_browser.html" %}
-          {% elif course.curriculum_only %}
+          {% elif course.slug == "bde101" %}
           <div class="cl-preview-art"><strong>BDE101</strong><span>Python · Django · PostgreSQL</span></div>
           {% else %}
           <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" focusable="false"><g stroke="#c9baf5" stroke-width=".7" opacity=".7"><path d="M0 24H320M0 48H320M0 72H320M0 96H320M40 0V120M80 0V120M120 0V120M160 0V120M200 0V120M240 0V120M280 0V120"/></g><g class="cl-bars" fill="#6734e7" opacity=".38"><rect x="20" y="78" width="25" height="30" rx="4"/><rect x="62" y="61" width="25" height="47" rx="4"/><rect x="104" y="67" width="25" height="41" rx="4"/><rect x="146" y="43" width="25" height="65" rx="4"/><rect x="188" y="51" width="25" height="57" rx="4"/><rect x="230" y="26" width="25" height="82" rx="4"/><rect x="272" y="15" width="25" height="93" rx="4"/></g><path class="cl-trend" d="M32 77 74 60 116 66 158 42 200 50 242 25 284 14" fill="none" stroke="#087ee8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/><g fill="#087ee8"><circle cx="32" cy="77" r="3"/><circle cx="74" cy="60" r="3"/><circle cx="116" cy="66" r="3"/><circle cx="158" cy="42" r="3"/><circle cx="200" cy="50" r="3"/><circle cx="242" cy="25" r="3"/><circle cx="284" cy="14" r="3"/></g></svg>
           {% endif %}
         </div>
         <div class="cl-course-body"><span class="cl-category">{{ course.category_label }}</span><h3>{{ course.title }}</h3><p class="cl-level">{{ course.level }}</p><p>{{ course.summary }}</p>
-          <div class="cl-metadata"><span>{{ course.modules }} module{{ course.modules|pluralize }}</span>{% if course.curriculum_only %}<span>{{ course.lessons }} lessons planned</span><span>{{ course.hours }} estimated hours</span>{% else %}<span>{% if course.labs_pending %}{{ course.labs }} labs · In development{% else %}{{ course.labs }} core labs · Member access{% endif %}</span>{% endif %}</div>
+          <div class="cl-metadata"><span>{{ course.modules }} module{{ course.modules|pluralize }}</span>{% if course.teaching_release %}<span>{{ course.released_lessons }} of {{ course.lessons }} lessons available</span><span>{{ course.hours }} estimated hours</span>{% elif course.curriculum_only %}<span>{{ course.lessons }} lessons planned</span><span>{{ course.hours }} estimated hours</span>{% else %}<span>{% if course.labs_pending %}{{ course.labs }} labs · In development{% else %}{{ course.labs }} core labs · Member access{% endif %}</span>{% endif %}</div>
           <ul class="cl-skills" aria-label="Skills covered">{% for skill in course.skills %}<li>{{ skill }}</li>{% endfor %}</ul>
-          <div class="cl-course-footer"><span class="cl-free">{% if course.curriculum_only %}Curriculum preview{% else %}Free learning{% endif %}</span><a class="bl-btn bl-btn-primary" href="{{ course.url }}">{% if course.curriculum_only %}View curriculum{% else %}Open course{% endif %} <span aria-hidden="true">→</span></a></div>
+          <div class="cl-course-footer"><span class="cl-free">{% if course.teaching_release %}Module 00 available{% elif course.curriculum_only %}Curriculum preview{% else %}Free learning{% endif %}</span><a class="bl-btn bl-btn-primary" href="{{ course.url }}">{% if course.curriculum_only %}View curriculum{% else %}Open course{% endif %} <span aria-hidden="true">→</span></a></div>
         </div>
       </article>{% endfor %}
     </div>
