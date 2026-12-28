@@ -1,0 +1,20 @@
+{% for section in teaching.sections %}
+<section class="fed-teach-section"><h3>{{ section.title }}</h3>{% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>
+{% endfor %}
+<h2>Key terms</h2>
+<dl class="fed-terms">{% for item in teaching.terms %}<div><dt>{{ item.term }}</dt><dd>{{ item.definition }}</dd></div>{% endfor %}</dl>
+<h2>Worked example: follow the reasoning</h2>
+<div class="fed-worked">
+<span class="fed-small">{{ teaching.worked.language }}</span>
+<pre tabindex="0" aria-label="{{ teaching.worked.language }} code example"><code>{{ teaching.worked.code }}</code></pre>
+<h3>Expected result</h3><p>{{ teaching.worked.output }}</p>
+<ol>{% for step in teaching.worked.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+</div>
+{% if not studio %}{% include "fed101/visual.html" %}{% endif %}
+<h2>Common mistake and debugging</h2>
+<div class="fed-teach-section"><h3>Watch out for this</h3><p>{{ teaching.mistake }}</p><h3>How to investigate</h3><p>{{ teaching.debug }}</p></div>
+<h2>Workplace application</h2><p>{{ teaching.application }}</p>
+<h2>Self-check</h2>
+<p>{{ teaching.retrieval.question }}</p>
+<details class="fed-self-check"><summary>Reveal explanation (ungraded)</summary><p>{{ teaching.retrieval.answer }}</p></details>
+<h3>Try it yourself</h3><p>{{ teaching.try_it }}</p>

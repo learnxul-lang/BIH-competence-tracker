@@ -5,9 +5,10 @@ from . import df_professional, df_laboratories, sql_mastery, cdf_review, route_c
 
 app_name = 'learning'
 
-from . import cdf_gateway_views, cdf_gateway_section_views
+from . import cdf_gateway_views, cdf_gateway_section_views, cdf_pilot_health
 
 urlpatterns = [
+    path('learning/cdf-gateway/readiness/', cdf_pilot_health.readiness, name='cdf_gateway_readiness'),
     path('learning/cdf-gateway/sections/<str:section>/', cdf_gateway_section_views.entry, name='cdf_section_entry'),
     path('learning/cdf-gateway/attempt/<uuid:attempt_id>/', cdf_gateway_section_views.attempt_view, name='cdf_section_attempt'),
     path('learning/cdf-gateway/dataset/<uuid:attempt_id>/', cdf_gateway_section_views.download, name='cdf_section_download'),

@@ -1,3 +1,4 @@
+from django.test import Client
 from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.core import signing
@@ -129,3 +130,31 @@ class ReviewScheduleTests(TestCase):
         self.assertEqual(review_states([first,early,late])["q"]["due"],t+timedelta(days=4))
         incorrect={**first,"outcome":"incorrect","created_at":t+timedelta(days=2)}
         self.assertEqual(review_states([first,early,late,incorrect])["q"]["due"],incorrect["created_at"]+timedelta(minutes=10))
+
+
+@override_settings(BIH_PUBLIC_LEARNING_ENABLED=True, BIH_PUBLIC_LEARNING_PREVIEW=True,
+                   BIH_V4_ANALYTICS_ENABLED=True, ENVIRONMENT="test",
+                   ALLOWED_HOSTS=["learn.beaconinnovationhub.co.za", "testserver"])
+class PublicAnalyticsTests(TestCase):
+    def test_ds101_consent_report_and_withdrawal(self):
+        host = {"HTTP_HOST": "learn.beaconinnovationhub.co.za"}
+        path = reverse("public_learning:ds101_lesson", args=["scientific-workflow"])
+        consent = reverse("v4learning:consent")
+        response = self.client.get(path, HTTP_REFERER="https://www.google.com/", **host)
+        self.assertContains(response, "Allow learning analytics", count=1)
+        self.assertFalse(AcquisitionFlow.objects.exists())
+        payload = {"action": "accept", "return_to": path,
+                   "source": response.context["guest_analytics"]["source"]}
+        self.assertEqual(self.client.post(consent, payload, **host).url, path)
+        self.client.get(path, **host)
+        self.assertEqual(AcquisitionEvent.objects.get().lesson, "ds101:scientific-workflow")
+        self.client.get(reverse("users:register"), **host)
+        self.assertEqual(AcquisitionEvent.objects.filter(event="registration_started").count(), 1)
+        admin = get_user_model().objects.create_superuser(username="tester", password="test-only")
+        viewer = Client()
+        viewer.force_login(admin)
+        report = viewer.get(reverse("v4learning:analytics"), **host)
+        self.assertEqual(report.context["totals"]["registration_started"], 1)
+        self.assertNotContains(report, "tester")
+        self.client.post(consent, {"action": "withdraw", "return_to": path}, **host)
+        self.assertFalse(AcquisitionEvent.objects.exists())

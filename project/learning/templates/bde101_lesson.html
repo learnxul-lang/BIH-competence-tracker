@@ -1,0 +1,121 @@
+{% load static %}
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ row.id }} — {{ row.title }} | BDE101</title>
+  <meta name="description" content="{{ row.objectives|first }}">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://learn.beaconinnovationhub.co.za{% url 'public_learning:bde101_lesson' row.slug %}">
+  <link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/learning-home.css' %}">
+  <link rel="stylesheet" href="{% static 'css/learning-navigation.css' %}">
+  <link rel="stylesheet" href="{% static 'css/learning-components-v155.css' %}">
+  <link rel="stylesheet" href="{% static 'learning/bde101.css' %}">
+</head>
+<body class="bl-home">
+<a class="bl-skip" href="#main-content">Skip to content</a>
+{% include "learning_public_nav.html" %}
+<main id="main-content" class="bl-wrap bde-main bde-classroom">
+  <nav aria-label="Breadcrumb" class="bde-breadcrumb"><a href="{% url 'users:learning_library' %}">Courses</a> / <a href="{% url 'public_learning:bde101_home' %}">BDE101</a> / {{ row.id }}</nav>
+  <header class="bde-hero">
+    <p class="bl-eyebrow">Module {{ release.module }} · Lesson {{ row.id }} · V{{ release.release }}</p>
+    <h1>{{ row.title }}</h1>
+    <p>{{ row.minutes }} planned learning minutes · Beginner</p>
+    <details class="bde-outline"><summary>Module {{ release.module }} lesson navigation</summary>
+      <nav aria-label="Module lessons"><ul>{% for item in outline %}<li><a href="{{ item.url }}"{% if item.id == row.id %} aria-current="page"{% endif %}>{{ item.id }} — {{ item.title }}</a></li>{% endfor %}</ul></nav>
+    </details>
+  </header>
+  <section class="bde-panel" aria-labelledby="bde-objectives"><h2 id="bde-objectives">Learning objectives</h2><ul>{% for objective in row.objectives %}<li>{{ objective }}</li>{% endfor %}</ul></section>
+  <article class="bde-panel bde-notes" aria-labelledby="bde-study"><h2 id="bde-study">Study notes</h2>
+    {% for section in row.sections %}<section class="bde-note-section"><h3>{{ section.title }}</h3>{% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>{% endfor %}
+  </article>
+  {% if row.visuals %}
+  <section class="bde-panel" aria-labelledby="bde-visuals"><h2 id="bde-visuals">Visual learning aids</h2>
+    {% for visual in row.visuals %}
+    <figure class="bde-visual" data-bde-visual>
+      <h3>{{ visual.title }}</h3><figcaption>{{ visual.caption }}</figcaption>
+      {% if visual.kind == "flow" %}
+      <ol class="bde-visual-flow" aria-label="{{ visual.title }}">{% for node in visual.nodes %}
+        <li><span class="bde-visual-node"><strong>{{ node.label }}</strong><span>{{ node.detail }}</span></span>{% if not forloop.last %}<span class="bde-visual-arrow" aria-hidden="true">↓</span>{% endif %}</li>
+      {% endfor %}</ol>
+      {% elif visual.kind == "erd" %}
+      <div class="bde-erd"><div class="bde-erd-entity"><strong>{{ visual.nodes.0.label }}</strong><span>{{ visual.nodes.0.detail }}</span></div>
+        <div class="bde-erd-link"><span aria-hidden="true">│</span><strong>{{ visual.relations.0.label }}</strong><span aria-hidden="true">│</span></div>
+        <div class="bde-erd-entity bde-erd-junction"><strong>{{ visual.nodes.1.label }}</strong><span>{{ visual.nodes.1.detail }}</span></div>
+        <div class="bde-erd-link"><span aria-hidden="true">│</span><strong>{{ visual.relations.1.label }}</strong><span aria-hidden="true">│</span></div>
+        <div class="bde-erd-entity"><strong>{{ visual.nodes.2.label }}</strong><span>{{ visual.nodes.2.detail }}</span></div>
+      </div>
+      {% elif visual.kind == "bars" %}
+      <div class="bde-bars" role="group" aria-label="{{ visual.title }}">{% for bar in visual.bars %}
+        <div class="bde-bar"><span>{{ bar.label }}</span><div class="bde-bar-track" aria-hidden="true"><div class="bde-bar-fill bde-bar-fill-{{ bar.width }}"></div></div><strong>{{ bar.value }}</strong></div>
+      {% endfor %}</div>
+      {% elif visual.kind == "table" %}
+      <div class="bde-table-wrap" role="region" aria-label="{{ visual.title }}" tabindex="0"><table class="bde-visual-table"><thead><tr>{% for heading in visual.headers %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead><tbody>{% for cells in visual.rows %}<tr>{% for cell in cells %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+      {% endif %}
+    </figure>
+    {% endfor %}
+  </section>
+  {% endif %}
+  <section class="bde-panel" aria-labelledby="bde-example"><h2 id="bde-example">{{ row.example.title }}</h2>
+    <p>{{ row.example.description }}</p><pre class="bde-code"><code>{{ row.example.code }}</code></pre>{% if row.example.expected_output %}<h3>Expected output</h3><pre class="bde-code"><code>{{ row.example.expected_output }}</code></pre>{% endif %}<p>{{ row.example.explanation }}</p>
+  </section>
+  {% if row.visual_model %}
+  <section class="bde-panel bde-visual-model" aria-labelledby="bde-model-title" data-bde-visual-model>
+    <h2 id="bde-model-title">{{ row.visual_model.title }}</h2>
+    <p>{{ row.visual_model.instruction }} This is a precomputed illustration, not a live SQL engine.</p>
+    <div class="bde-model-selector" data-bde-model-controls hidden>
+      <label for="bde-model-choice">Choose a visual case</label>
+      <select id="bde-model-choice" data-bde-model-select>{% for case in row.visual_model.cases %}<option value="{{ forloop.counter0 }}">{{ case.label }}</option>{% endfor %}</select>
+      <p role="status" aria-live="polite" data-bde-model-status></p>
+    </div>
+    {% for case in row.visual_model.cases %}
+    <div class="bde-model-case" data-bde-model-case>
+      <h3>{{ case.label }}</h3><p>{{ case.input }}</p>
+      <div class="bde-table-wrap" role="region" aria-label="{{ case.label }} result" tabindex="0"><table class="bde-visual-table"><thead><tr>{% for heading in case.headers %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead><tbody>{% for cells in case.rows %}<tr>{% for cell in cells %}<td>{{ cell }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ case.headers|length }}">No matching rows</td></tr>{% endfor %}</tbody></table></div>
+      <p class="bde-outcome"><strong>Result:</strong> {{ case.result }}</p>
+    </div>
+    {% endfor %}
+    <noscript><p>All results are shown above. Selecting a single case requires JavaScript.</p></noscript>
+  </section>
+  {% endif %}
+  <section class="bde-panel bde-simulation" aria-labelledby="bde-simulation" data-bde-demo>
+    <h2 id="bde-simulation">{{ row.simulation.title }}</h2><p>{{ row.simulation.instruction }}</p>
+    <div class="bde-demo-controls" data-bde-controls hidden>
+      <label for="bde-scenario">Choose a scenario</label>
+      <select id="bde-scenario" data-bde-select>{% for scenario in row.simulation.scenarios %}<option value="{{ forloop.counter0 }}">{{ scenario.label }}</option>{% endfor %}</select>
+      <div class="bde-demo-buttons"><button type="button" class="bl-btn bl-btn-secondary" data-bde-prev>Previous step</button><button type="button" class="bl-btn bl-btn-primary" data-bde-next>Next step</button><button type="button" class="bl-btn bl-btn-secondary" data-bde-reset>Reset</button></div>
+      <p class="bde-step-status" data-bde-status role="status" aria-live="polite"></p>
+    </div>
+    {% for scenario in row.simulation.scenarios %}
+      <div class="bde-scenario" data-bde-scenario="{{ forloop.counter0 }}">
+        <h3>{{ scenario.label }}</h3>
+        <ol class="bde-trace">{% for step in scenario.steps %}<li data-bde-step><div class="bde-step-number">{{ forloop.counter }}</div><div><strong>{{ step.name }}</strong><p>{{ step.detail }}</p></div></li>{% endfor %}</ol>
+        <p class="bde-outcome" data-bde-outcome><strong>Result:</strong> {{ scenario.outcome }}</p>
+      </div>
+    {% endfor %}
+    <noscript><p>All scenario traces are shown above. Step-by-step highlighting requires JavaScript.</p></noscript>
+  </section>
+  <section class="bde-panel" aria-labelledby="bde-practice"><h2 id="bde-practice">Guided self-study: {{ row.practice.title }}</h2>
+    <ol>{% for step in row.practice.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+    <div class="bde-practice-box"><h3>Expected evidence</h3><p>{{ row.practice.expected }}</p><h3>Independent challenge</h3><p>{{ row.practice.challenge }}</p></div>
+  </section>
+  <section class="bde-panel" aria-labelledby="bde-check"><h2 id="bde-check">Knowledge self-check</h2><p>Try each answer before revealing the explanation. These are ungraded practice questions.</p>
+    {% for question in questions %}<div class="bde-question" data-bde-question><h3>{{ forloop.counter }}. {{ question.prompt }}</h3><ol type="A">{% for option in question.options %}<li>{{ option }}</li>{% endfor %}</ol><details><summary>Reveal answer</summary><p><strong>{{ question.correct }}</strong> — {{ question.explanation }}</p></details></div>{% endfor %}
+  </section>
+  <section class="bde-panel" aria-labelledby="bde-competence"><h2 id="bde-competence">Competency checklist</h2><p>Check each item when you can explain or demonstrate it independently. This checklist is not saved or graded.</p>
+    <ul class="bde-checklist">{% for item in row.competency %}<li><label><input type="checkbox"> <span>{{ item }}</span></label></li>{% endfor %}</ul>
+  </section>
+  <section class="bde-panel" aria-labelledby="bde-reading"><h2 id="bde-reading">Further reading</h2><ul>{% for ref in row.references %}<li><a href="{{ ref.url }}" rel="noopener noreferrer" target="_blank">{{ ref.label }}</a></li>{% endfor %}</ul></section>
+  <nav aria-label="Lesson progression" class="bde-progression">
+    {% if previous %}<a class="bl-btn bl-btn-secondary" href="{{ previous }}">Previous lesson</a>{% else %}<a class="bl-btn bl-btn-secondary" href="{% url 'public_learning:bde101_home' %}">Course overview</a>{% endif %}
+    {% if following %}<a class="bl-btn bl-btn-primary" href="{{ following }}">Next lesson</a>{% else %}<a class="bl-btn bl-btn-primary" href="{{ project_url }}">Module readiness project</a>{% endif %}
+  </nav>
+</main>
+{% include "learning_shared_footer.html" %}
+<script src="{% static 'learning/bde101.js' %}" defer></script>
+<script src="{% static 'js/learning-navigation.js' %}" defer></script>
+<script src="{% static 'js/learning-public-theme.js' %}" defer></script>
+</body>
+</html>

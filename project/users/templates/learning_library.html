@@ -2,9 +2,10 @@
 <!doctype html>
 <html lang="en-ZA">
 <head>
+<link rel="canonical" href="https://learn.beaconinnovationhub.co.za{{ request.path }}">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ heading }} | BIH Learning</title>
-<meta name="description" content="Explore published Beacon Innovation Hub learning resources and technology courses.">
+<meta name="description" content="{% if selected %}Explore {{ selected.name }} at Beacon Innovation Hub. {{ selected.summary|default:selected.description }}{% else %}Browse free BIH courses in data and front-end development. Compare topics and open public lessons.{% endif %}">
 {% if filtered %}<meta name="robots" content="noindex, follow">{% endif %}
 <link rel="canonical" href="https://learn.beaconinnovationhub.co.za{{ catalogue_url }}">
 <link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
@@ -23,7 +24,7 @@
       <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Learning fields</span><svg class="cl-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <nav class="cl-field-nav" aria-label="Learning fields">
         <a href="{% url 'users:learning_library' %}" {% if not selected %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>All courses</span></a>
-        {% for field in fields %}<a href="{% url 'users:learning_field' field.slug %}" {% if selected.slug == field.slug %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ field.icon }}"/></svg><span>{{ field.name }}</span>{% if field.available %}<span class="cl-live-dot" aria-label="Published course available"></span>{% endif %}</a>{% endfor %}
+        {% for field in fields %}<a href="{% url 'users:learning_field' field.slug %}" {% if selected.slug == field.slug %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ field.icon }}"/></svg><span>{{ field.name }}</span>{% if field.available %}<span class="cl-live-dot" aria-label="{% if field.preview_only %}Curriculum available{% else %}Published course available{% endif %}"></span>{% endif %}</a>{% endfor %}
         <a class="cl-back" href="{% url 'users:home' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg><span>Homepage</span></a>
       </nav>
     </details>
@@ -31,10 +32,10 @@
   <main id="main-content" class="cl-main">
     <nav class="cl-crumbs" aria-label="Breadcrumb"><a href="{% url 'users:home' %}">Learning</a><span aria-hidden="true">/</span><span aria-current="page">{{ heading }}</span></nav>
     <h1>{{ heading }}</h1>
-    {% if selected %}<p class="cl-subtitle">{{ selected.description }}</p>{% else %}<p class="cl-subtitle">Explore published courses across BIH learning fields.</p>{% endif %}
+    {% if selected %}<p class="cl-subtitle">{{ selected.description }}</p>{% else %}<p class="cl-subtitle">Explore courses and published curricula across BIH learning fields.</p>{% endif %}
     <form method="get" action="{{ catalogue_url }}" class="cl-search" role="search">
       <label for="course-search">Search courses and skills</label>
-      <div class="cl-search-row"><input id="course-search" name="q" type="search" maxlength="160" value="{{ query }}" placeholder="Python, SQL, statistics…"><button class="bl-btn bl-btn-primary" type="submit">Search</button></div>
+      <div class="cl-search-row"><input id="course-search" name="q" type="search" maxlength="160" value="{{ query }}" placeholder="HTML, Python, SQL, accessibility…"><button class="bl-btn bl-btn-primary" type="submit">Search</button></div>
       <fieldset class="cl-filters"><legend>Course category</legend>{% for key, label in categories %}<button type="submit" name="choose_category" value="{{ key }}" aria-pressed="{% if category == key %}true{% else %}false{% endif %}">{{ label }}</button>{% endfor %}</fieldset>
       <input type="hidden" name="category" value="{{ category }}">
     </form>
@@ -45,14 +46,18 @@
         <div class="cl-course-art" aria-hidden="true">
           {% if course.slug == "ds101" %}
           {% include "course_art/ds101_regression.html" %}
+          {% elif course.slug == "fed101" %}
+          {% include "course_art/fed101_browser.html" %}
+          {% elif course.slug == "bde101" %}
+          <div class="cl-preview-art"><strong>BDE101</strong><span>Python · Django · PostgreSQL</span></div>
           {% else %}
           <svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid meet" focusable="false"><g stroke="#c9baf5" stroke-width=".7" opacity=".7"><path d="M0 24H320M0 48H320M0 72H320M0 96H320M40 0V120M80 0V120M120 0V120M160 0V120M200 0V120M240 0V120M280 0V120"/></g><g class="cl-bars" fill="#6734e7" opacity=".38"><rect x="20" y="78" width="25" height="30" rx="4"/><rect x="62" y="61" width="25" height="47" rx="4"/><rect x="104" y="67" width="25" height="41" rx="4"/><rect x="146" y="43" width="25" height="65" rx="4"/><rect x="188" y="51" width="25" height="57" rx="4"/><rect x="230" y="26" width="25" height="82" rx="4"/><rect x="272" y="15" width="25" height="93" rx="4"/></g><path class="cl-trend" d="M32 77 74 60 116 66 158 42 200 50 242 25 284 14" fill="none" stroke="#087ee8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/><g fill="#087ee8"><circle cx="32" cy="77" r="3"/><circle cx="74" cy="60" r="3"/><circle cx="116" cy="66" r="3"/><circle cx="158" cy="42" r="3"/><circle cx="200" cy="50" r="3"/><circle cx="242" cy="25" r="3"/><circle cx="284" cy="14" r="3"/></g></svg>
           {% endif %}
         </div>
         <div class="cl-course-body"><span class="cl-category">{{ course.category_label }}</span><h3>{{ course.title }}</h3><p class="cl-level">{{ course.level }}</p><p>{{ course.summary }}</p>
-          <div class="cl-metadata"><span>{{ course.modules }} module{{ course.modules|pluralize }}</span><span>{% if course.labs_pending %}{{ course.labs }} labs · In development{% else %}{{ course.labs }} core labs · Member access{% endif %}</span></div>
+          <div class="cl-metadata"><span>{{ course.modules }} module{{ course.modules|pluralize }}</span>{% if course.teaching_release %}<span>{{ course.released_lessons }} of {{ course.lessons }} lessons available</span><span>{{ course.hours }} estimated hours</span>{% elif course.curriculum_only %}<span>{{ course.lessons }} lessons planned</span><span>{{ course.hours }} estimated hours</span>{% else %}<span>{% if course.labs_pending %}{{ course.labs }} labs · In development{% else %}{{ course.labs }} core labs · Member access{% endif %}</span>{% endif %}</div>
           <ul class="cl-skills" aria-label="Skills covered">{% for skill in course.skills %}<li>{{ skill }}</li>{% endfor %}</ul>
-          <div class="cl-course-footer"><span class="cl-free">Free learning</span><a class="bl-btn bl-btn-primary" href="{{ course.url }}">Open course <span aria-hidden="true">→</span></a></div>
+          <div class="cl-course-footer"><span class="cl-free">{% if course.teaching_release %}Modules 00–02 available{% elif course.curriculum_only %}Curriculum preview{% else %}Free learning{% endif %}</span><a class="bl-btn bl-btn-primary" href="{{ course.url }}">{% if course.curriculum_only %}View curriculum{% else %}Open course{% endif %} <span aria-hidden="true">→</span></a></div>
         </div>
       </article>{% endfor %}
     </div>

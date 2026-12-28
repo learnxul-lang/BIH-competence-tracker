@@ -1,0 +1,13 @@
+{% extends "fed101/base.html" %}
+{% block crumb %}<span aria-hidden="true">/</span><span>Competence workspace</span>{% endblock %}
+{% block body %}
+<main id="fed-main" class="fed-panel">
+<h1>FED101 competence workspace</h1>
+<p>Master each knowledge set (3/4 or better) and submit independent laboratory evidence. Approved reviewers publish practical, defence and documentation marks. Browser previews never affect these marks.</p>
+<div class="fed-stats"><div><strong>{{ mastered_count }}/22</strong><span>Knowledge sets mastered</span></div><div><strong>{{ passed_count }}/22</strong><span>Reviewed labs passed</span></div><div><strong>{% if qualified %}Complete{% else %}In progress{% endif %}</strong><span>Competence recommendation</span></div></div>
+{% if qualified %}<p class="fed-outcome">All practice and reviewed laboratory requirements are met. Contact BIH for qualification confirmation.</p>{% elif not capstone_ready %}<p class="fed-outcome">The capstone unlocks once all preceding knowledge sets and independently reviewed labs pass.</p>{% endif %}
+<div class="fed-table"><table><thead><tr><th>Lesson / laboratory</th><th>Knowledge</th><th>Lab review</th><th>Action</th></tr></thead><tbody>
+{% for item in items %}<tr><td><a href="{{ item.lesson_url }}">{{ item.row.code }} · {{ item.row.title }}</a></td><td>{% if item.mastered %}Mastered{% else %}Not yet mastered{% endif %}</td><td>{% if item.passed %}Passed ({{ item.grade.total }}/100){% elif item.grade %}Review complete ({{ item.grade.total }}/100){% elif item.record %}Awaiting review{% else %}Not submitted{% endif %}</td><td>{% if item.row.code == "P01" and not capstone_ready %}Locked{% else %}<a href="{{ item.lab_url }}">Open lab</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+</main>
+{% endblock %}

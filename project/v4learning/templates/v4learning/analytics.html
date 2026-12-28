@@ -1,1 +1,19 @@
-{% extends "base.html" %}{% block title %}V4 acquisition analytics{% endblock %}{% block content %}<main><h1>V4 learning acquisition</h1><p>Consented first-party journeys within a 30-day window. Counts are distinct flows, not all visitors or verified Google Search Console clicks. Unknown attribution stays unknown.</p><table><thead><tr><th>Source</th><th>Event</th><th>Distinct flows</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.flow__source }}</td><td>{{ row.event }}</td><td>{{ row.flows }}</td></tr>{% empty %}<tr><td colspan="3">No consented events.</td></tr>{% endfor %}</tbody></table><p>Use Search Console separately for impressions, clicks, CTR and indexing.</p></main>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Search and learner registrations | BIH{% endblock %}
+{% block content %}
+<h1>Search and learner registrations</h1>
+<h2>Google Search performance</h2>
+<p><a href="https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Abeaconinnovationhub.co.za" rel="noreferrer">Open Google Search Console</a>.
+Filter by pages containing <code>https://learn.beaconinnovationhub.co.za/</code> and compare clicks and impressions for the last seven complete days with the previous seven.</p>
+<h2>Consented visits from Google</h2>
+<p>{{ totals.public_lesson_view }} journeys with lesson views · {{ totals.registration_started }} registration starts · {{ totals.registration_submitted }} registration submissions</p>
+<p>These counts use the referring site at opt-in. Each journey counts once per event and expires 30 days after consent. Visits without consent are excluded. A referral can come from other Google services. Search Console reports search clicks separately.</p>
+<h2>Daily registration submissions</h2>
+<table><thead><tr><th>Date</th><th>Source</th><th>Submissions</th></tr></thead>
+<tbody>{% for row in daily %}<tr><td>{{ row.created_at__date|date:"Y-m-d" }}</td><td>{{ row.flow__source }}</td><td>{{ row.submissions }}</td></tr>
+{% empty %}<tr><td colspan="3">No consented submissions in this window.</td></tr>{% endfor %}</tbody></table>
+<h2>All sources</h2>
+<table><thead><tr><th>Source</th><th>Event</th><th>Distinct journeys</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td>{{ row.flow__source }}</td><td>{{ row.event }}</td><td>{{ row.flows }}</td></tr>
+{% empty %}<tr><td colspan="3">No consented events.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

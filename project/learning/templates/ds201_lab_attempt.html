@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ lab.title }} | DS201 | BIH{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'learning/reader.css' %}"><link rel="stylesheet" href="{% static 'learning/laboratory.css' %}"><link rel="stylesheet" href="{% static 'learning/ds201-labs.css' %}">{% endblock %}
+{% block content %}
+<section class="academic-reader ds201-labs">
+<header class="reader-heading"><a href="{% url 'public_learning:ds201_lab_index' %}">All Module 00 laboratories</a><h1>{{ lab.title }}</h1><p>{{ lab.id }} · {{ lab.minutes }} min suggested · V{{ version }}</p></header>
+{% if error %}<p class="ds201-lab-error" role="alert">{{ error }}</p>{% endif %}
+<section class="reader-panel"><h2>Investigation</h2><p>{{ lab.scenario }}</p><h3>Tasks</h3><ol>{% for task in lab.tasks %}<li>{{ task }}</li>{% endfor %}</ol><h3>Deliverables</h3><ul>{% for item in lab.deliverables %}<li>{{ item }}</li>{% endfor %}</ul><h3>Validation checklist</h3><ul>{% for item in lab.validation %}<li>{{ item }}</li>{% endfor %}</ul><details><summary>Issued synthetic data (Python)</summary><pre class="ds201-lab-pre">{{ fixture }}</pre></details><details><summary>Practice rubric (not graded in this pilot)</summary><ul>{% for criterion in lab.rubric %}<li>{{ criterion.label }} · {{ criterion.maximum }} points</li>{% endfor %}</ul></details></section>
+{% if attempt.status == "draft" %}
+<section class="reader-panel"><h2>Python workspace and evidence</h2>
+{% if attempt.revision %}<p role="status">Draft saved on {{ attempt.updated_at|date:"j M Y, H:i T" }}. Revision {{ attempt.revision }}.</p>{% else %}<p>Draft started. Save changes explicitly; unsaved work will be lost on navigation.</p>{% endif %}
+<form method="post" id="ds201-lab-form">{% csrf_token %}<input type="hidden" name="revision" value="{{ attempt.revision }}">
+<label for="ds201-lab-code">Python script</label><textarea id="ds201-lab-code" name="code" rows="13" maxlength="12000" spellcheck="false">{{ values.code }}</textarea>
+{{ fixture|json_script:"ds201-lab-fixture" }}
+{% include "python_studio_panel.html" with python_target="ds201-lab-code" studio_cases_id="ds201-lab-cases" studio_id="ds201-lab-studio" exam_fixture_id="ds201-lab-fixture" classroom_open=True plot_enabled=True %}
+{% if not cases %}<p>This conceptual laboratory has no automatic checks. Run Python to inspect the fixture and support your written investigation.</p>{% else %}<p>Illustrative tests check individual functions on small examples, not the full investigation.</p>{% endif %}
+<label for="ds201-lab-explanation">Investigation findings and required deliverables</label><textarea id="ds201-lab-explanation" name="explanation" rows="10" maxlength="8000" placeholder="Include your table, reasoning, limitations and diagram description where requested.">{{ values.explanation }}</textarea>
+<label for="ds201-lab-evidence">Validation evidence and runtime output</label><textarea id="ds201-lab-evidence" name="evidence" rows="8" maxlength="8000" placeholder="Paste terminal output, test results and independent checks. Include reproducible plotting code above and describe the chart.">{{ values.evidence }}</textarea>
+<p class="activity-help">Evidence is learner-supplied and is not proof of independent execution. No server-side Python execution or automatic grades.</p>
+<div class="reader-actions"><button class="reader-action" name="action" value="save">Save draft</button><button class="reader-action" name="action" value="submit">Submit final evidence (locks record)</button></div>
+</form></section>
+<script src="{% static 'learning/python_studio.js' %}" defer></script>
+{% else %}
+<section class="reader-panel"><h2>Submitted evidence</h2><p role="status">Submitted on {{ attempt.submitted_at|date:"j M Y, H:i T" }}. This record is locked; no official mark has been awarded.</p>
+<h3>Python script</h3><pre class="ds201-lab-pre">{{ attempt.code }}</pre>
+<h3>Investigation findings</h3><pre class="ds201-lab-pre">{{ attempt.explanation }}</pre>
+<h3>Validation evidence</h3><pre class="ds201-lab-pre">{{ attempt.evidence }}</pre></section>
+{% endif %}
+</section>
+{% endblock %}

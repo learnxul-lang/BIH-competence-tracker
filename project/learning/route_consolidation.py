@@ -24,7 +24,12 @@ def canonical_paths(rows):
     approved = {row["id"] for row in rows}
     from .guest_foundations import guest_lab_allowed
     from .foundation_expanded import UNIT_LESSONS
-    return {reverse("public_learning:guest_home"), *(
+    from .df_professional import KEYS
+    from .sql_mastery import lessons
+    return {reverse("public_learning:guest_home"),
+        *(reverse("public_learning:guest_professional", args=[key]) for key in KEYS),
+        *(reverse("public_learning:guest_sql", args=[row["id"]]) for row in lessons()),
+        *(
         urlsplit(lesson_target(row, approved)).path for row in rows
     ), *(reverse("public_learning:guest_unit", args=[key])
          for key in UNIT_LESSONS if guest_lab_allowed(key, approved))}

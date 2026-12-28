@@ -1,0 +1,38 @@
+{% extends "fed101/base.html" %}
+{% block crumb %}<span aria-hidden="true">/</span><a href="{{ workspace_url }}">Competence workspace</a>{% endblock %}
+{% block body %}
+<main id="fed-main" class="fed-panel">
+<p class="fed-kicker">FED101 · {{ row.code }} · Protected laboratory</p>
+<h1>{{ row.title }}</h1>
+<p><a href="{{ lesson_url }}">Review the public lesson</a></p>
+{% if locked %}
+<div class="fed-outcome"><strong>Capstone locked.</strong><p>Complete all previous knowledge practice sets and independently reviewed labs first.</p></div>
+{% else %}
+<section><h2>Knowledge practice</h2>
+<p>Answer all four questions. A result of 3/4 or more unlocks this laboratory. This is formative practice, not an official grade.</p>
+{% if latest %}<p class="fed-outcome">Latest result: {{ latest.correct }}/{{ latest.total }}. {% if state.mastered %}Knowledge mastered.{% else %}Try again after reviewing feedback.{% endif %}</p>
+<details><summary>Review practice feedback</summary><ol>{% for item in feedback %}<li><strong>{{ item.prompt }}</strong> — {% if item.correct %}Correct{% else %}Review{% endif %}. {{ item.explanation }}</li>{% endfor %}</ol></details>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+{% for question in questions %}<fieldset class="fed-question"><legend>{{ forloop.counter }}. {{ question.prompt }}</legend>{% for option in question.options %}<label><input type="radio" name="{{ question.name }}" value="{{ option.value }}" required> {{ option.label }}</label>{% endfor %}</fieldset>{% endfor %}
+<button class="fed-button" type="submit" name="action" value="practice">Check answers</button>
+</form></section>
+<section><h2>Independent laboratory</h2><p>{{ row.task }}</p><ul>{% for check in row.checks %}<li>{{ check }}</li>{% endfor %}</ul>
+<p>{{ rubric }}</p>
+{% if state.record %}
+<div class="fed-outcome"><strong>{% if state.passed %}Reviewed — passed{% elif state.grade %}Reviewed — not passed{% else %}Submitted — awaiting assessor review{% endif %}</strong>
+{% if state.grade %}<p>Practical {{ state.grade.practical }}/60 · Defence {{ state.grade.defence }}/30 · Documentation {{ state.grade.documentation }}/10</p><p>{{ state.grade.feedback }}</p>{% endif %}<p>Submitted evidence and prior grades are immutable. A reviewed failure can be reassessed using a new submission.</p></div>
+{% endif %}
+{% if may_submit %}
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+{{ starter|json_script:"fed-lab-starter" }}
+{% include "fed101/editor.html" with example_id="fed-lab-starter" %}
+<p><label for="fed-reflection">Explanation, test evidence and limitations</label><textarea id="fed-reflection" name="reflection" maxlength="3500" rows="5" required></textarea></p>
+<p><label for="fed-evidence">GitHub evidence URL {% if row.code == "G01" or row.code == "P01" %}(required){% else %}(optional){% endif %}</label><input id="fed-evidence" type="url" name="evidence" maxlength="500" placeholder="https://github.com/owner/repository" {% if row.code == "G01" or row.code == "P01" %}required{% endif %}></p>
+<p class="fed-small">Submissions are immutable. A failed reviewed attempt may be reassessed. An assessor will review your evidence and arrange independent technical defence. No browser-run result is a grade.</p>
+<button class="fed-button" type="submit" name="action" value="submit">Submit for review</button>
+</form>
+{% elif not state.mastered %}<p class="fed-outcome">Master the knowledge practice above to open your coding laboratory.</p>{% endif %}
+</section>{% endif %}
+<p><a href="{{ workspace_url }}">Return to competence workspace</a></p>
+</main>
+{% endblock %}
