@@ -6,6 +6,7 @@ from django.views.decorators.http import require_safe
 from django.utils.cache import add_never_cache_headers
 
 from learning.public_learning import enabled
+from learning.bde101 import curriculum as bde101_curriculum
 
 LEARNING_HOST = "learn.beaconinnovationhub.co.za"
 FIELDS = (
@@ -20,6 +21,8 @@ FIELDS = (
     {"slug":"networking","kind":"network","icon":"M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4H5v4m7-4h7v4","name":"Networking","description":"Connectivity and protocols.","foundation": False},
     {"slug":"research","kind":"research","icon":"M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 5 7 7","name":"Research","description":"Experimentation and innovation.","foundation": False},
 )
+BDE101 = bde101_curriculum()
+
 COURSES = (
     {
         "slug": "common-data-foundations",
@@ -51,6 +54,23 @@ COURSES = (
         "classroom_route": "public_learning:ds101_home",
         "available": enabled,
     },
+    {
+        "slug": "bde101",
+        "title": BDE101["code"] + " — " + BDE101["title"],
+        "category": "foundation",
+        "category_label": "Foundation",
+        "level": "Beginner to Intermediate",
+        "summary": "Curriculum V1.0: Python, Django, PostgreSQL and secure REST APIs. Lesson notes and laboratories are in development.",
+        "modules": len(BDE101["modules"]),
+        "lessons": sum(len(module["lessons"]) for module in BDE101["modules"]),
+        "hours": sum(module["hours"] for module in BDE101["modules"]),
+        "skills": ("Python", "Django", "PostgreSQL", "REST API", "Testing", "Docker"),
+        "fields": ("back-end",),
+        "route": "public_learning:bde101_home",
+        "classroom_route": "public_learning:bde101_home",
+        "available": enabled,
+        "curriculum_only": True,
+    },
 )
 CATEGORIES = (("all", "All courses"), ("foundation", "Foundations"), ("specialisation", "Specialisation"))
 
@@ -58,11 +78,13 @@ def is_learning_host(request):
     return request.get_host().split(":", 1)[0].lower().rstrip(".") == LEARNING_HOST
 
 def field_cards():
-    return [
-        {**field, "available": any(field["slug"] in course["fields"] and course["available"]()
-                                   for course in COURSES)}
-        for field in FIELDS
-    ]
+    cards = []
+    for field in FIELDS:
+        courses = [course for course in COURSES
+                   if field["slug"] in course["fields"] and course["available"]()]
+        cards.append({**field, "available": bool(courses),
+                      "preview_only": bool(courses) and all(course.get("curriculum_only") for course in courses)})
+    return cards
 
 @require_safe
 def library(request, field_slug=None):
