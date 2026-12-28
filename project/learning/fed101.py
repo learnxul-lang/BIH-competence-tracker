@@ -21,6 +21,7 @@ from django.views.decorators.http import require_safe, require_http_methods
 
 from users.access import learning_access
 from .activity_views import valid_evidence
+from .fed101_teaching import teaching_catalogue
 from .models import FoundationPracticeAttempt, LessonSubmission
 from .public_learning import enabled as public_enabled, flag, indexable, origin
 
@@ -65,7 +66,8 @@ def practice_catalogue():
     for items in questions.values():
         if len(items) != 4 or any(len(q["options"]) != 3 or q["answer"] not in (0, 1, 2) for q in items):
             raise ValueError("Invalid FED101 practice options")
-    # Both the teaching and practice contract participate in immutable identity.
+    # The original curriculum and practice contract participate in immutable identity.
+    # Supplemental public teaching editions must not change this revision.
     revision = "fed101-" + hashlib.sha256(curriculum + b"\0" + raw).hexdigest()[:32]
     return revision, questions
 
@@ -128,8 +130,11 @@ def classroom(request, key=None):
     index = is_indexable(request)
     rows = data["units"]
     i = rows.index(row) if row else -1
+    teaching = teaching_catalogue()
     return render_page(request, "fed101/classroom.html", {
         "title": row["title"] if row else TITLE, "row": row, "modules": modules_with_links(),
+        "teaching": teaching["units"][row["code"]] if row else None,
+        "teaching_version": teaching["teaching_version"],
         "summary": row["outcome"] if row else "Study HTML, CSS, JavaScript, browser APIs and Git through 22 lessons and laboratories.",
         "canonical": origin() + request.path if index else "",
         "following": lesson_route(rows[i+1]) if i+1 < len(rows) else "",

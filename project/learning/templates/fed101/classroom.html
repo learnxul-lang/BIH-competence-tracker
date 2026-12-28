@@ -14,12 +14,13 @@
 </aside>
 <main id="fed-main" class="fed-panel">
 {% if row %}
-<p class="fed-kicker">FED101 · Module {{ row.module }} · {{ row.code }}</p>
+<p class="fed-kicker">FED101 · Module {{ row.module }} · {{ row.code }} · Teaching edition {{ teaching_version }}</p>
 <h1>{{ row.title }}</h1>
 <div class="fed-outcome"><strong>Learning outcome</strong><p>{{ row.outcome }}</p></div>
 <h2>Study notes</h2>
 {% for paragraph in row.notes %}<p>{{ paragraph }}</p>{% endfor %}
-<h2>Worked example</h2>
+{% include "fed101/teaching.html" %}
+<h2>Runnable example</h2>
 <p>Read the source, predict the result, then run the isolated browser example. This teaching preview does not award marks or submit information.</p>
 {{ row.example|json_script:"fed-public-example" }}
 {% include "fed101/editor.html" with example_id="fed-public-example" public_demo=True %}
@@ -29,12 +30,12 @@
 <p><a href="{{ row.reference }}" rel="noopener noreferrer">Reference reading</a></p>
 <a class="fed-button" href="{{ lab_url }}">Open protected practice and laboratory</a>
 {% else %}
-<p class="fed-kicker">Beginner to intermediate · 6 modules</p>
+<p class="fed-kicker">Beginner to intermediate · 6 modules · Teaching edition {{ teaching_version }}</p>
 <h1>{{ course_title }}</h1>
 <p class="fed-lead">Learn to build responsive, accessible web interfaces using HTML, CSS and JavaScript. Develop the foundations for later React or Angular specialisation.</p>
 <div class="fed-stats"><div><strong>22</strong><span>Lessons</span></div><div><strong>22</strong><span>Independent labs</span></div><div><strong>88</strong><span>Practice questions</span></div></div>
 <h2>Learning approach</h2>
-<p>Study the public notes and runnable examples. Approved members complete protected knowledge practice and submit independent lab evidence. Reviewers assess implementation, technical defence and documentation; automated practice and preview results are not official competence marks.</p>
+<p>Study the expanded public notes, step-by-step worked examples and interactive concept models. Use the runnable examples to experiment and the ungraded self-checks to revisit concepts. Approved members complete protected knowledge practice and submit independent lab evidence. Reviewers assess implementation, technical defence and documentation; automated practice and preview results are not official competence marks.</p>
 <div class="fed-actions"><a class="fed-button" href="{{ following }}">Start learning</a><a class="fed-button secondary" href="{{ workspace_url }}">Competence workspace</a></div>
 <h2>Course modules</h2>
 <div class="fed-module-grid">{% for module in modules %}<section class="fed-module"><h3>Module {{ module.code }} · {{ module.title }}</h3><p>{{ module.units|length }} lesson{{ module.units|length|pluralize }}</p><ol>{% for unit in module.units %}<li><a href="{{ unit.url }}">{{ unit.title }}</a></li>{% endfor %}</ol></section>{% endfor %}</div>
