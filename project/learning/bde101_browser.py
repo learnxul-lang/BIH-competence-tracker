@@ -1,4 +1,4 @@
-"""Exercise all sixteen BDE101 teaching pages using a real browser."""
+"""Exercise all twenty-four BDE101 teaching pages using a real browser."""
 from urllib.parse import urlsplit
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
@@ -23,9 +23,9 @@ class BDE101Browser(StaticLiveServerTestCase):
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(base + "/fields/back-end/", wait_until="domcontentloaded")
-            expect(page.get_by_text("16 of 69 lessons available")).to_be_visible()
+            expect(page.get_by_text("24 of 69 lessons available")).to_be_visible()
             page.get_by_role("link", name="Open course").click()
-            for module in ("00", "01"):
+            for module in ("00", "01", "02"):
                 page.goto(base + "/learn/bde101/", wait_until="domcontentloaded")
                 page.get_by_role("link", name=f"Start Module {module}").click()
                 rows = teaching(module)["lessons"]
@@ -35,6 +35,17 @@ class BDE101Browser(StaticLiveServerTestCase):
                         if page.url != expected_url:
                             page.goto(expected_url, wait_until="domcontentloaded")
                         expect(page.get_by_role("heading", name=row["title"], exact=True)).to_be_visible()
+                        if module == "02":
+                            expect(page.locator("[data-bde-visual]")).to_have_count(3)
+                            if "visual_model" in row:
+                                model_select = page.locator("[data-bde-model-select]")
+                                expect(model_select).to_be_visible()
+                                last_case = row["visual_model"]["cases"][-1]
+                                model_select.select_option(str(len(row["visual_model"]["cases"]) - 1))
+                                expect(page.locator("[data-bde-model-case]").last).to_be_visible()
+                                expect(page.locator("[data-bde-model-case]").first).not_to_be_visible()
+                                expect(page.locator("[data-bde-model-status]")).to_contain_text(last_case["label"])
+                                expect(page.locator("[data-bde-model-case]").last).to_contain_text(last_case["result"])
                         select = page.locator("[data-bde-select]")
                         expect(select).to_be_visible()
                         select.select_option("2")
@@ -66,8 +77,11 @@ class BDE101Browser(StaticLiveServerTestCase):
             self.assertEqual(errors, [])
             offline = browser.new_context(java_script_enabled=False, viewport={"width": 360, "height": 800})
             static = offline.new_page()
-            static.goto(base + "/learn/bde101/lesson/" + rows[0]["slug"] + "/", wait_until="domcontentloaded")
+            static.goto(base + "/learn/bde101/lesson/" + rows[-1]["slug"] + "/", wait_until="domcontentloaded")
             for scenario in static.locator("[data-bde-scenario]").all():
                 expect(scenario).to_be_visible()
             expect(static.locator("[data-bde-controls]")).not_to_be_visible()
+            for case in static.locator("[data-bde-model-case]").all():
+                expect(case).to_be_visible()
+            expect(static.locator("[data-bde-model-controls]")).not_to_be_visible()
             browser.close()

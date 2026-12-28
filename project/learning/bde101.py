@@ -9,7 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from .public_learning import enabled
 
-PUBLISHED_MODULES = ("00", "01")
+PUBLISHED_MODULES = ("00", "01", "02")
 
 
 @lru_cache(maxsize=1)
@@ -17,7 +17,7 @@ def curriculum():
     return json.loads(Path(__file__).with_name("bde101_curriculum.json").read_text(encoding="utf-8"))
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=len(PUBLISHED_MODULES))
 def teaching(module="00"):
     if module not in PUBLISHED_MODULES:
         raise ValueError("Unpublished BDE101 module")
@@ -33,6 +33,8 @@ def teaching(module="00"):
     if any(len(r["questions"]) != 4 or len(r["simulation"]["scenarios"]) != 3
            or any(q["answer"] not in range(len(q["options"])) for q in r["questions"]) for r in rows):
         raise ValueError("Incomplete BDE101 teaching release")
+    if module == "02" and any(len(r.get("visuals", [])) != 3 for r in rows):
+        raise ValueError("Incomplete Module 02 visual teaching material")
     return data
 
 

@@ -43,3 +43,24 @@
         render();
     });
 })();
+
+/* Show precomputed query, integrity and transaction cases; no runtime or network. */
+(function () {
+    "use strict";
+    document.querySelectorAll("[data-bde-visual-model]").forEach((model) => {
+        const controls = model.querySelector("[data-bde-model-controls]");
+        const select = model.querySelector("[data-bde-model-select]");
+        const status = model.querySelector("[data-bde-model-status]");
+        const cases = Array.from(model.querySelectorAll("[data-bde-model-case]"));
+        if (!controls || !select || !status || !cases.length) return;
+        const render = () => {
+            const chosen = Number(select.value);
+            if (!Number.isInteger(chosen) || chosen < 0 || chosen >= cases.length) return;
+            cases.forEach((item, index) => { item.hidden = index !== chosen; });
+            status.textContent = "Showing: " + select.options[chosen].textContent;
+        };
+        select.addEventListener("change", render);
+        controls.hidden = false;
+        render();
+    });
+})();
