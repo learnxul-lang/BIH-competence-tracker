@@ -28,7 +28,7 @@
 <section class="fv-panel fv-teaching classroom-reader">
 <article class="academic-note">
 {% if not key %}
-<p>V1.4 teaching preview · Intermediate · DS101 is the prerequisite for future assessed work.</p>
+<p>V1.5 teaching preview · Intermediate · DS101 is the prerequisite for future assessed work.</p>
 {% for module in modules %}{% with curriculum=module.data links=module.links %}
 <section id="module-{{ module.identifier }}">
 <h2>{{ curriculum.module }}</h2>
@@ -85,6 +85,7 @@
 {% include "ds201_module02_visuals.html" %}
 {% include "ds201_module03_visuals.html" %}
 {% include "ds201_module04_visuals.html" %}
+{% include "ds201_module05_visuals.html" %}
 {% endif %}
 {% endif %}
 </article>
@@ -96,5 +97,6 @@
 <script src="{% static 'learning/ds201_module02.js' %}" defer></script>
 <script src="{% static 'learning/ds201_module03.js' %}" defer></script>
 <script src="{% static 'learning/ds201_module04.js' %}" defer></script>
+<script src="{% static 'learning/ds201_module05.js' %}" defer></script>
 <script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>
 {% endblock %}

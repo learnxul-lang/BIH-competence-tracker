@@ -173,3 +173,36 @@ class DS201PublicTests(SimpleTestCase):
         text=source.read_text(encoding="utf-8")
         for row in curriculum(4)["lessons"]:
             self.assertIn(row["markdown"],text)
+
+    def test_module05_classroom_and_cross_module_navigation(self):
+        data=curriculum(5)
+        self.assertEqual(data["version"],"1.5")
+        self.assertEqual(len(data["lessons"]),8)
+        self.assertEqual(len(data["questions"]),10)
+        self.assertEqual(len(data["labs"]),8)
+        keys=[row["key"] for module in range(6) for row in curriculum(module)["lessons"]]
+        self.assertEqual(len(keys),45)
+        self.assertEqual(len(set(keys)),45)
+        home=self.client.get(reverse("public_learning:ds201_home"), HTTP_HOST=HOST)
+        self.assertContains(home,"Module 05")
+        self.assertContains(home,'id="practice-05"')
+        self.assertContains(home,'name="practice-05-1"')
+        for row in data["lessons"]:
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[row["key"]]), HTTP_HOST=HOST)
+            self.assertContains(response,row["title"])
+            self.assertEqual(response["X-Robots-Tag"],"noindex, nofollow")
+            self.assertIn("no-store",response["Cache-Control"])
+        for key,marker in (("simple-linear-regression","data-ds201-regression"),("multiple-linear-regression","data-ds201-multiple"),("omitted-variable-bias","data-ds201-omitted"),("multicollinearity","data-ds201-vif")):
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[key]), HTTP_HOST=HOST)
+            self.assertContains(response,marker)
+            self.assertContains(response,"<math ")
+        vif=self.client.get(reverse("public_learning:ds201_lesson",args=["multicollinearity"]), HTTP_HOST=HOST)
+        self.assertContains(vif,"10.26")
+        previous=self.client.get(reverse("public_learning:ds201_lesson",args=["applied-experimental-investigation"]), HTTP_HOST=HOST)
+        self.assertContains(previous,reverse("public_learning:ds201_lesson",args=["simple-linear-regression"]))
+
+    def test_module05_document_parity(self):
+        source=Path(__file__).resolve().parents[2]/"docs/ds201/DS201_V1.5_Module_05.md"
+        text=source.read_text(encoding="utf-8")
+        for row in curriculum(5)["lessons"]:
+            self.assertIn(row["markdown"],text)
