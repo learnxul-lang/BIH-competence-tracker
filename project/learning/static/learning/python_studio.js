@@ -222,7 +222,18 @@
       // Pyodide cannot discover its imports statically. Explicitly preload the
       // trusted, fixed dependency for SQLite activities before executing tests.
       const prelude = root.hasAttribute("data-python-sqlite") ? "import sqlite3\n" : "";
-      if(cases.length)start("test",prelude+harness(editor.value,cases),editor.value);
+      if (!cases.length) return;
+      let source = editor.value;
+      // Issued data must be in the same fresh namespace as the learner solution.
+      // Prefix it INSIDE the harness, not in a shared outer interpreter scope.
+      if (root.dataset.pythonFixture) {
+        let fixture;
+        try { fixture = JSON.parse(document.getElementById(root.dataset.pythonFixture).textContent); }
+        catch (_) { status.textContent = "Issued input unavailable."; return; }
+        if (typeof fixture !== "string" || fixture.length > 8000) { status.textContent = "Invalid issued input."; return; }
+        source = fixture + "\n" + source;
+      }
+      start("test",prelude+harness(source,cases),editor.value);
     });
     load.addEventListener("click",()=>{
       const pkg = PACKAGES[root.querySelector("[data-python-package]").value];
