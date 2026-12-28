@@ -1,0 +1,26 @@
+/* Read-only curriculum preview, using the shared BIH palette. */
+.bde-main{max-width:1020px;padding-block:30px 52px;display:grid;gap:28px}
+.bde-breadcrumb{font-size:.86rem;overflow-wrap:anywhere;color:var(--muted)}
+.bde-breadcrumb a{color:var(--purple,#5728ce);font-weight:600}
+.bde-hero,.bde-panel,.bde-module{background:var(--surface,#fff);border:1px solid var(--line,#dde3eb);border-radius:16px;padding:clamp(16px,4vw,28px);min-width:0}
+.bde-hero h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.13;overflow-wrap:anywhere;margin:.5rem 0}
+.bde-hero p,.bde-panel p,.bde-module-body p{margin:.75rem 0}
+.bde-notice{background:#f0ebff;color:#42308f;padding:12px;border-radius:10px}
+.bde-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px;margin:20px 0}
+.bde-stats div{background:#eef7ff;color:#143c66;border-radius:12px;padding:12px}
+.bde-stats dt{font-size:.85rem}.bde-stats dd{font-size:1.7rem;font-weight:700;margin:0}
+.bde-modules{display:grid;gap:12px;margin-top:14px}
+.bde-module{padding:0}
+.bde-module summary{cursor:pointer;padding:18px;overflow-wrap:anywhere}
+.bde-module summary:focus-visible,.bde-main a:focus-visible{outline:3px solid #087ee8;outline-offset:3px}
+.bde-module-title{font-weight:700}.bde-module-meta{display:block;margin:6px 0 0;font-size:.84rem;color:var(--muted,#475569)}
+.bde-module-body{padding:0 18px 18px}
+.bde-lessons{list-style:none;padding:0;margin:0}
+.bde-lessons li{display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:9px;padding:11px 0;border-top:1px solid var(--line,#dde3eb);overflow-wrap:anywhere}
+.bde-lessons li span:first-child{font-weight:600}
+.bde-assessment{margin:12px 0 22px}
+.bde-assessment div{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line,#dde3eb)}
+.bde-assessment dd{font-weight:700;margin:0}
+.bde-panel ul{padding-left:20px;display:grid;gap:8px}
+.bde-panel h3{margin-top:18px}
+@media(max-width:480px){.bde-main{gap:20px}.bde-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.bde-module summary,.bde-module-body{padding-inline:12px}}
