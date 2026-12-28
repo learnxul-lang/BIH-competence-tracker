@@ -5,7 +5,7 @@
 <link rel="canonical" href="https://learn.beaconinnovationhub.co.za{{ request.path }}">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ heading }} | BIH Learning</title>
-<meta name="description" content="{% if selected %}Explore {{ selected.name }} at Beacon Innovation Hub. {{ selected.summary|default:selected.description }}{% else %}Browse free BIH courses in Python, data analytics, data engineering and data science. Compare topics and open public lessons.{% endif %}">
+<meta name="description" content="{% if selected %}Explore {{ selected.name }} at Beacon Innovation Hub. {{ selected.summary|default:selected.description }}{% else %}Browse free BIH courses in data and front-end development. Compare topics and open public lessons.{% endif %}">
 {% if filtered %}<meta name="robots" content="noindex, follow">{% endif %}
 <link rel="canonical" href="https://learn.beaconinnovationhub.co.za{{ catalogue_url }}">
 <link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
@@ -35,7 +35,7 @@
     {% if selected %}<p class="cl-subtitle">{{ selected.description }}</p>{% else %}<p class="cl-subtitle">Explore courses and published curricula across BIH learning fields.</p>{% endif %}
     <form method="get" action="{{ catalogue_url }}" class="cl-search" role="search">
       <label for="course-search">Search courses and skills</label>
-      <div class="cl-search-row"><input id="course-search" name="q" type="search" maxlength="160" value="{{ query }}" placeholder="Python, SQL, statistics…"><button class="bl-btn bl-btn-primary" type="submit">Search</button></div>
+      <div class="cl-search-row"><input id="course-search" name="q" type="search" maxlength="160" value="{{ query }}" placeholder="HTML, Python, SQL, accessibility…"><button class="bl-btn bl-btn-primary" type="submit">Search</button></div>
       <fieldset class="cl-filters"><legend>Course category</legend>{% for key, label in categories %}<button type="submit" name="choose_category" value="{{ key }}" aria-pressed="{% if category == key %}true{% else %}false{% endif %}">{{ label }}</button>{% endfor %}</fieldset>
       <input type="hidden" name="category" value="{{ category }}">
     </form>
@@ -46,6 +46,8 @@
         <div class="cl-course-art" aria-hidden="true">
           {% if course.slug == "ds101" %}
           {% include "course_art/ds101_regression.html" %}
+          {% elif course.slug == "fed101" %}
+          {% include "course_art/fed101_browser.html" %}
           {% elif course.curriculum_only %}
           <div class="cl-preview-art"><strong>BDE101</strong><span>Python · Django · PostgreSQL</span></div>
           {% else %}

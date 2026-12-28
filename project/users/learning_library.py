@@ -6,6 +6,7 @@ from django.views.decorators.http import require_safe
 from django.utils.cache import add_never_cache_headers
 
 from learning.public_learning import enabled
+from learning.fed101 import enabled as fed101_enabled
 from learning.bde101 import curriculum as bde101_curriculum
 
 LEARNING_HOST = "learn.beaconinnovationhub.co.za"
@@ -24,6 +25,21 @@ FIELDS = (
 BDE101 = bde101_curriculum()
 
 COURSES = (
+    {
+        "slug": "fed101",
+        "title": "FED101 — Front-End Development Foundations",
+        "category": "foundation",
+        "category_label": "Foundation",
+        "level": "Beginner to Intermediate",
+        "summary": "Build responsive, accessible interfaces with HTML, CSS, JavaScript, browser APIs and Git.",
+        "modules": 6,
+        "labs": 22,
+        "skills": ("HTML", "CSS", "JavaScript", "Web APIs", "Git", "Accessibility"),
+        "fields": ("front-end", "full-stack"),
+        "route": "public_learning:fed101_home",
+        "classroom_route": "public_learning:fed101_home",
+        "available": fed101_enabled,
+    },
     {
         "slug": "common-data-foundations",
         "title": "Common Data Foundations",

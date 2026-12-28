@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | BIH Learning</title>
+{% if summary %}<meta name="description" content="{{ summary }}">{% endif %}
+{% if canonical %}<link rel="canonical" href="{{ canonical }}">{% else %}<meta name="robots" content="noindex,nofollow">{% endif %}
+<link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'css/learning-home.css' %}">
+<link rel="stylesheet" href="{% static 'css/learning-navigation.css' %}">
+<link rel="stylesheet" href="{% static 'learning/fed101/classroom.css' %}">
+</head>
+<body class="bl-home fed101">
+<a class="fed-skip" href="#fed-main">Skip to content</a>
+{% include "learning_public_nav.html" %}
+<div class="fed-shell">
+<nav class="fed-crumb" aria-label="Breadcrumb">
+<a href="{% url 'users:learning_field' 'front-end' %}">Front-End Development</a>
+<span aria-hidden="true">/</span><a href="{{ home_url }}">FED101</a>
+{% block crumb %}{% endblock %}
+</nav>
+{% block body %}{% endblock %}
+</div>
+{% include "learning_shared_footer.html" %}
+<script src="{% static 'js/learning-navigation.js' %}" defer></script>
+<script src="{% static 'learning/fed101/editor.js' %}" defer></script>
+</body>
+</html>
