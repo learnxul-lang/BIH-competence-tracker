@@ -20,10 +20,10 @@
 <main id="main-content" class="bl-wrap bde-main bde-classroom">
   <nav aria-label="Breadcrumb" class="bde-breadcrumb"><a href="{% url 'users:learning_library' %}">Courses</a> / <a href="{% url 'public_learning:bde101_home' %}">BDE101</a> / {{ row.id }}</nav>
   <header class="bde-hero">
-    <p class="bl-eyebrow">Module 00 · Lesson {{ row.id }} · V{{ release.release }}</p>
+    <p class="bl-eyebrow">Module {{ release.module }} · Lesson {{ row.id }} · V{{ release.release }}</p>
     <h1>{{ row.title }}</h1>
     <p>{{ row.minutes }} planned learning minutes · Beginner</p>
-    <details class="bde-outline"><summary>Module 00 lesson navigation</summary>
+    <details class="bde-outline"><summary>Module {{ release.module }} lesson navigation</summary>
       <nav aria-label="Module lessons"><ul>{% for item in outline %}<li><a href="{{ item.url }}"{% if item.id == row.id %} aria-current="page"{% endif %}>{{ item.id }} — {{ item.title }}</a></li>{% endfor %}</ul></nav>
     </details>
   </header>
@@ -32,7 +32,7 @@
     {% for section in row.sections %}<section class="bde-note-section"><h3>{{ section.title }}</h3>{% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>{% endfor %}
   </article>
   <section class="bde-panel" aria-labelledby="bde-example"><h2 id="bde-example">{{ row.example.title }}</h2>
-    <p>{{ row.example.description }}</p><pre class="bde-code"><code>{{ row.example.code }}</code></pre><p>{{ row.example.explanation }}</p>
+    <p>{{ row.example.description }}</p><pre class="bde-code"><code>{{ row.example.code }}</code></pre>{% if row.example.expected_output %}<h3>Expected output</h3><pre class="bde-code"><code>{{ row.example.expected_output }}</code></pre>{% endif %}<p>{{ row.example.explanation }}</p>
   </section>
   <section class="bde-panel bde-simulation" aria-labelledby="bde-simulation" data-bde-demo>
     <h2 id="bde-simulation">{{ row.simulation.title }}</h2><p>{{ row.simulation.instruction }}</p>
@@ -64,7 +64,7 @@
   <section class="bde-panel" aria-labelledby="bde-reading"><h2 id="bde-reading">Further reading</h2><ul>{% for ref in row.references %}<li><a href="{{ ref.url }}" rel="noopener noreferrer" target="_blank">{{ ref.label }}</a></li>{% endfor %}</ul></section>
   <nav aria-label="Lesson progression" class="bde-progression">
     {% if previous %}<a class="bl-btn bl-btn-secondary" href="{{ previous }}">Previous lesson</a>{% else %}<a class="bl-btn bl-btn-secondary" href="{% url 'public_learning:bde101_home' %}">Course overview</a>{% endif %}
-    {% if following %}<a class="bl-btn bl-btn-primary" href="{{ following }}">Next lesson</a>{% else %}<a class="bl-btn bl-btn-primary" href="{% url 'public_learning:bde101_home' %}#bde-project">Module readiness project</a>{% endif %}
+    {% if following %}<a class="bl-btn bl-btn-primary" href="{{ following }}">Next lesson</a>{% else %}<a class="bl-btn bl-btn-primary" href="{{ project_url }}">Module readiness project</a>{% endif %}
   </nav>
 </main>
 {% include "learning_shared_footer.html" %}

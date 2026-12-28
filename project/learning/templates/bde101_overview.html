@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ course.code }} — {{ course.title }} | BIH Learning</title>
-  <meta name="description" content="Explore BDE101 Module 00 study material, interactive models and the full backend development curriculum.">
+  <meta name="description" content="Explore BDE101 Modules 00–01 study material, interactive models and the full backend development curriculum.">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://learn.beaconinnovationhub.co.za{% url 'public_learning:bde101_home' %}">
   <link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
@@ -23,8 +23,8 @@
     <p class="bl-eyebrow">Teaching release V{{ release.release }} · Curriculum V{{ course.version }}</p>
     <h1>{{ course.code }} — {{ course.title }}</h1>
     <p>{{ course.entry_level }} to {{ course.exit_level }} · {{ course.institution }}</p>
-    <p class="bde-notice"><strong>Module 00 available.</strong> Study all six introductory lessons, examples, walkthroughs and ungraded self-checks. Later modules, formal laboratories, graded assessments and enrolment remain in development.</p>
-    <p><a class="bl-btn bl-btn-primary" href="{{ first_lesson }}">Start Module 00</a></p>
+    <p class="bde-notice"><strong>Modules 00–01 available.</strong> Study 16 lessons covering backend fundamentals and Python programming, with examples, walkthroughs and ungraded self-checks. Later modules, formal laboratories, graded assessments and enrolment remain in development.</p>
+    <p>{% for item in projects %}<a class="bl-btn {% if forloop.last %}bl-btn-primary{% else %}bl-btn-secondary{% endif %}" href="{{ item.first_lesson }}">Start Module {{ item.module }}</a> {% endfor %}</p>
     <dl class="bde-stats">
       <div><dt>Modules</dt><dd>{{ course.modules|length }}</dd></div>
       <div><dt>Total curriculum lessons</dt><dd>{{ lesson_count }}</dd></div>
@@ -39,7 +39,7 @@
     <h2 id="bde-curriculum">Curriculum</h2>
     <div class="bde-modules">
     {% for module in modules %}
-      <details class="bde-module" data-module-id="{{ module.id }}"{% if forloop.first %} open{% endif %}>
+      <details class="bde-module" data-module-id="{{ module.id }}"{% if module.published %} open{% endif %}>
         <summary><span class="bde-module-title">Module {{ module.id }} — {{ module.title }}</span><span class="bde-module-meta">{{ module.level }} · {{ module.lessons|length }} lessons · {{ module.hours }} hours</span></summary>
         <div class="bde-module-body">
           <ol class="bde-lessons">{% for lesson in module.lessons %}<li data-lesson-id="{{ lesson.id }}"><span>{{ lesson.id }}</span><span>{% if lesson.url %}<a class="bde-lesson-link" href="{{ lesson.url }}">{{ lesson.title }}</a> <small class="bde-available">Study material available</small>{% else %}{{ lesson.title }} <small class="bde-planned">Planned</small>{% endif %}</span></li>{% endfor %}</ol>
@@ -50,11 +50,11 @@
     {% endfor %}
     </div>
   </section>
-  <section class="bde-panel" aria-labelledby="bde-project"><h2 id="bde-project">Module 00 readiness project</h2>
-    <h3>{{ release.project.title }}</h3><p>{{ release.project.description }}</p>
-    <h3>Deliverables</h3><ul>{% for item in release.project.deliverables %}<li>{{ item }}</li>{% endfor %}</ul>
-    <h3>Self-review</h3><ul>{% for item in release.project.review %}<li>{{ item }}</li>{% endfor %}</ul>
-  </section>
+  {% for item in projects %}<section class="bde-panel" aria-labelledby="{{ item.anchor }}"><h2 id="{{ item.anchor }}">Module {{ item.module }} readiness project</h2>
+    <h3>{{ item.project.title }}</h3><p>{{ item.project.description }}</p>
+    <h3>Deliverables</h3><ul>{% for item in item.project.deliverables %}<li>{{ item }}</li>{% endfor %}</ul>
+    <h3>Self-review</h3><ul>{% for item in item.project.review %}<li>{{ item }}</li>{% endfor %}</ul>
+  </section>{% endfor %}
   <section class="bde-panel" aria-labelledby="bde-assessment"><h2 id="bde-assessment">Assessment framework</h2>
     <p>Planned assessment weighting:</p>
     <dl class="bde-assessment">{% for item in course.assessment %}<div><dt>{{ item.name }}</dt><dd>{{ item.weight }}%</dd></div>{% endfor %}</dl>

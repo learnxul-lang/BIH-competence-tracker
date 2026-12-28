@@ -1,7 +1,11 @@
+import subprocess
+import sys
+import tempfile
+
 from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 
-from .bde101 import curriculum, teaching
+from .bde101 import curriculum, published_rows, teaching
 
 
 HOST = "learn.beaconinnovationhub.co.za"
@@ -39,23 +43,46 @@ class BDE101CurriculumTests(SimpleTestCase):
             self.assertTrue(row["example"]["code"])
             self.assertEqual(len(row["competency"]), 4)
 
+    def test_module_01_content_and_executable_examples(self):
+        release = teaching("01")
+        rows = release["lessons"]
+        self.assertEqual(release["release"], "1.2")
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(sum(row["minutes"] for row in rows), 2160)
+        self.assertEqual(sum(len(row["questions"]) for row in rows), 40)
+        self.assertEqual(sum(len(row["simulation"]["scenarios"]) for row in rows), 30)
+        self.assertEqual(len(published_rows()), 16)
+        for row in rows:
+            with self.subTest(lesson=row["id"]), tempfile.TemporaryDirectory() as cwd:
+                self.assertGreaterEqual(len(row["sections"]), 4)
+                self.assertEqual(len(row["competency"]), 4)
+                self.assertTrue(row["practice"]["challenge"])
+                self.assertEqual(row["example"]["format"], "Python")
+                # Only trusted, version-controlled teaching examples execute in CI.
+                result = subprocess.run([sys.executable, "-I", "-c", row["example"]["code"]],
+                                        cwd=cwd, capture_output=True, text=True, timeout=5, check=True)
+                self.assertEqual(result.stdout.rstrip(), row["example"]["expected_output"])
+        response = self.client.get(reverse("public_learning:bde101_lesson", args=[rows[-1]["slug"]]), HTTP_HOST=HOST)
+        self.assertContains(response, "#bde-project-01")
+        self.assertContains(response, "Expected output")
+
     def test_overview_and_access_boundary(self):
         url = reverse("public_learning:bde101_home")
         response = self.client.get(url, HTTP_HOST=HOST)
         self.assertContains(response, "BDE101 — Backend Development Foundations")
         self.assertContains(response, "data-module-id=", count=10)
         self.assertContains(response, "data-lesson-id=", count=69)
-        self.assertContains(response, "Study material available", count=6)
-        self.assertContains(response, "Module 00 available.")
+        self.assertContains(response, "Study material available", count=16)
+        self.assertContains(response, "Modules 00–01 available.")
         self.assertContains(response, "Later modules, formal laboratories, graded assessments and enrolment remain in development.")
-        for row in teaching()["lessons"]:
+        for row in published_rows():
             self.assertContains(response, reverse("public_learning:bde101_lesson", args=[row["slug"]]))
         self.assertEqual(response["X-Robots-Tag"], "noindex, follow")
         self.assertEqual(self.client.get(url).status_code, 404)
         self.assertEqual(self.client.post(url, HTTP_HOST=HOST).status_code, 405)
 
     def test_public_lessons_and_unreleased_route(self):
-        for index, row in enumerate(teaching()["lessons"]):
+        for index, row in enumerate(published_rows()):
             with self.subTest(lesson=row["id"]):
                 url = reverse("public_learning:bde101_lesson", args=[row["slug"]])
                 response = self.client.get(url, HTTP_HOST=HOST)
