@@ -461,3 +461,32 @@ class CDFGatewaySectionGrade(models.Model):
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(total__lte=35), name="cdf_section_grade_max")]
+
+
+class DS201LabAttempt(models.Model):
+    """One version-pinned, learner-owned practice record. No grading fields."""
+    import uuid
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                             related_name="ds201_lab_attempts")
+    lab_id = models.CharField(max_length=20)
+    version = models.CharField(max_length=12)
+    snapshot = models.JSONField()
+    code = models.TextField(max_length=12000, blank=True)
+    explanation = models.TextField(max_length=8000, blank=True)
+    evidence = models.TextField(max_length=8000, blank=True)
+    status = models.CharField(max_length=12, default="draft")
+    revision = models.PositiveIntegerField(default=0)
+    started_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "lab_id", "version"],
+                                    name="ds201_lab_one_attempt"),
+            models.CheckConstraint(condition=(
+                models.Q(status="draft", submitted_at__isnull=True) |
+                models.Q(status="submitted", submitted_at__isnull=False)
+            ), name="ds201_lab_valid_state"),
+        ]

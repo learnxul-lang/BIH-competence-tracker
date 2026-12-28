@@ -3,6 +3,7 @@ from . import fed101
 from . import public_learning, guest_foundations, ds101, ds201, ds101_competency, learning_studio, studio_views, bde101
 
 from . import ds101_gateway_views, ds101_gateway_practical_views, ds101_gateway_project_views, ds101_gateway_supervised_views
+from . import ds201_lab_views
 
 app_name = "public_learning"
 urlpatterns = [
@@ -46,6 +47,9 @@ urlpatterns = [
     path("learn/ds101/module-02/competency/<slug:activity>/", ds101_competency.workspace, {"module": 2}, name="ds101_m02_activity"),
     path("learn/ds101/competency/", ds101_competency.workspace, name="ds101_competency"),
     path("learn/ds101/competency/<slug:activity>/", ds101_competency.workspace, name="ds101_activity"),
+    path("learn/ds201/labs/", ds201_lab_views.index, name="ds201_lab_index"),
+    path("learn/ds201/labs/start/<str:lab_id>/", ds201_lab_views.start, name="ds201_lab_start"),
+    path("learn/ds201/labs/attempt/<uuid:attempt_id>/", ds201_lab_views.attempt, name="ds201_lab_attempt"),
     path("learn/ds201/", ds201.classroom, name="ds201_home"),
     path("learn/ds201/lesson/<slug:key>/", ds201.classroom, name="ds201_lesson"),
     path("learn/ds101/", ds101.classroom, name="ds101_home"),

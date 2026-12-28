@@ -1,0 +1,254 @@
+{
+  "version": "1.6",
+  "course": "DS201 — Statistics & Exploratory Data Analysis",
+  "module": "Module 06 — Exploratory Data Analysis (EDA)",
+  "intro": "Learn a systematic, reproducible exploratory workflow using a shared synthetic BIH project-performance dataset, Pandas, NumPy and Matplotlib.",
+  "outcomes": [
+    "Conduct systematic EDA and build a data dictionary.",
+    "Inspect dimensions, types, unique values and initial statistics.",
+    "Identify and investigate missingness mechanisms and handling options.",
+    "Validate duplicates and invalid values without destroying raw data.",
+    "Perform univariate numerical and categorical exploration.",
+    "Perform bivariate analysis and group comparisons.",
+    "Investigate multivariate relationships and pairwise correlations.",
+    "Identify and investigate outliers using sensitivity analysis.",
+    "Assess target imbalance and potential data leakage.",
+    "Produce a reproducible notebook and communicate findings and limitations."
+  ],
+  "lessons": [
+    {
+      "key": "eda-foundations",
+      "number": "06.01",
+      "title": "Introduction to Exploratory Data Analysis",
+      "markdown": "Exploratory Data Analysis (EDA) is the process of examining, summarizing and visualizing data to understand its characteristics, identify problems and discover meaningful patterns before advanced statistical analysis or machine learning.\n\n### Workflow\n\nUnderstand the question → inspect the dataset → assess data quality → explore individual variables → investigate relationships → investigate target and leakage → communicate findings.\n\n| Industry | Application |\n|---|---|\n| Banking | Investigate unusual transactions |\n| Healthcare | Explore patient outcomes |\n| Education | Understand assessment performance |\n| Manufacturing | Identify production defects |\n| Software engineering | Investigate system performance |\n| Telecommunications | Understand customer churn |\n\n### BIH practical dataset\n\nUse this fictional project performance dataset throughout Module 06. Run lesson 06.01 first, then lessons 06.02–06.04 in order; lessons 06.05–06.10 use the validated working DataFrame created in lesson 06.04. Preserve the raw data.\n\n\n\n```python\nimport pandas as pd\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom io import StringIO\n\ncsv_data = \"\"\"project_id,department,planned_hours,actual_hours,review_score,on_time,deadline_result\nP01,Data Science,10,9,82,1,met\nP02,Data Science,12,14,75,0,missed\nP03,Data Science,8,8,88,1,met\nP04,Data Science,10,10,91,1,met\nP05,Data Engineering,12,11,80,1,met\nP06,Data Engineering,15,17,72,0,missed\nP07,Data Engineering,10,,85,1,met\nP08,Data Engineering,11,12,78,1,met\nP09,DevOps,8,7,93,1,met\nP10,DevOps,9,8,87,1,met\nP11,DevOps,10,30,65,0,missed\nP12,DevOps,12,10,110,1,met\nP04,Data Science,10,10,91,1,met\"\"\"\nraw = pd.read_csv(StringIO(csv_data))\nassert raw.shape == (13, 7)\n```\n\n\n| Variable | Description | Type |\n|---|---|---|\n| project_id | Intended unique project identifier | Nominal |\n| department | Responsible department | Nominal |\n| planned_hours | Estimated labour hours | Numerical |\n| actual_hours | Recorded labour hours | Numerical |\n| review_score | Review score out of 100 | Numerical |\n| on_time | Whether the deadline was met (1 yes, 0 no) | Binary |\n| deadline_result | Recorded deadline outcome | Nominal |\n\nThe dataset deliberately includes missingness, a duplicate and an invalid value. The unit of analysis is one project. Actual labour hours do not necessarily determine whether the calendar deadline was met. The data are synthetic, not BIH participant records."
+    },
+    {
+      "key": "eda-dataset-profiling",
+      "number": "06.02",
+      "title": "Dataset Inspection and Profiling",
+      "markdown": "Before investigating relationships, understand dataset structure, data types and contents.\n\n| Pandas command | Purpose |\n|---|---|\n| df.head() | Display first records |\n| df.tail() | Display last records |\n| df.shape | Number of rows and columns |\n| df.columns | Column names |\n| df.info() | Data types and non-null counts |\n| df.describe() | Descriptive statistics |\n| df.nunique() | Unique values per column |\n\n\n\n```python\nprint(raw.shape)\nprint(raw.head())\nraw.info()\nprint(raw.describe())\nprint(raw.nunique())\nassert raw[\"project_id\"].nunique() == 12\n```\n\nThe initial dataset contains 13 raw records, 7 columns, 12 unique project IDs and three departments. Potential issues include a duplicate record, missing actual hours and a review score outside the valid range. Correct Python data types do not guarantee that the values are logically valid; inspect the data dictionary and domain rules."
+    },
+    {
+      "key": "eda-missing-data",
+      "number": "06.03",
+      "title": "Missing Data Analysis",
+      "markdown": "Missing data occurs when an expected value was not recorded. Representations include NaN, None, blank cells and explicitly documented sentinel codes; not every sentinel is automatically interpreted as missing by Pandas.\n\n\n\n```python\nmissing_count = raw.isna().sum()\nmissing_percentage = raw.isna().mean() * 100\nprint(missing_count)\nprint(missing_percentage)\nassert missing_count[\"actual_hours\"] == 1\n```\n\nThere is one missing actual-hours cell, 1/13 = 7.69% of the raw rows. After deduplication and score validation, missingness will be different.\n\n| Mechanism | Meaning |\n|---|---|\n| MCAR | Missingness is unrelated to observed and unobserved data values |\n| MAR | Conditional on observed variables, missingness does not depend on unobserved data |\n| MNAR | Even after conditioning on observed variables, missingness depends on unobserved information |\n\nThese assumptions cannot generally be established merely by inspecting missingness counts.\n\n| Approach | Consideration |\n|---|---|\n| Deletion | Information loss and possible selection bias |\n| Mean imputation | May distort variability and associations |\n| Median imputation | Less sensitive to extreme values |\n| Mode imputation | Simple categorical approach, may distort frequencies |\n| Model-based imputation | Needs defensible models and assumptions |\n| Multiple imputation | Can represent imputation uncertainty under suitable assumptions |\n\nFor this exploratory dataset, retain missing values and report available observation counts. Do not automatically impute. Check why data are missing and whether the pattern differs across groups."
+    },
+    {
+      "key": "eda-duplicates-invalid",
+      "number": "06.04",
+      "title": "Duplicate Records and Invalid Values",
+      "markdown": "A duplicate record repeats information that should occur once according to the intended observational unit. Multiple rows per entity may be legitimate in event-based or longitudinal data.\n\nProject P04 has two identical records, so remove one verified duplicate. P12 has a review score of 110, beyond the permitted 0–100 range. Preserve the raw data, flag invalid values and record the decision; pending verification, set the invalid review to missing.\n\n\n\n```python\nprint(raw.duplicated().sum())\nprint(raw[raw.duplicated(keep=False)])\ndf = raw.drop_duplicates().copy()\ninvalid_scores = (\n    ~df[\"review_score\"].between(0, 100)\n    & df[\"review_score\"].notna()\n)\nprint(df.loc[invalid_scores])\ndf.loc[invalid_scores, \"review_score\"] = np.nan\nassert df.shape == (12, 7)\nassert df[\"project_id\"].is_unique\nassert df[\"planned_hours\"].gt(0).all()\nassert df[\"actual_hours\"].dropna().ge(0).all()\nassert df[\"review_score\"].dropna().between(0,100).all()\nassert df[\"on_time\"].isin([0,1]).all()\nassert df.isna().sum().sum() == 2\n```\n\n| Quality metric | Raw | Validated |\n|---|---:|---:|\n| Rows | 13 | 12 |\n| Exact duplicate rows | 1 | 0 |\n| Invalid scores | 1 | 0 |\n| Missing cells | 1 | 2 |\n\nThe invalid value is not recovered by marking it missing. There is now one missing actual-hours value and one missing review score, each 8.33% of the validated project rows. These validation rules apply to the fictional dataset; actual datasets require domain-specific rules."
+    },
+    {
+      "key": "eda-univariate",
+      "number": "06.05",
+      "title": "Univariate Analysis",
+      "markdown": "Univariate analysis examines one variable at a time. Numerical variables require distribution, central tendency, dispersion, skewness and unusual observations. Categorical variables require frequencies, percentages and consistent categories.\n\n### Numerical example: actual project hours\n\n\n\n```python\nprint(df[\"actual_hours\"].describe())\ndf[\"actual_hours\"].dropna().hist(\n    bins=[0,5,10,15,20,25,30,35], edgecolor=\"black\"\n)\nplt.xlabel(\"Actual project hours\")\nplt.ylabel(\"Frequency\")\nplt.show()\n```\n\n| Statistic | Value |\n|---|---:|\n| Valid observations | 11 |\n| Mean | 12.36 h |\n| Median | 10.00 h |\n| Sample standard deviation | 6.53 h |\n\nThe histogram counts for 0–5, 5–10, 10–15, 15–20, 20–25, 25–30 and 30–35 hours are 0, 4, 5, 1, 0, 0, 1. Bins are left-inclusive and right-exclusive except the last includes the right endpoint. The distribution has a long right tail; the large observation pulls the mean upward.\n\n### Categorical example: department\n\n\n\n```python\nprint(df[\"department\"].value_counts())\ndf[\"department\"].value_counts().plot(kind=\"bar\")\nplt.ylabel(\"Number of projects\")\nplt.show()\n```\n\nData Science, Data Engineering and DevOps each contribute four unique projects."
+    },
+    {
+      "key": "eda-bivariate",
+      "number": "06.06",
+      "title": "Bivariate Analysis",
+      "markdown": "Bivariate analysis examines relationships between two variables.\n\n| Combination | Suitable exploratory methods |\n|---|---|\n| Numerical + numerical | Scatter plot, correlation |\n| Numerical + categorical | Group summaries, box plots |\n| Categorical + categorical | Contingency table, grouped bars |\n\n### Actual project hours vs review score\n\n\n\n```python\ndf.plot.scatter(x=\"actual_hours\", y=\"review_score\")\nplt.show()\npaired = df[[\"actual_hours\", \"review_score\"]].dropna()\nprint(\"Valid pairs:\",len(paired))\nprint(paired[\"actual_hours\"].corr(paired[\"review_score\"]))\n```\n\nPearson r ≈ −0.8761 based on ten complete pairs. This is a strong negative sample association, not evidence that extra working hours cause lower scores.\n\n### Department performance\n\n\n\n```python\nsummary = df.groupby(\"department\").agg(\n    projects=(\"project_id\",\"size\"),\n    mean_score=(\"review_score\",\"mean\"),\n    valid_scores=(\"review_score\",\"count\"),\n    on_time_rate=(\"on_time\",\"mean\")\n)\nprint(summary)\nprint(pd.crosstab(df[\"department\"],df[\"on_time\"]))\n```\n\n| Department | Mean score | Valid scores | On time | Late |\n|---|---:|---:|---:|---:|\n| Data Science | 84.00 | 4 | 3 | 1 |\n| Data Engineering | 78.75 | 4 | 3 | 1 |\n| DevOps | 81.67 | 3 | 3 | 1 |\n\nThe groups have the same observed on-time rate (75%). The small sample and missing review score preclude a reliable departmental performance ranking. Investigate potential selection and project differences."
+    },
+    {
+      "key": "eda-multivariate",
+      "number": "06.07",
+      "title": "Multivariate Analysis and Correlation Matrices",
+      "markdown": "Multivariate exploration investigates relationships involving several variables. A correlation matrix summarizes pairwise numerical correlations.\n\n$$\nr_{XY}=\\frac{\\sum_i(x_i-\\bar x)(y_i-\\bar y)}{\\sqrt{\\sum_i(x_i-\\bar x)^2\\sum_i(y_i-\\bar y)^2}}\n$$\n\nThe coefficient ranges between −1 and +1. Positive/negative values indicate the direction of linear association; zero does not rule out nonlinear relationships. It is undefined when a variable has zero variance or insufficient valid pairs.\n\n\n\n```python\nvariables = [\"planned_hours\",\"actual_hours\",\"review_score\"]\ncorrelation_matrix = df[variables].corr()\nprint(correlation_matrix)\nprint(df[variables].notna().astype(int).T @ df[variables].notna().astype(int))\n```\n\n| Predictor | Planned hours | Actual hours | Review score |\n|---|---:|---:|---:|\n| Planned hours | 1.0000 | 0.3151 | -0.6293 |\n| Actual hours | 0.3151 | 1.0000 | -0.8761 |\n| Review score | -0.6293 | -0.8761 | 1.0000 |\n\nPandas uses available pairs (planned-actual n=11, planned-review n=11, actual-review n=10). Pairwise deletion may use different populations. Investigate possible confounding by project complexity, experience and resources. Examine scatter plots and group patterns; correlation is not a causal estimand."
+    },
+    {
+      "key": "eda-outlier-investigation",
+      "number": "06.08",
+      "title": "Outlier Detection and Investigation",
+      "markdown": "An outlier is an observation that appears unusually distant from others. It may be a genuine rare event, measurement or data-entry error, or distinct operating condition.\n\n### Interquartile range method\n\n$$\nIQR=Q_3-Q_1\n$$\n\n$$\nL=Q_1-1.5IQR,\\qquad U=Q_3+1.5IQR\n$$\n\n| Statistic | Actual hours |\n|---|---:|\n| Q1 | 8.50 |\n| Q3 | 13.00 |\n| IQR | 4.50 |\n| Lower fence | 1.75 |\n| Upper fence | 19.75 |\n\n\n\n```python\nq1 = df[\"actual_hours\"].quantile(.25)\nq3 = df[\"actual_hours\"].quantile(.75)\niqr = q3-q1\nlower, upper = q1-1.5*iqr, q3+1.5*iqr\noutliers = df[(df[\"actual_hours\"]<lower)|(df[\"actual_hours\"]>upper)]\nprint(outliers)\nwithout_p11 = df.loc[df[\"project_id\"]!=\"P11\",\"actual_hours\"]\nprint(df[\"actual_hours\"].mean(),df[\"actual_hours\"].median())\nprint(without_p11.mean(),without_p11.median())\nassert outliers[\"project_id\"].tolist()==[\"P11\"]\nassert np.isclose(without_p11.mean(),10.6)\nassert np.isclose(without_p11.median(),10)\n```\n\nProject P11 (30 hours) exceeds the upper fence. The mean changes from 12.36 to 10.60 hours without P11; the median stays 10.00 hours in this example. This sensitivity comparison is not a recommendation to delete the observation. Document provenance, verify measurement and compare conclusions with and without the candidate. Do not remove a valid observation solely to change results."
+    },
+    {
+      "key": "eda-target-leakage",
+      "number": "06.09",
+      "title": "Target Imbalance and Data Leakage",
+      "markdown": "In supervised learning, the target is the outcome the model attempts to predict. For BIH, a possible target is whether a project meets its deadline.\n\n\n\n```python\nprint(df[\"on_time\"].value_counts())\nprint(df[\"on_time\"].value_counts(normalize=True)*100)\nassert df[\"on_time\"].sum()==9\n```\n\nNine projects are on time (75%) and three are late (25%). An always-on-time baseline has 75% accuracy but zero recall for late projects. Depending on the objective, consider precision, recall, F1, balanced accuracy and other appropriate metrics.\n\n### Feature availability and leakage\n\nData leakage is the use of information unavailable at the intended prediction time or information from evaluation data that improperly influences training.\n\nIf predicting at project kickoff:\n\n| Feature | Available then? | Decision |\n|---|---|---|\n| Department | Yes | Candidate |\n| Planned hours | Yes | Candidate |\n| Final actual hours | No | Exclude |\n| Final review score | No | Exclude |\n| Deadline result | No; directly reveals label | Exclude |\n| Project identifier | Yes | Audit key; not automatically a meaningful predictor |\n\nFinal outcomes are legitimate retrospective EDA variables, but not kickoff predictors.\n\nAdditional leakage sources: fitting imputation, scaling or feature selection on the entire dataset before splitting; inappropriate overlap of repeated entities across folds; randomly splitting time-dependent data when predicting future outcomes. Fit preprocessing using training data only and use an evaluation split matching the prediction problem."
+    },
+    {
+      "key": "eda-capstone",
+      "number": "06.10",
+      "title": "End-to-End Exploratory Data Analysis Project",
+      "markdown": "### BIH fictional project performance investigation\n\nQuestion: What patterns, quality problems and potential risks are present in the synthetic project dataset?\n\nCreate a reproducible Jupyter notebook using the dataset from lesson 06.01 and a separate copy for validation. Do not infer real BIH performance from this fictional dataset.\n\n| Section | Required evidence |\n|---|---|\n| Problem definition | Question, observational unit, data provenance |\n| Data dictionary | Definitions, types, valid ranges |\n| Initial inspection | Dimensions, types, unique values |\n| Data quality | Missingness, duplicates, invalid values and transparent decisions |\n| Univariate analysis | Descriptive statistics and distributions |\n| Bivariate analysis | Scatter plot, group comparisons and cross-tabulation |\n| Multivariate analysis | Correlation matrix with available pair counts |\n| Outliers | Candidates and sensitivity analysis |\n| Target | Class balance and baseline |\n| Leakage | Availability of features at intended prediction time |\n| Conclusion | Evidence-supported findings and limitations |\n\nExample findings: 12 unique projects after deduplication; two missing cells after score validation; actual working hours are right-skewed; actual hours and review scores have a strong negative association; 9/12 projects meet deadlines; final recorded outcome variables leak target information into a kickoff prediction model.\n\nLimitations: synthetic data, very small sample, unmeasured potential confounders, missing values and unusual records pending verification, observational associations are not causal. Report counts and units, preserve the raw dataset, document code and package environment and make analysis rerunnable."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What is the primary purpose of EDA?",
+      "options": [
+        "Understand and investigate data",
+        "Deploy a model immediately",
+        "Delete every unusual value"
+      ],
+      "answer": 0,
+      "explanation": "EDA precedes advanced analysis and model building."
+    },
+    {
+      "question": "Which Pandas attribute returns dataset dimensions?",
+      "options": [
+        "df.info()",
+        "df.shape",
+        "df.head()"
+      ],
+      "answer": 1,
+      "explanation": "Shape gives row and column counts."
+    },
+    {
+      "question": "Which command detects missing values?",
+      "options": [
+        "df.isna()",
+        "df.sort_values()",
+        "df.groupby()"
+      ],
+      "answer": 0,
+      "explanation": "isna returns indicators of recognized missing values."
+    },
+    {
+      "question": "Should every repeated identifier be removed?",
+      "options": [
+        "Yes",
+        "No, check the intended unit of observation",
+        "Only numerical identifiers"
+      ],
+      "answer": 1,
+      "explanation": "Repeated observations can be legitimate."
+    },
+    {
+      "question": "Which analysis examines one variable?",
+      "options": [
+        "Multivariate",
+        "Bivariate",
+        "Univariate"
+      ],
+      "answer": 2,
+      "explanation": "Univariate analysis considers a single variable."
+    },
+    {
+      "question": "Which plot investigates two numerical variables?",
+      "options": [
+        "Scatter plot",
+        "Pie chart",
+        "Frequency table only"
+      ],
+      "answer": 0,
+      "explanation": "A scatter plot shows paired numerical values."
+    },
+    {
+      "question": "Does correlation establish causation?",
+      "options": [
+        "Yes",
+        "No",
+        "Only when it exceeds 0.8"
+      ],
+      "answer": 1,
+      "explanation": "Association does not identify a causal effect."
+    },
+    {
+      "question": "Given Q1 = 8.5 and Q3 = 13, what is the IQR?",
+      "options": [
+        "21.5",
+        "4.5",
+        "13"
+      ],
+      "answer": 1,
+      "explanation": "The IQR equals Q3 − Q1."
+    },
+    {
+      "question": "Must every detected outlier be deleted?",
+      "options": [
+        "Yes",
+        "No, investigate first",
+        "Only when the mean is affected"
+      ],
+      "answer": 1,
+      "explanation": "A valid unusual observation may be important."
+    },
+    {
+      "question": "If 75% of projects are on time, what is always-on-time prediction accuracy?",
+      "options": [
+        "25%",
+        "100%",
+        "75%"
+      ],
+      "answer": 2,
+      "explanation": "Accuracy can conceal failure to detect the minority outcome."
+    },
+    {
+      "question": "Which feature creates leakage when predicting deadlines at kickoff?",
+      "options": [
+        "Known department",
+        "Final deadline result",
+        "Planned hours"
+      ],
+      "answer": 1,
+      "explanation": "Final result directly reveals the target and is unavailable at kickoff."
+    },
+    {
+      "question": "What should an EDA report include?",
+      "options": [
+        "Only charts",
+        "Only favourable results",
+        "Findings, assumptions and limitations"
+      ],
+      "answer": 2,
+      "explanation": "A defensible report provides context and uncertainty."
+    }
+  ],
+  "labs": [
+    [
+      "DS201-LAB-06.01",
+      "EDA foundations and data dictionaries",
+      "Build a data dictionary and load reproducible synthetic data."
+    ],
+    [
+      "DS201-LAB-06.02",
+      "Dataset profiling",
+      "Inspect dimensions, types, unique values and summaries."
+    ],
+    [
+      "DS201-LAB-06.03",
+      "Missing-data investigation",
+      "Quantify missingness and justify a strategy."
+    ],
+    [
+      "DS201-LAB-06.04",
+      "Duplicate and invalid-value handling",
+      "Audit and validate duplicates, ranges and domain rules."
+    ],
+    [
+      "DS201-LAB-06.05",
+      "Univariate analysis",
+      "Summarize and visualize numerical and categorical variables."
+    ],
+    [
+      "DS201-LAB-06.06",
+      "Bivariate analysis",
+      "Generate scatter plots, group summaries and contingency tables."
+    ],
+    [
+      "DS201-LAB-06.07",
+      "Multivariate and correlation analysis",
+      "Interpret a correlation matrix with complete-pair counts."
+    ],
+    [
+      "DS201-LAB-06.08",
+      "Outlier and sensitivity analysis",
+      "Apply IQR fences and compare summary statistics with and without outliers."
+    ],
+    [
+      "DS201-LAB-06.09",
+      "Target imbalance and leakage",
+      "Evaluate a majority baseline and audit prediction-time feature availability."
+    ],
+    [
+      "DS201-LAB-06.10",
+      "Independent comprehensive EDA project",
+      "Deliver a reproducible notebook with findings, decisions and limitations."
+    ]
+  ]
+}
