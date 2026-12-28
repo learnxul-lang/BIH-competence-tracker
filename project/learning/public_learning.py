@@ -180,6 +180,9 @@ def sitemap(request):
     from users.learning_library import field_cards, is_learning_host
     if is_learning_host(request):
         from .ds101 import public_rows
+        from . import fed101
+        if fed101.is_indexable(request):
+            paths.update(fed101.public_paths())
         paths.update({reverse("users:home"), reverse("users:learning_library"),
                       reverse("public_learning:ds101_home")})
         paths.update(reverse("users:learning_field", args=[field["slug"]])
@@ -199,4 +202,4 @@ def robots(request):
         return HttpResponse("User-agent: *\nDisallow: /\n", content_type="text/plain")
     if not indexable(request):
         return HttpResponse("User-agent: *\nDisallow: /learn/\nDisallow: /learning/\nDisallow: /admin/\nDisallow: /workspace/\n", content_type="text/plain")
-    return HttpResponse("User-agent: *\nDisallow: /learning/\nDisallow: /admin/\nDisallow: /workspace/\nDisallow: /login/\nDisallow: /register/\nDisallow: /password-reset/\nDisallow: /learn/studio/\nDisallow: /learn/ds101/gateway/\nDisallow: /learn/ds101/competency/\nDisallow: /learn/ds101/module-*/competency/\nSitemap: "+origin()+"/sitemap.xml\n", content_type="text/plain")
+    return HttpResponse("User-agent: *\nDisallow: /learning/\nDisallow: /admin/\nDisallow: /workspace/\nDisallow: /login/\nDisallow: /register/\nDisallow: /password-reset/\nDisallow: /learn/studio/\nDisallow: /learn/ds101/gateway/\nDisallow: /learn/ds101/competency/\nDisallow: /learn/ds101/module-*/competency/\nDisallow: /learn/fed101/competency/\nDisallow: /learn/fed101/runner/\nSitemap: "+origin()+"/sitemap.xml\n", content_type="text/plain")

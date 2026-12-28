@@ -112,7 +112,7 @@ def grade_submission(request, submission_id):
                 messages.success(request, "Grade published; previous grades retained.")
                 return redirect("learning:grade_submission", submission_id=record.pk)
     return studio_response(request, "python_grade.html", {"record": record, "exercise": exercise, "latest": latest,
-        "form": form, "cases": (exercise.public_tests + exercise.assessor_tests) if exercise else [],
+        "form": form, "fed101_review": record.lesson_key.startswith("fed101-"), "cases": (exercise.public_tests + exercise.assessor_tests) if exercise else [],
         "studio_id": "assessor-studio", "studio_cases_id": "assessor-cases", "python_target": "assessor-code",
         "history": record.grades.all()[:50], "language": exercise.language if exercise else "manual"})
 
@@ -125,7 +125,10 @@ def grade_results(request, submission_id):
     from .competence import rubric_dimensions
     from .foundation_v3 import PASS_MARK
     latest = record.grades.first()
+    from .fed101 import graded_pass, PASS_MARK as FED101_PASS_MARK
+    fed101_review = record.lesson_key.startswith("fed101-")
     return studio_response(request, "python_results.html", {"record": record, "history": record.grades.all()[:50],
-        "latest": latest, "dimensions": rubric_dimensions(latest), "pass_mark": 75 if record.lesson_key in {"ds101-module-01","ds101-module-02","ds101-module-03","ds101-module-04","ds101-module-05","ds101-module-06"} else PASS_MARK,
+        "latest": latest, "dimensions": rubric_dimensions(latest), "fed101_review": fed101_review,
+        "fed101_passed": graded_pass(latest) if fed101_review else False, "pass_mark": FED101_PASS_MARK if fed101_review else 75 if record.lesson_key in {"ds101-module-01","ds101-module-02","ds101-module-03","ds101-module-04","ds101-module-05","ds101-module-06"} else PASS_MARK,
         "ds101_threshold": record.lesson_key in {"ds101-module-01","ds101-module-02","ds101-module-03","ds101-module-04","ds101-module-05","ds101-module-06"},
         "ds101_passed": bool(latest and latest.total >= 75 and latest.practical >= 36 and latest.defence >= 18 and latest.documentation >= 6)})

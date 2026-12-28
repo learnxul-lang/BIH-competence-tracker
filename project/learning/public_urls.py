@@ -1,10 +1,16 @@
 from django.urls import path
+from . import fed101
 from . import public_learning, guest_foundations, ds101, ds201, ds101_competency, learning_studio, studio_views, bde101
 
 from . import ds101_gateway_views, ds101_gateway_practical_views, ds101_gateway_project_views, ds101_gateway_supervised_views
 
 app_name = "public_learning"
 urlpatterns = [
+    path("learn/fed101/", fed101.classroom, name="fed101_home"),
+    path("learn/fed101/lesson/<slug:key>/", fed101.classroom, name="fed101_lesson"),
+    path("learn/fed101/runner/", fed101.runner, name="fed101_runner"),
+    path("learn/fed101/competency/", fed101.workspace, name="fed101_workspace"),
+    path("learn/fed101/competency/<slug:key>/", fed101.laboratory, name="fed101_lab"),
     path("learn/bde101/", bde101.overview, name="bde101_home"),
     path("learn/ds101/gateway/supervised/", ds101_gateway_supervised_views.candidate, name="ds101_gateway_supervised"),
     path("learn/ds101/gateway/supervised/schedule/", ds101_gateway_supervised_views.schedule, name="ds101_gateway_supervised_schedule"),

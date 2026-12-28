@@ -1,0 +1,149 @@
+from django.contrib.auth import get_user_model
+from django.test import TestCase, SimpleTestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+from users.models import User_Registration_Table
+from . import fed101
+from .models import FoundationPracticeAttempt, LessonSubmission, SubmissionGrade
+
+HOST = "learn.beaconinnovationhub.co.za"
+
+
+@override_settings(ALLOWED_HOSTS=[HOST, "testserver"], BIH_PUBLIC_LEARNING_ENABLED=True,
+                   BIH_FED101_ENABLED=True, BIH_FED101_INDEX=False)
+class FED101PublicTests(SimpleTestCase):
+    def get(self, name, args=None, **kwargs):
+        return self.client.get(reverse("public_learning:" + name, args=args), HTTP_HOST=HOST, **kwargs)
+
+    def test_catalogue_coverage(self):
+        data = fed101.catalogue()
+        self.assertEqual(len(data["modules"]), 6)
+        self.assertEqual(len(data["units"]), 22)
+        self.assertEqual(sum("source_level" in row for row in data["units"]), 19)
+        version, questions = fed101.practice_catalogue()
+        self.assertTrue(version.startswith("fed101-"))
+        self.assertEqual(sum(map(len, questions.values())), 88)
+
+    def test_public_classroom_and_all_lessons(self):
+        self.assertContains(self.get("fed101_home"), "22")
+        for unit in fed101.catalogue()["units"]:
+            with self.subTest(unit=unit["code"]):
+                response = self.get("fed101_lesson", [unit["slug"]])
+                self.assertContains(response, unit["title"])
+                self.assertContains(response, "Run preview")
+                self.assertContains(response, reverse("public_learning:fed101_lab", args=[unit["slug"]]))
+                self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
+                self.assertNotContains(response, 'name="q0"')
+        self.assertEqual(self.get("fed101_lesson", ["unknown"]).status_code, 404)
+        self.assertEqual(self.client.get(reverse("public_learning:fed101_home")).status_code, 404)
+
+    def test_catalogue_field_mapping_and_flag(self):
+        for field in ["front-end", "full-stack"]:
+            response = self.client.get(reverse("users:learning_field", args=[field]), HTTP_HOST=HOST)
+            self.assertContains(response, fed101.TITLE)
+        response = self.client.get(reverse("users:learning_field", args=["data-science"]), HTTP_HOST=HOST)
+        self.assertNotContains(response, fed101.TITLE)
+        self.assertContains(response, "Common Data Foundations")
+        self.assertContains(response, "DS101")
+
+    @override_settings(BIH_FED101_ENABLED=False)
+    def test_disabled_course_hidden(self):
+        self.assertEqual(self.get("fed101_home").status_code, 404)
+        response = self.client.get(reverse("users:learning_field", args=["front-end"]), HTTP_HOST=HOST)
+        self.assertNotContains(response, fed101.TITLE)
+
+    def test_runner_is_sandboxed_and_noindex(self):
+        response = self.get("fed101_runner")
+        self.assertEqual(response.status_code, 200)
+        policy = response["Content-Security-Policy"]
+        self.assertIn("sandbox allow-scripts", policy)
+        self.assertIn("connect-src 'none'", policy)
+        self.assertIn("form-action 'none'", policy)
+        self.assertNotIn("allow-same-origin", policy)
+        self.assertEqual(response["X-Frame-Options"], "SAMEORIGIN")
+        self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
+
+
+@override_settings(ALLOWED_HOSTS=[HOST, "testserver"], BIH_PUBLIC_LEARNING_ENABLED=True,
+                   BIH_FED101_ENABLED=True)
+class FED101MemberTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user(username="fed-learner", password="pass123!!")
+        self.other = User.objects.create_user(username="fed-other", password="pass123!!")
+        self.assessor = User.objects.create_user(username="fed-assessor", password="pass123!!")
+        for user in [self.user, self.other]:
+            User_Registration_Table.objects.create(user=user, full_name=user.username,
+                active_status="approved", study_path="FRT_DEV", github_url="https://github.com/example")
+        self.unit = fed101.catalogue()["units"][0]
+        self.version, self.bank = fed101.practice_catalogue()
+        self.url = fed101.lab_route(self.unit)
+
+    def test_guest_and_unapproved_denied(self):
+        self.assertEqual(self.client.get(self.url, HTTP_HOST=HOST).status_code, 302)
+        self.client.force_login(self.assessor)
+        self.assertEqual(self.client.get(self.url, HTTP_HOST=HOST).status_code, 403)
+
+    def practice(self):
+        questions = fed101.question_rows(self.user, self.version, self.bank[self.unit["code"]])
+        payload = {"action":"practice","revision":self.version}
+        for i,q in enumerate(questions):
+            payload[q["name"]] = str(q["order"].index(self.bank[self.unit["code"]][i]["answer"]))
+        return self.client.post(self.url, payload, HTTP_HOST=HOST)
+
+    def test_server_grading_immutable_submission_and_isolation(self):
+        self.client.force_login(self.user)
+        evidence = {"action":"submit","revision":self.version,"html":"<h1>Demo</h1>","css":"","js":"","reflection":"Independent demo and tests."}
+        self.assertEqual(self.client.post(self.url, evidence, HTTP_HOST=HOST).status_code,403)
+        self.assertEqual(self.practice().status_code,302)
+        attempt = FoundationPracticeAttempt.objects.get(user=self.user, version=self.version)
+        self.assertEqual((attempt.correct, attempt.total),(4,4))
+        self.assertEqual(self.client.post(self.url,{**evidence,"evidence":"http://evil.example"},HTTP_HOST=HOST).status_code,400)
+        self.assertEqual(self.client.post(self.url, evidence, HTTP_HOST=HOST).status_code,302)
+        record = LessonSubmission.objects.get(user=self.user,revision=self.version)
+        self.assertEqual(record.status,"submitted")
+        self.assertEqual(self.client.post(self.url,{**evidence,"html":"changed"},HTTP_HOST=HOST).status_code,400)
+        record.refresh_from_db()
+        self.assertIn("Demo",record.answer)
+        self.assertNotIn("changed",record.answer)
+        grade = SubmissionGrade.objects.create(submission=record,grader=self.assessor,practical=45,defence=22,documentation=8,feedback="Independent review")
+        self.assertTrue(fed101.graded_pass(grade))
+        self.assertContains(self.client.get(self.url,HTTP_HOST=HOST),"Reviewed — passed")
+        self.client.force_login(self.other)
+        self.assertNotContains(self.client.get(self.url,HTTP_HOST=HOST),"Independent review")
+        self.assertNotContains(self.client.get(self.url,HTTP_HOST=HOST),"Reviewed — passed")
+        self.assertEqual(fed101.snapshot(self.other)[0]["record"], None)
+
+    def test_malformed_and_capstone_locked(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.post(self.url,{"action":"practice","revision":self.version,"q0":"1"},HTTP_HOST=HOST).status_code,400)
+        capstone = fed101.catalogue()["units"][-1]
+        url = fed101.lab_route(capstone)
+        self.assertContains(self.client.get(url,HTTP_HOST=HOST),"Capstone locked")
+        self.assertEqual(self.client.post(url,{"action":"practice","revision":self.version},HTTP_HOST=HOST).status_code,403)
+        self.assertFalse(FoundationPracticeAttempt.objects.exists())
+
+    def test_failed_lab_reassessment_preserves_history(self):
+        self.client.force_login(self.user)
+        self.practice()
+        payload={"action":"submit","revision":self.version,"html":"<h1>First</h1>","reflection":"First attempt"}
+        self.assertEqual(self.client.post(self.url,payload,HTTP_HOST=HOST).status_code,302)
+        old=LessonSubmission.objects.get(user=self.user,revision=self.version)
+        SubmissionGrade.objects.create(submission=old,grader=self.assessor,practical=20,defence=10,documentation=5,feedback="Improve.")
+        self.assertEqual(self.client.post(self.url,{**payload,"html":"<h1>Second</h1>"},HTTP_HOST=HOST).status_code,302)
+        self.assertEqual(LessonSubmission.objects.filter(user=self.user,revision=self.version).count(),2)
+        self.assertEqual(old.grades.count(),1)
+        self.assertIn("First",old.answer)
+        state=fed101.snapshot(self.user)[0]
+        self.assertIn("Second",state["record"].answer)
+        self.assertFalse(state["passed"])
+
+    def test_capstone_unlock_and_completion(self):
+        for row in fed101.catalogue()["units"][:-1]:
+            FoundationPracticeAttempt.objects.create(user=self.user,version=self.version,unit=row["code"],correct=3,total=4)
+            record=LessonSubmission.objects.create(user=self.user,lesson_key=fed101.lesson_key(row),revision=self.version,
+                activity_key=fed101.LAB_KEY,activity_title=row["title"],lesson_title=fed101.TITLE,status="submitted",submitted_at=timezone.now())
+            SubmissionGrade.objects.create(submission=record,grader=self.assessor,practical=45,defence=20,documentation=8,feedback="Reviewed.")
+        self.client.force_login(self.user)
+        self.assertNotContains(self.client.get(fed101.lab_route(fed101.catalogue()["units"][-1]),HTTP_HOST=HOST),"Capstone locked")
+        self.assertFalse(fed101.all_passed(fed101.snapshot(self.user)))
