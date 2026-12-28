@@ -39,3 +39,14 @@
 .bde-outcome,.bde-practice-box{padding:12px;border-radius:9px;background:#eef7ff;color:#143c66}.bde-practice-box h3:first-child{margin-top:0}.bde-question{border-top:1px solid var(--line,#dde3eb);padding:14px 0}.bde-question details{padding:10px 12px;border:1px solid var(--line,#dde3eb);border-radius:9px}.bde-question details p{margin-bottom:0}
 .bde-checklist{padding:0!important;list-style:none}.bde-checklist label{display:flex;align-items:start;gap:10px;cursor:pointer}.bde-checklist input{margin-top:.45em;flex:none}.bde-classroom :is(button,select,summary,input,a):focus-visible{outline:3px solid #087ee8;outline-offset:3px}
 @media(max-width:480px){.bde-scenario{padding:10px}.bde-trace li{padding:9px;gap:8px}.bde-trace li:not(:last-child)::after{left:23px}.bde-progression a{flex:1;text-align:center}.bde-demo-buttons button{font-size:.82rem;padding:8px 12px}}
+
+/* Prevent long URLs, JSON and endpoint examples from expanding the page's grid. */
+.bde-main{grid-template-columns:minmax(0,1fr)}
+.bde-main>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.bde-main :is(p,li,dt,dd,h1,h2,h3,a,summary,code){overflow-wrap:anywhere;word-break:normal}
+.bde-classroom .bde-demo-controls select{width:100%;min-width:0}
+.bde-code{min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.bde-demo-buttons>* ,.bde-progression>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.bl-home[data-bl-theme] :is(.bde-hero,.bde-panel,.bde-module,.bde-demo-controls select){background:var(--bl-surface,#fff);color:var(--ink);border-color:var(--line)}
+.bl-home[data-bl-theme] :is(.bde-breadcrumb a,.bde-lesson-link,.bde-outline a,.bde-panel a){color:var(--bl-link,var(--purple))}
+.bl-home[data-bl-theme=dark] .bde-available{color:#86efac}

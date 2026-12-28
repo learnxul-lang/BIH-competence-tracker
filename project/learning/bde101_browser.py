@@ -29,6 +29,9 @@ class BDE101Browser(StaticLiveServerTestCase):
             rows = teaching()["lessons"]
             for index, row in enumerate(rows):
                 with self.subTest(lesson=row["id"]):
+                    expected_url = base + "/learn/bde101/lesson/" + row["slug"] + "/"
+                    if page.url != expected_url:
+                        page.goto(expected_url, wait_until="domcontentloaded")
                     expect(page.get_by_role("heading", name=row["title"], exact=True)).to_be_visible()
                     select = page.locator("[data-bde-select]")
                     expect(select).to_be_visible()
@@ -50,9 +53,13 @@ class BDE101Browser(StaticLiveServerTestCase):
                     question = page.locator("[data-bde-question]").first
                     question.locator("summary").click()
                     expect(question.locator("details p")).to_be_visible()
-                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 360)
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 360, row["id"])
+                    page.set_viewport_size({"width": 320, "height": 800})
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320, row["id"])
+                    page.set_viewport_size({"width": 360, "height": 800})
                     if index < len(rows) - 1:
                         page.get_by_role("link", name="Next lesson").click()
+                        expect(page).to_have_url(base + "/learn/bde101/lesson/" + rows[index + 1]["slug"] + "/")
             expect(page.get_by_role("link", name="Module readiness project")).to_be_visible()
             self.assertEqual(errors, [])
             offline = browser.new_context(java_script_enabled=False, viewport={"width": 360, "height": 800})
