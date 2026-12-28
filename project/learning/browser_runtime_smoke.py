@@ -1162,3 +1162,7 @@ class GatewaySupervisedBrowserSmoke(StaticLiveServerTestCase):
         self.assertEqual(session.coding_answers["code"],"print(len(records))")
         self.assertEqual(GatewayDefenceGrade.objects.get(session=session).total,15)
         self.assertFalse(GatewayLiveCodingGrade.objects.filter(session=session).exists())
+
+
+# Included in the existing Browser Runtime Smoke workflow.
+from .ds201_lab_browser import DS201LabBrowserSmoke  # noqa: E402,F401

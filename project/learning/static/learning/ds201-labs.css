@@ -1,0 +1,11 @@
+.ds201-labs { max-width: 1080px; margin-inline: auto; }
+.ds201-lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem; }
+.ds201-lab-card { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.ds201-lab-card h2 { margin: 0; font-size: 1.2rem; }
+.ds201-lab-card form, .ds201-lab-card > a { margin-top: auto; }
+.ds201-lab-meta, .ds201-lab-status { font-size: .9rem; font-weight: 600; }
+.ds201-labs textarea { display: block; width: 100%; box-sizing: border-box; margin: .4rem 0 1rem; padding: .7rem; font: inherit; border: 1px solid #8794a3; border-radius: 6px; }
+.ds201-labs #ds201-lab-code, .ds201-lab-pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.ds201-lab-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ds201-lab-error { border: 1px solid #b85a32; padding: .85rem; border-radius: 6px; }
+.ds201-labs .reader-actions { flex-wrap: wrap; }

@@ -17,6 +17,7 @@
 <aside class="fv-sidebar"><details open><summary>Course contents</summary>
 <nav aria-label="DS201 course contents">
 <a href="{% url 'public_learning:ds201_home' %}" {% if not key %}aria-current="page"{% endif %}>Course overview</a>
+{% if module00_labs_enabled and request.user.is_authenticated %}<a href="{% url 'public_learning:ds201_lab_index' %}">Module 00 protected practice laboratories</a>{% endif %}
 {% for module in modules %}
 <h3>{{ module.data.module }}</h3>
 {% for link in module.links %}<a href="{{ link.url }}" {% if key == link.key %}aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}

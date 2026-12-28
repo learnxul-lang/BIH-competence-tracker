@@ -9,7 +9,7 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
-from .public_learning import enabled
+from .public_learning import enabled, flag
 from .reader import render_lesson
 
 SOURCE = Path(__file__).with_name("ds201_public.json")
@@ -70,6 +70,7 @@ def classroom(request, key=None):
         "module_label": data["module"] if row else "Modules 00–07 — Public teaching preview",
         "key": key, "links": links, "lesson_html": html, "curriculum": data, "modules": modules,
         "public_classroom_v13": True, "guest_course": True,
+        "module00_labs_enabled": flag("BIH_DS201_MODULE00_LABS_ENABLED"),
         "previous": links[index-1] if index is not None and index > 0 else None,
         "following": links[index+1] if index is not None and index+1 < len(links) else
                      (links[0] if row is None else None),
