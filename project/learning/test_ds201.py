@@ -206,3 +206,41 @@ class DS201PublicTests(SimpleTestCase):
         text=source.read_text(encoding="utf-8")
         for row in curriculum(5)["lessons"]:
             self.assertIn(row["markdown"],text)
+
+    def test_module06_classroom_and_cross_module_navigation(self):
+        data=curriculum(6)
+        self.assertEqual(data["version"],"1.6")
+        self.assertEqual(len(data["lessons"]),10)
+        self.assertEqual(len(data["questions"]),12)
+        self.assertEqual(len(data["labs"]),10)
+        keys=[row["key"] for module in range(7) for row in curriculum(module)["lessons"]]
+        self.assertEqual(len(keys),55)
+        self.assertEqual(len(set(keys)),55)
+        home=self.client.get(reverse("public_learning:ds201_home"), HTTP_HOST=HOST)
+        self.assertContains(home,"Module 06")
+        self.assertContains(home,'id="practice-06"')
+        self.assertContains(home,'name="practice-06-1"')
+        for row in data["lessons"]:
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[row["key"]]), HTTP_HOST=HOST)
+            self.assertContains(response,row["title"])
+            self.assertEqual(response["X-Robots-Tag"],"noindex, nofollow")
+            self.assertIn("no-store",response["Cache-Control"])
+        for key,marker in (("eda-duplicates-invalid","data-ds201-eda-quality"),("eda-outlier-investigation","data-ds201-eda-outlier")):
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[key]), HTTP_HOST=HOST)
+            self.assertContains(response,marker)
+        outlier=self.client.get(reverse("public_learning:ds201_lesson",args=["eda-outlier-investigation"]), HTTP_HOST=HOST)
+        self.assertContains(outlier,"10.00 h")
+        self.assertContains(outlier,"10.60")
+        self.assertContains(outlier,"<math ")
+        first=self.client.get(reverse("public_learning:ds201_lesson",args=["eda-foundations"]), HTTP_HOST=HOST)
+        self.assertContains(first,"ds201_module06_projects.csv")
+        previous=self.client.get(reverse("public_learning:ds201_lesson",args=["applied-econometric-investigation"]), HTTP_HOST=HOST)
+        self.assertContains(previous,reverse("public_learning:ds201_lesson",args=["eda-foundations"]))
+
+    def test_module06_document_and_dataset_parity(self):
+        source=Path(__file__).resolve().parents[2]/"docs/ds201/DS201_V1.6_Module_06.md"
+        text=source.read_text(encoding="utf-8")
+        for row in curriculum(6)["lessons"]:
+            self.assertIn(row["markdown"],text)
+        csv_path=Path(__file__).resolve().parent/"static/learning/ds201_module06_projects.csv"
+        self.assertIn(csv_path.read_text(encoding="utf-8").strip(),curriculum(6)["lessons"][0]["markdown"])
