@@ -42,7 +42,16 @@ def classroom(request, key=None):
             sections.append({"html": mark_safe(rendered["html"]), "simulation": chunk["simulation"], "demo": chunk.get("demo"), "algorithm": chunk.get("algorithm"), "application": chunk.get("application"), "linear": chunk.get("linear"), "calculus": chunk.get("calculus"), "probability": chunk.get("probability")})
     from .studio_library import episode_link
     public_index = indexable(request)
+    from .discovery import metadata
+    from .public_learning import published_lessons
+    from .route_consolidation import canonical_paths
+    from v4learning.analytics import tracking_context, track_view
+    lesson_id = "ds101:" + (key or "overview")
+    track_view(request, lesson_id)
     response = render(request, "ds101_classroom.html", {
+        **metadata(request.path, canonical_paths(published_lessons())),
+        "guest_analytics": tracking_context(request), "guest_analytics_path": request.path,
+        "guest_analytics_lesson": lesson_id,
         "guest_canonical": origin() + request.path if public_index else "",
         "studio_link": episode_link(request, "ds101", key),
         "title": row["title"] if row else TITLE,

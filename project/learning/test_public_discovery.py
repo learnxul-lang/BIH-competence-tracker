@@ -1,3 +1,4 @@
+import re
 from unittest.mock import patch
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
@@ -31,6 +32,7 @@ class PublicDiscoveryTests(SimpleTestCase):
             for path in ("/", "/fields/", "/learn/common-data-foundations/", "/learn/ds101/",
                          "/learn/ds101/lesson/scientific-workflow/", "/learn/common-data-foundations/unit/lab-03/"):
                 self.assertIn(ORIGIN + path, urls)
+            titles, descriptions = set(), set()
             for url in urls:
                 with self.subTest(url=url):
                     path = urlsplit(url).path
@@ -40,6 +42,22 @@ class PublicDiscoveryTests(SimpleTestCase):
                     self.assertContains(response, 'rel="canonical" href="' + url + '"')
                     self.assertNotIn("noindex", response.get("X-Robots-Tag", ""))
                     self.assertNotContains(response, 'content="noindex')
+
+                    html = response.content.decode()
+                    for pattern, seen in [(r"<title>([^<]+)</title>", titles),
+                                          (r'<meta name="description" content="([^"]+)">', descriptions)]:
+                        matches = re.findall(pattern, html)
+                        self.assertEqual(len(matches), 1)
+                        self.assertNotIn(matches[0], seen)
+                        seen.add(matches[0])
+                    if path.startswith("/learn/"):
+                        nav = re.search(r'aria-label="Related lessons">(.*?)</nav>', html, re.S)
+                        self.assertIsNotNone(nav)
+                        links = re.findall(r'href="([^"]+)"', nav[1])
+                        self.assertGreaterEqual(len(set(links)), 2)
+                        self.assertNotIn(path, links)
+                        for target in links:
+                            self.assertIn(ORIGIN + target, urls)
 
     @patch.dict("os.environ", VERCEL="1", VERCEL_ENV="preview")
     def test_preview_closed(self):

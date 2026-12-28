@@ -5,7 +5,7 @@
 <link rel="canonical" href="https://learn.beaconinnovationhub.co.za{{ request.path }}">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ heading }} | BIH Learning</title>
-<meta name="description" content="Explore published Beacon Innovation Hub learning resources and technology courses.">
+<meta name="description" content="{% if selected %}Explore {{ selected.name }} at Beacon Innovation Hub. {{ selected.summary|default:selected.description }}{% else %}Browse free BIH courses in Python, data analytics, data engineering and data science. Compare topics and open public lessons.{% endif %}">
 {% if filtered %}<meta name="robots" content="noindex, follow">{% endif %}
 <link rel="canonical" href="https://learn.beaconinnovationhub.co.za{{ catalogue_url }}">
 <link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">

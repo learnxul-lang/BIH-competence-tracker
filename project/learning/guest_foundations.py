@@ -44,7 +44,9 @@ def page(request, template, **context):
             title = context.get("title") or context.get("unit", {}).get("title") or "Learning notes"
             crumbs.append({"@type": "ListItem", "position": 2, "name": title, "item": origin + request.path})
         breadcrumb = mark_safe(json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs}, ensure_ascii=True).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
-    response = render(request, template, {"guest_course": True,
+    from .discovery import metadata
+    search = metadata(request.path, paths) if is_learning_host(request) and request.path in paths else {}
+    response = render(request, template, {**search, "guest_course": True,
         "public_classroom_v13": is_learning_host(request),
         "guest_canonical": origin + request.path if origin and request.path in paths else "",
         "guest_breadcrumb": breadcrumb,
