@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="{% static 'css/learning-home.css' %}">
 <link rel="stylesheet" href="{% static 'css/learning-navigation.css' %}">
 <link rel="stylesheet" href="{% static 'learning/fed101/classroom.css' %}">
+<link rel="stylesheet" href="{% static 'learning/fed101/teaching.css' %}">
+{% if studio %}<link rel="stylesheet" href="{% static 'learning/fed101/html-studio.css' %}">{% endif %}
 </head>
 <body class="bl-home fed101">
 <a class="fed-skip" href="#fed-main">Skip to content</a>
@@ -26,5 +28,7 @@
 {% include "learning_shared_footer.html" %}
 <script src="{% static 'js/learning-navigation.js' %}" defer></script>
 <script src="{% static 'learning/fed101/editor.js' %}" defer></script>
+<script src="{% static 'learning/fed101/teaching.js' %}" defer></script>
+{% if studio %}<script src="{% static 'learning/fed101/html-studio.js' %}" defer></script>{% endif %}
 </body>
 </html>

@@ -1,9 +1,12 @@
 """Real-browser smoke coverage for every FED101 lesson and the local preview."""
+import re
 from urllib.parse import urlsplit
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.test import override_settings
 from playwright.sync_api import sync_playwright, expect
 from .fed101 import catalogue
+from .fed101_teaching import teaching_catalogue
+from .fed101_html_studio import studio_catalogue
 
 HOST = "learn.beaconinnovationhub.co.za"
 
@@ -20,15 +23,61 @@ class FED101Browser(StaticLiveServerTestCase):
             page = browser.new_page(viewport={"width":1280,"height":880})
             errors=[]
             page.on("pageerror",lambda error: errors.append(str(error)))
+            teaching = teaching_catalogue()["units"]
             for row in catalogue()["units"]:
                 with self.subTest(unit=row["code"]):
                     page.goto(base + "/learn/fed101/lesson/" + row["slug"] + "/",wait_until="domcontentloaded")
                     expect(page.get_by_role("heading",name=row["title"],exact=True)).to_be_visible()
+                    visual = teaching[row["code"]]["visual"]
+                    model = page.locator("[data-fed-visual]")
+                    expect(model.locator("[data-fed-interactive]")).to_be_visible()
+                    result = model.locator("[data-fed-model-result]")
+                    if visual["kind"] == "scenario":
+                        model.locator("#fed-scenario").select_option("1")
+                        expect(result).to_have_text(visual["states"][1]["explanation"])
+                        expect(model.locator("[data-fed-nodes] > div")).to_have_count(len(visual["states"][1]["nodes"]))
+                    elif visual["kind"] == "form":
+                        model.locator("#fed-validate").click()
+                        expect(result).to_have_text("Invalid: email is required.")
+                        model.locator("#fed-example-email").fill("invalid")
+                        model.locator("#fed-validate").click()
+                        expect(result).to_contain_text("email-shaped")
+                        model.locator("#fed-example-email").fill("learner@example.test")
+                        model.locator("#fed-validate").click()
+                        expect(result).to_contain_text("consent is required")
+                        model.locator("#fed-example-consent").check()
+                        model.locator("#fed-validate").click()
+                        expect(result).to_contain_text("Nothing was submitted")
+                    elif visual["kind"] == "box":
+                        expect(result).to_have_text("Content width: 200px · Border-box width: 236px")
+                        model.locator("#fed-box-sizing").select_option("border-box")
+                        expect(result).to_have_text("Content width: 164px · Border-box width: 200px")
+                    elif visual["kind"] == "layout":
+                        expect(result).to_have_text("1 track fits at 320px")
+                        model.locator("#fed-layout-width").focus()
+                        page.keyboard.press("Home")
+                        for _ in range(32):
+                            page.keyboard.press("ArrowRight")
+                        expect(result).to_have_text("3 tracks fit at 600px")
+                    elif visual["kind"] == "logic":
+                        expect(result).to_have_text("Session fee: R150")
+                        model.locator("#fed-raw-sessions").fill("")
+                        expect(result).to_have_text("No calculation performed.")
+                        model.locator("#fed-raw-sessions").fill("2.5")
+                        expect(result).to_have_text("No calculation performed.")
+                    elif visual["kind"] == "search":
+                        model.locator("#fed-directory-query").fill("CSS")
+                        model.locator("#fed-directory-category").select_option("Style")
+                        expect(result).to_have_text("2 matching courses")
+                        model.locator("#fed-directory-query").fill("unknown")
+                        expect(result).to_have_text("0 matching courses")
+                    if row["module"] == "01":
+                        page.locator("[data-fed-advanced-editor] > summary").click()
                     page.get_by_role("button",name="Run preview").click()
                     expect(page.locator("[data-fed-status]")).to_contain_text("Preview running")
                     frame=page.frame_locator('iframe[title="Local HTML, CSS and JavaScript preview"]')
                     expect(frame.locator("#fed-preview-root").locator(":scope > *").first).to_be_visible()
-                    expect(page.locator("iframe")).to_have_attribute("sandbox","allow-scripts")
+                    expect(page.locator('iframe[title="Local HTML, CSS and JavaScript preview"]')).to_have_attribute("sandbox","allow-scripts")
                     if row["code"] == "W00":
                         frame.get_by_role("button",name="Show details").click()
                         expect(frame.locator("#status")).to_have_text("Saturday: HTML workshop.")
@@ -54,6 +103,10 @@ class FED101Browser(StaticLiveServerTestCase):
                     if row["code"] != "W00":
                         expect(page.locator("[data-fed-status]")).not_to_contain_text("Preview error")
             page.set_viewport_size({"width":320,"height":780})
+            for row in catalogue()["units"]:
+                page.goto(base + "/learn/fed101/lesson/" + row["slug"] + "/",wait_until="domcontentloaded")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),320, row["code"])
+                expect(page.locator("[data-fed-interactive]")).to_be_visible()
             page.goto(base + "/learn/fed101/",wait_until="domcontentloaded")
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),320)
             outline=page.locator("[data-fed-outline]")
@@ -61,5 +114,96 @@ class FED101Browser(StaticLiveServerTestCase):
             outline.locator("summary").focus()
             page.keyboard.press("Enter")
             expect(outline).to_have_attribute("open","")
+            self.assertEqual(errors,[])
+            browser.close()
+
+    def test_live_html_studio_experiments_and_safety(self):
+        port=urlsplit(self.live_server_url).port
+        base=f"http://{HOST}:{port}"
+        with sync_playwright() as p:
+            browser=p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1","--no-proxy-server"])
+            page=browser.new_page(viewport={"width":1280,"height":880})
+            errors=[]
+            attempted=[]
+            page.on("pageerror",lambda error:errors.append(str(error)))
+            def forbidden(route):
+                attempted.append(route.request.url)
+                route.abort()
+            page.route("**/studio-never-load*",forbidden)
+            units=studio_catalogue()["units"]
+            for row in [r for r in catalogue()["units"] if r["module"]=="01"]:
+                with self.subTest(code=row["code"]):
+                    page.goto(base+"/learn/fed101/lesson/"+row["slug"]+"/", wait_until="domcontentloaded")
+                    studio=page.locator("[data-html-studio]")
+                    iframe=studio.locator("[data-studio-frame]")
+                    frame=page.frame_locator('iframe[title="Live HTML Studio preview"]')
+                    expect(iframe).to_have_attribute("sandbox","allow-scripts")
+                    expect(studio.locator("[data-studio-status]")).to_have_text("Preview updated locally.")
+                    for index,experiment in enumerate(units[row["code"]]["experiments"]):
+                        studio.locator("#fed-studio-experiment").select_option(str(index))
+                        title=re.search(r"<title>(.*?)</title>",experiment["source"]).group(1)
+                        expect(studio.locator("[data-studio-tab-title]")).to_have_text(title)
+                        expect(frame.locator("h1")).to_be_visible()
+                        expect(studio.locator("[data-studio-task]")).to_have_text(experiment["task"])
+                    if row["code"]=="H01":
+                        studio.locator("#fed-studio-experiment").select_option("0")
+                        source=studio.locator("#fed-studio-source")
+                        source.fill('<!DOCTYPE html><html lang="en"><head><title>My live page</title></head><body><main><h1>Changed live</h1><p>My paragraph</p></main></body></html>')
+                        expect(frame.locator("h1")).to_have_text("Changed live")
+                        expect(studio.locator("[data-studio-tab-title]")).to_have_text("My live page")
+                        studio.locator('[data-studio-panel="tree"]').click()
+                        node=studio.get_by_role("button",name="<h1>",exact=True)
+                        node.click()
+                        expect(node).to_have_attribute("aria-pressed","true")
+                        expect(frame.locator("h1")).to_have_css("outline-style","solid")
+                        studio.locator("[data-studio-auto]").uncheck()
+                        source.fill("<h1>Manual mode</h1>")
+                        expect(frame.locator("h1")).to_have_text("Changed live")
+                        studio.get_by_role("button",name="Run HTML").click()
+                        expect(frame.locator("h1")).to_have_text("Manual mode")
+                        studio.locator("[data-studio-auto]").check()
+                        studio.locator('[data-studio-width="320"]').click()
+                        expect(iframe).to_have_css("width","320px")
+                        studio.locator('[data-studio-width="768"]').click()
+                        expect(iframe).to_have_css("width","768px")
+                        source.fill('<h1>Safe preview</h1><script>document.body.dataset.executed="yes"</script>'
+                                    '<img src="https://example.invalid/studio-never-load-image" onerror="document.body.dataset.executed=1">'
+                                    '<iframe src="https://example.invalid/studio-never-load-frame"></iframe>'
+                                    '<meta http-equiv="refresh" content="0;url=https://example.invalid/studio-never-load-meta">'
+                                    '<a href="https://example.invalid/studio-never-load-link">External link</a>')
+                        expect(frame.locator("h1")).to_have_text("Safe preview")
+                        expect(frame.locator("body")).not_to_have_attribute("data-executed","yes")
+                        expect(frame.locator("iframe")).to_have_count(0)
+                        expect(frame.locator("img")).not_to_have_attribute("src","https://example.invalid/studio-never-load-image")
+                        expect(studio.locator("[data-studio-notice]")).to_contain_text("restricted")
+                        studio.get_by_role("button",name="Reset example").click()
+                        expect(frame.locator("h1")).to_have_text("Hello, BIH!")
+                    if row["code"]=="H03":
+                        studio.locator("#fed-studio-experiment").select_option("0")
+                        frame.get_by_role("button",name="Check form").click()
+                        expect(studio.locator("[data-studio-feedback]")).to_contain_text("blocked")
+                        frame.locator("#mail").fill("not-an-email")
+                        frame.get_by_role("button",name="Check form").click()
+                        expect(studio.locator("[data-studio-feedback]")).to_contain_text("blocked")
+                        frame.locator("#mail").fill("learner@example.test")
+                        frame.get_by_role("button",name="Check form").click()
+                        expect(studio.locator("[data-studio-feedback]")).to_contain_text("nothing submitted")
+                        studio.locator('[data-studio-panel="forms"]').click()
+                        expect(studio.locator("[data-studio-inspector]")).to_contain_text("Browser constraints satisfied")
+                    if row["code"]=="H05":
+                        studio.locator("#fed-studio-source").fill('<html lang="en"><head><title>My search title</title><meta name="description" content="An original lesson description"></head><body><h1>Visible page</h1></body></html>')
+                        expect(studio.locator("[data-studio-tab-title]")).to_have_text("My search title")
+                        studio.locator('[data-studio-panel="metadata"]').click()
+                        expect(studio.locator("[data-studio-inspector]")).to_contain_text("An original lesson description")
+                    if row["code"]=="H06":
+                        studio.locator("#fed-studio-experiment").select_option("0")
+                        frame.get_by_text("Evidence checklist",exact=True).click()
+                        expect(frame.get_by_text("Semantic structure",exact=True)).to_be_visible()
+                    page.set_viewport_size({"width":320,"height":780})
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),320,row["code"])
+                    studio.locator('[data-studio-width="768"]').click()
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),320,row["code"])
+                    page.set_viewport_size({"width":1280,"height":880})
+            self.assertEqual(attempted,[])
             self.assertEqual(errors,[])
             browser.close()

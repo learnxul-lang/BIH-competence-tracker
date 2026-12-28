@@ -1,0 +1,47 @@
+<section class="fed-visual" data-fed-visual="{{ teaching.visual.kind }}" aria-labelledby="fed-visual-title">
+<h2 id="fed-visual-title">{{ teaching.visual.title }}</h2>
+<p>{{ teaching.visual.prompt }}</p>
+{{ teaching.visual|json_script:"fed-teaching-visual" }}
+{% if teaching.visual.kind == "scenario" %}
+<div data-fed-interactive hidden>
+<label for="fed-scenario">Choose a stage or case</label>
+<select id="fed-scenario">{% for state in teaching.visual.states %}<option value="{{ forloop.counter0 }}">{{ state.label }}</option>{% endfor %}</select>
+<div class="fed-model-grid" data-fed-nodes></div>
+<p class="fed-model-result" data-fed-model-result role="status" aria-live="polite"></p>
+</div>
+<details class="fed-model-reference" open data-fed-fallback><summary>All stages and cases (text reference)</summary>
+{% for state in teaching.visual.states %}<h3>{{ state.label }}</h3><dl class="fed-terms">{% for node in state.nodes %}<div><dt>{{ node.name }}</dt><dd>{{ node.value }}</dd></div>{% endfor %}</dl><p>{{ state.explanation }}</p>{% endfor %}
+</details>
+{% else %}
+<div data-fed-interactive hidden>
+{% if teaching.visual.kind == "form" %}
+<label for="fed-example-email">Fictional email address</label><input id="fed-example-email" type="email" required placeholder="learner@example.test" autocomplete="off">
+<label class="fed-check"><input id="fed-example-consent" type="checkbox" required> Example consent</label>
+<button type="button" class="fed-button" id="fed-validate">Check validation</button>
+{% elif teaching.visual.kind == "box" %}
+<div class="fed-controls">
+<label for="fed-box-width">Specified width: <output id="fed-width-value">200px</output></label><input id="fed-box-width" type="range" min="160" max="400" step="10" value="200">
+<label for="fed-box-padding">Padding (per side): <output id="fed-padding-value">16px</output></label><input id="fed-box-padding" type="range" min="0" max="32" step="2" value="16">
+<label for="fed-box-border">Border (per side): <output id="fed-border-value">2px</output></label><input id="fed-box-border" type="range" min="0" max="8" value="2">
+<label for="fed-box-sizing">Sizing model</label><select id="fed-box-sizing"><option value="content-box">content-box</option><option value="border-box">border-box</option></select>
+</div>
+<div class="fed-box-viz"><div>Border <strong data-fed-box-border>2px</strong><div class="fed-box-padding">Padding <strong data-fed-box-padding>16px</strong><div class="fed-box-content">Content <strong data-fed-box-content>200px</strong></div></div></div></div>
+<p class="fed-small">Schematic layers, not drawn to physical pixel scale. Width excludes margin.</p>
+{% elif teaching.visual.kind == "layout" %}
+<label for="fed-layout-width">Container width: <output id="fed-layout-value">320px</output></label><input id="fed-layout-width" type="range" min="280" max="800" step="10" value="320">
+<p class="fed-small">Minimum track 180px, gap 12px, four cards. Diagram scaled to the available screen width.</p>
+<div class="fed-model-grid fed-columns-1" data-fed-layout><div>HTML</div><div>CSS</div><div>JavaScript</div><div>Git</div></div>
+{% elif teaching.visual.kind == "logic" %}
+<label for="fed-raw-sessions">Raw number of sessions (0–20)</label><input type="text" id="fed-raw-sessions" value="3" autocomplete="off" inputmode="decimal">
+<dl class="fed-terms"><div><dt>Number conversion</dt><dd data-fed-converted></dd></div><div><dt>Validation</dt><dd data-fed-valid></dd></div></dl>
+{% elif teaching.visual.kind == "search" %}
+<label for="fed-directory-query">Search sample course titles</label><input type="search" id="fed-directory-query" autocomplete="off" placeholder="CSS">
+<label for="fed-directory-category">Category</label><select id="fed-directory-category"><option value="">All categories</option><option>Structure</option><option>Style</option><option>Logic</option></select>
+<ul class="fed-directory" data-fed-directory></ul>
+{% endif %}
+<p class="fed-model-result" data-fed-model-result role="status" aria-live="polite"></p>
+</div>
+<p data-fed-fallback>{{ teaching.visual.fallback }}</p>
+{% endif %}
+<p class="fed-small">Teaching demonstration only — no data is submitted and no competence marks are awarded.</p>
+</section>

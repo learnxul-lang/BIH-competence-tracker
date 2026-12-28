@@ -4,6 +4,8 @@ from django.urls import reverse
 from django.utils import timezone
 from users.models import User_Registration_Table
 from . import fed101
+from .fed101_teaching import teaching_catalogue
+from .fed101_html_studio import studio_catalogue
 from .models import FoundationPracticeAttempt, LessonSubmission, SubmissionGrade
 
 HOST = "learn.beaconinnovationhub.co.za"
@@ -21,8 +23,44 @@ class FED101PublicTests(SimpleTestCase):
         self.assertEqual(len(data["units"]), 22)
         self.assertEqual(sum("source_level" in row for row in data["units"]), 19)
         version, questions = fed101.practice_catalogue()
-        self.assertTrue(version.startswith("fed101-"))
+        self.assertEqual(version, "fed101-072324bdd9525e6b38a7f3831bac5fc5")
         self.assertEqual(sum(map(len, questions.values())), 88)
+
+    def test_teaching_overlay_coverage(self):
+        edition = teaching_catalogue()
+        self.assertEqual(edition["teaching_version"], "2.0.0-rc.1")
+        self.assertEqual(set(edition["units"]), {row["code"] for row in fed101.catalogue()["units"]})
+        self.assertEqual(sum(unit["visual"]["kind"] == "scenario" for unit in edition["units"].values()), 17)
+        self.assertEqual({unit["visual"]["kind"] for unit in edition["units"].values()},
+                         {"scenario", "form", "box", "layout", "logic", "search"})
+
+    def test_html_studio_catalogue_and_public_scope(self):
+        data=studio_catalogue()
+        self.assertEqual(data["studio_version"], "2.1.0-rc.1")
+        self.assertEqual(set(data["units"]), {f"H{i:02d}" for i in range(1,7)})
+        self.assertEqual(sum(len(unit["experiments"]) for unit in data["units"].values()),18)
+        for row in fed101.catalogue()["units"]:
+            with self.subTest(code=row["code"]):
+                response=self.get("fed101_lesson",[row["slug"]])
+                if row["module"] == "01":
+                    self.assertContains(response,"HTML Studio")
+                    self.assertContains(response,'id="fed-html-studio-data"')
+                    self.assertContains(response,"Live visual inspector")
+                    self.assertContains(response,'sandbox="allow-scripts"')
+                else:
+                    self.assertNotContains(response,'id="fed-html-studio-data"')
+        self.assertEqual(fed101.practice_catalogue()[0],"fed101-072324bdd9525e6b38a7f3831bac5fc5")
+
+    def test_html_studio_runner_policy(self):
+        response=self.client.get(reverse("public_learning:fed101_runner")+"?mode=html-studio",HTTP_HOST=HOST)
+        self.assertContains(response,"html-studio-runner.js")
+        policy=response["Content-Security-Policy"]
+        for directive in ("default-src 'none'","script-src 'self'","connect-src 'none'",
+                          "frame-src 'none'","form-action 'none'","sandbox allow-scripts","img-src data:"):
+            self.assertIn(directive,policy)
+        self.assertNotIn("unsafe-eval",policy)
+        self.assertNotIn("allow-same-origin",policy)
+        self.assertEqual(response["X-Robots-Tag"],"noindex, nofollow")
 
     def test_public_classroom_and_all_lessons(self):
         self.assertContains(self.get("fed101_home"), "22")
@@ -31,6 +69,13 @@ class FED101PublicTests(SimpleTestCase):
                 response = self.get("fed101_lesson", [unit["slug"]])
                 self.assertContains(response, unit["title"])
                 self.assertContains(response, "Run preview")
+                self.assertContains(response, "Teaching edition 2.0.0-rc.1")
+                self.assertContains(response, "Worked example: follow the reasoning")
+                self.assertContains(response, "Common mistake and debugging")
+                self.assertContains(response, "Workplace application")
+                self.assertContains(response, 'id="fed-teaching-visual"')
+                self.assertContains(response, "Reveal explanation (ungraded)")
+                self.assertNotContains(response, 'self-check-grade')
                 self.assertContains(response, reverse("public_learning:fed101_lab", args=[unit["slug"]]))
                 self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
                 self.assertNotContains(response, 'name="q0"')
