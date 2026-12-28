@@ -21,4 +21,4 @@
 </section>
 <details><summary>Full transcript</summary><ol>{% for turn in episode.turns %}<li><strong>{{ turn.speaker }}:</strong> {{ turn.text }}</li>{% endfor %}</ol></details>
 <noscript><p>JavaScript is disabled. Read the transcript above and the full source lesson when available.</p><h2>Worked example</h2><ol>{% for item in episode.visual %}<li>{{ item }}</li>{% endfor %}</ol><details><summary>{{ episode.checkpoint.question }}</summary>{{ episode.checkpoint.feedback }}</details></noscript>
-</main>{{ episode|json_script:"episode-data" }}<script src="{% static 'learning/studio_episode.js' %}" defer></script></body></html>
+</main>{{ episode|json_script:"episode-data" }}<script src="{% static 'learning/studio_models.js' %}" defer></script><script src="{% static 'learning/studio_visuals.js' %}" defer></script><script src="{% static 'learning/studio_episode.js' %}" defer></script></body></html>
