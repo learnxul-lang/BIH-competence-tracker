@@ -1,21 +1,45 @@
-{% extends "fed101/base.html" %}
-{% block body %}
-<div class="fed-layout">
-<aside class="fed-outline">
-<details data-fed-outline open><summary>Course contents</summary>
-<nav aria-label="FED101 course contents">
-<a href="{{ home_url }}"{% if not row %} aria-current="page"{% endif %}>Course overview</a>
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ title }} | BIH Learning{% endblock %}
+{% block extra_styles %}
+{% if not guest_canonical %}<meta name="robots" content="noindex,nofollow">{% endif %}
+<link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'learning/reader.css' %}">
+<link rel="stylesheet" href="{% static 'learning/foundation_v3.css' %}">
+<link rel="stylesheet" href="{% static 'learning/classroom.css' %}">
+<link rel="stylesheet" href="{% static 'learning/course_navigation.css' %}">
+<link rel="stylesheet" href="{% static 'learning/public_classroom_v13.css' %}">
+<link rel="stylesheet" href="{% static 'learning/fed101/classroom.css' %}">
+<link rel="stylesheet" href="{% static 'learning/fed101/teaching.css' %}">
+{% if studio %}<link rel="stylesheet" href="{% static 'learning/fed101/html-studio.css' %}">{% endif %}
+<link rel="stylesheet" href="{% static 'learning/fed101/public-classroom.css' %}">
+{% endblock %}
+{% block body_attributes %} class="bih-classroom-page public-classroom-v13 fed101"{% endblock %}
+{% block content %}
+{% include "public_classroom_toolbar.html" %}
+<div class="foundation-workspace academic-reader fed-public">
+<div class="fv-layout">
+<aside class="fv-sidebar">
+<details open><summary>Course contents</summary>
 {% for module in modules %}
-<h2>Module {{ module.code }} · {{ module.title }}</h2>
-<ol>{% for unit in module.units %}<li><a href="{{ unit.url }}"{% if row.code == unit.code %} aria-current="page"{% endif %}>{{ unit.title }}</a></li>{% endfor %}</ol>
+<details class="course-nav-module" data-course-module="{{ module.code }}"{% if row.module == module.code or not row and forloop.first %} open{% endif %}>
+<summary class="course-nav-summary" aria-label="Module {{ module.code }} — {{ module.title }}, learning notes">
+<span class="course-nav-number">{{ module.code }}</span><span class="course-nav-label"><span class="course-nav-title">{{ module.title }}</span><small class="course-nav-meta">Learning notes</small></span>
+</summary>
+<nav aria-label="Module {{ module.code }} — {{ module.title }}">
+{% if forloop.first %}<a href="{{ home_url }}"{% if not row %} aria-current="page"{% endif %}>Course overview</a>{% endif %}
+{% for unit in module.units %}<a href="{{ unit.url }}"{% if row.code == unit.code %} aria-current="page"{% endif %}>{{ unit.title }}</a>{% endfor %}
+{% if forloop.last %}<a href="{{ workspace_url }}">Competence workspace</a>{% endif %}
+</nav>
+</details>
 {% endfor %}
-<a class="fed-button" href="{{ workspace_url }}">Competence workspace</a>
-</nav></details>
+</details>
 </aside>
-<main id="fed-main" class="fed-panel">
+<div class="fv-main">
+{% include "public_lesson_header.html" with lesson_module=module_label lesson_title=title only %}
+<section class="fv-teaching classroom-reader">
+<article id="fed-main" class="academic-note fed-panel">
 {% if row %}
-<p class="fed-kicker">FED101 · Module {{ row.module }} · {{ row.code }} · Teaching edition {{ teaching_version }}</p>
-<h1>{{ row.title }}</h1>
+<p class="fed-kicker">FED101 · {{ row.code }} · Teaching edition {{ teaching_version }}</p>
 <div class="fed-outcome"><strong>Learning outcome</strong><p>{{ row.outcome }}</p></div>
 {% if studio %}
 {% include "fed101/html_studio.html" %}
@@ -38,16 +62,20 @@
 <a class="fed-button" href="{{ lab_url }}">Open protected practice and laboratory</a>
 {% else %}
 <p class="fed-kicker">Beginner to intermediate · 6 modules · Teaching edition {{ teaching_version }}</p>
-<h1>{{ course_title }}</h1>
 <p class="fed-lead">Learn to build responsive, accessible web interfaces using HTML, CSS and JavaScript. Develop the foundations for later React or Angular specialisation.</p>
 <div class="fed-stats"><div><strong>22</strong><span>Lessons</span></div><div><strong>22</strong><span>Independent labs</span></div><div><strong>88</strong><span>Practice questions</span></div></div>
 <h2>Learning approach</h2>
 <p>Start HTML lessons in the live HTML Studio: enter code, inspect the result and complete guided experiments. Study the expanded public notes, worked examples and interactive concept models. Use the runnable examples to experiment and the ungraded self-checks to revisit concepts. Approved members complete protected knowledge practice and submit independent lab evidence. Reviewers assess implementation, technical defence and documentation; automated practice and preview results are not official competence marks.</p>
-<div class="fed-actions"><a class="fed-button" href="{{ following }}">Start learning</a><a class="fed-button secondary" href="{{ workspace_url }}">Competence workspace</a></div>
+<div class="fed-actions"><a class="fed-button" href="{{ following.url }}">Start learning</a><a class="fed-button secondary" href="{{ workspace_url }}">Competence workspace</a></div>
 <h2>Course modules</h2>
 <div class="fed-module-grid">{% for module in modules %}<section class="fed-module"><h3>Module {{ module.code }} · {{ module.title }}</h3><p>{{ module.units|length }} lesson{{ module.units|length|pluralize }}</p><ol>{% for unit in module.units %}<li><a href="{{ unit.url }}">{{ unit.title }}</a></li>{% endfor %}</ol></section>{% endfor %}</div>
 {% endif %}
-{% if row %}<nav class="fed-actions fed-next" aria-label="Lesson navigation">{% if previous %}<a class="fed-button secondary" href="{{ previous }}">Previous lesson</a>{% endif %}{% if following %}<a class="fed-button" href="{{ following }}">Next lesson</a>{% else %}<a class="fed-button" href="{{ workspace_url }}">Competence workspace</a>{% endif %}</nav>{% endif %}
-</main>
-</div>
+</article>
+</section>
+{% include "public_lesson_navigation.html" %}
+</div></div></div>
+<script src="{% static 'learning/fed101/editor.js' %}" defer></script>
+<script src="{% static 'learning/fed101/teaching.js' %}" defer></script>
+{% if studio %}<script src="{% static 'learning/fed101/html-studio.js' %}" defer></script>{% endif %}
+<script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>
 {% endblock %}

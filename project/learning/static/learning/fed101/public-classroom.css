@@ -1,0 +1,87 @@
+/* FED101 public pages use the shared BIH classroom shell and reading preferences.
+   Protected laboratory/workspace styles and both preview runners are unchanged. */
+body.public-classroom-v13.fed101{
+  --fed-ink:var(--rp-fg,#17233b);--fed-muted:var(--rp-muted,#475569);
+  --fed-border:var(--rp-border,#dfe7f1);--fed-tint:var(--rp-panel,#f7f9fc);
+  --fed-accent:#5728ce;
+}
+.public-classroom-v13.fed101 .fed-public .fed-panel{
+  background:var(--rp-bg,#fff);color:var(--fed-ink);border:0;box-shadow:none;
+  padding:0;margin:0 auto;min-width:0;
+}
+.public-classroom-v13.fed101 .fed-public .fv-teaching{
+  background:var(--rp-bg,#fff);border:0;box-shadow:none;padding:0;min-width:0;
+}
+.public-classroom-v13.fed101 .fed-public .fed-kicker,
+.public-classroom-v13.fed101 .fed-public .fed-small,
+.public-classroom-v13.fed101 .fed-public .fed-lead,
+.public-classroom-v13.fed101 .fed-public .fed-module p{color:var(--fed-muted);font-size:.88em}
+.public-classroom-v13.fed101 .fed-public .fed-outcome{
+  background:var(--fed-tint);border-inline-start-color:var(--fed-accent);
+}
+.public-classroom-v13.fed101 .fed-public .fed-terms>div,
+.public-classroom-v13.fed101 .fed-public .fed-worked,
+.public-classroom-v13.fed101 .fed-public .fed-visual,
+.public-classroom-v13.fed101 .fed-public .fed-editor,
+.public-classroom-v13.fed101 .fed-public .fed-html-studio,
+.public-classroom-v13.fed101 .fed-public .fed-studio-guide-grid>div,
+.public-classroom-v13.fed101 .fed-public .fed-studio-pane-head,
+.public-classroom-v13.fed101 .fed-public .fed-studio-metrics>div,
+.public-classroom-v13.fed101 .fed-public .fed-studio-inspector-cards>div{
+  background:var(--fed-tint);border-color:var(--fed-border);color:var(--fed-ink);
+}
+.public-classroom-v13.fed101 .fed-public .fed-model-grid>div,
+.public-classroom-v13.fed101 .fed-public .fed-model-result,
+.public-classroom-v13.fed101 .fed-public .fed-model-reference,
+.public-classroom-v13.fed101 .fed-public .fed-self-check,
+.public-classroom-v13.fed101 .fed-public .fed-studio-guide,
+.public-classroom-v13.fed101 .fed-public .fed-studio-pane,
+.public-classroom-v13.fed101 .fed-public .fed-studio-inspector,
+.public-classroom-v13.fed101 .fed-public .fed-studio-notes{
+  background:var(--rp-bg,#fff);border-color:var(--fed-border);color:var(--fed-ink);
+}
+.public-classroom-v13.fed101 .fed-public :is(.fed-model-grid strong,.fed-terms dt,.fed-model-reference summary,.fed-self-check summary,.fed-studio-notes>summary,.fed-studio-eyebrow,.fed-studio-metrics strong,.fed-stats strong,.fed-studio-inspector-cards code){color:var(--rp-link,#5728ce)}
+.public-classroom-v13.fed101 .fed-public :is(.fed-studio-language,.fed-studio-tab-title,.fed-studio-status){color:var(--fed-muted)}
+.public-classroom-v13.fed101 .fed-public .fed-studio-guide-grid>div,
+.public-classroom-v13.fed101 .fed-public .fed-model-result{border-inline-start-color:var(--fed-accent)}
+.public-classroom-v13.fed101 .fed-public :is(.fed-studio-toolbar,.fed-studio-inspector-tabs) button,
+.public-classroom-v13.fed101 .fed-public .fed-studio-node{
+  min-height:40px;background:var(--rp-bg,#fff);color:var(--fed-ink);border-color:var(--fed-border);
+}
+.public-classroom-v13.fed101 .fed-public :is(.fed-studio-toolbar,.fed-studio-inspector-tabs) button[aria-pressed=true],
+.public-classroom-v13.fed101 .fed-public .fed-studio-node[aria-pressed=true]{
+  background:var(--fed-accent);border-color:var(--fed-accent);color:#fff;
+}
+.public-classroom-v13.fed101 .fed-public .fed-button{min-height:44px;color:#fff;background:var(--fed-accent);border-color:var(--fed-accent)}
+.public-classroom-v13.fed101 .fed-public .fed-button.secondary{
+  background:var(--rp-bg,#fff);color:var(--rp-link,#5728ce);border-color:var(--fed-border)
+}
+.public-classroom-v13.fed101 .fed-public :is(select,input[type=text],input[type=email]){
+  background:var(--rp-bg,#fff);color:var(--fed-ink);border-color:var(--fed-border);
+}
+.public-classroom-v13.fed101 .fed-public .fed-editor textarea{
+  background:#151c2c;color:#e2e8f0;border-color:#475569;
+}
+.public-classroom-v13.fed101 .fed-public #fed-studio-source{
+  background:#151c2c;color:#e2e8f0;
+}
+/* The preview itself is deliberately independent of reading theme. */
+.public-classroom-v13.fed101 .fed-public .fed-studio-viewport{background:var(--fed-tint)}
+.public-classroom-v13.fed101 .fed-public :is(.fed-studio-feedback,.fed-studio-snippet-preview,.fed-box-viz){color:#17233b}
+.public-classroom-v13.fed101 .fed-public .fed-studio-live{color:#165c40}
+.public-classroom-v13.fed101 .fed-public .fed-studio-notice{color:#825417}
+.public-classroom-v13.fed101 .fed-public .fed-studio-workbench{grid-template-columns:minmax(0,1fr)}
+@container classroom-content (min-width:740px){
+  .public-classroom-v13.fed101 .fed-public .fed-studio-workbench{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* The fallback outline remains usable without JavaScript; the shared controller
+   moves those same module nodes into its dialog when supported. */
+.public-classroom-v13.fed101 .fed-public .fv-sidebar{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.public-classroom-v13.fed101 .fed-public :is(.fv-main,.fv-layout,.fed-panel,.fed-html-studio,.fed-editor){min-width:0;max-width:100%;box-sizing:border-box}
+.public-classroom-v13.fed101 .fed-public .fv-layout{width:100%}
+@media(max-width:760px){
+  body.public-classroom-v13.fed101 #site-content{box-sizing:border-box;width:calc(100% - 28px);max-width:calc(100vw - 28px);min-width:0;margin-inline:auto;padding-inline:0}
+  .public-classroom-v13.fed101 .fed-public .fv-layout{display:block;max-width:100%}
+  .public-classroom-v13.fed101 .fed-public .fv-sidebar{width:100%;margin-inline:0;max-height:none}
+  .public-classroom-v13.fed101 .fed-public .fv-main{width:100%;min-width:0;max-width:100%}
+}

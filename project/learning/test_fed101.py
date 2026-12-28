@@ -82,6 +82,24 @@ class FED101PublicTests(SimpleTestCase):
         self.assertEqual(self.get("fed101_lesson", ["unknown"]).status_code, 404)
         self.assertEqual(self.client.get(reverse("public_learning:fed101_home")).status_code, 404)
 
+    def test_shared_public_classroom_contract(self):
+        for response in (self.get("fed101_home"), self.get("fed101_lesson", ["html-foundations"])):
+            self.assertContains(response, "public-classroom-v13")
+            self.assertContains(response, 'data-pc-contents-dialog')
+            self.assertContains(response, 'data-pc-focus')
+            self.assertContains(response, 'data-rp-dialog')
+            self.assertContains(response, 'data-course-module=', count=6)
+            self.assertContains(response, 'data-pc-lesson-heading')
+            self.assertContains(response, 'data-bl-lesson-nav')
+            self.assertContains(response, 'aria-current="page"', count=1)
+            self.assertContains(response, 'content="noindex,nofollow"')
+            self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
+            self.assertIn("script-src 'self';", response["Content-Security-Policy"])
+        lesson = self.get("fed101_lesson", ["html-foundations"])
+        self.assertContains(lesson, "Module 01 — HTML")
+        self.assertContains(lesson, "How the web works")
+        self.assertContains(lesson, "Semantic HTML")
+
     def test_catalogue_field_mapping_and_flag(self):
         for field in ["front-end", "full-stack"]:
             response = self.client.get(reverse("users:learning_field", args=[field]), HTTP_HOST=HOST)
