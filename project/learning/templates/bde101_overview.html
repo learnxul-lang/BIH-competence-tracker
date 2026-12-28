@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ course.code }} — {{ course.title }} | BIH Learning</title>
-  <meta name="description" content="Explore BDE101 Modules 00–01 study material, interactive models and the full backend development curriculum.">
+  <meta name="description" content="Explore BDE101 Modules 00–02 study material, interactive models and the full backend development curriculum.">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://learn.beaconinnovationhub.co.za{% url 'public_learning:bde101_home' %}">
   <link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
@@ -23,7 +23,7 @@
     <p class="bl-eyebrow">Teaching release V{{ release.release }} · Curriculum V{{ course.version }}</p>
     <h1>{{ course.code }} — {{ course.title }}</h1>
     <p>{{ course.entry_level }} to {{ course.exit_level }} · {{ course.institution }}</p>
-    <p class="bde-notice"><strong>Modules 00–01 available.</strong> Study 16 lessons covering backend fundamentals and Python programming, with examples, walkthroughs and ungraded self-checks. Later modules, formal laboratories, graded assessments and enrolment remain in development.</p>
+    <p class="bde-notice"><strong>Modules 00–02 available.</strong> Study 24 lessons covering backend fundamentals, Python programming and database management, with examples, walkthroughs and ungraded self-checks. Later modules, formal laboratories, graded assessments and enrolment remain in development.</p>
     <p>{% for item in projects %}<a class="bl-btn {% if forloop.last %}bl-btn-primary{% else %}bl-btn-secondary{% endif %}" href="{{ item.first_lesson }}">Start Module {{ item.module }}</a> {% endfor %}</p>
     <dl class="bde-stats">
       <div><dt>Modules</dt><dd>{{ course.modules|length }}</dd></div>

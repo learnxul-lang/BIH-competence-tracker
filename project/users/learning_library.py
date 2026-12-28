@@ -76,7 +76,7 @@ COURSES = (
         "category": "foundation",
         "category_label": "Foundation",
         "level": "Beginner to Intermediate",
-        "summary": "Modules 00–01 available: explore backend fundamentals and Python programming through interactive examples and guided self-study. Later modules and formal labs are in development.",
+        "summary": "Modules 00–02 available: explore backend fundamentals, Python programming and database management through interactive examples and guided self-study. Later modules and formal labs are in development.",
         "modules": len(BDE101["modules"]),
         "lessons": sum(len(module["lessons"]) for module in BDE101["modules"]),
         "hours": sum(module["hours"] for module in BDE101["modules"]),
