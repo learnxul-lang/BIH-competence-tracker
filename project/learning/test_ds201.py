@@ -244,3 +244,33 @@ class DS201PublicTests(SimpleTestCase):
             self.assertIn(row["markdown"],text)
         csv_path=Path(__file__).resolve().parent/"static/learning/ds201_module06_projects.csv"
         self.assertIn(csv_path.read_text(encoding="utf-8").strip(),curriculum(6)["lessons"][0]["markdown"])
+
+    def test_module07_classroom_and_cross_module_navigation(self):
+        data=curriculum(7)
+        self.assertEqual(data["version"],"1.7")
+        self.assertEqual(len(data["lessons"]),7)
+        self.assertEqual(len(data["questions"]),10)
+        self.assertEqual(len(data["labs"]),7)
+        keys=[row["key"] for module in range(8) for row in curriculum(module)["lessons"]]
+        self.assertEqual(len(keys),62)
+        self.assertEqual(len(set(keys)),62)
+        self.assertEqual(sum(len(curriculum(m)["labs"]) for m in range(8)),61)
+        home=self.client.get(reverse("public_learning:ds201_home"), HTTP_HOST=HOST)
+        self.assertContains(home,"Module 07")
+        self.assertContains(home,'id="practice-07"')
+        for row in data["lessons"]:
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[row["key"]]), HTTP_HOST=HOST)
+            self.assertContains(response,row["title"])
+            self.assertEqual(response["X-Robots-Tag"],"noindex, nofollow")
+            self.assertIn("no-store",response["Cache-Control"])
+        for key,marker in (("practical-significance-communication","data-ds201-practical-threshold"),("effective-data-visualization","data-ds201-chart-baseline")):
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[key]), HTTP_HOST=HOST)
+            self.assertContains(response,marker)
+        previous=self.client.get(reverse("public_learning:ds201_lesson",args=["eda-capstone"]), HTTP_HOST=HOST)
+        self.assertContains(previous,reverse("public_learning:ds201_lesson",args=["statistical-communication-foundations"]))
+
+    def test_module07_document_parity(self):
+        source=Path(__file__).resolve().parents[2]/"docs/ds201/DS201_V1.7_Module_07.md"
+        text=source.read_text(encoding="utf-8")
+        for row in curriculum(7)["lessons"]:
+            self.assertIn(row["markdown"],text)

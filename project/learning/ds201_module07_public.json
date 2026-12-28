@@ -1,0 +1,198 @@
+{
+  "version": "1.7",
+  "course": "DS201 — Statistics & Exploratory Data Analysis",
+  "module": "Module 07 — Statistical Communication",
+  "intro": "Translate statistical investigations into understandable, accurate and actionable information. Communicate evidence, uncertainty, limitations and recommendations without unsupported claims.",
+  "outcomes": [
+    "Distinguish observations, associations and causal effects.",
+    "Explain statistical uncertainty, confidence intervals and effect sizes.",
+    "Communicate significant and inconclusive results without overstating them.",
+    "Distinguish statistical and practical importance.",
+    "Create accurate and accessible visualizations.",
+    "Identify limitations, bias and alternative explanations; communicate ethically.",
+    "Produce professional statistical reports and reproducible investigations."
+  ],
+  "lessons": [
+    {
+      "key": "statistical-communication-foundations",
+      "number": "07.01",
+      "title": "Foundations of Statistical Communication",
+      "markdown": "Statistical communication means presenting statistical findings, their implications and limitations clearly to an intended audience. A competent Data Scientist must explain what a statistic means, not merely calculate it.\n\nWorkflow: raw data → statistical analysis → interpretation → communication → evidence-informed decision.\n\n| Audience | Communication approach |\n|---|---|\n| Data Scientists | Methods, assumptions and reproducible analysis |\n| Software engineers | Implementation implications and technical risks |\n| Management | Findings, practical consequences and recommendations |\n| Researchers | Methodology, evidence, uncertainty and limitations |\n| General public | Plain language, illustrations and relevant examples |\n\nTechnical detail may differ, but the findings and important qualifications must remain consistent. Start with the question and audience; state the conclusion, evidence, key uncertainty, limitations and next step. Distinguish estimates from observed facts. Report denominators, units and relevant time windows."
+    },
+    {
+      "key": "communication-association-causation",
+      "number": "07.02",
+      "title": "Observations, Associations and Causation",
+      "markdown": "A primary responsibility of a Data Scientist is avoiding unsupported conclusions.\n\n| Evidence type | Question | Synthetic BIH example |\n|---|---|---|\n| Observation | What did we measure? | Nine of 12 projects met their deadline. |\n| Association | Which variables are related? | Actual project hours and review scores had r = −0.8761 in ten complete pairs. |\n| Causal effect | What would change under an intervention? | Whether changing labour hours changes scores needs a defensible causal design. |\n\nProject complexity might influence both labour hours and review score. This is a possible confounder, not an established fact about the synthetic example. Other explanations include experience, resources, missingness, selection or measurement differences.\n\n| Avoid | Prefer |\n|---|---|\n| Longer hours cause lower scores. | Longer hours were associated with lower scores in this sample. |\n| Mentorship guarantees improved performance. | Mentored participants had higher observed mean scores. |\n| The model proves the hypothesis. | The evidence is more or less compatible with the specified null model under its assumptions. |\n| The variables are unrelated. | The specified test did not detect a statistically significant relationship. |\n\nA significant association does not identify a causal effect. Do not interpret model adjustment as a guarantee of causal identification. State what the design can support and what additional information or study would be needed."
+    },
+    {
+      "key": "communicating-statistical-uncertainty",
+      "number": "07.03",
+      "title": "Communicating Statistical Uncertainty",
+      "markdown": "Sample estimates are uncertain. Report the observed effect size, uncertainty interval, test method, assumptions, sample sizes and p-value where relevant, rather than reporting a threshold alone.\n\n### Mentorship example from Module 03\n\nStandard scores: [62,65,70,73,80]. Mentored: [72,75,78,80,85]. Each group contains five observations.\n\n\n\n```python\nimport numpy as np\nfrom scipy.stats import ttest_ind\nstandard=np.array([62,65,70,73,80])\nmentored=np.array([72,75,78,80,85])\nresult=ttest_ind(mentored,standard,equal_var=False)\ndifference=mentored.mean()-standard.mean()\nprint(\"Mean difference:\",difference)\nprint(\"p-value:\",result.pvalue)\nprint(\"95% CI:\",result.confidence_interval())\nassert np.isclose(difference,8) and np.isclose(result.pvalue,.0751403093)\n```\n\nThe difference is +8 percentage points, Welch t ≈ 2.08, df ≈ 7.18, p ≈ 0.0751, 95% CI ≈ [−1.05, 17.05] points. At prespecified α = 0.05 the result is inconclusive. Small samples imply substantial uncertainty.\n\nPoor interpretation: mentorship has no effect because p > 0.05.\n\nBetter: the mentored group scored an estimated eight points higher. The interval includes zero and the evidence does not meet the prespecified threshold. The data are compatible with a range of differences; an observational group comparison does not establish causation.\n\nA 95% frequentist confidence interval uses a procedure that, under its assumptions, covers the true parameter in 95% of repeated applications. A fixed parameter is not assigned a 95% probability of being inside this particular interval.\n\nNon-rejection does not prove equality or equivalence. An equivalence claim requires a separately justified equivalence margin and test."
+    },
+    {
+      "key": "practical-significance-communication",
+      "number": "07.04",
+      "title": "Statistical Significance versus Practical Significance",
+      "markdown": "Statistical significance evaluates evidence against a specified null model. Practical importance concerns whether an effect is sufficiently meaningful for the intended decision.\n\n### BIH registration-page A/B example from Module 04\n\n| Metric | A | B |\n|---|---:|---:|\n| Assigned users | 1000 | 1000 |\n| Registered | 100 | 130 |\n| Rate | 10% | 13% |\n\nAbsolute uplift = 3 percentage points; relative uplift = 30%. Approximate two-sided pooled z-test p = 0.03549. Approximate unpooled 95% CI = [0.21, 5.79] percentage points.\n\n\n\n```python\nfrom math import sqrt\nfrom scipy.stats import norm\na,b=.10,.13\npooled=.115\ndiff=b-a\nz=diff/sqrt(pooled*(1-pooled)*.002)\np=2*norm.sf(abs(z))\nmargin=1.96*sqrt((a*(1-a)+b*(1-b))/1000)\nprint(diff,p,(diff-margin,diff+margin))\nassert abs(p-.03548845)<1e-7\n```\n\nSuppose BIH prespecified a practically important increase of two percentage points. The estimate exceeds it, but the confidence interval includes values below it. Statistical significance does not establish that the uplift exceeds that practical threshold.\n\nExplore the threshold relative to the confidence interval. If the entire interval lies above the threshold, the data support exceeding it under the design and model assumptions. If the entire interval lies below, the data support a smaller effect under those assumptions. If the threshold is inside or on the interval, practical importance is uncertain. Do not choose a target after seeing the effect to manufacture a favourable result. Consider cost, accessibility, guardrails and experimental integrity in decisions."
+    },
+    {
+      "key": "effective-data-visualization",
+      "number": "07.05",
+      "title": "Effective Data Visualization",
+      "markdown": "Data visualization presents comparisons, distributions, relationships and trends graphically.\n\n| Chart | Suitable use |\n|---|---|\n| Bar chart | Compare categories from a meaningful baseline |\n| Histogram | Explore numerical distribution |\n| Scatter plot | Examine paired numerical observations |\n| Line chart | Changes across ordered time points |\n| Interval plot | Effect estimates and uncertainty |\n\n### Visualization integrity\n\nTwo hypothetical group means are 80% and 84%. A bar chart starting at zero displays the relative lengths proportionately. A bar chart starting at 75% exaggerates the same four-percentage-point contrast; label the baseline and avoid deceptive displays. Nonzero axes may be appropriate for some position-based charts (e.g. line plots), provided scale and interpretation are clear.\n\nCheck units, labels, relevant denominators, data source, time period, scale, meaningful ordering and accessibility. Avoid unnecessary 3-D effects, selective periods, hidden assumptions, and omission of uncertainty or sample sizes. Do not rely on colour alone to communicate differences. Include a clear caption and alternative text where appropriate."
+    },
+    {
+      "key": "communication-limitations-ethics",
+      "number": "07.06",
+      "title": "Communicating Limitations, Bias and Ethics",
+      "markdown": "Credible investigations disclose data and methodological limitations.\n\n| Limitation | Possible consequence |\n|---|---|\n| Small sample | Imprecise estimates |\n| Selection bias | Misleading comparisons |\n| Measurement error | Distorted estimates |\n| Missing data | Reduced information and possible bias |\n| Confounding | Unsupported causal interpretation |\n| Model misspecification | Misleading relationships |\n| Leakage | Overestimated prediction performance |\n| Multiple testing | Increased false-positive risk |\n\nReport relevant results, including unfavourable ones; disclose assumptions and conflicts; document exclusions and transformations; protect personal information; label synthetic datasets; correct discovered errors transparently. Never manipulate charts or select only results that suit a preferred conclusion.\n\nReproducibility requirements: data provenance and dictionary, versioned code, documented cleaning, methods and assumptions, package environment, seeds where relevant and instructions to rerun. Publish only appropriately authorised data and use anonymized or synthetic alternatives where needed.\n\nA browser practice test, a checkbox or self-reported completion does not by itself certify competence. Official assessment requires verifiable evidence and authorized review."
+    },
+    {
+      "key": "professional-statistical-reporting",
+      "number": "07.07",
+      "title": "Professional Statistical Reporting",
+      "markdown": "A professional report translates statistical investigation into a structured account that enables informed decisions.\n\n| Section | Purpose |\n|---|---|\n| Executive summary | Main findings and implications |\n| Research question | Objective and estimand, if appropriate |\n| Data description | Source, sample size, variables and scope |\n| Method | Cleaning, design, analysis and assumptions |\n| Results | Estimates, relevant uncertainty and figures |\n| Discussion | Interpretation and alternative explanations |\n| Limitations | Restrictions on interpretation |\n| Recommendations | Proportionate next steps |\n| Reproducibility | Code, documentation and authorized data |\n\n### Illustrative executive report: synthetic BIH project delivery performance\n\n12 unique projects; 9/12 (75%) completed on time. One verified duplicate was removed; two cells remained missing after validation. Actual project hours and review scores showed a negative association (r ≈ −0.8761 in ten complete pairs). All three departments had three on-time projects out of four.\n\nLimitations: fictional dataset, small sample, unrecorded project complexity and experience, missing values; no conclusion about actual BIH performance or causation. Recommendations: improve record quality, record relevant baseline factors and collect a larger appropriately designed dataset before evaluating interventions.\n\n### Final competency project\n\nPerform an independent investigation with a future approved dataset. Demonstrate data-quality audit and EDA, descriptive statistics and visualizations, defensible statistical test selection where relevant, effect sizes and uncertainty, confounding and alternative explanations, professional reporting and reproducible code. The final investigation must be assessed using authorized criteria in the future Phase 2 implementation. A public self-check is not an official grade."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What is the purpose of statistical communication?",
+      "options": [
+        "Report numbers without explanation",
+        "Translate evidence into understandable information",
+        "Guarantee a preferred outcome"
+      ],
+      "answer": 1,
+      "explanation": "Effective communication conveys evidence, context and appropriate limitations."
+    },
+    {
+      "question": "Does correlation establish causation?",
+      "options": [
+        "Yes",
+        "No",
+        "Only with large samples"
+      ],
+      "answer": 1,
+      "explanation": "Association alone does not identify a causal effect."
+    },
+    {
+      "question": "What should accompany a point estimate?",
+      "options": [
+        "Relevant uncertainty and limitations",
+        "Only the sample mean",
+        "A causal claim"
+      ],
+      "answer": 0,
+      "explanation": "An interval and assumptions support interpretation."
+    },
+    {
+      "question": "What does a nonsignificant result establish?",
+      "options": [
+        "The null is certainly true",
+        "Groups are identical",
+        "Evidence is insufficient to reject the null at the specified threshold"
+      ],
+      "answer": 2,
+      "explanation": "Non-rejection is not proof of equality."
+    },
+    {
+      "question": "Is statistical significance always practically important?",
+      "options": [
+        "Yes",
+        "No",
+        "Only at 5%"
+      ],
+      "answer": 1,
+      "explanation": "Practical importance depends on the effect and decision context."
+    },
+    {
+      "question": "Which graph best investigates two numerical variables?",
+      "options": [
+        "Pie chart",
+        "Scatter plot",
+        "Category frequency table"
+      ],
+      "answer": 1,
+      "explanation": "Scatter plots display paired numerical observations."
+    },
+    {
+      "question": "Why can a truncated bar-chart baseline mislead?",
+      "options": [
+        "It can exaggerate differences",
+        "It increases sample size",
+        "It eliminates confounding"
+      ],
+      "answer": 0,
+      "explanation": "Bar lengths encode magnitude; a truncated baseline may misrepresent the difference."
+    },
+    {
+      "question": "Should unfavourable relevant results be omitted?",
+      "options": [
+        "Yes",
+        "No",
+        "Only if insignificant"
+      ],
+      "answer": 1,
+      "explanation": "Transparent reports include relevant evidence regardless of direction."
+    },
+    {
+      "question": "Which supports reproducibility?",
+      "options": [
+        "Undocumented data changes",
+        "Only a presentation",
+        "Versioned code and documented analysis"
+      ],
+      "answer": 2,
+      "explanation": "A reproducible workflow can be rerun and audited."
+    },
+    {
+      "question": "What should recommendations reflect?",
+      "options": [
+        "Evidence, uncertainty, limitations and practical considerations",
+        "Only p-values",
+        "Only positive results"
+      ],
+      "answer": 0,
+      "explanation": "Decisions need context and limitations as well as evidence."
+    }
+  ],
+  "labs": [
+    [
+      "DS201-LAB-07.01",
+      "Audience-appropriate statistical communication",
+      "Explain a common result to technical and non-technical audiences without changing its meaning."
+    ],
+    [
+      "DS201-LAB-07.02",
+      "Association and causal interpretation",
+      "Distinguish supported associations, possible confounding and unsupported causal claims."
+    ],
+    [
+      "DS201-LAB-07.03",
+      "Communicating uncertainty and effect sizes",
+      "Report a reproducible estimate, interval, p-value and appropriate limitations."
+    ],
+    [
+      "DS201-LAB-07.04",
+      "Statistical versus practical significance",
+      "Compare uncertainty against a prespecified practical threshold and defend a recommendation."
+    ],
+    [
+      "DS201-LAB-07.05",
+      "Data visualization integrity",
+      "Compare misleading and appropriate visualizations of the same data and repair labels/scales."
+    ],
+    [
+      "DS201-LAB-07.06",
+      "Research limitations, ethics and reproducibility",
+      "Document analytical choices, reproducibility, data provenance and limitations."
+    ],
+    [
+      "DS201-LAB-07.07",
+      "Independent professional statistical report",
+      "Prepare a reproducible statistical investigation and audience-appropriate report."
+    ]
+  ]
+}
