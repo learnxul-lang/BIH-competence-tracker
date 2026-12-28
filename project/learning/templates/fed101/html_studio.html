@@ -1,0 +1,64 @@
+<section class="fed-html-studio" aria-labelledby="fed-studio-title" data-html-studio data-studio-runner="{{ runner_url }}?mode=html-studio">
+  <header class="fed-studio-header">
+    <div><p class="fed-small fed-studio-eyebrow">Learn by building</p><h2 id="fed-studio-title">HTML Studio</h2><p>{{ studio.intro }}</p></div>
+    <span class="fed-studio-live">Live browser preview</span>
+  </header>
+  {{ studio|json_script:"fed-html-studio-data" }}
+  <div class="fed-studio-guide">
+    <label for="fed-studio-experiment">Guided coding experiment</label>
+    <select id="fed-studio-experiment">{% for experiment in studio.experiments %}<option value="{{ forloop.counter0 }}">{{ forloop.counter }}. {{ experiment.title }}</option>{% endfor %}</select>
+    <p data-studio-goal>{{ studio.experiments.0.goal }}</p>
+    <div class="fed-studio-guide-grid">
+      <div><strong>Try this</strong><p data-studio-task>{{ studio.experiments.0.task }}</p></div>
+      <div><strong>Observe the result</strong><p data-studio-expected>{{ studio.experiments.0.expected }}</p></div>
+    </div>
+  </div>
+  <div class="fed-studio-workbench">
+    <section class="fed-studio-pane">
+      <header class="fed-studio-pane-head"><h3>HTML source</h3><span class="fed-studio-language">.html</span></header>
+      <label for="fed-studio-source" class="fed-studio-sr">Edit HTML code</label>
+      <textarea id="fed-studio-source" rows="17" maxlength="12000" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off">{{ studio.experiments.0.source }}</textarea>
+      <div class="fed-studio-toolbar" aria-label="Insert an HTML code example">
+        <span class="fed-small">Insert at cursor:</span>
+        {% for snippet in studio.snippets %}<button type="button" data-studio-insert="{{ forloop.counter0 }}">{{ snippet.label }}</button>{% endfor %}
+      </div>
+      <div class="fed-studio-toolbar">
+        <label class="fed-studio-auto"><input type="checkbox" checked data-studio-auto> Live update</label>
+        <button type="button" class="fed-button" data-studio-run>Run HTML</button>
+        <button type="button" data-studio-reset>Reset example</button>
+        <button type="button" data-studio-blank>New blank document</button>
+      </div>
+    </section>
+    <section class="fed-studio-pane">
+      <header class="fed-studio-pane-head"><h3>Rendered webpage</h3><span data-studio-tab-title class="fed-studio-tab-title">{{ studio.experiments.0.title }}</span></header>
+      <div class="fed-studio-toolbar" aria-label="Preview viewport width">
+        <span class="fed-small">Width:</span>
+        <button type="button" data-studio-width="fit" aria-pressed="true">Fit</button>
+        <button type="button" data-studio-width="320" aria-pressed="false">320 px</button>
+        <button type="button" data-studio-width="768" aria-pressed="false">768 px</button>
+      </div>
+      <div class="fed-studio-viewport" data-studio-viewport>
+        <iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="Live HTML Studio preview" data-studio-frame></iframe>
+      </div>
+      <p class="fed-studio-status" role="status" data-studio-status>Starting local preview…</p>
+      <p class="fed-studio-feedback" role="status" data-studio-feedback hidden></p>
+      <p class="fed-small">Local HTML only. External URLs, learner scripts and actual form submissions are blocked. Do not enter real personal information. Inline CSS, native controls and internal links work here.</p>
+    </section>
+  </div>
+  <section class="fed-studio-inspector" aria-labelledby="fed-studio-inspector-title">
+    <h3 id="fed-studio-inspector-title">Live visual inspector</h3>
+    <p class="fed-small">Explore how the browser interprets your own document. Select a node in the tree to highlight it in the preview. Observations are teaching aids, not official grades or a complete audit.</p>
+    <div class="fed-studio-metrics" data-studio-metrics aria-label="Document counts"></div>
+    <div class="fed-studio-inspector-tabs" aria-label="Choose visual inspection panel">
+      <button type="button" data-studio-panel="tree" aria-pressed="false">DOM tree</button>
+      <button type="button" data-studio-panel="structure" aria-pressed="false">Page structure</button>
+      <button type="button" data-studio-panel="forms" aria-pressed="false">Form controls</button>
+      <button type="button" data-studio-panel="accessibility" aria-pressed="false">Accessibility</button>
+      <button type="button" data-studio-panel="metadata" aria-pressed="false">Metadata / SEO</button>
+      <button type="button" data-studio-panel="readiness" aria-pressed="false">Readiness</button>
+    </div>
+    <div class="fed-studio-inspector-body" data-studio-inspector><p>Start typing to inspect your webpage.</p></div>
+    <p class="fed-studio-notice" data-studio-notice hidden></p>
+  </section>
+  <noscript><p>JavaScript is required for live HTML preview. The starter code and supporting notes remain available.</p></noscript>
+</section>
