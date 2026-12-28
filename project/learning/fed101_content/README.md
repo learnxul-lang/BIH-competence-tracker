@@ -40,3 +40,23 @@ illustrations (17 selectable scenarios and five input-driven models), worked
 traces and self-checks. Public models are local-only, with text equivalents; they
 never award marks or run learner-supplied code. Existing runnable previews
 retain their separate sandbox. No feature flags or SEO settings are changed.
+
+## HTML Studio teaching update (2.1.0 RC1)
+
+All six module-01 lessons begin with a live HTML-only studio and three guided
+experiments per lesson. The separately checksummed `html_studio.json` is mirrored
+in LEARNING-RESOURCES. Typing updates an actual, isolated rendered page with a
+150 ms debounce (no server requests per edit); the visual inspector derives the
+body tree, landmarks/headings, controls/constraint states, basic accessibility
+observations, title/description/canonical/robots metadata and document readiness
+from the parsed markup. Fit/320/768 px preview controls and selectable DOM node
+highlighting support experimentation. Existing conceptual models and the
+optional manually executed HTML/CSS/JS editor remain available; theory is
+available in expandable supporting notes.
+
+The HTML-only runner has a separate strict CSP, opaque sandbox and explicit
+element/attribute reconstruction. It omits scripts, embedded documents,
+external resources, navigations and real form submissions. Use only fictional
+data; `src="demo-image"` is a built-in offline image alias. The studio is an
+educational preview, not a standards validator or complete accessibility/SEO
+audit, and has no effect on protected assessments, grade records or flags.
