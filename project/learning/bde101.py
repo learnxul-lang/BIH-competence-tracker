@@ -9,7 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from .public_learning import enabled
 
-PUBLISHED_MODULES = ("00", "01", "02")
+PUBLISHED_MODULES = ("00", "01", "02", "03")
 
 
 @lru_cache(maxsize=1)
@@ -33,8 +33,8 @@ def teaching(module="00"):
     if any(len(r["questions"]) != 4 or len(r["simulation"]["scenarios"]) != 3
            or any(q["answer"] not in range(len(q["options"])) for q in r["questions"]) for r in rows):
         raise ValueError("Incomplete BDE101 teaching release")
-    if module == "02" and any(len(r.get("visuals", [])) != 3 for r in rows):
-        raise ValueError("Incomplete Module 02 visual teaching material")
+    if module in ("02", "03") and any(len(r.get("visuals", [])) != 3 for r in rows):
+        raise ValueError("Incomplete BDE101 visual teaching material")
     return data
 
 
@@ -103,6 +103,7 @@ def lesson(request, key):
     questions = [{**q, "correct": q["options"][q["answer"]]} for q in row["questions"]]
     return preview_response(request, "bde101_lesson.html", {
         "course": curriculum(), "release": release, "row": row, "questions": questions,
+        "level": next(m["level"] for m in curriculum()["modules"] if m["id"] == module),
         "outline": [{**item, "url": route(item)} for item in rows],
         "previous": route(rows[index - 1]) if index > 0 else "",
         "following": route(rows[index + 1]) if index + 1 < len(rows) else "",

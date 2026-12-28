@@ -57,7 +57,7 @@
         <div class="cl-course-body"><span class="cl-category">{{ course.category_label }}</span><h3>{{ course.title }}</h3><p class="cl-level">{{ course.level }}</p><p>{{ course.summary }}</p>
           <div class="cl-metadata"><span>{{ course.modules }} module{{ course.modules|pluralize }}</span>{% if course.teaching_release %}<span>{{ course.released_lessons }} of {{ course.lessons }} lessons available</span><span>{{ course.hours }} estimated hours</span>{% elif course.curriculum_only %}<span>{{ course.lessons }} lessons planned</span><span>{{ course.hours }} estimated hours</span>{% else %}<span>{% if course.labs_pending %}{{ course.labs }} labs · In development{% else %}{{ course.labs }} core labs · Member access{% endif %}</span>{% endif %}</div>
           <ul class="cl-skills" aria-label="Skills covered">{% for skill in course.skills %}<li>{{ skill }}</li>{% endfor %}</ul>
-          <div class="cl-course-footer"><span class="cl-free">{% if course.teaching_release %}Modules 00–02 available{% elif course.curriculum_only %}Curriculum preview{% else %}Free learning{% endif %}</span><a class="bl-btn bl-btn-primary" href="{{ course.url }}">{% if course.curriculum_only %}View curriculum{% else %}Open course{% endif %} <span aria-hidden="true">→</span></a></div>
+          <div class="cl-course-footer"><span class="cl-free">{% if course.teaching_release %}Modules 00–03 available{% elif course.curriculum_only %}Curriculum preview{% else %}Free learning{% endif %}</span><a class="bl-btn bl-btn-primary" href="{{ course.url }}">{% if course.curriculum_only %}View curriculum{% else %}Open course{% endif %} <span aria-hidden="true">→</span></a></div>
         </div>
       </article>{% endfor %}
     </div>
