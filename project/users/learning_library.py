@@ -7,7 +7,7 @@ from django.utils.cache import add_never_cache_headers
 
 from learning.public_learning import enabled
 from learning.fed101 import enabled as fed101_enabled
-from learning.bde101 import curriculum as bde101_curriculum, teaching as bde101_teaching
+from learning.bde101 import curriculum as bde101_curriculum, published_rows as bde101_published_rows
 
 LEARNING_HOST = "learn.beaconinnovationhub.co.za"
 FIELDS = (
@@ -76,7 +76,7 @@ COURSES = (
         "category": "foundation",
         "category_label": "Foundation",
         "level": "Beginner to Intermediate",
-        "summary": "Module 00 now available: explore backend fundamentals, HTTP, APIs and development tooling. Later modules and formal labs are in development.",
+        "summary": "Modules 00–01 available: explore backend fundamentals and Python programming through interactive examples and guided self-study. Later modules and formal labs are in development.",
         "modules": len(BDE101["modules"]),
         "lessons": sum(len(module["lessons"]) for module in BDE101["modules"]),
         "hours": sum(module["hours"] for module in BDE101["modules"]),
@@ -86,7 +86,7 @@ COURSES = (
         "classroom_route": "public_learning:bde101_home",
         "available": enabled,
         "teaching_release": True,
-        "released_lessons": len(bde101_teaching()["lessons"]),
+        "released_lessons": len(bde101_published_rows()),
     },
 )
 CATEGORIES = (("all", "All courses"), ("foundation", "Foundations"), ("specialisation", "Specialisation"))
