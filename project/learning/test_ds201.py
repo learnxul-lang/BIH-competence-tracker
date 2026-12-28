@@ -137,3 +137,39 @@ class DS201PublicTests(SimpleTestCase):
         text=source.read_text(encoding="utf-8")
         for row in curriculum(3)["lessons"]:
             self.assertIn(row["markdown"],text)
+
+    def test_module04_classroom_and_cross_module_navigation(self):
+        data=curriculum(4)
+        self.assertEqual(data["version"],"1.4")
+        self.assertEqual(len(data["lessons"]),8)
+        self.assertEqual(len(data["questions"]),10)
+        self.assertEqual(len(data["labs"]),8)
+        keys=[row["key"] for module in range(5) for row in curriculum(module)["lessons"]]
+        self.assertEqual(len(keys),37)
+        self.assertEqual(len(set(keys)),37)
+        home=self.client.get(reverse("public_learning:ds201_home"), HTTP_HOST=HOST)
+        self.assertContains(home,"Module 04")
+        self.assertContains(home,'id="practice-04"')
+        self.assertContains(home,'name="practice-04-1"')
+        for row in data["lessons"]:
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[row["key"]]), HTTP_HOST=HOST)
+            self.assertContains(response,row["title"])
+            self.assertEqual(response["X-Robots-Tag"],"noindex, nofollow")
+            self.assertIn("no-store",response["Cache-Control"])
+        for key,marker in (("experimental-randomization","data-ds201-randomize"),("ab-testing","data-ds201-ab"),("experimental-power-and-size","data-ds201-ab-size")):
+            response=self.client.get(reverse("public_learning:ds201_lesson",args=[key]), HTTP_HOST=HOST)
+            self.assertContains(response,marker)
+        ab=self.client.get(reverse("public_learning:ds201_lesson",args=["ab-testing"]), HTTP_HOST=HOST)
+        self.assertContains(ab,"0.03549")
+        self.assertContains(ab,"<math ")
+        size=self.client.get(reverse("public_learning:ds201_lesson",args=["experimental-power-and-size"]), HTTP_HOST=HOST)
+        self.assertContains(size,"1,774")
+        self.assertContains(size,"<math ")
+        previous=self.client.get(reverse("public_learning:ds201_lesson",args=["multiple-testing-and-reporting"]), HTTP_HOST=HOST)
+        self.assertContains(previous,reverse("public_learning:ds201_lesson",args=["experimental-design-foundations"]))
+
+    def test_module04_document_parity(self):
+        source=Path(__file__).resolve().parents[2]/"docs/ds201/DS201_V1.4_Module_04.md"
+        text=source.read_text(encoding="utf-8")
+        for row in curriculum(4)["lessons"]:
+            self.assertIn(row["markdown"],text)
