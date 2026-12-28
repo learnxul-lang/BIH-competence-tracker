@@ -2,7 +2,7 @@ from django.urls import path
 from . import fed101
 from . import public_learning, guest_foundations, ds101, ds201, ds101_competency, learning_studio, studio_views, bde101
 
-from . import ds101_gateway_views, ds101_gateway_practical_views, ds101_gateway_project_views, ds101_gateway_supervised_views
+from . import ds101_gateway_views, ds101_gateway_practical_views, ds101_gateway_project_views, ds101_gateway_supervised_views, ds101_gateway_results_views
 
 from . import ds201_lab_views
 
@@ -15,6 +15,9 @@ urlpatterns = [
     path("learn/fed101/competency/<slug:key>/", fed101.laboratory, name="fed101_lab"),
     path("learn/bde101/", bde101.overview, name="bde101_home"),
     path("learn/bde101/lesson/<slug:key>/", bde101.lesson, name="bde101_lesson"),
+    path("learn/ds101/gateway/results/", ds101_gateway_results_views.candidate, name="ds101_gateway_results"),
+    path("learn/ds101/gateway/results/moderation/", ds101_gateway_results_views.queue, name="ds101_gateway_results_queue"),
+    path("learn/ds101/gateway/results/moderation/<int:user_id>/", ds101_gateway_results_views.moderate, name="ds101_gateway_results_moderate"),
     path("learn/ds101/gateway/supervised/", ds101_gateway_supervised_views.candidate, name="ds101_gateway_supervised"),
     path("learn/ds101/gateway/supervised/schedule/", ds101_gateway_supervised_views.schedule, name="ds101_gateway_supervised_schedule"),
     path("learn/ds101/gateway/supervised/assessor/", ds101_gateway_supervised_views.assessor_queue, name="ds101_gateway_supervised_queue"),

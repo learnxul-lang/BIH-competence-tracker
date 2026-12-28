@@ -48,12 +48,16 @@ def classroom(request, key=None):
     from v4learning.analytics import tracking_context, track_view
     lesson_id = "ds101:" + (key or "overview")
     track_view(request, lesson_id)
+    from .public_learning import flag
+    from users.access import is_administrator, is_participant, learning_study_path
     response = render(request, "ds101_classroom.html", {
         **metadata(request.path, canonical_paths(published_lessons())),
         "guest_analytics": tracking_context(request), "guest_analytics_path": request.path,
         "guest_analytics_lesson": lesson_id,
         "guest_canonical": origin() + request.path if public_index else "",
         "studio_link": episode_link(request, "ds101", key),
+        "gateway_results_link": flag("BIH_DS101_GATEWAY_RESULTS_ENABLED") and is_participant(request.user) and learning_study_path(request.user) == "DS",
+        "gateway_moderation_link": flag("BIH_DS101_GATEWAY_RESULTS_ENABLED") and is_administrator(request.user),
         "title": row["title"] if row else TITLE,
         "course_title": TITLE, "key": key, "links": links, "sections": sections,
         "public_classroom_v13": True, "guest_course": True,
