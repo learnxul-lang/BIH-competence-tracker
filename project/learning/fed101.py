@@ -133,15 +133,26 @@ def classroom(request, key=None):
     i = rows.index(row) if row else -1
     teaching = teaching_catalogue()
     studio = studio_catalogue()["units"].get(row["code"]) if row and row["module"] == "01" else None
+    modules = modules_with_links()
+    module_label = next(
+        (f"Module {module['code']} — {module['title']}" for module in modules
+         if row and module["code"] == row["module"]), "Course overview"
+    )
+    def navigation(item):
+        return {"url": lesson_route(item), "title": item["title"] if item else "Course overview"}
+
     return render_page(request, "fed101/classroom.html", {
-        "title": row["title"] if row else TITLE, "row": row, "modules": modules_with_links(),
+        "title": row["title"] if row else TITLE, "row": row, "modules": modules,
+        "public_classroom_v13": True, "module_label": module_label,
+        "search_summary": row["outcome"] if row else "Study HTML, CSS, JavaScript, browser APIs and Git through 22 lessons and laboratories.",
+        "guest_canonical": origin() + request.path if index else "",
         "teaching": teaching["units"][row["code"]] if row else None,
         "teaching_version": teaching["teaching_version"],
         "studio": studio,
         "summary": row["outcome"] if row else "Study HTML, CSS, JavaScript, browser APIs and Git through 22 lessons and laboratories.",
         "canonical": origin() + request.path if index else "",
-        "following": lesson_route(rows[i+1]) if i+1 < len(rows) else "",
-        "previous": lesson_route(rows[i-1]) if i > 0 else "",
+        "following": navigation(rows[i+1]) if i+1 < len(rows) else {"url": lab_route(), "title": "Competence workspace"},
+        "previous": navigation(rows[i-1] if i > 0 else None) if row else None,
         "lab_url": lab_route(row),
     }, index=index)
 
