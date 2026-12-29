@@ -2,7 +2,7 @@
 <div class="fed-clarity-visuals">
 {% for visual in clarity.visuals %}
 <section class="fed-clarity-visual" data-clarity-visual aria-labelledby="fed-clarity-title-{{ forloop.counter }}">
-  <h2 id="fed-clarity-title-{{ forloop.counter }}">{% fed_diagram visual.kind %}{{ visual.title }}</h2>
+  <h2 id="fed-clarity-title-{{ forloop.counter }}">{{ visual.title }}</h2>
   <p>{{ visual.prompt }}</p>
   {% if visual.states|length > 1 %}
   <div class="fed-clarity-controls" data-clarity-controls hidden>
@@ -22,18 +22,18 @@
       </ol>
       {% elif visual.kind == "tree" %}
       <ul class="fed-clarity-tree">
-      {% for item in state.items %}<li class="fed-tree-depth-{{ item.0 }}"><strong>{% fed_concept item.1 %}{{ item.1 }}</strong><span>{{ item.2 }}</span></li>{% endfor %}
+      {% for item in state.items %}<li class="fed-tree-depth-{{ item.0 }}"><strong>{{ item.1 }}</strong><span>{{ item.2 }}</span></li>{% endfor %}
       </ul>
       {% elif visual.kind == "wireframe" %}
       <div class="fed-clarity-wireframe fed-clarity-layout-{{ state.layout }}">
-      {% for item in state.items %}<div class="fed-clarity-region fed-region-{{ item.0 }}"><strong>{% fed_concept item.1 %}{{ item.1 }}</strong><span>{{ item.2 }}</span></div>{% endfor %}
+      {% for item in state.items %}<div class="fed-clarity-region fed-region-{{ item.0 }}"><strong>{{ item.1 }}</strong><span>{{ item.2 }}</span></div>{% endfor %}
       </div>
       {% elif visual.kind == "bars" %}
       <ul class="fed-clarity-bars">
-      {% for item in state.items %}<li><div><strong id="fed-meter-{{ forloop.parentloop.parentloop.counter }}-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">{% fed_concept item.0 %}{{ item.0 }}</strong><span>{{ item.1 }} / {{ state.maximum }}</span></div><meter aria-labelledby="fed-meter-{{ forloop.parentloop.parentloop.counter }}-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" min="0" max="{{ state.maximum }}" value="{{ item.1 }}">{{ item.1 }} of {{ state.maximum }}</meter></li>{% endfor %}
+      {% for item in state.items %}<li><div><strong id="fed-meter-{{ forloop.parentloop.parentloop.counter }}-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">{{ item.0 }}</strong><span>{{ item.1 }} / {{ state.maximum }}</span></div><meter aria-labelledby="fed-meter-{{ forloop.parentloop.parentloop.counter }}-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" min="0" max="{{ state.maximum }}" value="{{ item.1 }}">{{ item.1 }} of {{ state.maximum }}</meter></li>{% endfor %}
       </ul>
       {% elif visual.kind == "table" %}
-      <div class="fed-clarity-table-wrap"><table class="fed-clarity-table" aria-label="{{ state.label }}"><thead><tr>{% for column in state.columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead><tbody>{% for item in state.items %}<tr>{% for cell in item %}<td>{% if forloop.first %}{% fed_concept cell %}{% endif %}{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+      <div class="fed-clarity-table-wrap"><table class="fed-clarity-table" aria-label="{{ state.label }}"><thead><tr>{% for column in state.columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead><tbody>{% for item in state.items %}<tr>{% for cell in item %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
       {% endif %}
       <p class="fed-clarity-explanation">{{ state.explanation }}</p>
     </figure>

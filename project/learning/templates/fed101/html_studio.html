@@ -1,7 +1,7 @@
 {% load fed101_symbols %}
 <section class="fed-html-studio" aria-labelledby="fed-studio-title" data-html-studio data-studio-runner="{{ runner_url }}?mode=html-studio">
   <header class="fed-studio-header">
-    <div><h3 id="fed-studio-title">{% fed_icon "html" %}HTML Studio</h3></div>
+    <div><h3 id="fed-studio-title">HTML Studio</h3></div>
   </header>
   {{ studio|json_script:"fed-html-studio-data" }}
   <div class="fed-studio-guide">
@@ -46,7 +46,7 @@
     </section>
   </div>
   <section class="fed-studio-inspector" aria-labelledby="fed-studio-inspector-title">
-    <h3 id="fed-studio-inspector-title">{% fed_icon "tree" %}Visual inspector</h3>
+    <h3 id="fed-studio-inspector-title">Visual inspector</h3>
     <p class="fed-small">Select an element in the DOM tree to highlight it. Inspector checks are not a full audit.</p>
     <div class="fed-studio-metrics" data-studio-metrics aria-label="Document counts"></div>
     <div class="fed-studio-inspector-tabs" aria-label="Choose visual inspection panel">
