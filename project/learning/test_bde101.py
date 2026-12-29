@@ -57,7 +57,7 @@ class BDE101CurriculumTests(SimpleTestCase):
         self.assertEqual(sum(row["minutes"] for row in rows), 2160)
         self.assertEqual(sum(len(row["questions"]) for row in rows), 40)
         self.assertEqual(sum(len(row["simulation"]["scenarios"]) for row in rows), 30)
-        self.assertEqual(len(published_rows()), 32)
+        self.assertEqual(len(published_rows()), 40)
         for row in rows:
             with self.subTest(lesson=row["id"]), tempfile.TemporaryDirectory() as cwd:
                 self.assertGreaterEqual(len(row["sections"]), 4)
@@ -141,6 +141,38 @@ class BDE101CurriculumTests(SimpleTestCase):
                         self.assertTrue(all(len(c) == len(case["headers"]) for c in case["rows"]))
         self.assertContains(response, "#bde-project-03")
 
+    def test_module_04_visual_and_content_contract(self):
+        release = teaching("04")
+        rows = release["lessons"]
+        self.assertEqual(release["release"], "1.5")
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(sum(r["minutes"] for r in rows), 1800)
+        self.assertEqual(sum(len(r["questions"]) for r in rows), 32)
+        self.assertEqual(sum(len(r["simulation"]["scenarios"]) for r in rows), 24)
+        self.assertEqual(sum(len(r["visuals"]) for r in rows), 24)
+        self.assertEqual(sum("visual_model" in r for r in rows), 6)
+        for row in rows:
+            with self.subTest(lesson=row["id"]):
+                self.assertGreaterEqual(len(row["sections"]), 4)
+                self.assertEqual(len(row["competency"]), 4)
+                self.assertTrue(row["practice"]["challenge"])
+                self.assertTrue(row["example"]["expected_output"])
+                for visual in row["visuals"]:
+                    if visual["kind"] == "table":
+                        self.assertTrue(all(len(c) == len(visual["headers"]) for c in visual["rows"]))
+                    else:
+                        self.assertEqual(visual["kind"], "flow")
+                        self.assertGreaterEqual(len(visual["nodes"]), 3)
+                response = self.client.get(reverse("public_learning:bde101_lesson", args=[row["slug"]]), HTTP_HOST=HOST)
+                self.assertContains(response, "data-bde-visual>", count=3)
+                self.assertContains(response, "Open the runnable REST API practice project")
+                self.assertContains(response, "Expected output")
+                if "visual_model" in row:
+                    self.assertContains(response, "data-bde-model-case>", count=len(row["visual_model"]["cases"]))
+                    for case in row["visual_model"]["cases"]:
+                        self.assertTrue(all(len(c) == len(case["headers"]) for c in case["rows"]))
+        self.assertContains(response, "#bde-project-04")
+
     def test_django_companion_in_clean_local_environment(self):
         """Run the tracked tutorial project in a temp copy, not the BIH database."""
         fixture = Path(__file__).with_name("bde101_examples") / "module03"
@@ -168,8 +200,8 @@ class BDE101CurriculumTests(SimpleTestCase):
         self.assertContains(response, "BDE101 — Backend Development Foundations")
         self.assertContains(response, "data-module-id=", count=10)
         self.assertContains(response, "data-lesson-id=", count=69)
-        self.assertContains(response, "Study material available", count=32)
-        self.assertContains(response, "Modules 00–03 available.")
+        self.assertContains(response, "Study material available", count=40)
+        self.assertContains(response, "Modules 00–04 available.")
         self.assertContains(response, "Later modules, formal laboratories, graded assessments and enrolment remain in development.")
         for row in published_rows():
             self.assertContains(response, reverse("public_learning:bde101_lesson", args=[row["slug"]]))
