@@ -4,12 +4,12 @@
 {{ teaching.visual|json_script:"fed-teaching-visual" }}
 {% if teaching.visual.kind == "scenario" %}
 <div data-fed-interactive hidden>
-<label for="fed-scenario">Choose a stage or case</label>
+<label for="fed-scenario">Stage or case</label>
 <select id="fed-scenario">{% for state in teaching.visual.states %}<option value="{{ forloop.counter0 }}">{{ state.label }}</option>{% endfor %}</select>
 <div class="fed-model-grid" data-fed-nodes></div>
 <p class="fed-model-result" data-fed-model-result role="status" aria-live="polite"></p>
 </div>
-<details class="fed-model-reference" open data-fed-fallback><summary>All stages and cases (text reference)</summary>
+<details class="fed-model-reference" open data-fed-fallback><summary>Text reference</summary>
 {% for state in teaching.visual.states %}<h3>{{ state.label }}</h3><dl class="fed-terms">{% for node in state.nodes %}<div><dt>{{ node.name }}</dt><dd>{{ node.value }}</dd></div>{% endfor %}</dl><p>{{ state.explanation }}</p>{% endfor %}
 </details>
 {% else %}
@@ -43,5 +43,4 @@
 </div>
 <p data-fed-fallback>{{ teaching.visual.fallback }}</p>
 {% endif %}
-<p class="fed-small">Teaching demonstration only — no data is submitted and no competence marks are awarded.</p>
 </section>
