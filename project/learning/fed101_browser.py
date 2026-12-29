@@ -31,8 +31,23 @@ class FED101Browser(StaticLiveServerTestCase):
                 with self.subTest(unit=row["code"]):
                     page.goto(base + "/learn/fed101/lesson/" + row["slug"] + "/",wait_until="domcontentloaded")
                     expect(page.get_by_role("heading",name=row["title"],exact=True)).to_be_visible()
+                    # Symbol artwork must resolve to visible, nonempty SVG paths,
+                    # not just text labels or missing external images.
+                    terms = page.locator(".fed-symbol-terms dt .fed-symbol")
+                    expect(terms).to_have_count(len(clarity[row["code"]]["terms"]))
+                    expect(terms.first).to_be_visible()
+                    self.assertTrue(terms.evaluate_all("""icons => icons.every(icon => {
+                        const use = icon.querySelector('use');
+                        return use && document.querySelector(use.getAttribute('href')) &&
+                            use.getBBox().width > 0 && use.getBBox().height > 0;
+                    })"""))
+                    if row["code"] == "W00":
+                        expect(page.locator('.fed-symbol-terms [data-fed-symbol="browser"]')).to_be_visible()
+                        expect(page.locator('.fed-symbol-terms [data-fed-symbol="server"]')).to_be_visible()
+                        expect(page.locator('.fed-clarity-flow [data-fed-symbol="dns"]')).to_be_visible()
                     visuals = page.locator("[data-clarity-visual]")
                     expect(visuals).to_have_count(2)
+                    expect(visuals.locator("h2 .fed-symbol")).to_have_count(2)
                     expect(visuals.nth(0).locator("[data-clarity-state]")).to_be_visible()
                     comparison = visuals.nth(1)
                     choice = comparison.locator("[data-clarity-choice]")
