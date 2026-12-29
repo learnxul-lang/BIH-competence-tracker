@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ course.code }} — {{ course.title }} | BIH Learning</title>
-  <meta name="description" content="Explore BDE101 Modules 00–03 study material, interactive models and the full backend development curriculum.">
+  <meta name="description" content="Explore BDE101 Modules 00–04 study material, interactive models and the full backend development curriculum.">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://learn.beaconinnovationhub.co.za{% url 'public_learning:bde101_home' %}">
   <link rel="icon" href="{% static 'images/bih-logo.svg' %}" type="image/svg+xml">
@@ -23,7 +23,7 @@
     <p class="bl-eyebrow">Teaching release V{{ release.release }} · Curriculum V{{ course.version }}</p>
     <h1>{{ course.code }} — {{ course.title }}</h1>
     <p>{{ course.entry_level }} to {{ course.exit_level }} · {{ course.institution }}</p>
-    <p class="bde-notice"><strong>Modules 00–03 available.</strong> Study 32 lessons covering backend fundamentals, Python programming, database management and Django, with examples, walkthroughs and ungraded self-checks. Later modules, formal laboratories, graded assessments and enrolment remain in development.</p>
+    <p class="bde-notice"><strong>Modules 00–04 available.</strong> Study 40 lessons covering backend fundamentals, Python programming, database management, Django and REST API development, with examples, walkthroughs and ungraded self-checks. Later modules, formal laboratories, graded assessments and enrolment remain in development.</p>
     <p>{% for item in projects %}<a class="bl-btn {% if forloop.last %}bl-btn-primary{% else %}bl-btn-secondary{% endif %}" href="{{ item.first_lesson }}">Start Module {{ item.module }}</a> {% endfor %}</p>
     <dl class="bde-stats">
       <div><dt>Modules</dt><dd>{{ course.modules|length }}</dd></div>
@@ -51,7 +51,7 @@
     </div>
   </section>
   {% for item in projects %}<section class="bde-panel" aria-labelledby="{{ item.anchor }}"><h2 id="{{ item.anchor }}">Module {{ item.module }} readiness project</h2>
-    <h3>{{ item.project.title }}</h3><p>{{ item.project.description }}</p>{% if item.module == "03" %}<p><a href="https://github.com/Beacon-Innovation-Hub/LEARNING-RESOURCES/tree/main/SOFTWARE%20DEVELOPMENT/BACKEND/Python/BDE101/module-03/practice-project" target="_blank" rel="noopener noreferrer">Runnable Django practice project on GitHub</a></p>{% endif %}
+    <h3>{{ item.project.title }}</h3><p>{{ item.project.description }}</p>{% if item.module == "03" %}<p><a href="https://github.com/Beacon-Innovation-Hub/LEARNING-RESOURCES/tree/main/SOFTWARE%20DEVELOPMENT/BACKEND/Python/BDE101/module-03/practice-project" target="_blank" rel="noopener noreferrer">Runnable Django practice project on GitHub</a></p>{% elif item.module == "04" %}<p><a href="https://github.com/Beacon-Innovation-Hub/LEARNING-RESOURCES/tree/main/SOFTWARE%20DEVELOPMENT/BACKEND/Python/BDE101/module-04/practice-project" target="_blank" rel="noopener noreferrer">Runnable REST API practice project on GitHub</a></p>{% endif %}
     <h3>Deliverables</h3><ul>{% for item in item.project.deliverables %}<li>{{ item }}</li>{% endfor %}</ul>
     <h3>Self-review</h3><ul>{% for item in item.project.review %}<li>{{ item }}</li>{% endfor %}</ul>
   </section>{% endfor %}
