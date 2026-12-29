@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{% static 'learning/public_classroom_v13.css' %}">
 <link rel="stylesheet" href="{% static 'learning/fed101/classroom.css' %}">
 <link rel="stylesheet" href="{% static 'learning/fed101/teaching.css' %}">
+{% if row %}<link rel="stylesheet" href="{% static 'learning/fed101/clarity.css' %}">{% endif %}
 {% if studio %}<link rel="stylesheet" href="{% static 'learning/fed101/html-studio.css' %}">{% endif %}
 <link rel="stylesheet" href="{% static 'learning/fed101/public-classroom.css' %}">
 {% endblock %}
@@ -40,13 +41,14 @@
 <article id="fed-main" class="academic-note fed-panel">
 {% if row %}
 <div class="fed-outcome"><strong>Learning outcome</strong><p>{{ row.outcome }}</p></div>
+{% if studio %}{% include "fed101/html_studio.html" %}{% endif %}
+<p class="fed-clarity-summary">{{ clarity.summary }}</p>
+{% include "fed101/clarity_visuals.html" %}
 {% if studio %}
-{% include "fed101/html_studio.html" %}
 {% include "fed101/visual.html" %}
 <details class="fed-studio-notes" data-fed-study-notes><summary>Study notes and self-check</summary>
 {% endif %}
 <h2{% if studio %} class="fed-studio-sr"{% endif %}>Study notes</h2>
-{% for paragraph in row.notes %}<p>{{ paragraph }}</p>{% endfor %}
 {% include "fed101/teaching.html" %}
 {% if studio %}</details><details class="fed-studio-notes" data-fed-advanced-editor><summary>HTML, CSS &amp; JavaScript editor</summary>{% endif %}
 {% if not studio %}<h2>Code editor</h2>{% endif %}
@@ -75,6 +77,7 @@
 </div></div></div>
 <script src="{% static 'learning/fed101/editor.js' %}" defer></script>
 <script src="{% static 'learning/fed101/teaching.js' %}" defer></script>
+{% if row %}<script src="{% static 'learning/fed101/clarity.js' %}" defer></script>{% endif %}
 {% if studio %}<script src="{% static 'learning/fed101/html-studio.js' %}" defer></script>{% endif %}
 <script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>
 {% endblock %}

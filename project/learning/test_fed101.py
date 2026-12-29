@@ -2,9 +2,11 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, SimpleTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import escape
 from users.models import User_Registration_Table
 from . import fed101
 from .fed101_teaching import teaching_catalogue
+from .fed101_clarity import clarity_catalogue
 from .fed101_html_studio import studio_catalogue
 from .models import FoundationPracticeAttempt, LessonSubmission, SubmissionGrade
 
@@ -33,6 +35,28 @@ class FED101PublicTests(SimpleTestCase):
         self.assertEqual(sum(unit["visual"]["kind"] == "scenario" for unit in edition["units"].values()), 17)
         self.assertEqual({unit["visual"]["kind"] for unit in edition["units"].values()},
                          {"scenario", "form", "box", "layout", "logic", "search"})
+
+    def test_simple_english_and_visual_coverage(self):
+        data = clarity_catalogue()
+        self.assertEqual(data["version"], "2.2.0-rc.1")
+        self.assertEqual(data["assessment_contract"], "1.0.0-rc.1")
+        self.assertEqual(set(data["units"]), {row["code"] for row in fed101.catalogue()["units"]})
+        self.assertEqual(sum(len(unit["visuals"]) for unit in data["units"].values()), 44)
+        self.assertEqual(fed101.practice_catalogue()[0], "fed101-072324bdd9525e6b38a7f3831bac5fc5")
+        for row in fed101.catalogue()["units"]:
+            with self.subTest(code=row["code"]):
+                unit = data["units"][row["code"]]
+                self.assertEqual(len(unit["visuals"][0]["states"]), 1)
+                self.assertGreaterEqual(len(unit["visuals"][1]["states"]), 2)
+                response = self.get("fed101_lesson", [row["slug"]])
+                self.assertContains(response, 'data-clarity-visual ', count=2)
+                self.assertContains(response, 'data-clarity-choice', count=1)
+                self.assertContains(response, 'data-clarity-state=', count=sum(len(v["states"]) for v in unit["visuals"]))
+                self.assertContains(response, "Technical reference and extra question")
+                self.assertContains(response, escape(unit["summary"]))
+                self.assertContains(response, escape(unit["visuals"][1]["states"][-1]["explanation"]))
+                self.assertContains(response, "learning/fed101/clarity.js")
+                self.assertIn("script-src 'self';", response["Content-Security-Policy"])
 
     def test_html_studio_catalogue_and_public_scope(self):
         data=studio_catalogue()

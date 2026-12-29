@@ -1,8 +1,8 @@
-{% for section in teaching.sections %}
+{% for section in clarity.sections %}
 <section class="fed-teach-section"><h3>{{ section.title }}</h3>{% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>
 {% endfor %}
 <h2>Key terms</h2>
-<dl class="fed-terms">{% for item in teaching.terms %}<div><dt>{{ item.term }}</dt><dd>{{ item.definition }}</dd></div>{% endfor %}</dl>
+<dl class="fed-terms">{% for item in clarity.terms %}<div><dt>{{ item.term }}</dt><dd>{{ item.definition }}</dd></div>{% endfor %}</dl>
 <h2>Worked example</h2>
 <div class="fed-worked">
 <span class="fed-small">{{ teaching.worked.language }}</span>
@@ -13,8 +13,16 @@
 {% if not studio %}{% include "fed101/visual.html" %}{% endif %}
 <h2>Debugging</h2>
 <div class="fed-teach-section"><h3>Common mistake</h3><p>{{ teaching.mistake }}</p><h3>How to investigate</h3><p>{{ teaching.debug }}</p></div>
-<h2>Workplace application</h2><p>{{ teaching.application }}</p>
+<h2>Workplace application</h2><p>{{ clarity.example }}</p>
 <h2>Self-check</h2>
-<p>{{ teaching.retrieval.question }}</p>
-<details class="fed-self-check"><summary>Show explanation</summary><p>{{ teaching.retrieval.answer }}</p></details>
+<p>{{ clarity.check.question }}</p>
+<details class="fed-self-check"><summary>Show explanation</summary><p>{{ clarity.check.answer }}</p></details>
 <h3>Try it yourself</h3><p>{{ teaching.try_it }}</p>
+
+<details class="fed-clarity-reference"><summary>Technical reference and extra question</summary>
+{% for paragraph in row.notes %}<p>{{ paragraph }}</p>{% endfor %}
+{% for section in teaching.sections %}<section class="fed-teach-section"><h3>{{ section.title }}</h3>{% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>{% endfor %}
+<dl class="fed-terms">{% for item in teaching.terms %}<div><dt>{{ item.term }}</dt><dd>{{ item.definition }}</dd></div>{% endfor %}</dl>
+<h3>Another workplace example</h3><p>{{ teaching.application }}</p>
+<h3>Extra question</h3><p>{{ teaching.retrieval.question }}</p><details class="fed-self-check"><summary>Show explanation</summary><p>{{ teaching.retrieval.answer }}</p></details>
+</details>
