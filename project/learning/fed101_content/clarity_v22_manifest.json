@@ -1,0 +1,9 @@
+{
+  "version": "2.2.0-rc.1",
+  "assessment_contract": "1.0.0-rc.1",
+  "units": 22,
+  "visuals": 44,
+  "sha256": "a215ade015c53220c4cc6d56d6692832dea4bec822e7360ce51a5e548fd5d95e",
+  "curriculum_sha256": "82237b69fa4e12f5f3541e0098eda56d908c2a3f1d59bc46e311aebfc77b6f98",
+  "source": "Beacon-Innovation-Hub/LEARNING-RESOURCES/SOFTWARE DEVELOPMENT/FRONTEND/FED101/phase-2/clarity.json"
+}

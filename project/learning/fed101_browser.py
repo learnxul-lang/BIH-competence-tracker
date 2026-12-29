@@ -6,6 +6,7 @@ from django.test import override_settings
 from playwright.sync_api import sync_playwright, expect
 from .fed101 import catalogue
 from .fed101_teaching import teaching_catalogue
+from .fed101_clarity import clarity_catalogue
 from .fed101_html_studio import studio_catalogue
 
 HOST = "learn.beaconinnovationhub.co.za"
@@ -24,10 +25,27 @@ class FED101Browser(StaticLiveServerTestCase):
             errors=[]
             page.on("pageerror",lambda error: errors.append(str(error)))
             teaching = teaching_catalogue()["units"]
+            clarity = clarity_catalogue()["units"]
             for row in catalogue()["units"]:
                 with self.subTest(unit=row["code"]):
                     page.goto(base + "/learn/fed101/lesson/" + row["slug"] + "/",wait_until="domcontentloaded")
                     expect(page.get_by_role("heading",name=row["title"],exact=True)).to_be_visible()
+                    visuals = page.locator("[data-clarity-visual]")
+                    expect(visuals).to_have_count(2)
+                    expect(visuals.nth(0).locator("[data-clarity-state]")).to_be_visible()
+                    comparison = visuals.nth(1)
+                    choice = comparison.locator("[data-clarity-choice]")
+                    expect(choice).to_be_visible()
+                    states = comparison.locator("[data-clarity-state]")
+                    definitions = clarity[row["code"]]["visuals"][1]["states"]
+                    expect(states).to_have_count(len(definitions))
+                    for index, state in enumerate(definitions):
+                        choice.select_option(str(index))
+                        expect(states.nth(index)).to_be_visible()
+                        expect(states.nth(index).locator(".fed-clarity-explanation")).to_have_text(state["explanation"])
+                        for other in range(len(definitions)):
+                            if other != index:
+                                expect(states.nth(other)).to_be_hidden()
                     visual = teaching[row["code"]]["visual"]
                     model = page.locator("[data-fed-visual]")
                     expect(model.locator("[data-fed-interactive]")).to_be_visible()
@@ -107,6 +125,9 @@ class FED101Browser(StaticLiveServerTestCase):
                 page.goto(base + "/learn/fed101/lesson/" + row["slug"] + "/",wait_until="domcontentloaded")
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),320, row["code"])
                 expect(page.locator("[data-fed-interactive]")).to_be_visible()
+                comparison = page.locator("[data-clarity-visual]").nth(1)
+                comparison.locator("[data-clarity-choice]").select_option(str(len(clarity[row["code"]]["visuals"][1]["states"]) - 1))
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320, row["code"])
             page.goto(base + "/learn/fed101/",wait_until="domcontentloaded")
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),320)
             contents = page.get_by_role("button", name="Course contents")
@@ -179,6 +200,9 @@ class FED101Browser(StaticLiveServerTestCase):
             expect(fallback.locator(".fv-sidebar")).to_be_visible()
             expect(fallback.locator(".fv-sidebar a[aria-current=page]")).to_have_text("HTML foundations")
             expect(fallback.get_by_role("button",name="Course contents")).not_to_be_visible()
+            expect(fallback.locator("[data-clarity-controls]")).to_be_hidden()
+            for state in fallback.locator("[data-clarity-state]").all():
+                expect(state).to_be_visible()
             self.assertLessEqual(fallback.evaluate("document.documentElement.scrollWidth"),320)
             browser.close()
 

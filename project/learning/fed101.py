@@ -22,6 +22,7 @@ from django.views.decorators.http import require_safe, require_http_methods
 from users.access import learning_access
 from .activity_views import valid_evidence
 from .fed101_teaching import teaching_catalogue
+from .fed101_clarity import clarity_catalogue
 from .fed101_html_studio import studio_catalogue
 from .models import FoundationPracticeAttempt, LessonSubmission
 from .public_learning import enabled as public_enabled, flag, indexable, origin
@@ -148,6 +149,7 @@ def classroom(request, key=None):
         "guest_canonical": origin() + request.path if index else "",
         "teaching": teaching["units"][row["code"]] if row else None,
         "teaching_version": teaching["teaching_version"],
+        "clarity": clarity_catalogue()["units"][row["code"]] if row else None,
         "studio": studio,
         "summary": row["outcome"] if row else "Study HTML, CSS, JavaScript, browser APIs and Git through 22 lessons and laboratories.",
         "canonical": origin() + request.path if index else "",
