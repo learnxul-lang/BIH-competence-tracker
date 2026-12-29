@@ -29,13 +29,15 @@
 <section class="fv-panel fv-teaching classroom-reader">
 <article class="academic-note">
 {% if not key %}
-<p>V1.7 public teaching release · Intermediate · Free lessons and ungraded self-checks. DS101 is the prerequisite for assessed work. Protected laboratories are released separately.</p>
+<p>V{{ teaching_version }} public teaching release · Intermediate · Free lessons and ungraded self-checks. DS101 is the prerequisite for assessed work. Protected laboratories are released separately.</p>
+<p>All 62 lessons now include extended explanations and independent exercises with worked solutions, alongside 72 module knowledge self-checks.</p>
 {% for module in modules %}{% with curriculum=module.data links=module.links %}
 <section id="module-{{ module.identifier }}">
 <h2>{{ curriculum.module }}</h2>
 <p>{{ curriculum.intro }}</p>
 <h2>Learning outcomes</h2><ul>{% for outcome in curriculum.outcomes %}<li>{{ outcome }}</li>{% endfor %}</ul>
 <h2>Lessons</h2><ol>{% for link in links %}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{% endfor %}</ol>
+<h2>Academic references and further reading</h2><ul>{% for reference in curriculum.references %}<li><a href="{{ reference.url }}" rel="noopener noreferrer">{{ reference.title }}</a></li>{% endfor %}</ul>
 <h2 id="{{ module.practice_id }}">Knowledge assessment — ungraded self-check</h2>
 <p>Choose your answer, then reveal the explanation. This practice does not record grades or grant access.</p>
 {% for q in curriculum.questions %}
@@ -90,6 +92,16 @@
 {% include "ds201_module06_visuals.html" %}
 {% include "ds201_module07_visuals.html" %}
 {% endif %}
+<section class="ds201-figure" id="ds201-academic-practice" aria-labelledby="ds201-independent-practice-heading">
+<h2 id="ds201-independent-practice-heading">Independent practice</h2>
+<p>Try the problem before revealing the worked explanation. This is ungraded and does not grant competence.</p>
+{{ practice_html }}
+<details><summary>Show worked explanation</summary>{{ practice_solution_html }}</details>
+</section>
+<section aria-labelledby="ds201-academic-references-heading">
+<h2 id="ds201-academic-references-heading">Academic references and further reading</h2>
+<ul>{% for reference in curriculum.references %}<li><a href="{{ reference.url }}" rel="noopener noreferrer">{{ reference.title }}</a></li>{% endfor %}</ul>
+</section>
 {% endif %}
 </article>
 </section>

@@ -13,6 +13,7 @@ from .public_learning import enabled, flag
 from .ds201_lab_access import FLAG, pilot_cohort_contains
 from .reader import render_lesson
 
+TEACHING_VERSION = "1.8"
 SOURCE = Path(__file__).with_name("ds201_public.json")
 MODULE_SOURCES = {0: SOURCE, 1: SOURCE.with_name("ds201_module01_public.json"),
                   2: SOURCE.with_name("ds201_module02_public.json"),
@@ -62,14 +63,20 @@ def classroom(request, key=None):
         raise Http404
     module, row = rows[index] if index is not None else (modules[0], None)
     data = module["data"]
-    html = (mark_safe(render_lesson(row["markdown"],
+    def teaching_html(markdown):
+        return mark_safe(render_lesson(markdown,
             {"path": DOCUMENTS[module["number"]]}, "", {}, math_blocks=True)["html"])
-            if row else "")
+
+    html = teaching_html(row["markdown"]) if row else ""
+    practice = row["academic_practice"] if row else None
     response = render(request, "ds201_classroom.html", {
         "title": row["title"] if row else data["course"],
         "course_title": data["course"],
         "module_label": data["module"] if row else "Modules 00–07 — Public teaching release",
         "key": key, "links": links, "lesson_html": html, "curriculum": data, "modules": modules,
+        "teaching_version": TEACHING_VERSION,
+        "practice_html": teaching_html(practice["question"]) if practice else "",
+        "practice_solution_html": teaching_html(practice["solution"]) if practice else "",
         "public_classroom_v13": True, "guest_course": True,
         "module00_labs_enabled": flag(FLAG) and pilot_cohort_contains(request.user),
         "previous": links[index-1] if index is not None and index > 0 else None,
