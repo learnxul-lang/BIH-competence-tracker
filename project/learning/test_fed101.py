@@ -84,7 +84,7 @@ class FED101PublicTests(SimpleTestCase):
                 self.assertNotContains(response, 'name="q0"')
         self.assertEqual(fed101.practice_catalogue()[0], "fed101-072324bdd9525e6b38a7f3831bac5fc5")
 
-    def test_v231_semantic_symbol_coverage(self):
+    def test_v232_restrained_semantic_symbol_coverage(self):
         from pathlib import Path
         from xml.etree import ElementTree
         data = symbol_catalogue()
@@ -98,9 +98,14 @@ class FED101PublicTests(SimpleTestCase):
                 response = self.get("fed101_lesson", [row["slug"]])
                 self.assertContains(response, "learning/fed101/visual-symbols.css")
                 self.assertContains(response, 'aria-label="Key terms"')
+                html = response.content.decode()
+                glossary = html.split('aria-label="Key terms"', 1)[1].split("</dl>", 1)[0]
+                jumps = html.split('aria-label="Lesson sections"', 1)[1].split("</nav>", 1)[0]
+                self.assertNotIn("data-fed-symbol=", glossary)
+                self.assertNotIn("data-fed-symbol=", jumps)
+                flow_count = 0
                 for term in unit["terms"]:
-                    icon = data["concepts"][term["term"]]
-                    self.assertContains(response, 'data-fed-symbol="' + icon + '"')
+                    self.assertIn(term["term"], data["concepts"])
                 for visual in unit["visuals"]:
                     self.assertIn(visual["kind"], data["diagram_types"])
                     index = 1 if visual["kind"] in {"wireframe", "tree"} else 0
@@ -111,7 +116,14 @@ class FED101PublicTests(SimpleTestCase):
                                 continue
                             self.assertIn(label, data["concepts"])
                             self.assertIn("fed-symbol-" + data["concepts"][label], ids)
-                self.assertContains(response, 'aria-hidden="true" focusable="false"')
+                            if visual["kind"] == "flow":
+                                flow_count += 1
+                                self.assertContains(response, 'data-fed-symbol="' + data["concepts"][label] + '"')
+                code = row["code"]
+                # 4 web-model cues; 3 Git stages; at most 2 code/preview cues.
+                extra = 4 if code == "W00" else 3 if code == "G01" else 2 if code.startswith("H") else 1 if code.startswith(("C", "J")) else 0
+                self.assertContains(response, "data-fed-symbol=", count=flow_count + extra)
+                self.assertContains(response, 'data-clarity-visual ', count=2)
         self.assertEqual(fed101.practice_catalogue()[0], "fed101-072324bdd9525e6b38a7f3831bac5fc5")
 
     def test_v23_runner_policies(self):

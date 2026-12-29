@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load static fed101_symbols %}
+{% extends "base.html" %}{% load static %}
 {% block title %}{{ title }} | BIH Learning{% endblock %}
 {% block extra_styles %}
 {% if not guest_canonical %}<meta name="robots" content="noindex,nofollow">{% endif %}
@@ -42,22 +42,22 @@
 <article id="fed-main" class="academic-note fed-panel">
 {% if row %}
 {% include "fed101/symbol_sprite.html" %}
-<nav class="fed-v23-jumps" aria-label="Lesson sections"><a href="#fed-understand">{% fed_icon "book" %}Understand</a><a href="#fed-visualise">{% fed_icon "eye" %}Visualise</a><a href="#fed-experiment">{% fed_icon "terminal" %}Experiment</a><a href="#fed-practise">{% fed_icon "check" %}Practise</a><a href="#fed-competence">{% fed_icon "test" %}Lab</a></nav>
+<nav class="fed-v23-jumps" aria-label="Lesson sections"><a href="#fed-understand">Understand</a><a href="#fed-visualise">Visualise</a><a href="#fed-experiment">Experiment</a><a href="#fed-practise">Practise</a><a href="#fed-competence">Lab</a></nav>
 <section id="fed-understand" class="fed-v23-stage">
-<h2>{% fed_icon "book" %}Understand</h2>
+<h2>Understand</h2>
 <p class="fed-clarity-summary">{{ clarity.summary }}</p>
 <p>{{ interactive.idea }}</p>
-<dl class="fed-terms fed-symbol-terms" aria-label="Key terms">{% for item in clarity.terms %}<div><dt>{% fed_concept item.term %}<span>{{ item.term }}</span></dt><dd>{{ item.definition }}</dd></div>{% endfor %}</dl>
+<dl class="fed-terms fed-symbol-terms" aria-label="Key terms">{% for item in clarity.terms %}<div><dt><span>{{ item.term }}</span></dt><dd>{{ item.definition }}</dd></div>{% endfor %}</dl>
 <details class="fed-v23-details"><summary>Explanation</summary>
 {% for section in clarity.sections %}<section class="fed-teach-section"><h3>{{ section.title }}</h3>{% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>{% endfor %}
 </details>
 </section>
 <section id="fed-visualise" class="fed-v23-stage">
-<h2>{% fed_icon "eye" %}Visualise</h2>
+<h2>Visualise</h2>
 {% include "fed101/clarity_visuals.html" %}
 </section>
 <section id="fed-experiment" class="fed-v23-stage">
-<h2>{% fed_icon "terminal" %}Experiment</h2>
+<h2>Experiment</h2>
 {% if studio %}{% include "fed101/html_studio.html" %}{% elif interactive.studio %}{% include "fed101/interactive_studio.html" %}{% elif interactive.activity %}{% include "fed101/interactive_activity.html" %}{% endif %}
 <details class="fed-v23-details" data-fed-extra-visual><summary>Additional interactive model</summary>{% include "fed101/visual.html" %}</details>
 <details class="fed-v23-details" data-fed-advanced-editor><summary>Original HTML, CSS &amp; JavaScript editor</summary>
@@ -66,7 +66,7 @@
 </details>
 </section>
 <section id="fed-practise" class="fed-v23-stage">
-<h2>{% fed_icon "check" %}Practise</h2>
+<h2>Practise</h2>
 {% include "fed101/prediction.html" %}
 <p><strong>Try it:</strong> {{ teaching.try_it }}</p>
 <p><strong>Workplace application:</strong> {{ clarity.example }}</p>
@@ -75,7 +75,7 @@
 </details>
 </section>
 <section id="fed-competence" class="fed-v23-stage">
-<h2>{% fed_icon "test" %}Independent laboratory</h2>
+<h2>Independent laboratory</h2>
 <p>{{ row.task }}</p>
 <ul>{% for check in row.checks %}<li>{{ check }}</li>{% endfor %}</ul>
 <p><a href="{{ row.reference }}" rel="noopener noreferrer">Further reading</a></p>

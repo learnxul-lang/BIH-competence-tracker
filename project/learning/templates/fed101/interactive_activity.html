@@ -1,7 +1,7 @@
 {% load fed101_symbols %}
 {% if interactive.activity == "web" %}
 <section class="fed-v23-activity" data-v23-activity="web" aria-labelledby="fed-v23-web-title">
-  <h3 id="fed-v23-web-title">{% fed_icon "exchange" %}Follow a web request</h3>
+  <h3 id="fed-v23-web-title">Follow a web request</h3>
   <div class="fed-v23-network">
     <div data-web-node="browser">{% fed_icon "browser" %}<strong>Browser</strong><span>Requests a lesson</span></div>
     <div class="fed-v23-network-path" aria-hidden="true"><div class="fed-web-direction">{% fed_icon "arrow-right" %}<span>HTTP request</span></div><span data-web-packet>Request</span><div class="fed-web-direction">{% fed_icon "arrow-left" %}<span>HTTP response</span></div></div>
@@ -14,7 +14,7 @@
 </section>
 {% elif interactive.activity == "git" %}
 <section class="fed-v23-activity" data-v23-activity="git" aria-labelledby="fed-v23-git-title">
-  <h3 id="fed-v23-git-title">{% fed_icon "branch" %}Git workflow simulator</h3>
+  <h3 id="fed-v23-git-title">Git workflow simulator</h3>
   <label for="fed-v23-git-branch">Current branch</label><select id="fed-v23-git-branch"><option value="main">main</option><option value="feature">feature/course-card</option></select>
   <div class="fed-v23-git-grid"><div>{% fed_icon "folder" %}<strong>Working tree</strong><p data-git-working>No uncommitted changes</p></div><div>{% fed_icon "stage" %}<strong>Staging area</strong><p data-git-stage>Empty</p></div><div>{% fed_icon "commit" %}<strong>Commit history</strong><ol data-git-history><li>Initial commit (shared)</li></ol></div></div>
   <div class="fed-v23-toolbar"><button type="button" data-git-action="edit">Edit index.html</button><button type="button" data-git-action="stage">git add</button><button type="button" data-git-action="commit">git commit</button><button type="button" data-git-action="review">Prepare review</button><button type="button" data-git-action="reset">Reset simulation</button></div>
@@ -24,7 +24,7 @@
 </section>
 {% elif interactive.activity == "capstone" %}
 <section class="fed-v23-activity" data-v23-activity="capstone" aria-labelledby="fed-v23-cap-title">
-  <h3 id="fed-v23-cap-title">{% fed_icon "plan" %}Project milestone planner</h3>
+  <h3 id="fed-v23-cap-title">Project milestone planner</h3>
   <p>Tick each milestone as you prepare evidence in your own project.</p>
   <div class="fed-v23-checklist">
     <label><input type="checkbox" data-cap-item> Plan the user problem and acceptance criteria</label>
