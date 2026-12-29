@@ -1,0 +1,39 @@
+{% if interactive.activity == "web" %}
+<section class="fed-v23-activity" data-v23-activity="web" aria-labelledby="fed-v23-web-title">
+  <h3 id="fed-v23-web-title">Follow a web request</h3>
+  <div class="fed-v23-network">
+    <div data-web-node="browser"><strong>Browser</strong><span>Requests a lesson</span></div>
+    <div class="fed-v23-network-path" aria-hidden="true"><span data-web-packet>Request</span><span>⇄</span></div>
+    <div data-web-node="server"><strong>Server</strong><span>Finds the page</span></div>
+  </div>
+  <label for="fed-v23-web-result">Requested page</label><select id="fed-v23-web-result"><option value="200">Existing lesson</option><option value="404">Missing lesson</option></select>
+  <div class="fed-v23-toolbar"><button type="button" class="fed-button" data-web-next>Next step</button><button type="button" data-web-play>Play request</button><button type="button" data-web-reset>Reset</button></div>
+  <p role="status" data-web-status>Start in the browser. No request has been sent.</p>
+  <p class="fed-small">A local model; no network request is made.</p>
+</section>
+{% elif interactive.activity == "git" %}
+<section class="fed-v23-activity" data-v23-activity="git" aria-labelledby="fed-v23-git-title">
+  <h3 id="fed-v23-git-title">Git workflow simulator</h3>
+  <label for="fed-v23-git-branch">Current branch</label><select id="fed-v23-git-branch"><option value="main">main</option><option value="feature">feature/course-card</option></select>
+  <div class="fed-v23-git-grid"><div><strong>Working tree</strong><p data-git-working>No uncommitted changes</p></div><div><strong>Staging area</strong><p data-git-stage>Empty</p></div><div><strong>Commit history</strong><ol data-git-history><li>Initial commit (shared)</li></ol></div></div>
+  <div class="fed-v23-toolbar"><button type="button" data-git-action="edit">Edit index.html</button><button type="button" data-git-action="stage">git add</button><button type="button" data-git-action="commit">git commit</button><button type="button" data-git-action="review">Prepare review</button><button type="button" data-git-action="reset">Reset simulation</button></div>
+  <p data-git-compare>main: 0 new commits · feature/course-card: 0 new commits</p>
+  <p data-git-status role="status">Choose a branch and edit the file.</p>
+  <p class="fed-small">A simplified model with two local branches. It does not change a real Git repository.</p>
+</section>
+{% elif interactive.activity == "capstone" %}
+<section class="fed-v23-activity" data-v23-activity="capstone" aria-labelledby="fed-v23-cap-title">
+  <h3 id="fed-v23-cap-title">Project milestone planner</h3>
+  <p>Tick each milestone as you prepare evidence in your own project.</p>
+  <div class="fed-v23-checklist">
+    <label><input type="checkbox" data-cap-item> Plan the user problem and acceptance criteria</label>
+    <label><input type="checkbox" data-cap-item> Build semantic HTML and responsive CSS</label>
+    <label><input type="checkbox" data-cap-item> Implement JavaScript interactions and states</label>
+    <label><input type="checkbox" data-cap-item> Test narrow screens, keyboard use and errors</label>
+    <label><input type="checkbox" data-cap-item> Prepare Git history, README and limitations</label>
+    <label><input type="checkbox" data-cap-item> Practise an independent technical defence</label>
+  </div>
+  <progress data-cap-progress max="6" value="0" aria-label="Milestones checked"></progress><p data-cap-status role="status">0 of 6 milestones checked</p>
+  <p class="fed-small">Local planning only; this checklist is not saved and does not unlock or pass the capstone.</p>
+</section>
+{% endif %}

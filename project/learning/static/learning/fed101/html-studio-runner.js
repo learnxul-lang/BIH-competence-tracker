@@ -178,7 +178,7 @@
     });
     document.addEventListener("input",reportForms);
     document.addEventListener("change",reportForms);
-    function render(code, seq) {
+    function render(code, seq, suppliedCss = null) {
         clearHighlight();
         sequence = seq; blocked = 0; visited = 0; nodes = []; latestFormState="";
         const parsed = new DOMParser().parseFromString(code,"text/html");
@@ -203,7 +203,7 @@
         copyAttributes(parsed.body,document.body,"body");
         document.documentElement.lang=metadata.lang || "en";
         document.title=metadata.title || "Untitled HTML document";
-        styleNode.textContent = Array.from(parsed.querySelectorAll("style")).map(el=>el.textContent).join("\n").slice(0,12000);
+        styleNode.textContent = suppliedCss === null ? Array.from(parsed.querySelectorAll("style")).map(el=>el.textContent).join("\n").slice(0,12000) : suppliedCss;
         document.body.replaceChildren(fragment);
         const model=tree(document.body);
         const headings=Array.from(document.body.querySelectorAll("h1,h2,h3,h4,h5,h6")).map(e=>({tag:e.localName,text:clip(e.textContent,120)}));
@@ -238,12 +238,30 @@
         send("html-studio-rendered",{sequence,metadata,tree:model,headings,landmarks,controls,accessibility,readiness,resources,
             metrics:{elements:document.body.querySelectorAll("*").length,headings:headings.length,links,forms:document.body.querySelectorAll("form").length},
             blocked,treeLimited:nodes.length>=220 || visited>600});
+        if (suppliedCss !== null) reportMeasurement();
     }
+    const cssMode = new URLSearchParams(location.search).get("mode") === "css-studio";
+    function reportMeasurement() {
+        const el = document.getElementById("demo-target") || document.body.firstElementChild;
+        if (!el) { send("css-studio-measurement", {sequence, measurement: null}); return; }
+        const styles = getComputedStyle(el), rect = el.getBoundingClientRect();
+        send("css-studio-measurement", {sequence, measurement: {
+          element: el.localName + (el.id ? "#" + clip(el.id, 60) : ""),
+          width: styles.width, borderBox: Math.round(rect.width * 10) / 10 + "px",
+          padding: styles.paddingLeft + " / " + styles.paddingRight,
+          border: styles.borderLeftWidth + " / " + styles.borderRightWidth,
+          sizing: styles.boxSizing
+        }});
+    }
+    if (cssMode) window.addEventListener("resize", reportMeasurement);
     window.addEventListener("message",event=>{
         if (event.source!==window.parent || event.origin!==window.location.origin || !event.data) return;
         const d=event.data;
         if (d.type==="html-studio-render" && Number.isSafeInteger(d.sequence) && d.sequence>sequence && typeof d.source==="string" && d.source.length<=12000) {
-            try {render(d.source,d.sequence);}
+            try {
+                if (cssMode && (typeof d.css !== "string" || d.css.length > 4000)) return;
+                render(d.source,d.sequence,cssMode ? d.css : null);
+            }
             catch (_) {send("html-studio-error",{sequence:d.sequence,message:"Preview could not render this source. Simplify the HTML or reset the example."});}
         } else if (d.type==="html-studio-highlight" && d.sequence===sequence && Number.isInteger(d.index)) highlight(d.index);
     });

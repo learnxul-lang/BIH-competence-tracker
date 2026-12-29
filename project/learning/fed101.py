@@ -23,6 +23,7 @@ from users.access import learning_access
 from .activity_views import valid_evidence
 from .fed101_teaching import teaching_catalogue
 from .fed101_clarity import clarity_catalogue
+from .fed101_studio_v23 import interactive_catalogue
 from .fed101_html_studio import studio_catalogue
 from .models import FoundationPracticeAttempt, LessonSubmission
 from .public_learning import enabled as public_enabled, flag, indexable, origin
@@ -150,6 +151,7 @@ def classroom(request, key=None):
         "teaching": teaching["units"][row["code"]] if row else None,
         "teaching_version": teaching["teaching_version"],
         "clarity": clarity_catalogue()["units"][row["code"]] if row else None,
+        "interactive": interactive_catalogue()["units"][row["code"]] if row else None,
         "studio": studio,
         "summary": row["outcome"] if row else "Study HTML, CSS, JavaScript, browser APIs and Git through 22 lessons and laboratories.",
         "canonical": origin() + request.path if index else "",
@@ -164,8 +166,11 @@ def classroom(request, key=None):
 @xframe_options_sameorigin
 def runner(request):
     check_host(request)
-    html_studio = request.GET.get("mode") == "html-studio"
-    response = render(request, "fed101/html_studio_runner.html" if html_studio else "fed101/runner.html")
+    mode = request.GET.get("mode")
+    html_studio = mode in {"html-studio", "css-studio"}
+    template = "fed101/js_studio_runner.html" if mode == "javascript-studio" else (
+        "fed101/html_studio_runner.html" if html_studio else "fed101/runner.html")
+    response = render(request, template)
     response["X-Robots-Tag"] = "noindex, nofollow"
     response["Content-Security-Policy"] = (
         "default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'unsafe-inline'; "

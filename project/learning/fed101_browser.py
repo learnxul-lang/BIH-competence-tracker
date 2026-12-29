@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright, expect
 from .fed101 import catalogue
 from .fed101_teaching import teaching_catalogue
 from .fed101_clarity import clarity_catalogue
+from .fed101_studio_v23 import interactive_catalogue
 from .fed101_html_studio import studio_catalogue
 
 HOST = "learn.beaconinnovationhub.co.za"
@@ -46,6 +47,7 @@ class FED101Browser(StaticLiveServerTestCase):
                         for other in range(len(definitions)):
                             if other != index:
                                 expect(states.nth(other)).to_be_hidden()
+                    page.locator("[data-fed-extra-visual] > summary").click()
                     visual = teaching[row["code"]]["visual"]
                     model = page.locator("[data-fed-visual]")
                     expect(model.locator("[data-fed-interactive]")).to_be_visible()
@@ -89,8 +91,7 @@ class FED101Browser(StaticLiveServerTestCase):
                         expect(result).to_have_text("2 matching courses")
                         model.locator("#fed-directory-query").fill("unknown")
                         expect(result).to_have_text("0 matching courses")
-                    if row["module"] == "01":
-                        page.locator("[data-fed-advanced-editor] > summary").click()
+                    page.locator("[data-fed-advanced-editor] > summary").click()
                     page.get_by_role("button",name="Run preview").click()
                     expect(page.locator("[data-fed-status]")).to_contain_text("Preview running")
                     frame=page.frame_locator('iframe[title="Local HTML, CSS and JavaScript preview"]')
@@ -124,6 +125,7 @@ class FED101Browser(StaticLiveServerTestCase):
             for row in catalogue()["units"]:
                 page.goto(base + "/learn/fed101/lesson/" + row["slug"] + "/",wait_until="domcontentloaded")
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),320, row["code"])
+                page.locator("[data-fed-extra-visual] > summary").click()
                 expect(page.locator("[data-fed-interactive]")).to_be_visible()
                 comparison = page.locator("[data-clarity-visual]").nth(1)
                 comparison.locator("[data-clarity-choice]").select_option(str(len(clarity[row["code"]]["visuals"][1]["states"]) - 1))
@@ -295,4 +297,90 @@ class FED101Browser(StaticLiveServerTestCase):
                     page.set_viewport_size({"width":1280,"height":880})
             self.assertEqual(attempted,[])
             self.assertEqual(errors,[])
+            browser.close()
+
+
+    def test_v23_studios_predictions_and_models(self):
+        port = urlsplit(self.live_server_url).port
+        base = f"http://{HOST}:{port}"
+        data = interactive_catalogue()["units"]
+        with sync_playwright() as p:
+            browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP {HOST} 127.0.0.1","--no-proxy-server"])
+            page = browser.new_page(viewport={"width":1280,"height":880})
+            errors = []
+            page.on("pageerror", lambda err: errors.append(str(err)))
+            for row in catalogue()["units"]:
+                with self.subTest(code=row["code"]):
+                    page.goto(base + "/learn/fed101/lesson/" + row["slug"] + "/", wait_until="domcontentloaded")
+                    unit = data[row["code"]]
+                    prediction = page.locator("[data-v23-prediction]")
+                    prediction.locator("[data-v23-check]").click()
+                    expect(prediction.locator("[data-v23-prediction-feedback]")).to_contain_text("Choose an answer")
+                    prediction.locator("input").nth(unit["prediction"]["correct"]).check()
+                    prediction.locator("[data-v23-check]").click()
+                    expect(prediction.locator("[data-v23-prediction-feedback]")).to_contain_text("Correct!")
+                    model = page.locator("[data-v23-studio]")
+                    if "studio" in unit:
+                        css = unit["studio"]["mode"] == "css"
+                        for i, exp in enumerate(unit["studio"]["experiments"]):
+                            model.locator("#fed-v23-experiment").select_option(str(i))
+                            if not css:
+                                model.locator("[data-v23-run]").click()
+                            expect(model.locator("[data-v23-status]")).to_contain_text("updated locally" if css else "running locally")
+                            expect(model.locator("iframe")).to_have_attribute("sandbox","allow-scripts")
+                            title = "Live CSS Studio preview" if css else "JavaScript Studio local preview"
+                            frame = page.frame_locator(f'iframe[title="{title}"]')
+                            expect(frame.locator("body").locator(":scope > *").first).to_be_visible()
+                            if css and row["code"] == "C01" and i == 0:
+                                expect(model.locator('[data-v23-measure="borderBox"]')).to_have_text("236px")
+                                model.locator('[data-v23-variable="--sizing"]').select_option("border-box")
+                                expect(model.locator('[data-v23-measure="borderBox"]')).to_have_text("200px")
+                                model.locator("#fed-v23-css").fill("#demo-target { width: 140px; padding: 10px; box-sizing: border-box; }")
+                                expect(model.locator('[data-v23-measure="borderBox"]')).to_have_text("140px")
+                                model.locator("[data-v23-reset]").click()
+                                expect(model.locator('[data-v23-measure="borderBox"]')).to_have_text("236px")
+                            if row["code"] == "J05" and i == 0:
+                                for value, message in (("success", "Loaded"), ("empty", "No courses found"), ("error", "Unable to load. Try again.")):
+                                    frame.locator("#mode").select_option(value)
+                                    frame.locator("#load").click()
+                                    expect(frame.locator("#status")).to_have_text(message)
+                                    expect(frame.locator("#load")).to_be_enabled()
+                                    expect(model.locator("[data-v23-trace]")).to_contain_text(message)
+                            if row["code"] == "J01" and i == 1:
+                                expect(model.locator("[data-v23-console]")).to_contain_text("23")
+                                expect(model.locator("[data-v23-trace]")).to_contain_text("5")
+                                model.locator("#fed-v23-js").fill("const invalid = ;")
+                                model.locator("[data-v23-run]").click()
+                                expect(model.locator("[data-v23-status]")).to_contain_text("JavaScript error")
+                                expect(model.locator("[data-v23-console]")).to_contain_text("[error]")
+                                model.locator("[data-v23-reset]").click()
+                                model.locator("[data-v23-run]").click()
+                                expect(model.locator("[data-v23-status]")).to_contain_text("running locally")
+                        model.locator('[data-v23-width="768"]').click()
+                        page.set_viewport_size({"width":320,"height":780})
+                        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"),320)
+                        page.set_viewport_size({"width":1280,"height":880})
+                    elif row["code"] == "W00":
+                        activity = page.locator('[data-v23-activity="web"]')
+                        activity.locator("#fed-v23-web-result").select_option("404")
+                        for _ in range(4):
+                            activity.locator("[data-web-next]").click()
+                        expect(activity.locator("[data-web-status]")).to_contain_text("not-found")
+                    elif row["code"] == "G01":
+                        activity = page.locator('[data-v23-activity="git"]')
+                        activity.locator("#fed-v23-git-branch").select_option("feature")
+                        activity.locator('[data-git-action="edit"]').click()
+                        activity.locator('[data-git-action="stage"]').click()
+                        activity.locator('[data-git-action="commit"]').click()
+                        expect(activity.locator("[data-git-history]")).to_contain_text("feature/course-card")
+                        activity.locator('[data-git-action="review"]').click()
+                        expect(activity.locator("[data-git-status]")).to_contain_text("Main is unchanged")
+                        activity.locator("#fed-v23-git-branch").select_option("main")
+                        expect(activity.locator("[data-git-history]")).not_to_contain_text("feature/course-card")
+                    elif row["code"] == "P01":
+                        activity = page.locator('[data-v23-activity="capstone"]')
+                        for check in activity.locator("[data-cap-item]").all():
+                            check.check()
+                        expect(activity.locator("[data-cap-status]")).to_have_text("6 of 6 milestones checked")
+            self.assertEqual(errors, [])
             browser.close()

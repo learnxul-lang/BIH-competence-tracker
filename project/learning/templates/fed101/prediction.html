@@ -1,0 +1,9 @@
+<div data-v23-prediction class="fed-v23-prediction">
+  <fieldset><legend>{{ interactive.prediction.question }}</legend>
+    {% for option in interactive.prediction.options %}<label><input type="radio" name="fed-public-prediction" value="{{ forloop.counter0 }}"> {{ option }}</label>{% endfor %}
+  </fieldset>
+  {{ interactive.prediction|json_script:"fed-v23-prediction-data" }}
+  <button type="button" class="fed-button" data-v23-check>Check prediction</button>
+  <p role="status" data-v23-prediction-feedback></p>
+  <details><summary>Show explanation</summary><p>{{ interactive.prediction.explanation }}</p></details>
+</div>
