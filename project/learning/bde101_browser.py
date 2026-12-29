@@ -1,4 +1,4 @@
-"""Exercise all fifty-nine BDE101 teaching pages using a real browser."""
+"""Exercise all sixty-five BDE101 teaching pages using a real browser."""
 from urllib.parse import urlsplit
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
@@ -23,9 +23,9 @@ class BDE101Browser(StaticLiveServerTestCase):
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(base + "/fields/back-end/", wait_until="domcontentloaded")
-            expect(page.get_by_text("59 of 69 lessons available")).to_be_visible()
+            expect(page.get_by_text("65 of 69 lessons available")).to_be_visible()
             page.get_by_role("link", name="Open course").click()
-            for module in ("00", "01", "02", "03", "04", "05", "06", "07"):
+            for module in ("00", "01", "02", "03", "04", "05", "06", "07", "08"):
                 page.goto(base + "/learn/bde101/", wait_until="domcontentloaded")
                 page.get_by_role("link", name=f"Start Module {module}").click()
                 rows = teaching(module)["lessons"]
@@ -35,7 +35,7 @@ class BDE101Browser(StaticLiveServerTestCase):
                         if page.url != expected_url:
                             page.goto(expected_url, wait_until="domcontentloaded")
                         expect(page.get_by_role("heading", name=row["title"], exact=True)).to_be_visible()
-                        if module in ("02", "03", "04", "05", "06", "07"):
+                        if module in ("02", "03", "04", "05", "06", "07", "08"):
                             expect(page.locator("[data-bde-visual]")).to_have_count(3)
                             if "visual_model" in row:
                                 model_select = page.locator("[data-bde-model-select]")
