@@ -1,28 +1,28 @@
 <section class="fed-html-studio" aria-labelledby="fed-studio-title" data-html-studio data-studio-runner="{{ runner_url }}?mode=html-studio">
   <header class="fed-studio-header">
-    <div><h2 id="fed-studio-title">HTML Studio</h2><p>{{ studio.intro }}</p></div>
+    <div><h3 id="fed-studio-title">HTML Studio</h3></div>
   </header>
   {{ studio|json_script:"fed-html-studio-data" }}
   <div class="fed-studio-guide">
     <label for="fed-studio-experiment">Experiment</label>
     <select id="fed-studio-experiment">{% for experiment in studio.experiments %}<option value="{{ forloop.counter0 }}">{{ forloop.counter }}. {{ experiment.title }}</option>{% endfor %}</select>
-    <p data-studio-goal>{{ studio.experiments.0.goal }}</p>
+    <p data-studio-goal class="fed-studio-sr">{{ studio.experiments.0.goal }}</p>
     <div class="fed-studio-guide-grid">
       <div><strong>Try this</strong><p data-studio-task>{{ studio.experiments.0.task }}</p></div>
-      <div><strong>Expected result</strong><p data-studio-expected>{{ studio.experiments.0.expected }}</p></div>
+      <details><summary>Expected result</summary><p data-studio-expected>{{ studio.experiments.0.expected }}</p></details>
     </div>
   </div>
   <div class="fed-studio-workbench">
     <section class="fed-studio-pane">
       <header class="fed-studio-pane-head"><h3>HTML source</h3></header>
       <label for="fed-studio-source" class="fed-studio-sr">Edit HTML code</label>
-      <textarea id="fed-studio-source" rows="17" maxlength="12000" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off">{{ studio.experiments.0.source }}</textarea>
+      <textarea id="fed-studio-source" rows="12" maxlength="12000" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off">{{ studio.experiments.0.source }}</textarea>
       <div class="fed-studio-toolbar" aria-label="Insert an HTML code example">
         <span class="fed-small">Insert at cursor:</span>
         {% for snippet in studio.snippets %}<button type="button" data-studio-insert="{{ forloop.counter0 }}">{{ snippet.label }}</button>{% endfor %}
       </div>
       <div class="fed-studio-toolbar">
-        <label class="fed-studio-auto"><input type="checkbox" checked data-studio-auto> Live update</label>
+        <label class="fed-studio-auto"><input type="checkbox" checked data-studio-auto> <span>Live update</span></label>
         <button type="button" class="fed-button" data-studio-run>Run HTML</button>
         <button type="button" data-studio-reset>Reset example</button>
         <button type="button" data-studio-blank>New blank document</button>

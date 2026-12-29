@@ -13,6 +13,7 @@
 {% if row %}<link rel="stylesheet" href="{% static 'learning/fed101/clarity.css' %}">{% endif %}
 {% if studio %}<link rel="stylesheet" href="{% static 'learning/fed101/html-studio.css' %}">{% endif %}
 <link rel="stylesheet" href="{% static 'learning/fed101/public-classroom.css' %}">
+{% if row %}<link rel="stylesheet" href="{% static 'learning/fed101/interactive-v23.css' %}">{% endif %}
 {% endblock %}
 {% block body_attributes %} class="bih-classroom-page public-classroom-v13 fed101"{% endblock %}
 {% block content %}
@@ -40,28 +41,46 @@
 <section class="fv-teaching classroom-reader">
 <article id="fed-main" class="academic-note fed-panel">
 {% if row %}
-<div class="fed-outcome"><strong>Learning outcome</strong><p>{{ row.outcome }}</p></div>
-{% if studio %}{% include "fed101/html_studio.html" %}{% endif %}
+<nav class="fed-v23-jumps" aria-label="Lesson sections"><a href="#fed-understand">Understand</a><a href="#fed-visualise">Visualise</a><a href="#fed-experiment">Experiment</a><a href="#fed-practise">Practise</a><a href="#fed-competence">Lab</a></nav>
+<section id="fed-understand" class="fed-v23-stage">
+<h2>Understand</h2>
 <p class="fed-clarity-summary">{{ clarity.summary }}</p>
+<p>{{ interactive.idea }}</p>
+<details class="fed-v23-details"><summary>Explanation and key terms</summary>
+{% for section in clarity.sections %}<section class="fed-teach-section"><h3>{{ section.title }}</h3>{% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>{% endfor %}
+<dl class="fed-terms">{% for item in clarity.terms %}<div><dt>{{ item.term }}</dt><dd>{{ item.definition }}</dd></div>{% endfor %}</dl>
+</details>
+</section>
+<section id="fed-visualise" class="fed-v23-stage">
+<h2>Visualise</h2>
 {% include "fed101/clarity_visuals.html" %}
-{% if studio %}
-{% include "fed101/visual.html" %}
-<details class="fed-studio-notes" data-fed-study-notes><summary>Study notes and self-check</summary>
-{% endif %}
-<h2{% if studio %} class="fed-studio-sr"{% endif %}>Study notes</h2>
-{% include "fed101/teaching.html" %}
-{% if studio %}</details><details class="fed-studio-notes" data-fed-advanced-editor><summary>HTML, CSS &amp; JavaScript editor</summary>{% endif %}
-{% if not studio %}<h2>Code editor</h2>{% endif %}
-<p>Predict the result, then run the code.</p>
+</section>
+<section id="fed-experiment" class="fed-v23-stage">
+<h2>Experiment</h2>
+{% if studio %}{% include "fed101/html_studio.html" %}{% elif interactive.studio %}{% include "fed101/interactive_studio.html" %}{% elif interactive.activity %}{% include "fed101/interactive_activity.html" %}{% endif %}
+<details class="fed-v23-details" data-fed-extra-visual><summary>Additional interactive model</summary>{% include "fed101/visual.html" %}</details>
+<details class="fed-v23-details" data-fed-advanced-editor><summary>Original HTML, CSS &amp; JavaScript editor</summary>
 {{ row.example|json_script:"fed-public-example" }}
 {% include "fed101/editor.html" with example_id="fed-public-example" public_demo=True %}
-{% if studio %}</details>{% endif %}
+</details>
+</section>
+<section id="fed-practise" class="fed-v23-stage">
+<h2>Practise</h2>
+{% include "fed101/prediction.html" %}
+<p><strong>Try it:</strong> {{ teaching.try_it }}</p>
+<p><strong>Workplace application:</strong> {{ clarity.example }}</p>
+<details class="fed-v23-details" data-fed-study-notes><summary>Worked example and debugging</summary>
+{% include "fed101/teaching.html" %}
+</details>
+</section>
+<section id="fed-competence" class="fed-v23-stage">
 <h2>Independent laboratory</h2>
 <p>{{ row.task }}</p>
 <ul>{% for check in row.checks %}<li>{{ check }}</li>{% endfor %}</ul>
 <p><a href="{{ row.reference }}" rel="noopener noreferrer">Further reading</a></p>
 <p class="fed-small">Public activities are ungraded. Members can complete practice and submit lab evidence.</p>
 <a class="fed-button" href="{{ lab_url }}">Practice &amp; lab</a>
+</section>
 {% else %}
 <p class="fed-kicker">Beginner to intermediate · 6 modules</p>
 <p class="fed-lead">Build responsive, accessible web interfaces using HTML, CSS and JavaScript.</p>
@@ -77,7 +96,7 @@
 </div></div></div>
 <script src="{% static 'learning/fed101/editor.js' %}" defer></script>
 <script src="{% static 'learning/fed101/teaching.js' %}" defer></script>
-{% if row %}<script src="{% static 'learning/fed101/clarity.js' %}" defer></script>{% endif %}
+{% if row %}<script src="{% static 'learning/fed101/clarity.js' %}" defer></script><script src="{% static 'learning/fed101/interactive-v23.js' %}" defer></script>{% endif %}
 {% if studio %}<script src="{% static 'learning/fed101/html-studio.js' %}" defer></script>{% endif %}
 <script src="{% static 'learning/public_classroom_v13.js' %}" defer></script>
 {% endblock %}

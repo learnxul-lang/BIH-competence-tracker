@@ -1,0 +1,56 @@
+<section class="fed-v23-studio" data-v23-studio data-mode="{{ interactive.studio.mode }}" data-css-runner="{{ runner_url }}?mode=css-studio" data-js-runner="{{ runner_url }}?mode=javascript-studio" aria-labelledby="fed-v23-studio-title">
+  <h3 id="fed-v23-studio-title">{% if interactive.studio.mode == "css" %}CSS Studio{% else %}JavaScript Studio{% endif %}</h3>
+  {{ interactive.studio|json_script:"fed-v23-studio-data" }}
+  <div class="fed-v23-experiment">
+    <label for="fed-v23-experiment">Experiment</label>
+    <select id="fed-v23-experiment">{% for experiment in interactive.studio.experiments %}<option value="{{ forloop.counter0 }}">{{ experiment.title }}</option>{% endfor %}</select>
+    <p data-v23-task>{{ interactive.studio.experiments.0.task }}</p>
+    <details><summary>Expected result</summary><p data-v23-expected>{{ interactive.studio.experiments.0.expected }}</p></details>
+  </div>
+  <div class="fed-v23-workbench">
+    <div class="fed-v23-editor-pane">
+      {% if interactive.studio.mode == "css" %}
+      <label for="fed-v23-css">CSS</label><textarea id="fed-v23-css" data-v23-code="css" rows="10" maxlength="4000" spellcheck="false" autocapitalize="off">{{ interactive.studio.experiments.0.css }}</textarea>
+      <details><summary>HTML source</summary><label for="fed-v23-html">HTML</label><textarea id="fed-v23-html" data-v23-code="html" rows="5" maxlength="6000" spellcheck="false" autocapitalize="off">{{ interactive.studio.experiments.0.html }}</textarea></details>
+      <div data-v23-controls class="fed-v23-controls" aria-label="CSS controls"></div>
+      {% else %}
+      <label for="fed-v23-js">JavaScript</label><textarea id="fed-v23-js" data-v23-code="js" rows="12" maxlength="6000" spellcheck="false" autocapitalize="off">{{ interactive.studio.experiments.0.js }}</textarea>
+      <details><summary>HTML &amp; CSS source</summary><label for="fed-v23-html">HTML</label><textarea id="fed-v23-html" data-v23-code="html" rows="4" maxlength="6000" spellcheck="false" autocapitalize="off">{{ interactive.studio.experiments.0.html }}</textarea><label for="fed-v23-css">CSS</label><textarea id="fed-v23-css" data-v23-code="css" rows="4" maxlength="4000" spellcheck="false" autocapitalize="off">{{ interactive.studio.experiments.0.css }}</textarea></details>
+      {% endif %}
+      <div class="fed-v23-toolbar">
+        <label class="fed-v23-live"><input type="checkbox" data-v23-live{% if interactive.studio.mode == "css" %} checked{% endif %}>Live update</label>
+        <button type="button" class="fed-button" data-v23-run>{% if interactive.studio.mode == "css" %}Run CSS{% else %}Run JavaScript{% endif %}</button>
+        <button type="button" data-v23-reset>Reset experiment</button>
+        <button type="button" data-v23-stop>Close preview</button>
+      </div>
+    </div>
+    <div class="fed-v23-preview-pane">
+      <div class="fed-v23-toolbar" aria-label="Preview width">
+        <strong>Preview</strong>
+        <button type="button" data-v23-width="fit" aria-pressed="true">Fit</button>
+        <button type="button" data-v23-width="320" aria-pressed="false">320 px</button>
+        <button type="button" data-v23-width="768" aria-pressed="false">768 px</button>
+      </div>
+      <div data-v23-preview class="fed-v23-preview" data-width="fit"></div>
+      <p data-v23-status role="status">{% if interactive.studio.mode == "css" %}Starting preview…{% else %}Run JavaScript to see output.{% endif %}</p>
+      {% if interactive.studio.mode == "css" %}
+      <dl class="fed-v23-measurements" aria-label="Computed dimensions">
+        <div><dt>Element</dt><dd data-v23-measure="element">—</dd></div>
+        <div><dt>CSS width</dt><dd data-v23-measure="width">—</dd></div>
+        <div><dt>Border-box width</dt><dd data-v23-measure="borderBox">—</dd></div>
+        <div><dt>Padding (left / right)</dt><dd data-v23-measure="padding">—</dd></div>
+        <div><dt>Border (left / right)</dt><dd data-v23-measure="border">—</dd></div>
+        <div><dt>Box sizing</dt><dd data-v23-measure="sizing">—</dd></div>
+      </dl>
+      {% else %}
+      <div class="fed-v23-output">
+        <h4>Console</h4><pre data-v23-console tabindex="0" aria-label="JavaScript console output">Run the code to see logs.</pre>
+        <h4>Variable trace</h4><dl data-v23-trace aria-label="Latest traced values"></dl>
+        <p class="fed-small">Use <code>trace("name", value)</code> to inspect a value.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <p class="fed-small">{% if interactive.studio.mode == "css" %}Scripts and external resources are blocked. Measurements come from the rendered element.{% else %}Run only trusted code using fictional data. Live update reruns the program after you pause; it restarts local state. Network requests are blocked.{% endif %} Nothing here is graded.</p>
+  <noscript><p>Enable JavaScript to use the Studio. The starter code and expected result remain available.</p></noscript>
+</section>

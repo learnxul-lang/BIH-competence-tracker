@@ -7,6 +7,7 @@ from users.models import User_Registration_Table
 from . import fed101
 from .fed101_teaching import teaching_catalogue
 from .fed101_clarity import clarity_catalogue
+from .fed101_studio_v23 import interactive_catalogue
 from .fed101_html_studio import studio_catalogue
 from .models import FoundationPracticeAttempt, LessonSubmission, SubmissionGrade
 
@@ -57,6 +58,43 @@ class FED101PublicTests(SimpleTestCase):
                 self.assertContains(response, escape(unit["visuals"][1]["states"][-1]["explanation"]))
                 self.assertContains(response, "learning/fed101/clarity.js")
                 self.assertIn("script-src 'self';", response["Content-Security-Policy"])
+
+    def test_v23_public_interactive_edition(self):
+        data = interactive_catalogue()
+        self.assertEqual(data["version"], "2.3.0-rc.1")
+        self.assertEqual(data["assessment_contract"], "1.0.0-rc.1")
+        self.assertEqual(len(data["units"]), 22)
+        self.assertEqual(sum(len(u.get("studio", {}).get("experiments", [])) for u in data["units"].values()), 26)
+        for row in fed101.catalogue()["units"]:
+            with self.subTest(code=row["code"]):
+                response = self.get("fed101_lesson", [row["slug"]])
+                self.assertContains(response, 'id="fed-understand"')
+                self.assertContains(response, 'id="fed-visualise"')
+                self.assertContains(response, 'id="fed-experiment"')
+                self.assertContains(response, 'id="fed-practise"')
+                self.assertContains(response, 'id="fed-competence"')
+                self.assertContains(response, "data-v23-prediction")
+                self.assertContains(response, escape(data["units"][row["code"]]["idea"]))
+                if row["module"] in {"02", "03"}:
+                    self.assertContains(response, "CSS Studio" if row["module"] == "02" else "JavaScript Studio")
+                    self.assertContains(response, 'id="fed-v23-studio-data"')
+                else:
+                    self.assertNotContains(response, 'id="fed-v23-studio-data"')
+                self.assertNotContains(response, 'name="q0"')
+        self.assertEqual(fed101.practice_catalogue()[0], "fed101-072324bdd9525e6b38a7f3831bac5fc5")
+
+    def test_v23_runner_policies(self):
+        for mode, filename in (("css-studio", "html-studio-runner.js"), ("javascript-studio", "js-studio-runner.js")):
+            response = self.client.get(reverse("public_learning:fed101_runner")+"?mode="+mode,HTTP_HOST=HOST)
+            self.assertContains(response, filename)
+            policy = response["Content-Security-Policy"]
+            for directive in ("default-src 'none'", "connect-src 'none'", "frame-src 'none'",
+                              "form-action 'none'", "sandbox allow-scripts"):
+                self.assertIn(directive, policy)
+            self.assertNotIn("allow-same-origin", policy)
+            if mode == "css-studio":
+                self.assertNotIn("unsafe-eval", policy)
+            self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
 
     def test_html_studio_catalogue_and_public_scope(self):
         data=studio_catalogue()
