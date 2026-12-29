@@ -1,5 +1,6 @@
+{% load fed101_symbols %}
 <section class="fed-v23-studio" data-v23-studio data-mode="{{ interactive.studio.mode }}" data-css-runner="{{ runner_url }}?mode=css-studio" data-js-runner="{{ runner_url }}?mode=javascript-studio" aria-labelledby="fed-v23-studio-title">
-  <h3 id="fed-v23-studio-title">{% if interactive.studio.mode == "css" %}CSS Studio{% else %}JavaScript Studio{% endif %}</h3>
+  <h3 id="fed-v23-studio-title">{% if interactive.studio.mode == "css" %}{% fed_icon "css" %}CSS Studio{% else %}{% fed_icon "js" %}JavaScript Studio{% endif %}</h3>
   {{ interactive.studio|json_script:"fed-v23-studio-data" }}
   <div class="fed-v23-experiment">
     <label for="fed-v23-experiment">Experiment</label>
@@ -26,7 +27,7 @@
     </div>
     <div class="fed-v23-preview-pane">
       <div class="fed-v23-toolbar" aria-label="Preview width">
-        <strong>Preview</strong>
+        <strong>{% fed_icon "browser" %}Preview</strong>
         <button type="button" data-v23-width="fit" aria-pressed="true">Fit</button>
         <button type="button" data-v23-width="320" aria-pressed="false">320 px</button>
         <button type="button" data-v23-width="768" aria-pressed="false">768 px</button>
@@ -44,8 +45,8 @@
       </dl>
       {% else %}
       <div class="fed-v23-output">
-        <h4>Console</h4><pre data-v23-console tabindex="0" aria-label="JavaScript console output">Run the code to see logs.</pre>
-        <h4>Variable trace</h4><dl data-v23-trace aria-label="Latest traced values"></dl>
+        <h4>{% fed_icon "terminal" %}Console</h4><pre data-v23-console tabindex="0" aria-label="JavaScript console output">Run the code to see logs.</pre>
+        <h4>{% fed_icon "variable" %}Variable trace</h4><dl data-v23-trace aria-label="Latest traced values"></dl>
         <p class="fed-small">Use <code>trace("name", value)</code> to inspect a value.</p>
       </div>
       {% endif %}

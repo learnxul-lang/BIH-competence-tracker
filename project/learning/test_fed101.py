@@ -9,6 +9,7 @@ from .fed101_teaching import teaching_catalogue
 from .fed101_clarity import clarity_catalogue
 from .fed101_studio_v23 import interactive_catalogue
 from .fed101_html_studio import studio_catalogue
+from .templatetags.fed101_symbols import symbol_catalogue
 from .models import FoundationPracticeAttempt, LessonSubmission, SubmissionGrade
 
 HOST = "learn.beaconinnovationhub.co.za"
@@ -81,6 +82,36 @@ class FED101PublicTests(SimpleTestCase):
                 else:
                     self.assertNotContains(response, 'id="fed-v23-studio-data"')
                 self.assertNotContains(response, 'name="q0"')
+        self.assertEqual(fed101.practice_catalogue()[0], "fed101-072324bdd9525e6b38a7f3831bac5fc5")
+
+    def test_v231_semantic_symbol_coverage(self):
+        from pathlib import Path
+        from xml.etree import ElementTree
+        data = symbol_catalogue()
+        sprite = ElementTree.parse(Path(__file__).with_name("templates") / "fed101" / "symbol_sprite.html")
+        ids = {node.attrib["id"] for node in sprite.iter("{http://www.w3.org/2000/svg}symbol")}
+        self.assertEqual(ids, {"fed-symbol-" + name for name in data["symbols"]})
+        unit_data = clarity_catalogue()["units"]
+        for row in fed101.catalogue()["units"]:
+            with self.subTest(code=row["code"]):
+                unit = unit_data[row["code"]]
+                response = self.get("fed101_lesson", [row["slug"]])
+                self.assertContains(response, "learning/fed101/visual-symbols.css")
+                self.assertContains(response, 'aria-label="Key terms"')
+                for term in unit["terms"]:
+                    icon = data["concepts"][term["term"]]
+                    self.assertContains(response, 'data-fed-symbol="' + icon + '"')
+                for visual in unit["visuals"]:
+                    self.assertIn(visual["kind"], data["diagram_types"])
+                    index = 1 if visual["kind"] in {"wireframe", "tree"} else 0
+                    for state in visual["states"]:
+                        for item in state["items"]:
+                            label = str(item[index])
+                            if visual["kind"] == "table" and label in {"0 / 10", "1 / 0", "5 / 10"}:
+                                continue
+                            self.assertIn(label, data["concepts"])
+                            self.assertIn("fed-symbol-" + data["concepts"][label], ids)
+                self.assertContains(response, 'aria-hidden="true" focusable="false"')
         self.assertEqual(fed101.practice_catalogue()[0], "fed101-072324bdd9525e6b38a7f3831bac5fc5")
 
     def test_v23_runner_policies(self):
