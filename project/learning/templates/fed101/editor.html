@@ -5,7 +5,7 @@
 <div><label for="fed-js">JavaScript</label><textarea id="fed-js" name="js" rows="7" maxlength="6000" spellcheck="false">{% if public_demo %}{{ row.example.js }}{% else %}{{ starter.js }}{% endif %}</textarea></div>
 </div>
 <div class="fed-actions"><button type="button" class="fed-button" data-fed-run>Run preview</button><button type="button" class="fed-button secondary" data-fed-stop>Close preview</button><button type="button" class="fed-button secondary" data-fed-reset>Reset editor</button></div>
-<p class="fed-small">Local preview only. Network requests are restricted; do not enter secrets or personal data. Never run code from an untrusted source. The preview is not a grading engine.</p>
+<p class="fed-small">{% if public_demo %}Local preview. Network requests are restricted. Use fictional data and trusted code only.{% else %}Local preview only. Network requests are restricted; do not enter secrets or personal data. Never run code from an untrusted source. The preview is not a grading engine.{% endif %}</p>
 <p role="status" data-fed-status></p>
 <div class="fed-preview" data-fed-preview></div>
 <noscript><p>JavaScript is required for the browser preview. The source and laboratory instructions remain available.</p></noscript>

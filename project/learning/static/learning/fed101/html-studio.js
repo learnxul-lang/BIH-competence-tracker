@@ -95,30 +95,30 @@
         inspector.replaceChildren();
         if(panel==="tree"){
             const shell=cards([contentCard("<html"+(rendered.metadata.lang?' lang="'+rendered.metadata.lang+'"':"")+">","Document root"),
-                contentCard("<head>",rendered.metadata.title || "Untitled","Head metadata is available in the Metadata / SEO panel.")]);
+                contentCard("<head>",rendered.metadata.title || "Untitled")]);
             const ul=document.createElement("ul");ul.className="fed-studio-tree";
             if(rendered.tree)appendTree(ul,rendered.tree);
-            inspector.append(shell,text("p","Body tree — choose an element to highlight its rendered box."),ul);
+            inspector.append(shell,text("p","Body tree"),ul);
         }else if(panel==="structure"){
             inspector.append(text("h4","Semantic regions"));
             inspector.append(rendered.landmarks.length?cards(rendered.landmarks.map(x=>contentCard("<"+x.tag+">",x.name || "(no text)"))):text("p","No supported semantic regions yet. Try main, article, nav or header."));
             inspector.append(text("h4","Heading outline"));
             inspector.append(rendered.headings.length?cards(rendered.headings.map(x=>contentCard(x.tag.toUpperCase(),x.text || "(empty heading)"))):text("p","No headings found. Insert an h1."));
         }else if(panel==="forms"){
-            inspector.append(text("p","Enter fictional values in the rendered form to see native constraint observations. Form data is not transmitted."));
+            inspector.append(text("p","Use fictional values to test form validation."));
             inspector.append(rendered.controls.length?cards(rendered.controls.map(x=>contentCard(x.kind,x.label+(x.name?" · name="+x.name:""),x.constraints+" · "+x.validity))):text("p","No visible form controls yet. Insert an input or button."));
         }else if(panel==="accessibility"){
-            inspector.append(text("p","Basic markup observations only. Test keyboard access, zoom, contrast and assistive technology separately."));
+            inspector.append(text("p","Markup checks only. Test keyboard access, zoom, contrast and assistive technology separately."));
             inspector.append(cards(rendered.accessibility.map(x=>contentCard(x.label+": "+x.count,x.detail))));
         }else if(panel==="metadata"){
             const m=rendered.metadata, snippet=document.createElement("div");snippet.className="fed-studio-snippet-preview";
             snippet.append(text("small",m.canonical||"example.test › lesson"),text("strong",m.title||"Untitled document"),text("p",m.description||"No meta description supplied."));
-            inspector.append(text("h4","Illustrative search snippet"),snippet,text("p","Search engines may choose different snippets. This is not an indexing or ranking prediction."));
+            inspector.append(text("h4","Illustrative search snippet"),snippet,text("p","Illustration only; search engines may show a different snippet."));
             inspector.append(cards([contentCard("Title",m.title||"Missing"),contentCard("Description",m.description||"Missing"),
                 contentCard("Canonical URL",m.canonical||"Not declared"),contentCard("Robots",m.robots||"Not declared","Robots metadata is not access control."),
                 contentCard("Language",m.lang||"Missing"),contentCard("Viewport",m.viewport||"Missing"),contentCard("Encoding",m.charset||"Not declared")]));
         }else if(panel==="readiness"){
-            inspector.append(text("p","Live document observations, not a production certification."));
+            inspector.append(text("p","Checklist only; not production certification."));
             inspector.append(cards(rendered.readiness.map(x=>contentCard(x.label,x.okay?"Observed / no issue found":"Review needed",x.detail))));
             inspector.append(text("h4","Declared resources"));
             inspector.append(rendered.resources.length?cards(rendered.resources.map(x=>contentCard("<"+x.tag+">"+(x.defer?" · defer":""),x.value,x.note))):text("p","No listed resource references."));
@@ -135,7 +135,7 @@
             status.textContent="Preview updated locally.";
             selected=null;renderMetrics();renderInspector();
             notice.hidden=!message.blocked&&!message.treeLimited;
-            notice.textContent=(message.blocked?message.blocked+" unsupported or restricted markup item(s) were omitted or neutralized. Learner scripts and external resources are not executed here. ":"")+(message.treeLimited?"Large document: tree display is limited.":"");
+            notice.textContent=(message.blocked?message.blocked+" restricted or unsupported markup item(s) were blocked. ":"")+(message.treeLimited?"Large document: tree display is limited.":"");
         }else if(message.type==="html-studio-error"&&message.sequence===requested){
             status.textContent=message.message;
         }else if(message.type==="html-studio-feedback"&&message.sequence===requested){
