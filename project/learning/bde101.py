@@ -9,7 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from .public_learning import enabled
 
-PUBLISHED_MODULES = ("00", "01", "02", "03", "04", "05", "06", "07")
+PUBLISHED_MODULES = ("00", "01", "02", "03", "04", "05", "06", "07", "08")
 
 
 @lru_cache(maxsize=1)
@@ -33,7 +33,7 @@ def teaching(module="00"):
     if any(len(r["questions"]) != 4 or len(r["simulation"]["scenarios"]) != 3
            or any(q["answer"] not in range(len(q["options"])) for q in r["questions"]) for r in rows):
         raise ValueError("Incomplete BDE101 teaching release")
-    if module in ("02", "03", "04", "05", "06", "07") and any(len(r.get("visuals", [])) != 3 for r in rows):
+    if module in ("02", "03", "04", "05", "06", "07", "08") and any(len(r.get("visuals", [])) != 3 for r in rows):
         raise ValueError("Incomplete BDE101 visual teaching material")
     return data
 

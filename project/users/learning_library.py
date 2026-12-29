@@ -94,7 +94,7 @@ COURSES = (
         "category": "foundation",
         "category_label": "Foundation",
         "level": "Beginner to Intermediate",
-        "summary": "Modules 00–07 available: explore backend fundamentals, Python programming, database management, Django, REST API development, backend security, software testing, architecture and performance through interactive examples and guided self-study. Later modules and formal labs are in development.",
+        "summary": "Modules 00–08 available: explore backend fundamentals, Python programming, database management, Django, REST API development, backend security, software testing, architecture, performance, deployment and operations through interactive examples and guided self-study. Later modules and formal labs are in development.",
         "modules": len(BDE101["modules"]),
         "lessons": sum(len(module["lessons"]) for module in BDE101["modules"]),
         "hours": sum(module["hours"] for module in BDE101["modules"]),
@@ -105,7 +105,7 @@ COURSES = (
         "available": enabled,
         "teaching_release": True,
         "released_lessons": len(bde101_published_rows()),
-        "release_label": "Modules 00–07 available",
+        "release_label": "Modules 00–08 available",
     },
 )
 CATEGORIES = (("all", "All courses"), ("foundation", "Foundations"), ("specialisation", "Specialisation"))
