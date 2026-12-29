@@ -25,7 +25,7 @@ class LearningLibraryTests(SimpleTestCase):
                 elif field["slug"] == "back-end":
                     self.assertContains(response, reverse("public_learning:bde101_home"))
                     self.assertContains(response, "Open course")
-                    self.assertContains(response, "53 of 69 lessons available")
+                    self.assertContains(response, "59 of 69 lessons available")
                     self.assertNotContains(response, "core labs")
                 else:
                     self.assertContains(response, "No public courses published yet")
